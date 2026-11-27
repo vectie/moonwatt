@@ -1,0 +1,100 @@
+----
+import {
+  "moonbitlang/x/fs",
+  "moonbitlang/core/json",
+  "moonbitlang/core/encoding/utf8",
+}
+----
+
+///|
+fn field(j : Json, name : String) -> Json {
+  match j {
+    Object(m) => m.get(name).unwrap_or(Json::null())
+    _ => Json::null()
+  }
+}
+
+///|
+fn arr(j : Json) -> Array[Json] {
+  match j {
+    Array(a) => a
+    _ => []
+  }
+}
+
+///|
+fn str(j : Json) -> String {
+  match j {
+    String(s) => s
+    _ => ""
+  }
+}
+
+///|
+fn u32(b : Bytes, p : Int32) -> Int32 {
+  b[p].to_int() |
+  (b[p + 1].to_int() << 8) |
+  (b[p + 2].to_int() << 16) |
+  (b[p + 3].to_int() << 24)
+}
+
+///|
+fn main raise {
+  let records = arr(
+    @json.parse(@fs.read_file_to_string("web/elf-placements.json")),
+  )
+  let components : Map[String, Json] = Map([])
+  let mut embedded = 0
+  for p in records {
+    components[str(field(p, "ref"))] = p
+    if arr(field(p, "models")).length() > 0 {
+      embedded += 1
+    }
+  }
+  assert_true(records.length() > 400)
+  assert_true(embedded > 300)
+  assert_true(records.any(p => str(field(p, "layer")) == "B.Cu"))
+  let p26 = components["P26"]
+  assert_eq(arr(field(p26, "pads")).length(), 40)
+  assert_eq(field(p26, "at"), (["at", "121.001105", "70.9906"] : Json))
+  let pads = arr(field(p26, "pads"))
+  assert_eq(field(pads[0], "number"), ("1" : Json))
+  assert_eq(field(pads[0], "net"), ("VCC_3V3" : Json))
+  assert_eq(field(pads[0], "at"), (["at", "-24.13", "1.27"] : Json))
+  assert_eq(field(pads[5], "number"), ("6" : Json))
+  assert_eq(field(pads[5], "net"), ("GND" : Json))
+  assert_eq(field(pads[5], "at"), (["at", "-19.05", "-1.27"] : Json))
+  assert_eq(arr(field(components["P28"], "pads")).length(), 20)
+  for refdes in ["P1", "P2", "P3", "P4"] {
+    assert_eq(arr(field(components[refdes], "pads")).length(), 104)
+  }
+  let bytes = @fs.read_file_to_bytes("public/models/elf-carrier.glb")
+  assert_eq(u32(bytes, 0), 0x46546c67)
+  assert_eq(u32(bytes, 4), 2)
+  assert_eq(u32(bytes, 8), bytes.length())
+  assert_true(bytes.length() < 10000000)
+  let gltf = @json.parse(@utf8.decode(bytes[20:20 + u32(bytes, 12)]))
+  let nodes = arr(field(gltf, "nodes"))
+  for refdes in ["P26", "P28", "P13", "P8", "P22", "C31", "R81"] {
+    assert_true(nodes.any(n => str(field(n, "name")) == refdes))
+  }
+  let mut primitives = 0
+  for mesh in arr(field(gltf, "meshes")) {
+    primitives += arr(field(mesh, "primitives")).length()
+  }
+  assert_true(primitives < 2000)
+  let core = arr(
+    @json.parse(@fs.read_file_to_string("web/elf-core-parts.json")),
+  )
+  assert_eq(core.length(), 93)
+  let ids : Map[String, Unit] = Map([])
+  for component in core {
+    let id = str(arr(component)[0])
+    assert_true(!ids.contains(id))
+    ids[id] = ()
+  }
+  assert_true(!@fs.path_exists("public/models/fet3588-c-top.png"))
+  println(
+    "ELF source checks passed: \{records.length()} footprints, \{embedded} with embedded bodies, \{primitives} CAD primitives, \{bytes.length()} bytes.",
+  )
+}

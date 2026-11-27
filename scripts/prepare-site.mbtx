@@ -1,0 +1,48 @@
+----
+import {
+  "moonbitlang/x/fs",
+}
+----
+
+// Run from moonwatt/. Export only this module into the parent's ignored output/.
+// Never initialize a nested Git repository inside the tracked subproject.
+///|
+fn copy_tree(source : String, target : String) -> Unit raise {
+  if @fs.is_dir(source) {
+    if !@fs.path_exists(target) {
+      @fs.create_dir(target)
+    }
+    for name in @fs.read_dir(source) {
+      if ["node_modules", "_build", ".mooncakes", ".git", ".DS_Store"].contains(
+          name,
+        ) {
+        continue
+      }
+      copy_tree("\{source}/\{name}", "\{target}/\{name}")
+    }
+  } else {
+    @fs.write_bytes_to_file(target, @fs.read_file_to_bytes(source))
+  }
+}
+
+///|
+fn main raise {
+  let destination = "../output/moonwatt-site"
+  if !@fs.path_exists("../output") {
+    @fs.create_dir("../output")
+  }
+  if !@fs.path_exists(destination) {
+    @fs.create_dir(destination)
+  }
+  for name in @fs.read_dir(".") {
+    if ["node_modules", "_build", ".mooncakes", ".git", ".DS_Store"].contains(
+        name,
+      ) {
+      continue
+    }
+    copy_tree(name, "\{destination}/\{name}")
+  }
+  println(
+    "Prepared isolated MoonWatt source and static build at \{destination}",
+  )
+}

@@ -1,0 +1,234 @@
+----
+import {
+  "moonbitlang/x/fs",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/string",
+}
+----
+
+///|
+#derive(Debug)
+enum Sexp {
+  Atom(String)
+  List(Array[Sexp])
+}
+
+///|
+struct Reader {
+  text : String
+  mut pos : Int32
+}
+
+///|
+fn Reader::read(self : Reader) -> Sexp {
+  let s = self.text
+  while self.pos < s.length() && s[self.pos] <= ' ' {
+    self.pos += 1
+  }
+  if s[self.pos] == '(' {
+    self.pos += 1
+    let values = []
+    while self.pos < s.length() {
+      while self.pos < s.length() && s[self.pos] <= ' ' {
+        self.pos += 1
+      }
+      if s[self.pos] == ')' {
+        self.pos += 1
+        break
+      }
+      values.push(self.read())
+    }
+    List(values)
+  } else if s[self.pos] == '"' {
+    let start = self.pos
+    self.pos += 1
+    while self.pos < s.length() {
+      if s[self.pos] == '\\' {
+        self.pos += 2
+        continue
+      }
+      if s[self.pos] == '"' {
+        self.pos += 1
+        break
+      }
+      self.pos += 1
+    }
+    match (try! @json.parse(s[start:self.pos].to_owned())) {
+      String(value) => Atom(value)
+      _ => abort("invalid quoted atom")
+    }
+  } else {
+    let start = self.pos
+    while self.pos < s.length() && s[self.pos] > ' ' && s[self.pos] != ')' {
+      self.pos += 1
+    }
+    Atom(s[start:self.pos].to_owned())
+  }
+}
+
+///|
+fn Sexp::items(self : Sexp) -> Array[Sexp] {
+  match self {
+    List(a) => a
+    _ => []
+  }
+}
+
+///|
+fn Sexp::atom(self : Sexp) -> String {
+  match self {
+    Atom(s) => s
+    _ => ""
+  }
+}
+
+///|
+fn Sexp::field(self : Sexp, key : String) -> Sexp {
+  for child in self.items() {
+    if child.items().get(0) is Some(Atom(name)) && name == key {
+      return child
+    }
+  }
+  List([])
+}
+
+///|
+fn Sexp::value(self : Sexp, key : String) -> String {
+  self.field(key).items().get(1).map(Sexp::atom).unwrap_or("")
+}
+
+///|
+fn u32(b : Bytes, p : Int32) -> Int32 {
+  b[p].to_int() |
+  (b[p + 1].to_int() << 8) |
+  (b[p + 2].to_int() << 16) |
+  (b[p + 3].to_int() << 24)
+}
+
+///|
+fn main raise {
+  let args = @env.args()
+  if args[1] == "--clean" {
+    let source = @fs.read_file_to_string(args[2])
+    let reader = Reader::{ text: source, pos: 10, }
+    let output = StringBuilder()
+    output.write_string("(kicad_pcb\n")
+    let mut removed = 0
+    while reader.pos < source.length() {
+      while reader.pos < source.length() && source[reader.pos] <= ' ' {
+        reader.pos += 1
+      }
+      if source[reader.pos] == ')' {
+        break
+      }
+      let start = reader.pos
+      let item = reader.read()
+      let mut skip = false
+      if item.items().get(0) is Some(Atom("gr_line")) &&
+        item.value("layer") == "Edge.Cuts" {
+        let a = item.field("start").items()
+        let b = item.field("end").items()
+        let dx = @string.parse_double(a[1].atom()) -
+          @string.parse_double(b[1].atom())
+        let dy = @string.parse_double(a[2].atom()) -
+          @string.parse_double(b[2].atom())
+        if dx * dx + dy * dy < 0.000001 {
+          skip = true
+          removed += 1
+        }
+      }
+      if !skip {
+        output.write_string(source[start:reader.pos].to_owned())
+        output.write_string("\n")
+      }
+    }
+    output.write_string(")\n")
+    @fs.write_string_to_file(args[3], output.to_string())
+    println(
+      "Removed \{removed} degenerate outline segments; source file preserved.",
+    )
+    return
+  }
+  let path = args[1]
+  if path.has_suffix(".glb") {
+    let bytes = @fs.read_file_to_bytes(path)
+    let doc = @json.parse(@utf8.decode(bytes[20:20 + u32(bytes, 12)]))
+    match doc {
+      { "nodes": Array(nodes), "materials": Array(materials), .. } => {
+        println("nodes=\{nodes.length()} materials=\{materials.length()}")
+        for m in materials {
+          println(m.stringify())
+        }
+        for n in nodes {
+          println(n.stringify())
+        }
+      }
+      _ => println(doc.stringify())
+    }
+  } else {
+    let reader = Reader::{ text: @fs.read_file_to_string(path), pos: 0, }
+    let doc = reader.read()
+    let records : Array[Json] = []
+    for item in doc.items() {
+      match item.items().get(0) {
+        Some(Atom("footprint")) => {
+          let props : Map[String, String] = Map([])
+          for p in item.items() {
+            if p.items() is [Atom("property"), Atom(key), Atom(value), ..] {
+              props[key] = value
+            }
+          }
+          let refdes = props.get("Reference").unwrap_or("")
+          let models = item
+            .items()
+            .filter(c => c.items().get(0) is Some(Atom("model")))
+          let record : Json = {
+            "ref": refdes,
+            "value": props.get("Value").unwrap_or(""),
+            "footprint": item.items()[1].atom(),
+            "at": item.field("at").items().map(Sexp::atom),
+            "layer": item.value("layer"),
+            "models": models.map(m => m.items()[1].atom()),
+            "pads": item
+            .items()
+            .filter(c => c.items().get(0) is Some(Atom("pad")))
+            .map(p => {
+              let pad : Json = {
+                "number": p.items()[1].atom(),
+                "at": p.field("at").items().map(Sexp::atom),
+                "size": p.field("size").items().map(Sexp::atom),
+                "drill": p.field("drill").items().map(Sexp::atom),
+                "net": p.value("net"),
+                "shape": p.items()[3].atom(),
+              }
+              pad
+            }),
+          }
+          records.push(record)
+          if args.length() > 2 {
+            @fs.write_string_to_file(
+              "\{args[2]}/\{refdes}.json",
+              record.stringify(),
+            )
+          }
+          println(
+            "\{refdes} \{item.items()[1].atom()} \{Repr(item.field("at").items().map(Sexp::atom))} models=\{models.length()}",
+          )
+        }
+        Some(Atom("gr_line" | "gr_arc" | "gr_rect")) =>
+          if item.value("layer") == "Edge.Cuts" {
+            println(Repr(item))
+          }
+        _ => ()
+      }
+    }
+    if args.length() > 2 {
+      @fs.write_string_to_file(
+        "\{args[2]}/all.json",
+        Json::array(records).stringify(),
+      )
+    }
+  }
+}

@@ -1,0 +1,82 @@
+MoonWatt — ELF / FET3588-C wiring evidence
+27 November 2026
+
+Archive searched
+/Volumes/VECTIE/ELF on the cluster Mac, reached through the cluster.
+The complete tree, including hidden entries, was inventoried. No archive,
+symlink or separately named FET3588-C schematic, SOM PCB, BOM or netlist
+was present. This describes the supplied tree, not all material held by
+Forlinx or the drive's other directories.
+
+00-使用前必读 contains the learning roadmap and 用户资料目录.pdf.
+01-教程文档 contains only the quick-start manual; the hardware tutorial
+listed by the index is absent. A duplicate quick-start manual and a build
+manual are at the root. 08-开发环境 is empty.
+07-RK原厂资料 contains readme_cn.md and readme_en.md only. These are SDK
+documentation indexes referring to files in a separate SDK, not packaged
+RK3588 hardware schematics or a Forlinx core design.
+05-硬件资料 contains the ELF carrier PDF, eleven SchDocs, PrjPcb, PcbDoc,
+nineteen peripheral datasheets, a DXF and the pin-multiplexing workbook.
+The vendor's own directory index identifies 05-0/05-1 as carrier material.
+
+Recovered carrier connectivity
+The existing Altium ELF 2 V1.2 carrier source yields 468 footprints and
+2,101 numbered pad records. The four P1-P4 connectors have 100 electrical
+contacts each plus four mechanical pad records numbered 101-104. Only
+contacts 1-100 enter the module boundary model: 400 total, 292 named,
+108 unassigned. An unassigned carrier pad is not proof of a SOM NC pin.
+P3 pins 91,93,95,97,98,99,100 carry VCC12V_DCIN. This is module input,
+not a direct SoC or PMIC output rail. The carrier's 0.4 mm connector pitch
+and input map are preserved; ECB's 0.5 mm / VCC4V0_SYS map is not imported.
+
+CORE.J1-J4 are application-defined logical boundaries for carrier P1-P4.
+They share the carrier net identity and align with those carrier connector
+positions. Their contact labels use carrier numbering. They are not
+verified Forlinx SOM connector designators or recovered module pad order.
+Tracing, pin inspection and user jumpers use the same original net graph.
+They do not introduce an assumed internal signal route.
+
+The downloaded carrier parts CSV is a PCB-derived footprint/value list,
+not an approved purchasing or assembly BOM: manufacturer part numbers,
+supplier substitutions and actual fitted/DNP state remain unverified.
+The netlist CSV preserves numbered pads including mechanical and unnamed
+records. CORE.* photo packages are never included in that carrier BOM.
+
+Functional inference
+The optional dashed module overlay connects reconstructed RK3588, memory,
+eMMC and power-management blocks at a functional level only. ECB's
+independent RK3588 design supports this broad architecture, not pin-exact
+Forlinx wiring. No ECB ball assignment, power value, reference designator
+or net name is inserted into the ELF electrical graph. Inferred lines do
+not participate in DC/RC analysis or establish that Linux/DDR/PMIC works.
+The Forlinx product specification distinguishes LPDDR4 FET3588-C from
+LPDDR5 C2 variants. Visible memory meshes therefore say MEMORY, without
+claiming a fitted memory manufacturer/part or the former LPDDR4X label.
+
+Still missing
+Fitted SOM revision and actual component MPNs; SOM schematic/BOM/netlist;
+SoC BGA ball mapping, DDR topology/length matching, I/O rail assignments,
+power input conversion, PMIC identity/outputs/sequencing, termination and
+passive values, reset/boot circuitry, signal/power integrity and measured
+limits. These cannot be recovered reliably from a board photo or ECB.
+
+Evidence hashes (SHA-256)
+ELF 2 V1.2.PcbDoc:
+8350edae0c39a67b1477fef7e15093886ea1147981d9b459d585572d30be2608
+用户资料目录.pdf:
+7264ce86a3a0796d88ceb9b2a11d79900a107230ad69735daec1b2c39757f7d2
+07-RK原厂资料/readme_cn.md:
+49c965f51f6f4b098202614db3aeabce51f00b5841de9e21e80e83cd571ea6c2
+ELF 2开发板快速启动手册.pdf:
+25e11939a824d2fa912461aa2f39a176979aacf6eb4219d7d4dc0476ee140a11
+Full recursive inventory (local retained evidence):
+cac7b4334e9957bece5ff35498c3186eabe4e200243f27d212102daddd1b415d
+
+ECB reference: SuperPixelElectronics, CC BY-NC-SA 4.0
+https://github.com/vectie/ecb/tree/69064b647bad5d2a34caebd172718c8dbe3fe998/RK3588
+License: /licenses/ecb-rk3588.txt
+Forlinx module product specification:
+https://www.forlinx.com/activity/FET3588-C_FET3588J-C_Product_spec.pdf
+
+MoonWatt remains a browser-only educational simulator. The proposal for
+our future robot platform is separate from the original ELF and ECB boards.

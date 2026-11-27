@@ -1,0 +1,238 @@
+----
+import {
+  "moonbitlang/x/fs",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+  "moonbitlang/core/buffer",
+  "moonbitlang/core/encoding/utf8",
+}
+----
+
+// Merge the tessellator's per-face primitives within each mesh/material.
+// Keep nodes, transforms, component references and vertex coordinates intact.
+
+///|
+fn field(j : Json, name : String) -> Json {
+  match j {
+    Object(m) => m.get(name).unwrap_or(Json::null())
+    _ => Json::null()
+  }
+}
+
+///|
+fn arr(j : Json) -> Array[Json] {
+  match j {
+    Array(a) => a
+    _ => []
+  }
+}
+
+///|
+fn int(j : Json) -> Int32 {
+  match j {
+    Number(n, ..) => n.to_int()
+    _ => 0
+  }
+}
+
+///|
+fn num(j : Json) -> Double {
+  match j {
+    Number(n, ..) => n
+    _ => 0.0
+  }
+}
+
+///|
+fn u32(b : Bytes, p : Int32) -> Int32 {
+  b[p].to_int() |
+  (b[p + 1].to_int() << 8) |
+  (b[p + 2].to_int() << 16) |
+  (b[p + 3].to_int() << 24)
+}
+
+///|
+fn u16(b : Bytes, p : Int32) -> Int32 {
+  b[p].to_int() | (b[p + 1].to_int() << 8)
+}
+
+///|
+struct Output {
+  binary : @buffer.Buffer
+  views : Array[Json]
+  accessors : Array[Json]
+}
+
+///|
+fn Output::attribute(
+  self : Output,
+  data : @buffer.Buffer,
+  count : Int32,
+  kind : Int32,
+  dim : String,
+  bounds : (Array[Double], Array[Double])?,
+) -> Int32 {
+  let offset = self.binary.length()
+  self.binary.write_bytesview(data.to_bytes()[:])
+  while self.binary.length() % 4 != 0 {
+    self.binary.write_byte(0)
+  }
+  let view : Json = {
+    "buffer": 0,
+    "byteOffset": offset,
+    "byteLength": data.length(),
+  }
+  self.views.push(view)
+  let m : Map[String, Json] = {
+    "bufferView": Json(self.views.length() - 1),
+    "componentType": Json(kind),
+    "count": Json(count),
+    "type": Json(dim),
+  }
+  if bounds is Some((lo, hi)) {
+    m["min"] = Json(lo)
+    m["max"] = Json(hi)
+  }
+  self.accessors.push(Json::object(m))
+  self.accessors.length() - 1
+}
+
+///|
+fn main raise {
+  let args = @env.args()
+  let source = @fs.read_file_to_bytes(args[1])
+  let json_size = u32(source, 12)
+  let doc = @json.parse(@utf8.decode(source[20:20 + json_size]))
+  let bin_start = 28 + json_size
+  let views = arr(field(doc, "bufferViews"))
+  let accessors = arr(field(doc, "accessors"))
+  let out = Output::{ binary: @buffer.Buffer(), views: [], accessors: [], }
+  let meshes : Array[Json] = []
+  let mut before = 0
+  let mut after = 0
+  for mesh in arr(field(doc, "meshes")) {
+    let groups : Map[Int32, Array[Json]] = Map([])
+    for p in arr(field(mesh, "primitives")) {
+      let material = int(field(p, "material"))
+      let list = groups.get_or_init(material, () => [])
+      list.push(p)
+      before += 1
+    }
+    let primitives : Array[Json] = []
+    for material, group in groups {
+      let positions = @buffer.Buffer()
+      let normals = @buffer.Buffer()
+      let indices = @buffer.Buffer()
+      let mut count = 0
+      let mut index_count = 0
+      let lo = [1.0e20, 1.0e20, 1.0e20]
+      let hi = [-1.0e20, -1.0e20, -1.0e20]
+      for p in group {
+        let attrs = field(p, "attributes")
+        let pa = accessors[int(field(attrs, "POSITION"))]
+        let vertices = int(field(pa, "count"))
+        for axis in 0..<3 {
+          lo[axis] = lo[axis].min(num(arr(field(pa, "min"))[axis]))
+          hi[axis] = hi[axis].max(num(arr(field(pa, "max"))[axis]))
+        }
+        for (name, target) in [("POSITION", positions), ("NORMAL", normals)] {
+          let accessor = accessors[int(field(attrs, name))]
+          assert_eq(int(field(accessor, "componentType")), 5126)
+          let view = views[int(field(accessor, "bufferView"))]
+          let offset = bin_start +
+            int(field(view, "byteOffset")) +
+            int(field(accessor, "byteOffset"))
+          let stride = match field(view, "byteStride") {
+            Number(n, ..) => n.to_int()
+            _ => 12
+          }
+          if stride == 12 {
+            target.write_bytesview(source[offset:offset + vertices * 12])
+          } else {
+            for i in 0..<vertices {
+              target.write_bytesview(
+                source[offset + i * stride:offset + i * stride + 12],
+              )
+            }
+          }
+        }
+        if field(p, "indices") is Number(n, ..) {
+          let a = accessors[n.to_int()]
+          let v = views[int(field(a, "bufferView"))]
+          let offset = bin_start +
+            int(field(v, "byteOffset")) +
+            int(field(a, "byteOffset"))
+          let size = int(field(a, "componentType"))
+          let n = int(field(a, "count"))
+          for i in 0..<n {
+            let vertex = if size == 5125 {
+              u32(source, offset + i * 4)
+            } else if size == 5123 {
+              u16(source, offset + i * 2)
+            } else {
+              source[offset + i].to_int()
+            }
+            indices.write_int_le(vertex + count)
+          }
+          index_count += n
+        } else {
+          for i in 0..<vertices {
+            indices.write_int_le(i + count)
+          }
+          index_count += vertices
+        }
+        count += vertices
+      }
+      let position = out.attribute(
+        positions,
+        count,
+        5126,
+        "VEC3",
+        Some((lo, hi)),
+      )
+      let normal = out.attribute(normals, count, 5126, "VEC3", None)
+      let index = out.attribute(indices, index_count, 5125, "SCALAR", None)
+      let primitive : Json = {
+        "attributes": { "POSITION": position, "NORMAL": normal },
+        "indices": index,
+        "material": material,
+        "mode": 4,
+      }
+      primitives.push(primitive)
+      after += 1
+    }
+    let m = match mesh {
+      Object(m) => m
+      _ => abort("invalid mesh")
+    }
+    m["primitives"] = Json(primitives)
+    meshes.push(Json::object(m))
+  }
+  let doc = match doc {
+    Object(m) => m
+    _ => abort("invalid glTF")
+  }
+  doc["meshes"] = Json(meshes)
+  doc["accessors"] = Json(out.accessors)
+  doc["bufferViews"] = Json(out.views)
+  doc["buffers"] = Json([({ "byteLength": out.binary.length() } : Json)])
+  let json = @buffer.Buffer()
+  json.write_string_utf8(Json::object(doc).stringify())
+  while json.length() % 4 != 0 {
+    json.write_byte(32)
+  }
+  let glb = @buffer.Buffer()
+  glb.write_int_le(0x46546c67)
+  glb.write_int_le(2)
+  glb.write_int_le(28 + json.length() + out.binary.length())
+  glb.write_int_le(json.length())
+  glb.write_int_le(0x4e4f534a)
+  glb.write_bytesview(json.to_bytes()[:])
+  glb.write_int_le(out.binary.length())
+  glb.write_int_le(0x004e4942)
+  glb.write_bytesview(out.binary.to_bytes()[:])
+  @fs.write_bytes_to_file(args[2], glb.to_bytes())
+  println(
+    "CAD primitives: \{before} → \{after}; nodes and original vertex positions retained.",
+  )
+}

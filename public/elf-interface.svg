@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1510" viewBox="0 0 1800 1510">
+<defs><style>
+text{font-family:Arial,Helvetica,sans-serif;fill:#172b3a}.title{font-size:36px;font-weight:700}.sub{font-size:21px;fill:#526878}.h{font-size:25px;font-weight:700}.t{font-size:21px}.s{font-size:18px}.tiny{font-size:16px}.panel{fill:#fff;stroke:#bdcbd5;stroke-width:2}.ic{fill:#eef3f7;stroke:#344451;stroke-width:2}.wire{fill:none;stroke:#344451;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.logic{stroke:#bd7412}.data{stroke:#7b43b0}.tx{stroke:#246ac1}.rx{stroke:#007e8d}.en{stroke:#258152}.tag{font-size:20px;font-weight:700}.res{fill:#fff;stroke:#344451;stroke-width:2}.rail{font-size:19px;font-weight:700;fill:#a76408}
+</style></defs>
+<rect width="1800" height="1510" fill="#f7f9fb"/>
+<text x="45" y="59" class="title">Exact interface circuit · automatic half-duplex TTL</text>
+<text x="45" y="98" class="sub">Matching net labels are electrically connected. Numbers on U1 / U2 / Q1 are physical package pins.</text>
+<rect x="45" y="130" width="1710" height="65" rx="10" fill="#e8eff5"/>
+<text x="65" y="170" class="t">ELF P26: 1 = 3V3 · 6 = GND · 8 = TX · 10 = RX        DATA → both servos        TXEN = internal direction net</text>
+<!-- TX buffer -->
+<rect x="45" y="225" width="830" height="380" rx="16" class="panel"/>
+<text x="70" y="266" class="h">U1 · SN74LVC1G126DBVR</text>
+<text x="70" y="299" class="s">Transmit buffer · OE active HIGH</text>
+<rect x="360" y="355" width="220" height="150" rx="8" class="ic"/>
+<text x="390" y="391" class="t">2  A</text><text x="501" y="391" class="t">Y  4</text>
+<text x="390" y="454" class="t">1  OE</text><text x="330" y="344" class="s">5 · VCC</text><text x="330" y="529" class="s">3 · GND</text>
+<path d="M190 385H360" class="wire tx"/><text x="80" y="391" class="tag" style="fill:#246ac1">TX</text>
+<path d="M190 448H360" class="wire en"/><text x="80" y="454" class="tag" style="fill:#258152">TXEN</text>
+<path d="M580 385H680" class="wire data"/><text x="695" y="391" class="tag" style="fill:#7b43b0">DATA</text>
+<path d="M470 355V317" class="wire logic"/><text x="549" y="337" class="rail">3V3</text><path d="M470 317H535" class="wire logic"/>
+<path d="M470 505V559H535" class="wire"/><text x="549" y="565" class="tag">GND</text>
+<path d="M810 333V430M793 430H827M793 442H827M810 442V537" class="wire"/>
+<text x="723" y="468" class="s">C1</text><text x="723" y="494" class="s">100 nF</text><text x="784" y="324" class="rail">3V3</text><text x="789" y="564" class="s">GND</text>
+<!-- RX buffer -->
+<rect x="925" y="225" width="830" height="380" rx="16" class="panel"/>
+<text x="950" y="266" class="h">U2 · SN74LVC1G125DBVR</text>
+<text x="950" y="299" class="s">Receive buffer · /OE active LOW (opposite to U1)</text>
+<rect x="1240" y="355" width="220" height="150" rx="8" class="ic"/>
+<text x="1270" y="391" class="t">2  A</text><text x="1381" y="391" class="t">Y  4</text>
+<text x="1270" y="454" class="t">1  /OE</text><text x="1210" y="344" class="s">5 · VCC</text><text x="1210" y="529" class="s">3 · GND</text>
+<path d="M1070 385H1240" class="wire data"/><text x="960" y="391" class="tag" style="fill:#7b43b0">DATA</text>
+<path d="M1070 448H1240" class="wire en"/><text x="960" y="454" class="tag" style="fill:#258152">TXEN</text>
+<path d="M1460 385H1560" class="wire rx"/><text x="1579" y="391" class="tag" style="fill:#007e8d">RX</text>
+<path d="M1350 355V317H1415" class="wire logic"/><text x="1429" y="337" class="rail">3V3</text>
+<path d="M1350 505V559H1415" class="wire"/><text x="1429" y="565" class="tag">GND</text>
+<path d="M1690 333V430M1673 430H1707M1673 442H1707M1690 442V537" class="wire"/>
+<text x="1603" y="468" class="s">C2</text><text x="1603" y="494" class="s">100 nF</text><text x="1664" y="324" class="rail">3V3</text><text x="1669" y="564" class="s">GND</text>
+<!-- Automatic direction -->
+<rect x="45" y="635" width="830" height="475" rx="16" class="panel"/>
+<text x="70" y="677" class="h">Q1 · MMBT3906LT1G · PNP</text>
+<text x="70" y="709" class="s">Automatic direction: TX low → TXEN high</text>
+<text x="70" y="826" class="tag" style="fill:#246ac1">TX</text><path d="M125 820H195" class="wire tx"/>
+<rect x="195" y="807" width="110" height="26" class="res"/><path d="M305 820H390" class="wire"/>
+<text x="205" y="785" class="t">R1 · 10 kΩ</text>
+<rect x="390" y="767" width="225" height="130" rx="10" class="ic"/>
+<text x="413" y="810" class="t">1 · Base</text><text x="413" y="846" class="t">PNP transistor</text>
+<text x="408" y="755" class="s">2 · Emitter</text><path d="M555 767V741H675" class="wire logic"/><text x="690" y="747" class="rail">3V3</text>
+<path d="M555 897V935H760" class="wire en"/><text x="555" y="923" class="s">3 · Collector</text><text x="691" y="919" class="tag" style="fill:#258152">TXEN</text>
+<path d="M625 935V968" class="wire"/><circle cx="625" cy="935" r="5" fill="#258152"/>
+<rect x="612" y="968" width="26" height="65" class="res"/><path d="M625 1033V1070H691" class="wire"/>
+<text x="654" y="1008" class="t">R2 · 20 kΩ</text><text x="706" y="1076" class="tag">GND</text>
+<text x="70" y="980" class="s">TXEN connects to BOTH:</text><text x="70" y="1013" class="t">U1 pin 1 (OE)</text><text x="70" y="1046" class="t">U2 pin 1 (/OE)</text>
+<!-- Pullups -->
+<rect x="925" y="635" width="830" height="475" rx="16" class="panel"/>
+<text x="950" y="677" class="h">Three pull-up resistors</text>
+<text x="950" y="709" class="s">All pull up to ELF 3.3 V, never to motor V+.</text>
+<path d="M1070 790H1610M1070 790V846M1340 790V846M1610 790V846" class="wire logic"/>
+<text x="1300" y="768" class="rail">3V3</text><circle cx="1340" cy="790" r="5" fill="#bd7412"/>
+<rect x="1057" y="846" width="26" height="90" class="res"/><rect x="1327" y="846" width="26" height="90" class="res"/><rect x="1597" y="846" width="26" height="90" class="res"/>
+<text x="1100" y="880" class="t">R3</text><text x="1100" y="911" class="t">10 kΩ</text><text x="1370" y="880" class="t">R4</text><text x="1370" y="911" class="t">10 kΩ</text><text x="1640" y="880" class="t">R5</text><text x="1640" y="911" class="t">10 kΩ</text>
+<path d="M1070 936V998" class="wire data"/><path d="M1340 936V998" class="wire tx"/><path d="M1610 936V998" class="wire rx"/>
+<text x="1038" y="1033" class="tag" style="fill:#7b43b0">DATA</text><text x="1323" y="1033" class="tag" style="fill:#246ac1">TX</text><text x="1592" y="1033" class="tag" style="fill:#007e8d">RX</text>
+<text x="950" y="1082" class="s">C1 / C2: 100 nF ceramic, ≥10 V; close to each IC pins 5–3.</text>
+<!-- Physical package pin map -->
+<rect x="45" y="1140" width="830" height="255" rx="16" class="panel"/>
+<text x="70" y="1180" class="h">U1 / U2 physical pin map</text>
+<text x="70" y="1210" class="s">DBV / SOT-23-5 · TOP view</text>
+<rect x="210" y="1230" width="170" height="135" rx="7" class="ic"/><circle cx="231" cy="1249" r="6" fill="#344451"/>
+<path d="M160 1250H210M160 1297H210M160 1345H210M380 1250H430M380 1345H430" class="wire"/>
+<text x="70" y="1256" class="s">1 · OE*</text><text x="70" y="1303" class="s">2 · A</text><text x="70" y="1351" class="s">3 · GND</text>
+<text x="448" y="1256" class="s">5 · VCC = 3.3 V</text><text x="448" y="1351" class="s">4 · Y</text>
+<text x="448" y="1292" class="s">*U1: OE active HIGH</text><text x="448" y="1320" class="s"> U2: /OE active LOW</text>
+<rect x="925" y="1140" width="830" height="255" rx="16" class="panel"/>
+<text x="950" y="1180" class="h">Build + first check</text>
+<text x="950" y="1220" class="t">1. Check pin-1 markers and cable polarity unpowered.</text>
+<text x="950" y="1257" class="t">2. Check 3.3 V logic / idle DATA before adding motors.</text>
+<text x="950" y="1294" class="t">3. Ping / read IDs 7 and 8; do not move yet.</text>
+<text x="950" y="1331" class="s">Existing SDK default: 1,000,000 baud · 8N1 · no flow control.</text>
+<text x="950" y="1367" class="s">Use the exact listed packages; substitutes may change pinouts.</text>
+<text x="45" y="1430" class="s">Source: ELF 2 V1.2 schematic sheets 2 / 11; Feetech STS3215-C018 reference interface, p. 8; TI / onsemi package pinouts.</text>
+<text x="45" y="1464" class="s">This drawing is a connection schematic, not a PCB layout. Header routing verified; assembled circuit has not been bench tested.</text>
+</svg>

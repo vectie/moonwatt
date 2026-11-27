@@ -1,0 +1,336 @@
+----
+import {
+  "moonbitlang/x/fs",
+  "moonbitlang/core/json",
+  "moonbitlang/core/env",
+  "moonbitlang/core/string",
+}
+----
+
+///|
+fn field(j : Json, k : String) -> Json {
+  match j {
+    Object(m) => m.get(k).unwrap_or(Json::null())
+    _ => Json::null()
+  }
+}
+
+///|
+fn arr(j : Json) -> Array[Json] {
+  match j {
+    Array(a) => a
+    _ => []
+  }
+}
+
+///|
+fn str(j : Json) -> String {
+  match j {
+    String(s) => s
+    _ => ""
+  }
+}
+
+///|
+fn main raise {
+  let args = @env.args()
+  guard args.length() == 2 else {
+    fail(
+      "Pass qpdf --json --json-key=outlines output for the original PRX100 DDR schematic.",
+    )
+  }
+  let document = @json.parse(@fs.read_file_to_string(args[1]))
+  let pages = arr(field(arr(field(document, "outlines"))[0], "kids"))
+  let pins : Map[String, String] = Map([])
+  let source_parts : Map[String, Array[String]] = Map([])
+  let source_pages : Map[String, Int32] = Map([])
+  for index, page in pages {
+    for category in arr(field(page, "kids")) {
+      if str(field(category, "title")) == "Components" {
+        for c in arr(field(category, "kids")) {
+          // Multipart symbols U7A-M and U3A-C share physical designators.
+          for p in arr(field(c, "kids")) {
+            let name = str(field(p, "title"))
+            let bits = name.split("-").to_array()
+            guard bits.length() == 2 else { fail("Unexpected pin \{name}") }
+            let id = bits[0].to_owned()
+            let numbers = source_parts.get(id).unwrap_or([])
+            if !numbers.contains(bits[1].to_owned()) {
+              numbers.push(bits[1].to_owned())
+            }
+            source_parts[id] = numbers
+            if !source_pages.contains(id) {
+              source_pages[id] = index + 1
+            }
+          }
+        }
+      } else if str(field(category, "title")) == "Nets" {
+        for net in arr(field(category, "kids")) {
+          let name = str(field(net, "title"))
+          for group in arr(field(net, "kids")) {
+            if str(field(group, "title")) != "Pins" {
+              continue
+            }
+            for p in arr(field(group, "kids")) {
+              let key = str(field(p, "title"))
+              if pins.get(key) is Some(previous) {
+                assert_eq(previous, name)
+              }
+              pins[key] = name
+            }
+          }
+        }
+      }
+    }
+  }
+  assert_eq(source_parts.length(), 936)
+  assert_eq(pins.length(), 3424)
+  assert_eq(source_parts["U7"].length(), 676)
+  let layout = @json.parse(@fs.read_file_to_string("web/prx100-layout.json"))
+  let placement = field(layout, "parts")
+  // Reserve large reconstructed packages before placing the unresolved small
+  // inventory. This packing is explicitly approximate, not recovered PCB CAD.
+  let available : Array[(Double, Double)] = []
+  for ix in 0..<73 {
+    for iz in 0..<54 {
+      let x = ix.to_double() * 2.5 - 90
+      let z = iz.to_double() * 2.0 - 53
+      let mut free = true
+      if placement is Object(entries) {
+        for (_, value) in entries {
+          let box = arr(value)
+          let px : Double = @json.from_json(box[0])
+          let pz : Double = @json.from_json(box[1])
+          let w : Double = @json.from_json(box[2])
+          let d : Double = @json.from_json(box[3])
+          if (x - px).abs() < w / 2 + 1.8 && (z - pz).abs() < d / 2 + 1.8 {
+            free = false
+          }
+        }
+      }
+      if z > 44 && x > 29 {
+        free = false
+      }
+      if free {
+        available.push((x, z))
+      }
+    }
+  }
+  let used : Map[Int32, Unit] = Map([])
+  let counts : Map[Int32, Int32] = Map([])
+  let components : Array[Json] = []
+  let records : Array[Json] = []
+  let names = source_parts.keys().to_array()
+  names.sort()
+  for id in names {
+    let page = source_pages[id]
+    let index = counts.get(page).unwrap_or(0)
+    counts[page] = index + 1
+    let placed = arr(field(placement, id))
+    let kind = if ["CON1", "U8"].contains(id) {
+      "connector"
+    } else if id.has_prefix("R") && id.get_char(1) is Some('0'..<='9') {
+      "resistor"
+    } else if id.has_prefix("C") && id.get_char(1) is Some('0'..<='9') {
+      "capacitor"
+    } else if (id.has_prefix("L") && !id.has_prefix("LED") && id != "LS1") ||
+      id.has_prefix("FB") {
+      "inductor"
+    } else if id.has_prefix("J") || (id.has_prefix("P") && !id.has_prefix("PB")) {
+      "connector"
+    } else if id.has_prefix("PB") || id.has_prefix("SW") || id == "K1" {
+      "switch"
+    } else if id.has_prefix("MH") {
+      "mechanical"
+    } else {
+      "semiconductor"
+    }
+    // Sizes and positions are drawing reconstruction, never PCB CAD coordinates.
+    let (width, depth, height) = if kind == "resistor" || kind == "capacitor" {
+      (1.6, 0.8, 0.5)
+    } else if kind == "inductor" {
+      (3.0, 3.0, 1.5)
+    } else {
+      (2.0, 1.4, 0.8)
+    }
+    let zones : Array[(Double, Double)] = [
+      (0, 0),
+      (-50, -4),
+      (58, -45),
+      (15, 45),
+      (25, -40),
+      (-28, -45),
+      (-10, 0),
+      (-15, 12),
+      (-20, 0),
+      (6, -2),
+      (0, 7),
+      (4, 8),
+      (2, 5),
+      (45, -33),
+      (72, 8),
+      (78, 25),
+      (62, 43),
+      (0, -44),
+      (-65, 15),
+      (35, -50),
+      (-55, 40),
+      (-80, 0),
+      (43, 12),
+      (22, 19),
+    ]
+    let (cx, cz) = zones[(page - 1).min(zones.length() - 1)]
+    let control = id.has_prefix("SW") || id.has_prefix("LED")
+    let ordinal : Int32 = if control {
+      @string.parse_int(
+        id.replace_all(old="SW", new="").replace_all(old="LED", new=""),
+      )
+    } else {
+      0
+    }
+    let mut nearest = -1
+    let mut score = 1.0e12
+    if placed.is_empty() && !control {
+      for i, (x, z) in available {
+        if used.contains(i) {
+          continue
+        }
+        let distance = (x - cx) * (x - cx) + (z - cz) * (z - cz)
+        if distance < score {
+          score = distance
+          nearest = i
+        }
+      }
+      assert_true(nearest >= 0)
+      used[nearest] = ()
+    }
+    let x = if control {
+      86.0 - ordinal.to_double() * 7.2
+    } else if placed.is_empty() {
+      available[nearest].0
+    } else {
+      @json.from_json(placed[0])
+    }
+    let z = if id.has_prefix("SW") {
+      58.0
+    } else if id.has_prefix("LED") {
+      47.0
+    } else if placed.is_empty() {
+      available[nearest].1
+    } else {
+      @json.from_json(placed[1])
+    }
+    let body = if id.has_prefix("SW") {
+      "slide"
+    } else if id.has_prefix("LED") {
+      "led"
+    } else if placed.is_empty() {
+      kind
+    } else {
+      str(placed[5])
+    }
+    let w = if id.has_prefix("SW") {
+      5.5
+    } else if id.has_prefix("LED") {
+      2.0
+    } else if placed.is_empty() {
+      width
+    } else {
+      @json.from_json(placed[2])
+    }
+    let d = if id.has_prefix("SW") {
+      11.0
+    } else if id.has_prefix("LED") {
+      3.0
+    } else if placed.is_empty() {
+      depth
+    } else {
+      @json.from_json(placed[3])
+    }
+    let h = if control {
+      3.0
+    } else if placed.is_empty() {
+      height
+    } else {
+      @json.from_json(placed[4])
+    }
+    let value = if placed.length() > 6 {
+      str(placed[6])
+    } else {
+      "Value unresolved"
+    }
+    let bottom = ["U1", "U6", "U16"].contains(id)
+    let contact_pins : Array[Json] = []
+    for i, n in source_parts[id] {
+      let key = "\{id}-\{n}"
+      let net = pins.get(key).unwrap_or("")
+      let side = i % 4
+      let step = (i / 4).to_double() /
+        ((source_parts[id].length() + 3) / 4).max(1).to_double() -
+        0.5
+      let px = if side == 0 {
+        -w / 2
+      } else if side == 1 {
+        w / 2
+      } else {
+        step * w
+      }
+      let py = if side == 2 {
+        -d / 2
+      } else if side == 3 {
+        d / 2
+      } else {
+        step * d
+      }
+      contact_pins.push({
+        "number": n,
+        "net": if net == "" {
+          ""
+        } else {
+          "PRX100.\{net}"
+        },
+        "x": px,
+        "y": py,
+      })
+    }
+    let component : Json = {
+      "id": "PRX100.\{id}",
+      "value": value,
+      "footprint": "Reconstructed package; physical footprint unverified",
+      "side": if bottom {
+        "Bottom · reconstructed"
+      } else {
+        "Top · reconstructed"
+      },
+      "group": (page - 1) % 8,
+      "kind": kind,
+      "source": "PRX100 DDRV1.0 schematic PDF \{if id=="U7" {"pp.7–13"} else {"p.\{page}"}}: exact pin/net bookmarks. Placement, package dimensions and fitted state unverified; unknown values are excluded from analysis.",
+      "pins": contact_pins,
+    }
+    records.push(component)
+    components.push({
+      "component": component,
+      "at": [x, z],
+      "size": [w, d, h],
+      "body": body,
+      "bottom": bottom,
+      "label": if placed.length() > 6 {
+        value
+      } else {
+        ""
+      },
+    })
+  }
+  let dataset : Json = {
+    "id": "prx100",
+    "title": "FII PRX100-D · Artix-7 DDR",
+    "width": 200,
+    "height": 128,
+    "dimension_status": "Normalized photo reconstruction; not measured PCB dimensions",
+    "parts": components,
+  }
+  @fs.write_string_to_file("web/prx100-board.json", dataset.stringify())
+  println(
+    "Imported original PRX100 schematic: \{records.length()} physical designators; \{pins.length()} source pin/net memberships; 676 FPGA pins; no net conflicts.",
+  )
+}

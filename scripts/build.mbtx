@@ -1,0 +1,22 @@
+----
+import {
+  "moonbitlang/async",
+  "moonbitlang/async/shell",
+}
+----
+
+///|
+async fn main {
+  @shell.Cmd("moon", ["run", "scripts/generate-hardware.mbtx"]).run()
+  @shell.Cmd("moon", ["run", "scripts/export-elf-wiring.mbtx"]).run()
+  @shell.Cmd("moon", ["fmt", "hardware_data.mbt"]).run()
+  @shell.Cmd("moon", ["run", "scripts/import-ecb.mbtx"]).run()
+  @shell.Cmd("moon", ["run", "scripts/generate-s3.mbtx"]).run()
+  @shell.Cmd("moon", ["run", "scripts/generate-connected.mbtx"]).run()
+  @shell.Cmd("moon", ["fmt", "connected_data.mbt"]).run()
+  @shell.Cmd("moon", ["fmt", "ecb_data.mbt"]).run()
+  @shell.Cmd("moon", ["run", "scripts/verify-elf.mbtx"]).run()
+  @shell.Cmd("moon", ["run", "scripts/verify-ecb.mbtx"]).run()
+  @shell.Cmd("moon", ["build", "--target", "js", "--release"]).run()
+  @shell.Cmd("npx", ["vite", "build"]).run()
+}

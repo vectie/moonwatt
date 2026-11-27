@@ -1,0 +1,98 @@
+----
+import {
+  "moonbitlang/x/fs",
+  "moonbitlang/core/json",
+  "moonbitlang/core/string",
+  "moonbitlang/core/encoding/utf8",
+}
+----
+
+///|
+fn field(j : Json, k : String) -> Json {
+  match j {
+    Object(m) => m.get(k).unwrap_or(Json::null())
+    _ => Json::null()
+  }
+}
+
+///|
+fn arr(j : Json) -> Array[Json] {
+  match j {
+    Array(a) => a
+    _ => []
+  }
+}
+
+///|
+fn str(j : Json) -> String {
+  match j {
+    String(s) => s
+    _ => ""
+  }
+}
+
+///|
+fn u32(b : Bytes, p : Int32) -> Int32 {
+  b[p].to_int() |
+  (b[p + 1].to_int() << 8) |
+  (b[p + 2].to_int() << 16) |
+  (b[p + 3].to_int() << 24)
+}
+
+///|
+fn main raise {
+  let kit = @json.parse(@fs.read_file_to_string("web/ecb-kit.json"))
+  assert_eq(
+    str(field(kit, "commit")),
+    "69064b647bad5d2a34caebd172718c8dbe3fe998",
+  )
+  let boards = arr(field(kit, "boards"))
+  let by_id : Map[String, Json] = Map([])
+  let mut count = 0
+  let mut bytes_total = 0
+  let mut primitives = 0
+  for b in boards {
+    let id = str(field(b, "id"))
+    for c in arr(field(b, "parts")) {
+      by_id["\{id}.\{str(field(c,"ref"))}"] = c
+      count += 1
+    }
+    let bytes = @fs.read_file_to_bytes("public/models/ecb-\{id}.glb")
+    assert_eq(u32(bytes, 0), 0x46546c67)
+    assert_eq(u32(bytes, 8), bytes.length())
+    let gltf = @json.parse(@utf8.decode(bytes[20:20 + u32(bytes, 12)]))
+    for mesh in arr(field(gltf, "meshes")) {
+      primitives += arr(field(mesh, "primitives")).length()
+    }
+    bytes_total += bytes.length()
+  }
+  assert_eq(count, 1405)
+  assert_eq(arr(field(by_id["core.U8"], "pads")).length(), 1088)
+  for i in 1..<=4 {
+    let core = by_id["core.BTB_\{i}"]
+    let base = by_id["base.BTB_\{i}"]
+    assert_eq(str(field(core, "layer")), "B.Cu")
+    assert_eq(str(field(base, "layer")), "F.Cu")
+    for (axis, offset) in [(1, 8.76916), (2, 11.26562)] {
+      let a = @string.parse_double(str(arr(field(core, "at"))[axis]))
+      let b = @string.parse_double(str(arr(field(base, "at"))[axis]))
+      assert_true((b - a - offset).abs() < 0.00001)
+    }
+  }
+  let csv = @fs.read_file_to_string("public/ecb-wiring.csv")
+  assert_eq(csv.split("\n").count(), 456)
+  assert_eq(
+    csv.split("\n").filter(s => s.contains("Named nets on both ends")).count(),
+    380,
+  )
+  assert_true(bytes_total < 30000000)
+  assert_true(primitives < 4000)
+  assert_true(
+    @fs.read_file_to_string("public/licenses/ecb-rk3588.txt").contains(
+      "Attribution-NonCommercial-ShareAlike",
+    ),
+  )
+  println(
+    "ECB checks passed: \{count} source footprints, 454 numbered contacts, 380 named-net joins, \{primitives} primitives, \{bytes_total} asset bytes.",
+  )
+}

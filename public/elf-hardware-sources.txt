@@ -1,0 +1,68 @@
+MoonWatt — ELF hardware model provenance
+27 November 2026
+
+Carrier source
+ELF 2 V1.2.PcbDoc, supplied in ELF/05-硬件资料/05-1 源文件.
+SHA-256: 8350edae0c39a67b1477fef7e15093886ea1147981d9b459d585572d30be2608
+
+Imported using KiCad 10.0.8. The 120 x 75 mm, R3 outline, 468
+footprints, component locations/rotations, front/back pads, outer copper
+tracks/vias, silkscreen and 378 footprints with embedded 3D bodies are
+derived from the design. Simplified bodies fill the remaining footprints.
+Three microscopic, redundant outline segments were removed in a derived
+copy for meshing. Mechanical layer 46 was not mapped by the importer.
+The original Altium file was preserved unchanged.
+
+The tessellator's 109,731 face primitives were merged by mesh/material
+into 1,378 primitives without changing vertex positions or node transforms.
+Meshopt compression then quantized positions to 16 bits per mesh. The
+8,514,168-byte browser asset preserves the named component nodes.
+Blue solder mask and steel connector finishes are matched to board.jpg.
+
+Core module
+The carrier file does not contain the installed FET3588-C module.
+Its 50 x 68 mm outline follows Forlinx's specification. Its visible
+packages are reconstructed from the user's board.jpg, including the
+central diagonal RK3588 and two diagonal memory packages below it.
+All 93 visible packages are individual mesh components. No board photograph
+is used as a texture. Package placement and dimensions are reconstructed;
+the SOM BOM, small-part designators and internal netlist were not supplied.
+CORE.* identities are application identities, not verified SOM designators.
+Forlinx's specification supplies the mechanical outline reference.
+https://www.forlinx.com/activity/FET3588-C_FET3588J-C_Product_spec.pdf
+
+Antenna accessory
+The separate FIT-ANT-1.0 panel, six SMA connectors, two attached antennas
+and coax cables are reconstructed from board.jpg. No CAD for this
+accessory was supplied; its dimensions and cable paths are approximate.
+The user's original photograph and primary CAD/PDF files are not hosted.
+
+P26
+All 40 header positions use the original numbered PCB pads, including its
+2.54 mm pitch. The view is rotated to match board.jpg, so pin 1 is at
+the right-hand end. Pin functions come from schematic sheets 2 and 11:
+1 = 3.3 V; 6 = GND; 8 = UART9 TX; 10 = UART9 RX.
+Locate the real PCB pin-1 mark before physical wiring.
+
+Component editing and analysis
+573 selectable identities share the same component registry. Carrier
+values, pad numbers and net names come from the PCB source. Reconstructed
+SOM chip packages explicitly have no verified electrical pin/net data.
+CORE.J1-J4 now expose logical boundary mirrors of carrier P1-P4 contacts
+1-100. These use carrier numbering, not verified Forlinx SOM designators.
+The separate wiring atlas and audit distinguish all 400 boundary contacts
+from inferred internal architecture. The 292 named carrier contacts and
+108 unassigned contacts preserve their original net identities. Optional
+dashed internal relationships never enter the electrical solver.
+Presence/value edits, PCB jumpers and bench resistor/capacitor wiring feed
+the linear nodal solver. It reports DC voltage/current/resistor power and
+backward-Euler RC transients in 1 ms steps. Sources are explicit boundary
+voltages relative to GND. Floating nets are unknown; wire shorts between
+different source voltages fail analysis. Zero-ohm links use 1 milliohm.
+IC, CPU, memory, RF, regulator and semiconductor behavior is unmodeled.
+Teaching lessons retain their separate behavioral models and graph checks;
+they do not emulate the RK3588 or boot real firmware.
+
+The automatic half-duplex servo interface is a separate, unbuilt lesson.
+CAD/netlist checks do not establish electrical qualification. MoonWatt
+remains a browser-only educational simulator.

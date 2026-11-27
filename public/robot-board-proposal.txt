@@ -1,0 +1,114 @@
+MoonRobo modular robot electronics — interface proposal v0
+27 November 2026
+
+Target: E1 with external STS neck AND proposed Vectie T1.
+This is a proposed architecture, not a manufactured PCB, finished
+schematic, selected bill of materials or commissioned controller.
+
+COMMON COMPUTE CARRIER
+Keep high-risk DDR/eMMC design on the FET3588-C SOM for the first revision.
+Our carrier should provide protected regulated module input, Ethernet,
+USB 3 camera connectivity, M.2 expansion, debug/recovery access, fan and
+temperature telemetry, mounting/cooling access and keyed service headers.
+Retain the four actual ELF carrier connector positions/contact maps only
+for the selected matching Forlinx module. A replaceable future compute
+module requires a distinct, documented adapter, not an ECB socket swap.
+
+COMMON REAL-TIME / SAFETY BOUNDARY
+Linux exchanges timestamped state/commands with a dedicated controller.
+The controller owns bus timing, freshness checks, bounded commands and
+hardware inhibit. A separate supervisor monitors heartbeat, rail voltage,
+temperature and stop input. Physical stop must dominate host software.
+Default actuator enable is off; faults latch; restart/reconnect requires
+fresh feedback and an explicit arm path, never replay of a stored target.
+Exact watchdog periods and controller choice require a timing budget.
+
+PROPOSED CONNECTOR / INTERFACE CONTRACTS
+These are logical contracts; pin numbers and connector MPNs are not frozen.
+
+PWR-COMPUTE: regulated SOM input, return, power-good, input monitor and
+compute-enable. Size voltage window, hold-up, connector contacts and
+current limits after measuring SOM/camera/NVMe/fan maximum power.
+PWR-ACTUATOR: separate high-current input/output and return path, keyed to
+the relevant robot voltage. Never route motor current through GPIO ground
+or a small logic connector. Bonding/isolation is defined by the chosen
+transceiver and system grounding review, not by assuming all returns float.
+CTRL-HOST: dedicated Ethernet between host and real-time module; hardware
+timestamp or defined clock synchronization, sequence IDs and bounded queues.
+SAFE: hardwired stop/inhibit, power-good and latched-fault feedback. Final
+electrical polarity, redundancy and diagnostic coverage require review.
+CAN1-4: CAN-H, CAN-L and the required reference/shield scheme on separate
+keyed connectors. Transceiver supply, isolation, termination and protection
+remain design choices. No direct SoC GPIO-to-CAN wiring.
+TTL-ACCESSORY: single-wire half-duplex data, separate regulated servo power
+and return through a qualified bridge with direction/level handling and
+default-safe behavior. Never connect an STS bus straight to P26 UART pins.
+SENSOR: timestamped IMU data, trigger inputs, sync outputs and foot-contact
+inputs on the real-time module, with defined logic levels/ESD protection.
+CAMERA: front RGB-D plus two wrist-camera paths; start with qualified USB
+camera modules and a bandwidth/power budget. Existing ELF has 26-contact
+and 15-contact CSI connectors; ECB's 24-contact camera is not compatible.
+SERVICE: console, recovery and programming access isolated from actuator
+enable; service/debug attachment must not energize motors.
+
+E1 PROFILE
+Retain the existing robot body controller and dedicated Ethernet DDS
+interface. The proposed board is accessory compute/sensing/neck support.
+The commissioned external STS3215 pan/tilt path uses IDs 7 and 8, 1 Mbaud
+8N1 half-duplex single-wire TTL via a USB serial adapter. P26:8/10 are
+3.3 V UART9 TX/RX, not a qualified replacement servo transport.
+Keep the current USB adapter until a new accessory bridge is bench tested.
+Preserve MoonRobo's checked startup, fresh feedback, bounded steps, terminal
+release, durable fault/replay protection and write-before-send records.
+Measure neck power droop: the runbook records 10.4 V against a 10.5 V floor.
+Characterize the robot's accessory supply window/current before choosing
+input conversion, servo regulator, bulk capacitance, fuse or cable gauge.
+Do not assume the accessory supply is 12 V simply because ELF uses 12 V.
+
+T1 PROFILE
+Current proposal: 28 body DoF plus two gripper channels, 500 Hz state/servo
+bridge, 50 Hz actor and actor p99 <= 10 ms. RK3588 is a candidate secondary
+compute route until end-to-end latency, jitter, thermal and camera loads
+qualify it for the actual actor; TOPS alone is not the selection criterion.
+Propose a four-CAN-FD real-time daughtercard with preliminary limb groups:
+left leg, right leg, left arm and right arm. Waist/grippers require bus
+load calculation, explicit placement or extra buses. Assign (bus,device_id)
+identities and calculate frame/feedback payloads, arbitration, bit stuffing,
+retries, fault traffic and worst-case latency at 500 Hz. No walking-rate
+claim follows merely from the existence of four CAN interfaces.
+Use a separate 48 V class power-entry module. The 600 Wh target is energy,
+not electrical power/current rating. Battery min/max voltage, surge/stall
+load, regeneration, braking/energy absorption, contactor, precharge,
+reverse-polarity protection and thermal limits must be specified together.
+Separate the protected actuator branch from clean regulated compute and
+sensor branches. Never connect a 48 V pack to ELF VCC12V_DCIN.
+
+POWER AND BUS BUDGET WORKSHEETS TO COMPLETE BEFORE SCHEMATIC FREEZE
+For every load: Vmin/Vmax, average W, peak W/duration, startup surge,
+fault/stall current, connector/cable drop, converter efficiency and heat.
+For every bus: nodes, command/feedback bytes, update rates, physical cable
+length, bitrate/sample point, utilization, maximum blocking and recovery.
+For every safety input: electrical fail state, debounce/filter delay,
+diagnostic test, fault latch/reset behavior and measured stop response.
+For every camera: format, resolution/fps, payload rate, host-controller
+sharing, peak power and timestamp/sync accuracy.
+
+PROPOSED DEVELOPMENT ORDER
+1. Verify exact SOM variant and vendor pinout; obtain missing SOM docs.
+2. Measure existing E1 accessory/neck power and camera/compute loads.
+3. Freeze modular mechanical envelope and keyed interface contracts.
+4. Prototype compute/sensor carrier using the vendor SOM and known bridges.
+5. Build and qualify the real-time/supervisor module independently.
+6. Design separate E1 and T1 power modules from measured envelopes.
+7. Review schematic/ERC, layout/DRC, SI/PI, thermal and fault behavior;
+   qualify on current-limited bench loads before any robot connection.
+
+Project evidence:
+docs/engineering/SPECIFICATION_V0.md
+docs/E1_COMMISSIONING_FINDINGS.md
+docs/E1_NECK_CONTROL.md
+MoonWatt elf-wiring-audit.txt and original ELF carrier source.
+
+ECB is an architectural reference only. No ECB pin map is substituted into
+the Forlinx board. Our design is a separate module family with its own
+requirements and future design files.

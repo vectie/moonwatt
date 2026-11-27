@@ -1,0 +1,16 @@
+{
+  "name": "moonwatt",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "moon run scripts/build.mbtx",
+    "predev": "moon build --target js --release main",
+    "dev": "vite --host 127.0.0.1 --port 5186",
+    "preview": "vite preview --host 127.0.0.1 --port 4186",
+    "check": "moon check --target js",
+    "test": "moon test --target js"
+  },
+  "dependencies": { "three": "0.185.0" },
+  "devDependencies": { "vite": "7.0.0" }
+}

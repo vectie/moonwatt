@@ -1,0 +1,147 @@
+----
+import {
+  "moonbitlang/x/fs",
+  "moonbitlang/core/json",
+}
+----
+
+///|
+fn field(j : Json, key : String) -> Json {
+  match j {
+    Object(m) => m.get(key).unwrap_or(Json::null())
+    _ => Json::null()
+  }
+}
+
+///|
+fn str(j : Json) -> String {
+  match j {
+    String(s) => s
+    _ => ""
+  }
+}
+
+///|
+fn arr(j : Json) -> Array[Json] {
+  match j {
+    Array(a) => a
+    _ => []
+  }
+}
+
+///|
+fn csv(fields : Array[String]) -> String {
+  fields.map(s => "\"\{s.replace_all(old="\"", new="\"\"")}\"").join(",") + "\n"
+}
+
+///|
+fn main raise {
+  let source = arr(
+    @json.parse(@fs.read_file_to_string("web/elf-placements.json")),
+  )
+  let bom = StringBuilder()
+  bom.write_string(
+    csv([
+      "reference", "pcb_value", "footprint", "side", "population_status", "evidence",
+    ]),
+  )
+  let nets = StringBuilder()
+  nets.write_string(csv(["reference", "pad", "net", "status", "evidence"]))
+  let boundary = StringBuilder()
+  boundary.write_string(
+    csv([
+      "carrier", "contact", "carrier_net", "logical_module_endpoint", "status", "module_pin_numbering",
+      "internal_destination",
+    ]),
+  )
+  let mut boundary_count = 0
+  let mut named = 0
+  let mut pad_count = 0
+  for c in source {
+    let id = str(field(c, "ref"))
+    bom.write_string(
+      csv([
+        id,
+        str(field(c, "value")),
+        str(field(c, "footprint")),
+        str(field(c, "layer")),
+        "PCB footprint/value only; manufacturer MPN and actual fitted/DNP state not verified",
+        "ELF 2 V1.2.PcbDoc",
+      ]),
+    )
+    for p in arr(field(c, "pads")) {
+      let number = str(field(p, "number"))
+      let net = str(field(p, "net"))
+      if number == "" {
+        continue
+      }
+      pad_count += 1
+      nets.write_string(
+        csv([
+          id,
+          number,
+          net,
+          if net == "" {
+            "Unassigned; not assumed NC"
+          } else {
+            "Verified carrier PCB net"
+          },
+          "ELF 2 V1.2.PcbDoc",
+        ]),
+      )
+    }
+  }
+  // Keep the export in numeric contact order, never lexicographic pad order.
+  for id in ["P1", "P2", "P3", "P4"] {
+    for c in source {
+      if str(field(c, "ref")) != id {
+        continue
+      }
+      for n in 1..<=100 {
+        for p in arr(field(c, "pads")) {
+          if str(field(p, "number")) != n.to_string() {
+            continue
+          }
+          let net = str(field(p, "net"))
+          boundary_count += 1
+          if net != "" {
+            named += 1
+          }
+          boundary.write_string(
+            csv([
+              id,
+              n.to_string(),
+              net,
+              "CORE.J\{id.replace_all(old="P", new="")}:\{n}",
+              if net == "" {
+                "Unassigned carrier contact"
+              } else {
+                "Verified carrier net; logical mirror"
+              },
+              "Carrier numbering only; Forlinx SOM numbering/designators unavailable",
+              if net == "" {
+                "Unknown"
+              } else if net == "GND" {
+                "Ground plane; internal pads unknown"
+              } else if net == "VCC12V_DCIN" {
+                "Inferred module input conversion; not direct PMIC/SoC supply"
+              } else {
+                "Functional inference only; ball/mux/I/O domain unknown"
+              },
+            ]),
+          )
+        }
+      }
+    }
+  }
+  assert_eq(boundary_count, 400)
+  @fs.write_string_to_file("public/elf-carrier-bom.csv", bom.to_string())
+  @fs.write_string_to_file("public/elf-carrier-netlist.csv", nets.to_string())
+  @fs.write_string_to_file(
+    "public/elf-module-boundary.csv",
+    boundary.to_string(),
+  )
+  println(
+    "ELF exports: \{source.length()} carrier footprints, \{pad_count} numbered pad records, \{boundary_count} module contacts (\{named} named).",
+  )
+}

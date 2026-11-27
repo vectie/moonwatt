@@ -1,0 +1,166 @@
+----
+import {
+  "moonbitlang/x/fs",
+  "moonbitlang/core/json",
+}
+----
+
+///|
+fn pin(number : String, net : String, x : Double, y : Double) -> Json {
+  { "number": number, "net": "S3.\{net}", "x": x, "y": y }
+}
+
+///|
+fn main raise {
+  let parts : Array[Json] = []
+  let logical : Array[Json] = []
+  let seen : Map[String, Unit] = Map([])
+  let left = [
+    "VCC_3V3", "VCC_3V3", "EN", "GPIO4", "GPIO5", "GPIO6", "GPIO7", "GPIO15", "GPIO16",
+    "GPIO17", "GPIO18", "GPIO8", "GPIO3", "GPIO46", "GPIO9", "GPIO10", "GPIO11",
+    "GPIO12", "GPIO13", "GPIO14", "VCC_5V", "GND",
+  ]
+  let right = [
+    "GND", "GPIO43", "GPIO44", "GPIO1", "GPIO2", "GPIO42", "GPIO41", "GPIO40", "GPIO39",
+    "GPIO38", "GPIO37", "GPIO36", "GPIO35", "GPIO0", "GPIO45", "GPIO48", "GPIO47",
+    "GPIO21", "GPIO20", "GPIO19", "GND", "GND",
+  ]
+  for (id, names, x) in [("J1", left, -11.43), ("J3", right, 11.43)] {
+    let pins : Array[Json] = []
+    for i, name in names {
+      pins.push(
+        pin((i + 1).to_string(), name, 0, (i.to_double() - 10.5) * 2.54),
+      )
+      if !seen.contains(name) {
+        seen[name] = ()
+        logical.push(
+          pin(
+            name,
+            name,
+            if x < 0 {
+              -9.0
+            } else {
+              9.0
+            },
+            (i.to_double() - 10.5) * 0.7,
+          ),
+        )
+      }
+    }
+    parts.push({
+      "component": {
+        "id": "S3.\{id}",
+        "value": "22-pin \{if x<0 {"left"} else {"right"}} header",
+        "footprint": "1 × 22 · nominal 2.54 mm pitch",
+        "side": "Top · photo reconstruction",
+        "group": 3,
+        "kind": "connector",
+        "source": "Visible photo labels matched against Espressif DevKitC-1 header table. J1/J3 are application identities; maker/revision and hidden routing remain unverified.",
+        "pins": pins,
+      },
+      "at": [x, 1],
+      "size": [2.8, 55.9, 3],
+      "body": "header",
+      "label": id,
+      "bottom": false,
+    })
+  }
+  parts.push({
+    "component": {
+      "id": "S3.MODULE",
+      "value": "ESP32-S3 · S3-N16R8 marking",
+      "footprint": "Radio module with shield, PCB antenna and RF socket",
+      "side": "Top · photo reconstruction",
+      "group": 0,
+      "kind": "semiconductor",
+      "source": "Photo-confirmed S3-N16R8 marking. Ports are logical mirrors of header labels, not module pad numbers. Flash/PSRAM capacity and internal nets are not measured.",
+      "pins": logical,
+    },
+    "at": [0, -19],
+    "size": [18, 26, 3.2],
+    "body": "s3module",
+    "label": "S3-N16R8",
+    "bottom": false,
+  })
+  for
+    (id, label, x, z, w, d, h, body, group) in [
+      ("USB_UART", "USB UART", -6.2, 31.0, 8.0, 7.2, 3.0, "usb_c", 1),
+      ("USB_NATIVE", "USB OTG", 6.2, 31.0, 8.0, 7.2, 3.0, "usb_c", 1),
+      ("REGULATOR", "3.3 V LDO", -4.5, 6.0, 4.0, 6.5, 1.5, "sot223", 2),
+      ("UART_BRIDGE", "USB bridge", 5.8, 21.0, 4.0, 4.0, 1.0, "qfn", 2),
+      ("RESET", "RESET", 5.2, -0.7, 4.0, 3.0, 1.4, "button", 6),
+      ("BOOT", "BOOT", 5.2, 5.3, 4.0, 3.0, 1.4, "button", 6),
+      ("RGB", "RGB", -5.8, 17.3, 4.5, 4.5, 1.5, "rgb", 6),
+      ("PWR_LED", "POWER", 2.5, 14.2, 1.6, 1.0, 0.6, "led", 2),
+      ("RF", "RF socket", 6.9, -28.0, 2.5, 2.5, 1.2, "rf", 7),
+      ("CRYSTAL", "Crystal", -3.9, 0.0, 3.2, 1.5, 0.8, "crystal", 2),
+    ] {
+    parts.push({
+      "component": {
+        "id": "S3.\{id}",
+        "value": label,
+        "footprint": "Photo-reconstructed package",
+        "side": "Top · photo reconstruction",
+        "group": group,
+        "kind": if ["USB_UART", "USB_NATIVE", "RF"].contains(id) {
+          "connector"
+        } else if ["BOOT", "RESET"].contains(id) {
+          "switch"
+        } else {
+          "semiconductor"
+        },
+        "source": "Photo reconstruction. Application identity, not a verified manufacturer designator. Internal pins/routes/MPN unavailable; no reference-board net is silently substituted.",
+        "pins": [],
+      },
+      "at": [x, z],
+      "size": [w, d, h],
+      "body": body,
+      "label": label,
+      "bottom": false,
+    })
+  }
+  for i in 0..<22 {
+    let capacitor = i % 3 == 0
+    let id = "\{if capacitor {"C"} else {"R"}}\{i+1}"
+    parts.push({
+      "component": {
+        "id": "S3.\{id}",
+        "value": "Value unresolved",
+        "footprint": "Reconstructed small passive",
+        "side": "Top · approximate",
+        "group": 2,
+        "kind": if capacitor {
+          "capacitor"
+        } else {
+          "resistor"
+        },
+        "source": "Approximate visible passive reconstruction, not a recovered BOM/designator. No assigned internal nets or guessed electrical value.",
+        "pins": [],
+      },
+      "at": [(i % 5).to_double() * 3.0 - 6.5, 9.0 + (i / 5).to_double() * 3.1],
+      "size": [1.2, 0.65, 0.45],
+      "body": if capacitor {
+        "capacitor"
+      } else {
+        "resistor"
+      },
+      "label": "",
+      "bottom": false,
+    })
+  }
+  @fs.write_string_to_file(
+    "web/s3-board.json",
+    (
+      {
+        "id": "s3",
+        "title": "ESP32-S3 · N16R8 photo board",
+        "width": 27.8,
+        "height": 69,
+        "dimension_status": "Nominal header pitch; board outline/package dimensions reconstructed from photo",
+        "parts": parts,
+      } : Json).stringify(),
+  )
+  println(
+    "Generated S3 photo model: \{parts.length()} objects; 44 header contacts; internal board pin routes remain unverified.",
+  )
+}

@@ -1,0 +1,270 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "vectie/moonwatt"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+}
+
+// Values
+pub fn bench_electrical_parts(Array[Node], Array[Wire], Array[HardwareEdit]) -> Array[ElectricalPart]
+
+pub fn bench_hardware_component(Node) -> HardwareComponent
+
+pub fn board(String) -> Board
+
+pub fn board_parts() -> Array[String]
+
+pub fn board_parts_for(String) -> Array[String]
+
+pub fn board_reference_price(String) -> String
+
+pub fn boards() -> Array[Board]
+
+pub fn completed_connections(Mission, Array[Wire]) -> Int32
+
+pub fn component_name(String) -> String
+
+pub fn connected(Array[Wire], String, String) -> Bool
+
+pub fn connected_components(String) -> Array[HardwareComponent]
+
+pub fn connected_electrical_parts(String, Array[HardwareEdit]) -> Array[ElectricalPart]
+
+pub fn drive_origin() -> DrivePose
+
+pub fn drive_tick(DrivePose, String, Double) -> DrivePose
+
+pub fn ecb_components() -> Array[HardwareComponent]
+
+pub fn ecb_electrical_parts(Array[HardwareEdit], Array[String]) -> Array[ElectricalPart]
+
+pub fn ecb_link_wires(Array[String], Array[HardwareEdit]) -> Array[Wire]
+
+pub fn ecb_links() -> Array[BoardLink]
+
+pub fn electrical_value(String, String) -> Double?
+
+pub fn elf_components() -> Array[HardwareComponent]
+
+pub fn elf_contacts() -> Array[ElfContact]
+
+pub fn elf_essential_components_present(Array[HardwareEdit]) -> Bool
+
+pub fn elf_internal_destination(String) -> String
+
+pub fn elf_net_role(String) -> String
+
+pub fn hardware_component(String) -> HardwareComponent?
+
+pub fn hardware_electrical_parts(Array[HardwareEdit]) -> Array[ElectricalPart]
+
+pub fn hardware_enabled(String, Array[HardwareEdit]) -> Bool
+
+pub fn hardware_endpoint(String, Array[Node]) -> String
+
+pub fn hardware_family(String) -> String
+
+pub fn hardware_net_members(String) -> Array[String]
+
+pub fn hardware_pad_net(String) -> String
+
+pub fn hardware_value(HardwareComponent, Array[HardwareEdit]) -> String
+
+pub fn logic_label(Int32) -> String
+
+pub fn mission(Int32) -> Mission
+
+pub fn missions() -> Array[Mission]
+
+pub fn net(Array[Wire], String) -> Array[String]
+
+pub fn net_voltage(Array[NetReading], String) -> Double?
+
+pub fn part_description(String) -> String
+
+pub fn parts_catalog() -> Array[(String, String)]
+
+pub fn pins(Node) -> Array[Pin]
+
+pub fn prx100_components() -> Array[HardwareComponent]
+
+pub fn ready(Mission, Array[Node], Array[Wire]) -> Bool
+
+pub fn robot(String) -> Robot
+
+pub fn robot_board_modules(String) -> Array[RobotBoardModule]
+
+pub fn robot_parts(String) -> Array[String]
+
+pub fn robot_reference_price(String) -> Int32
+
+pub fn robots() -> Array[Robot]
+
+pub fn s3_components() -> Array[HardwareComponent]
+
+pub fn solve_electrical(Array[ElectricalPart], Array[NetReading], Array[NetReading], Double) -> ElectricalResult
+
+pub fn validate(Array[Node], Array[Wire]) -> Array[String]
+
+// Errors
+
+// Types and methods
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct Board {
+  id : String
+  name : String
+  maker : String
+  chip : String
+  clock : String
+  flash : String
+  ram : String
+  gpio : Int32
+  analog : String
+  wireless : String
+  voltage : Int32
+  summary : String
+}
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct BoardLink {
+  id : String
+  title : String
+  a : String
+  b : String
+  pins : Int32
+}
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct BranchReading {
+  id : String
+  amps : Double?
+  watts : Double?
+}
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct DrivePose {
+  x : Double
+  z : Double
+  height : Double
+  distance : Double
+  speed : Double
+  jump_time : Double
+  best_jump : Double
+}
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct ElectricalPart {
+  id : String
+  a : String
+  b : String
+  kind : String
+  value : Double
+}
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct ElectricalResult {
+  nets : Array[NetReading]
+  branches : Array[BranchReading]
+  issues : Array[String]
+}
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct ElfContact {
+  carrier : String
+  number : String
+  net : String
+  role : String
+  destination : String
+}
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct HardwareComponent {
+  id : String
+  value : String
+  footprint : String
+  side : String
+  group : Int32
+  source : String
+  kind : String
+  pins : Array[HardwarePin]
+}
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct HardwareEdit {
+  id : String
+  value : String
+  enabled : Bool
+}
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct HardwarePin {
+  number : String
+  net : String
+  x : Double
+  y : Double
+}
+
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct Mission {
+  name : String
+  level : String
+  minutes : Int32
+  description : String
+  learn : String
+  nodes : Array[Node]
+  wires : Array[Wire]
+}
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct NetReading {
+  net : String
+  volts : Double?
+}
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct Node {
+  id : String
+  kind : String
+}
+
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct Pin {
+  id : String
+  label : String
+  role : String
+  voltage : Int32
+}
+
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct Robot {
+  id : String
+  name : String
+  maker : String
+  category : String
+  height : Double
+  mass : Double
+  dof : Int32
+  speed : Double
+  payload : Double
+  runtime : Double
+  summary : String
+}
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct RobotBoardModule {
+  name : String
+  connection : String
+  requirement : String
+  status : String
+}
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct Wire {
+  a : String
+  b : String
+}
+
+// Type aliases
+
+// Traits

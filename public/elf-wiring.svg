@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1060" viewBox="0 0 1800 1060">
+<defs><style>
+text{font-family:Arial,Helvetica,sans-serif;fill:#172b3a} .title{font-size:38px;font-weight:700}.sub{font-size:21px;fill:#526878}.h{font-size:25px;font-weight:700}.t{font-size:22px}.s{font-size:19px}.tiny{font-size:17px}.box{fill:#fff;stroke:#bdcbd5;stroke-width:2}.wire{fill:none;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}.g{stroke:#344451}.v{stroke:#cf363c}.d{stroke:#7b43b0}.tx{stroke:#246ac1}.rx{stroke:#007e8d}.logic{stroke:#bd7412}.note{fill:#eef3f7}.dot{stroke:none}
+</style></defs>
+<rect width="1800" height="1060" fill="#f7f9fb"/>
+<text x="50" y="62" class="title">ELF 2 V1.2 → two neck servos</text>
+<text x="50" y="100" class="sub">System wiring • 3.3 V UART9 + automatic half-duplex interface • no USB or direction GPIO</text>
+<rect x="50" y="145" width="400" height="480" rx="18" class="box"/>
+<text x="75" y="185" class="h">ELF 2 · RK3588</text>
+<text x="75" y="225" class="t">P26 · 40-pin header</text>
+<text x="75" y="278" class="t">Pin 1   · 3.3 V</text>
+<text x="75" y="348" class="t">Pin 8   · UART9 TX</text>
+<text x="75" y="418" class="t">Pin 10 · UART9 RX</text>
+<text x="75" y="578" class="t">Pin 6   · GND</text>
+<text x="75" y="477" class="s">Linux: /dev/ttyS9</text>
+<text x="75" y="511" class="s">Pins 2 / 4 (5 V): unused</text>
+<rect x="620" y="200" width="390" height="310" rx="18" class="box"/>
+<text x="645" y="239" class="h">Small interface board</text>
+<text x="645" y="279" class="s">3V3</text><text x="645" y="349" class="s">TX</text><text x="645" y="419" class="s">RX</text>
+<text x="645" y="459" class="tiny">U1 + U2 + Q1 + resistors</text>
+<text x="645" y="486" class="tiny">Exact component wiring: diagram 2</text>
+<text x="936" y="461" class="s" fill="#7b43b0">DATA</text><text x="784" y="500" class="tiny">GND</text>
+<path d="M450 270H620" class="wire logic"/><path d="M450 340H620" class="wire tx"/><path d="M450 410H620" class="wire rx"/>
+<text x="475" y="253" class="tiny">3.3 V only</text><text x="483" y="325" class="tiny">TX →</text><text x="483" y="395" class="tiny">← RX</text>
+<path d="M450 570H1690M815 510V570" class="wire g"/><circle cx="815" cy="570" r="7" fill="#344451"/>
+<rect x="1115" y="145" width="285" height="245" rx="18" class="box"/><rect x="1475" y="145" width="285" height="245" rx="18" class="box"/>
+<text x="1140" y="187" class="h">Neck motor 1</text><text x="1140" y="223" class="t">STS3215</text><text x="1140" y="260" class="s">Configured ID 7</text>
+<text x="1500" y="187" class="h">Neck motor 2</text><text x="1500" y="223" class="t">STS3215</text><text x="1500" y="260" class="s">Configured ID 8</text>
+<text x="1140" y="309" class="tiny">3-wire bus connector</text><text x="1500" y="309" class="tiny">3-wire bus connector</text>
+<text x="1160" y="368" class="s">D</text><text x="1216" y="368" class="s">V+</text><text x="1270" y="368" class="s">GND</text>
+<text x="1520" y="368" class="s">D</text><text x="1576" y="368" class="s">V+</text><text x="1630" y="368" class="s">GND</text>
+<path d="M1010 470H1530M1170 390V470M1530 390V470" class="wire d"/>
+<path d="M1230 390V457M1230 483V520H1590V483M1590 457V390" class="wire v"/>
+<path d="M1230 457Q1246 470 1230 483M1590 457Q1606 470 1590 483" class="wire v"/>
+<path d="M1290 390V457M1290 483V507M1290 533V570M1650 390V457M1650 483V507M1650 533V570" class="wire g"/>
+<path d="M1290 457Q1306 470 1290 483M1290 507Q1306 520 1290 533M1650 457Q1666 470 1650 483M1650 507Q1666 520 1650 533" class="wire g"/>
+<circle cx="1170" cy="470" r="7" fill="#7b43b0"/><circle cx="1530" cy="470" r="7" fill="#7b43b0"/>
+<circle cx="1290" cy="570" r="7" fill="#344451"/><circle cx="1650" cy="570" r="7" fill="#344451"/>
+<text x="1040" y="452" class="tiny">Shared DATA bus</text><text x="1040" y="510" class="tiny">Motor V+</text><text x="900" y="605" class="s">Common ground</text><text x="900" y="634" class="s">Motor return → PSU directly</text>
+<rect x="1175" y="700" width="585" height="195" rx="18" class="box"/>
+<text x="1200" y="746" class="h">External servo DC power supply</text>
+<text x="1200" y="787" class="t">Match voltage to the actual motor label.</text>
+<text x="1200" y="825" class="s">12 V only if both servos are the 12 V variant.</text>
+<text x="1200" y="860" class="s">Current rating: support both motors' peak load.</text>
+<path d="M1390 700V583Q1406 570 1390 557V520" class="wire v"/><path d="M1690 700V570" class="wire g"/>
+<circle cx="1390" cy="520" r="7" fill="#cf363c"/><circle cx="1690" cy="570" r="7" fill="#344451"/>
+<text x="1406" y="671" class="t" style="fill:#cf363c">+</text><text x="1706" y="671" class="t">−</text>
+<text x="50" y="681" class="h">Wire the existing servo cables in parallel</text>
+<text x="50" y="722" class="t">Interface D → motor 1 D → motor 2 D</text>
+<text x="50" y="762" class="t">PSU + → motor 1 V+ → motor 2 V+</text>
+<text x="50" y="802" class="t">PSU − → both motor GNDs + interface/ELF GND</text>
+<text x="50" y="853" class="s">The second motor can use the first motor's spare bus socket.</text>
+<text x="50" y="886" class="s">Both sockets share the same three electrical connections.</text>
+<rect x="50" y="925" width="1710" height="96" rx="12" fill="#fff0d9"/>
+<text x="70" y="957" class="s" style="font-weight:700">D / V+ / GND are signal labels, NOT the physical left-to-right socket order.</text>
+<text x="70" y="986" class="s">Check the original adapter labels / cable continuity. Never connect servo V+ to ELF 3.3 V, 5 V, TX or RX.</text>
+<text x="70" y="1012" class="tiny">Header: use the PCB pin-1 marker. Junction dots mean connected; bridge arcs mean no connection. Schematic verified; circuit not bench tested.</text>
+</svg>

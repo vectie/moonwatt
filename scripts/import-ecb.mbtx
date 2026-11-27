@@ -1,0 +1,245 @@
+----
+import {
+  "moonbitlang/x/fs",
+  "moonbitlang/core/json",
+  "moonbitlang/core/string",
+  "moonbitlang/core/env",
+}
+----
+
+///|
+fn field(j : Json, key : String) -> Json {
+  match j {
+    Object(m) => m.get(key).unwrap_or(Json::null())
+    _ => Json::null()
+  }
+}
+
+///|
+fn arr(j : Json) -> Array[Json] {
+  match j {
+    Array(a) => a
+    _ => []
+  }
+}
+
+///|
+fn str(j : Json) -> String {
+  match j {
+    String(s) => s
+    _ => ""
+  }
+}
+
+///|
+fn main raise {
+  let args = @env.args()
+  if args.length() > 1 {
+    let input = args[1]
+    let boards : Array[Json] = []
+    for
+      (id, title, width, height) in [
+        ("core", "RK3588 core", 77.0, 72.0),
+        ("base", "RK3588 carrier", 99.0, 99.0),
+        ("lcd", "5.5-inch MIPI adapter", 94.42, 61.5),
+        ("camera", "IMX415 camera", 30.0, 37.0),
+      ] {
+      let parts = arr(
+        @json.parse(@fs.read_file_to_string("\{input}/\{id}-parts/all.json")),
+      )
+      boards.push({
+        "id": id,
+        "title": title,
+        "center": [148.5011, 105.0036],
+        "width": width,
+        "height": height,
+        "parts": parts,
+      })
+    }
+    let links : Array[Json] = []
+    for i in 1..<=4 {
+      links.push({
+        "id": "btb\{i}",
+        "title": "Core / carrier BTB \{i}",
+        "a": "ECB.core.BTB_\{i}",
+        "b": "ECB.base.BTB_\{i}",
+        "pins": 100,
+      })
+    }
+    links.push({
+      "id": "lcd",
+      "title": "MIPI display cable",
+      "a": "ECB.base.J14",
+      "b": "ECB.lcd.FPC1",
+      "pins": 30,
+    })
+    links.push({
+      "id": "camera",
+      "title": "IMX415 camera cable",
+      "a": "ECB.base.J1",
+      "b": "ECB.camera.FPC1",
+      "pins": 24,
+    })
+    @fs.write_string_to_file(
+      "web/ecb-kit.json",
+      (
+        {
+          "commit": "69064b647bad5d2a34caebd172718c8dbe3fe998",
+          "author": "SuperPixelElectronics",
+          "license": "CC BY-NC-SA 4.0",
+          "source": "https://github.com/vectie/ecb/tree/69064b647bad5d2a34caebd172718c8dbe3fe998/RK3588",
+          "boards": boards,
+          "links": links,
+        } : Json).stringify(),
+    )
+    if !@fs.path_exists("public/licenses") {
+      @fs.create_dir("public/licenses")
+    }
+    @fs.write_string_to_file(
+      "public/licenses/ecb-rk3588.txt",
+      @fs.read_file_to_string("\{input}/source/RK3588/LICENSE"),
+    )
+  }
+  let kit = @json.parse(@fs.read_file_to_string("web/ecb-kit.json"))
+  let records : Array[Json] = []
+  for index, board in arr(field(kit, "boards")) {
+    let board_id = str(field(board, "id"))
+    let title = str(field(board, "title"))
+    records.push({
+      "id": "ECB.\{board_id}.BOARD",
+      "value": title,
+      "footprint": "Board assembly",
+      "side": title,
+      "group": index,
+      "source": "ECB PCB source · SuperPixelElectronics",
+      "kind": "assembly",
+      "pins": [],
+    })
+    for c in arr(field(board, "parts")) {
+      let id = str(field(c, "ref"))
+      let pins : Array[Json] = []
+      for p in arr(field(c, "pads")) {
+        let at = arr(field(p, "at"))
+        let net = str(field(p, "net"))
+        pins.push({
+          "number": str(field(p, "number")),
+          "net": if net == "" {
+            ""
+          } else {
+            "ECB.\{board_id}.\{net}"
+          },
+          "x": @string.parse_double(str(at[1])),
+          "y": @string.parse_double(str(at[2])),
+        })
+      }
+      let kind = if ["BTB", "FPC", "J", "H", "USBC"].any(p => id.has_prefix(p)) {
+        "connector"
+      } else if id.has_prefix("R") {
+        "resistor"
+      } else if id.has_prefix("C") {
+        "capacitor"
+      } else if id.has_prefix("L") || id.has_prefix("FB") {
+        "inductor"
+      } else if id.has_prefix("SW") {
+        "switch"
+      } else if id.has_prefix("MR") {
+        "mechanical"
+      } else {
+        "semiconductor"
+      }
+      records.push({
+        "id": "ECB.\{board_id}.\{id}",
+        "value": str(field(c, "value")),
+        "footprint": str(field(c, "footprint")),
+        "side": "\{title} · \{if str(field(c,"layer"))=="B.Cu" {"Bottom"} else {"Top"}}",
+        "group": index,
+        "source": "ECB PCB source · SuperPixelElectronics",
+        "kind": kind,
+        "pins": pins,
+      })
+    }
+  }
+  let out = StringBuilder()
+  out.write_string(
+    "// Generated from web/ecb-kit.json by scripts/import-ecb.mbtx.\n// Original hardware copyright 2026 SuperPixelElectronics; CC BY-NC-SA 4.0.\n// See public/licenses/ecb-rk3588.txt for the hardware data license.\n",
+  )
+  let count = (records.length() + 15) / 16
+  for chunk in 0..<count {
+    let start = chunk * 16
+    let end = (start + 16).min(records.length())
+    out.write_string(
+      "\n///|\nlet ecb_chunk_\{chunk} : Array[HardwareComponent] = try! @json.from_json(@json.parse((\n    #|[\n",
+    )
+    for i in start..<end {
+      // Break at pad boundaries to keep source positions within compiler limits.
+      let lines = records[i]
+        .stringify()
+        .replace_all(old="},{", new="},\n{")
+        .split("\n")
+      for line in lines {
+        out.write_string("    #|\{line}\n")
+      }
+      if i + 1 < end {
+        out.write_string("    #|,\n")
+      }
+    }
+    out.write_string("    #|]\n)))\n")
+  }
+  out.write_string(
+    "\n///|\nlet ecb_component_data : Array[HardwareComponent] = [\n",
+  )
+  for i in 0..<count {
+    out.write_string("..ecb_chunk_\{i},\n")
+  }
+  out.write_string(
+    "]\n\n///|\npub fn ecb_components() -> Array[HardwareComponent] { ecb_component_data }\n",
+  )
+  @fs.write_string_to_file("ecb_data.mbt", out.to_string())
+  let csv = StringBuilder()
+  csv.write_string(
+    "connection,first_component,pin,first_net,second_component,pin,second_net,status\n",
+  )
+  let by_id : Map[String, Json] = Map([])
+  for c in records {
+    by_id[str(field(c, "id"))] = c
+  }
+  for link in arr(field(kit, "links")) {
+    let a_id = str(field(link, "a"))
+    let b_id = str(field(link, "b"))
+    let pins : Int32 = @json.from_json(field(link, "pins"))
+    for i in 1..<=pins {
+      let mut a_net = ""
+      let mut b_net = ""
+      for p in arr(field(by_id[a_id], "pins")) {
+        if str(field(p, "number")) == i.to_string() {
+          a_net = str(field(p, "net"))
+        }
+      }
+      for p in arr(field(by_id[b_id], "pins")) {
+        if str(field(p, "number")) == i.to_string() {
+          b_net = str(field(p, "net"))
+        }
+      }
+      let values = [
+        str(field(link, "id")),
+        a_id,
+        i.to_string(),
+        a_net,
+        b_id,
+        i.to_string(),
+        b_net,
+        if a_net == "" || b_net == "" {
+          "NC on one or both ends"
+        } else {
+          "Named nets on both ends"
+        },
+      ]
+      csv.write_string(
+        values.map(s => "\"\{s.replace_all(old="\"",new="\"\"")}\"").join(",") +
+        "\n",
+      )
+    }
+  }
+  @fs.write_string_to_file("public/ecb-wiring.csv", csv.to_string())
+  println("Generated \{records.length()} ECB component identities.")
+}
