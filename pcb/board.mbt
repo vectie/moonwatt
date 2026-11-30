@@ -276,8 +276,9 @@ pub fn Board::summary(self : Board) -> Json raise InvestigationError {
         "copper graphics", "layer/stackup declarations",
       ],
       "derived": ["pad board anchors, rounded once onto the 1 nm grid"],
+      "continuity_api": "Copper::continuity, audit and inspect analyze saved physical copper geometry",
       "not_solved": [
-        "copper union and physical continuity", "zone refill and DRC", "custom pad shape evaluation",
+        "zone refill and DRC", "unsupported geometry is reported by Copper::coverage",
         "impedance and power qualification", "Altium-to-KiCad import fidelity", "hidden SOM circuitry",
         "as-built continuity",
       ],

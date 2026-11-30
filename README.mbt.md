@@ -45,10 +45,12 @@ under `_build/moonwatt-site/` within this checkout.
 The [two-layer PCB fabrication workflow](docs/PCB_FABRICATION.md) checks
 explicitly routed carrier geometry and writes Gerbers and separate drill files.
 
-The [PCB investigation tools](docs/PCB_INVESTIGATION.md) inspect real KiCad
-source with file hashes, exact coordinates, original pad/net/copper evidence
-and source-based SVG views. A separate photo path registers manual landmarks
-with independent error checks. See the [first ELF investigation](docs/ELF_SOURCE_INVESTIGATION.md).
+Open **Inspect PCB**, or `/?inspect=pcb`, for the
+[real-board inspector](docs/PCB_INVESTIGATION.md): local design/photo imports,
+layer views, geometric continuity and shorts, whole-board audits, component/source
+inspection and evidence-assisted photo-to-schematic reconstruction. Editable
+image/source-bound projects, SVGs and netlists export from the app.
+See the [verified ELF results](docs/ELF_SOURCE_INVESTIGATION.md).
 
 ## Included workflows
 

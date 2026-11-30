@@ -1,0 +1,72 @@
+----
+import {
+  "moonbitlang/async",
+  "moonbitlang/async/shell",
+  "moonbitlang/x/fs",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+}
+----
+
+///|
+fn field(j : Json,key : String) -> Json raise {guard j is Object(m) else{fail("object")};m.get(key).unwrap_or_else(()=>fail("Missing \{key}"))}
+
+///|
+fn text(j : Json) -> String raise {guard j is String(s) else{fail("string")};s}
+
+///|
+fn array(j : Json) -> Array[Json] raise {guard j is Array(a) else{fail("array")};a}
+
+///|
+fn sexpr(j : Json) -> String raise {
+  guard j is Object(fields) else{fail("AST object")}
+  if fields.get("value") is Some(String(s)) {return if fields.get("quoted")==Some(Json::boolean(true)){Json::string(s).stringify()}else{s}}
+  if fields.get("omitted_items") is Some(Number(n,..)) && n!=0.0{fail("Truncated AST cannot form an excerpt")}
+  "("+array(field(j,"items")).map(sexpr).join(" ")+")"
+}
+
+///|
+async fn call(args : Array[String]) -> Json {
+  let result=@shell.Cmd("_build/native/debug/build/cmd/pcb/pcb.exe",args).output(max_output_bytes=16*1024*1024)
+  result.check()
+  @json.parse(result.stdout())
+}
+
+///|
+async fn main {
+  let args=@env.args()
+  if args.length()!=2 {fail("Usage: moon run scripts/prepare-elf-inspector.mbtx PATH/elf.kicad_pcb")}
+  let path=args[1]
+  @shell.Cmd("moon",["build","cmd/pcb","--target","native"]).run()
+  let catalog=field(call(["catalog",path]),"result")
+  for component in array(field(catalog,"components")) {
+    let reference=text(field(component,"reference"))
+    if reference.has_prefix("M") {println(component.stringify())}
+  }
+  let nets=["UART6--UART9--TX","UART6--UART9--RX"]
+  let selected : Map[String,Array[Json]]=Map([])
+  let copper : Array[Json]=[]
+  for name in nets {
+    let result=field(call(["net",path,name,"0","100"]),"result")
+    for record in array(field(result,"pads")) {
+      let reference=text(field(record,"reference"))
+      if !selected.contains(reference){selected[reference]=[]}
+      selected[reference].push(field(field(record,"pad"),"source_fields"))
+    }
+    for record in array(field(result,"copper")){copper.push(field(record,"source_fields"))}
+  }
+  let out=StringBuilder()
+  out.write_string("; ELF UART geometry excerpt, not the complete board. Full-board analysis requires the original file.\n; Parent SHA256: 6251b1e04417970c50053541265ccbd2d7930807e1d9ccd6bdb5454cc1190fce\n(kicad_pcb (version 20260206) (generator \"moonwatt-elf-excerpt\") (layers (0 \"F.Cu\" signal) (4 \"In1.Cu\" signal) (6 \"In2.Cu\" signal) (2 \"B.Cu\" signal))\n")
+  for reference in ["P26","P4"] {
+    let component=field(call(["component",path,reference,"0","1"]),"result")
+    let origin=array(field(field(component,"origin"),"raw_mm"))
+    out.write_string("(footprint \{field(component,"footprint").stringify()} (at \{text(origin[0])} \{text(origin[1])} \{field(component,"angle_degrees").stringify()}) (layer \{field(component,"layer").stringify()}) (property \"Reference\" \{Json::string(reference).stringify()}) (property \"Value\" \{field(component,"value").stringify()})\n")
+    for pad in selected[reference]{out.write_string(sexpr(pad)+"\n")}
+    out.write_string(")\n")
+  }
+  for item in copper{out.write_string(sexpr(item)+"\n")}
+  out.write_string(")\n")
+  if !@fs.path_exists("public/examples"){@fs.create_dir("public/examples")}
+  @fs.write_string_to_file("public/examples/elf-uart.kicad_pcb",out.to_string())
+  println("Prepared small, explicitly scoped ELF UART source-coordinate example; original full design remains outside Git.")
+}

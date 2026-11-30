@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "build": "moon run scripts/build.mbtx",
-    "predev": "moon build --target js --release main",
+    "predev": "moon build --target js --release",
     "dev": "vite --host 127.0.0.1 --port 5186",
     "preview": "vite preview --host 127.0.0.1 --port 4186",
     "check": "moon check --target js",

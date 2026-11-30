@@ -23,7 +23,7 @@
   JavaScript entry and ELF GLB. The pre-existing main package interface is
   unchanged; MoonRobo's tracked working changes match the pre-move snapshot.
 
-## PCB investigations · 1 December 2026
+## Initial PCB reader · 1 December 2026 · bf3b085
 
 - `pcb/` is a pure MoonBit evidence layer; `cmd/pcb` is its native read-only CLI.
   It is separate from the browser simulator and adds no hardware transport.
@@ -60,3 +60,57 @@
   original ELF source replay, P26 compatibility check, OS hash comparison and
   rendered source SVG inspection. Photo transforms have synthetic coverage;
   there is no independently surveyed real-photo accuracy result.
+
+## Copper solver and in-app reconstruction · 1 December 2026
+
+- Current entry: `/?inspect=pcb`, linked from the lab. `main/pcb_*` renders it;
+  `app/pcb_worker` invokes the shared `pcb/` engine. `web/pcb-inspector.js` is
+  browser I/O only. `predev` must build both main and worker; production Vite
+  bundles the worker via its static `new URL(...)` reference.
+- Unlike the initial reader, `Copper` now solves conservative copper topology,
+  draws real pad/void/fill geometry and constructs external-pin schematics.
+  The legacy `Board::net`/`net_svg` remain declaration/anchor views for callers.
+  API and app behavior are documented in `docs/PCB_INVESTIGATION.md`.
+- Do not union equal labels or repeated pin numbers. Only same-layer overlap
+  and modeled plated barrels create edges. NPTH/voids, blind-via stack intervals,
+  custom fragments and saved zone fill all matter. Doubled polygon-hole bridges
+  are serialization cuts, not zero-width copper. Unsupported geometry is typed
+  internally and freshly serialized, so callers cannot alter coverage by editing
+  a returned JSON issue.
+- Large ground fills require contour row/edge spatial indexes, not nested scans
+  of every polygon edge. Near-contact candidates on regions already connected
+  by another proven path do not make topology indeterminate. Unresolved contacts
+  and record-overflow/resource limits must never become a pass or a definite open.
+- Full ELF: 15,819 copper regions; zero omissions; all 412 named nets connected
+  in saved source geometry, with no detected cross-net contacts. Deliberate
+  copies lose continuity when a real UART segment or via is removed; a TX–RX
+  geometric bridge produces a short. Original source remains unchanged.
+- A real assembled-ELF photo was registered using four source-identified mounting
+  centres and two withheld checks. Use **pad centres**, not footprint origins.
+  A reviewed M17 marking fixes a rejected fit without changing its 0.8 mm limit.
+  Worst check residual is 0.6522 mm, while local header uncertainty estimates are
+  about 1.64 mm. This is not an independent dimensional survey.
+- Photo reconstruction now supports reviewed pads, visible-trace polylines,
+  source-backed geometric links and separately displayed hypotheses. Hashes and
+  unique coordinate matches prevent mixing source/photo cases. Hypotheses never
+  enter the accepted netlist. Hidden SOM/occluded wiring remains unresolved.
+- Browser RGBA decoding is a platform API; candidate extraction and reconstruction
+  remain MoonBit. Candidate metal/silkscreen regions are not identified parts.
+  Evidence metadata autosaves by image hash; reimporting bytes is required after
+  reload/worker cancellation. Changing source invalidates the result and never
+  silently changes the photo project's bound hash.
+- Rabbita file inputs must use `input_type=@html.File`; a `type=file` custom
+  attribute is overwritten by the builder's default Text input. Raw SVG insertion
+  uses only our XML-escaped generated content, never an uploaded SVG. Keep that
+  boundary and its escaping tests when changing rendering.
+- The small public ELF UART excerpt is explicitly scoped; it cannot establish
+  whole-board clearance/short absence. Complete CAD, photos, reports and mutation
+  copies stay outside Git or in ignored `_build`. No hardware transport was added.
+- Validation: 96 JS-target tests and 43 native PCB tests passed; production build
+  bundles the worker. Packaged-browser testing imported the full original ELF,
+  audited all 412 nets, inspected P26 source spans, reconstructed the real photo
+  case and downloaded the audit, schematic SVG and netlist. Reload restores the
+  exact-photo evidence ledger; missing source fails clearly and reimport recovers.
+  Light/dark layouts and the console error log were checked. The browser viewport
+  override returned a 1280 px document despite requesting 390 px, so narrow-screen
+  CSS was reviewed but a real mobile viewport was not visually verified.

@@ -50,6 +50,9 @@ async fn main {
     "numbered_pads":field(summary,"numbered_pads"), "unnumbered_pads":field(summary,"unnumbered_pads"),
     "named_nets":field(summary,"named_nets"), "root_item_counts":field(summary,"root_item_counts") }
   println(compact.stringify())
+  let coverage = capture(["coverage",path])
+  @fs.write_string_to_file("\{directory}/copper-coverage.json",coverage)
+  println(coverage)
   let p26_text = capture(["component",path,"P26","0","100"])
   @fs.write_string_to_file("\{directory}/P26.json",p26_text)
   guard field(field(@json.parse(p26_text),"result"),"pads") is Array(pads) else { fail("P26 pads missing") }
@@ -77,6 +80,11 @@ async fn main {
     guard field(net_result,"pads") is Array(members) else { fail("Net members missing") }
     let member_names = members.map(m => text(field(m,"reference")) + ":" + text(field(field(m,"pad"),"number")))
     @fs.write_string_to_file("\{directory}/\{stem}-copper.svg",capture(["svg",path,name]))
+    let continuity = capture(["continuity",path,name])
+    @fs.write_string_to_file("\{directory}/\{stem}-continuity.json",continuity)
+    let result = field(@json.parse(continuity),"result")
+    let brief_continuity : Json = {"net":name,"status":field(result,"status"),"islands":field(result,"islands"),"unsupported":field(result,"unsupported"),"shorts":field(result,"shorts"),"ambiguous":field(result,"ambiguous_contacts")}
+    println(brief_continuity.stringify())
     let brief : Json = { "pin":number,"net":name,"anchor":field(p,"board_anchor"),
       "members":member_names,"copper_counts":field(net_result,"copper_counts") }
     println(brief.stringify())

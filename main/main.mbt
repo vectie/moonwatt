@@ -99,6 +99,10 @@ extern "js" fn console_r2_requested() -> Bool =
 
 ///|
 fn main {
+  if pcb_inspector_requested() {
+    mount_pcb_inspector()
+    return
+  }
   if console_r2_requested() {
     mount_r2_console()
     return

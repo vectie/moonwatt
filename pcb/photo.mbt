@@ -50,6 +50,21 @@ fn array_property(
 }
 
 ///|
+/// Identity of the exact original image, independent of landmark claims.
+pub fn photo_identity(
+  image : Bytes,
+  path~ : String,
+) -> Json raise InvestigationError {
+  let (width, height) = image_size(image)
+  {
+    "path": path,
+    "sha256": @crypto.bytes_to_hex_string(@crypto.sha256(image)),
+    "width": width,
+    "height": height,
+  }
+}
+
+///|
 fn be16(bytes : Bytes, offset : Int32) -> Int32 {
   bytes[offset].to_int() * 256 + bytes[offset + 1].to_int()
 }
@@ -264,6 +279,15 @@ pub fn photo_report(
     })
   }
   let fitting = datums.filter(d => !d.check)
+  for i in 0..<datums.length() {
+    for j in 0..<i {
+      if distance(datums[i].u - datums[j].u, datums[i].v - datums[j].v) < 0.1 {
+        raise Invalid(
+          "Repeated photo landmark position; an independent check must use a separate feature",
+        )
+      }
+    }
+  }
   if fitting.length() < 4 || fitting.length() == datums.length() {
     raise Invalid(
       "Need at least four fitting landmarks and one independent check landmark",
@@ -319,7 +343,7 @@ pub fn photo_report(
   }
   if check_max > max_error || fit_max > max_error {
     raise Invalid(
-      "Photo registration rejected: fitting max \{fit_max} mm, independent check max \{check_max} mm exceed \{max_error} mm",
+      "Photo registration rejected: fitting max \{fit_max} mm, independent check max \{check_max} mm exceed \{max_error} mm. Datum residuals: \{Json::array(residuals).stringify()}",
     )
   }
   let observations : Array[Json] = []

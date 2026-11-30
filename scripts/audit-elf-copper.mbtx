@@ -1,0 +1,22 @@
+----
+import {
+  "moonbitlang/async",
+  "moonbitlang/async/shell",
+  "moonbitlang/x/fs",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+}
+----
+
+///|
+async fn main {
+  let args=@env.args()
+  if args.length()!=2{fail("Pass the original ELF .kicad_pcb path")}
+  @shell.Cmd("moon",["build","cmd/pcb","--target","native"]).run()
+  let output=@shell.Cmd("_build/native/debug/build/cmd/pcb/pcb.exe",["audit",args[1]]).output(max_output_bytes=16*1024*1024,timeout_ms=600000)
+  @fs.write_string_to_file("_build/pcb-investigations/elf/whole-board-continuity.json",output.stdout())
+  output.check()
+  guard @json.parse(output.stdout()) is Object(fields) && fields.get("result") is Some(Object(result)) else{fail("Audit result missing")}
+  println(result.get("counts").unwrap().stringify())
+  println("Full audit saved under ignored _build/pcb-investigations/elf/whole-board-continuity.json")
+}

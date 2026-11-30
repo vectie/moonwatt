@@ -49,16 +49,39 @@ were checked against the existing `web/elf-placements.json` extract and agree.
 | 8 | `UART6--UART9--TX` | (104.491105, 69.720600) | 29357 | P4:21 |
 | 10 | `UART6--UART9--RX` | (107.031105, 69.720600) | 29379 | P4:23 |
 
-Each UART net declares 17 straight segments and one via. The generated SVGs draw
-those actual source segments and the endpoint pad anchors; they do not connect
-pads using a guessed straight line. They overlay all layers and omit zone fill,
-actual pad shapes and other unsupported copper geometry, with counts shown in
-the view. Physical copper continuity is not evaluated by this version.
+Each UART net declares 17 straight segments and one via. The original `Board`
+route views show those segments and pad anchors. The app now uses `Copper` to
+draw modeled pad copper, drill voids and saved fills as well.
+
+## Physical copper analysis
+
+The complete file normalizes into **15,819 copper regions** across F.Cu, In1.Cu,
+In2.Cu and B.Cu, with **zero omitted geometry items**:
+
+| Region kind | Count |
+| --- | ---: |
+| Pad copper, including separate layers/custom pieces | 2,702 |
+| Straight segments | 7,028 |
+| Via annuli across declared layer intervals | 5,964 |
+| Stored filled polygons | 125 |
+
+Keepouts are not copper. The whole-board audit reports all **412 named nets
+connected**, with no detected cross-net contact, unresolved contact or relevant
+unsupported geometry in this input. GND has 5,495 regions, VCC_5V 325 and VCC_3V3
+583. Each UART net has 26 regions after pad/via layer expansion.
+
+These results come from overlap and plated-barrel transitions, not net labels.
+Verification copies demonstrate that removing one TX segment or via produces
+`disconnected` with labels unchanged; adding a TX-to-RX copper bridge produces
+`short_detected`. Originals remain unchanged. This is saved-CAD topology, not a
+fresh refill, KiCad DRC result or measurement of assembled hardware.
 
 Local reproduction:
 
 ```console
 moon run scripts/investigate-elf.mbtx /path/to/elf.kicad_pcb
+moon run scripts/audit-elf-copper.mbtx /path/to/elf.kicad_pcb
+moon run scripts/verify-elf-continuity.mbtx /path/to/elf.kicad_pcb
 ```
 
 The ignored `_build/pcb-investigations/elf` bundle contains `summary.json`,
@@ -66,11 +89,46 @@ The ignored `_build/pcb-investigations/elf` bundle contains `summary.json`,
 `P26-10-copper.svg`. JSON includes the exact source spans and raw declarations.
 These full-board derivatives are kept locally rather than added to this public
 repository. The new parser does not change the educational catalog or declare
-the missing SOM design recovered.
+the missing SOM design recovered. The complete audit is
+`whole-board-continuity.json`; mutated verification copies also remain local.
 
-The photo-registration engine has synthetic projective, reflection, independent
-check and failure tests. No real-board photograph has yet been calibrated with
-independently measured datums in this investigation. A CAD screenshot alone
-does not validate the manufactured board. Use the
-[photo workflow](PCB_INVESTIGATION.md#register-photographs-and-record-hypotheses)
-to record measured datums and keep observations separate from inferred wiring.
+## Actual ELF photograph and reconstruction
+
+The supplied `board-and-antenna-reference.jpg` is 1,279 × 1,706 pixels. Its SHA-256
+is `7526ef307bfa5610d6e574a432ad1216484185bd6a18312b0d48d1ed08e8f70f`.
+The original photograph stays outside Git.
+
+Four manually located M1/M2/M3/M4 screw/hole centres fit the image to **CAD pad
+centres**. M16 and M17 are withheld checks. Reviewing M17's visible hole centre
+corrected an initial marking that failed the unchanged 0.8 mm threshold. Final
+check errors are **0.6522 mm** (M16) and **0.5579 mm** (M17); fitting residuals are
+below 1e-12 mm. This checks sampled image registration against source coordinates,
+not an independently surveyed board or manufacturing dimensions.
+
+The case declares 5-pixel marking uncertainty and 0.01 mm datum uncertainty.
+Local combined estimates around the header are approximately **1.64 mm**, not
+nanometre photo precision. Four manually identified contacts register uniquely:
+
+| Contact | Source net | Photo-to-source anchor residual |
+| --- | --- | ---: |
+| P26:2 | `VCC_5V` | 0.1570 mm |
+| P26:4 | `VCC_5V` | 0.2469 mm |
+| P26:8 | `UART6--UART9--TX` | 0.3484 mm |
+| P26:10 | `UART6--UART9--RX` | 0.4251 mm |
+
+The reconstructed schematic accepts pins 2–4 using matched **source copper
+evidence**, not visible copper in this photograph. UART pins 8 and 10 remain
+separate unresolved photo networks: their other carrier endpoints are obscured
+by the fitted SOM. No hidden route is labeled as a visible trace. This is a
+working source-assisted photo reconstruction, not automatic recovery of the full
+carrier schematic or SOM internals.
+
+```console
+moon run scripts/check-elf-photo.mbtx /path/to/elf.kicad_pcb /path/to/board-and-antenna-reference.jpg
+```
+
+Local outputs include `photo-project.json`, `photo-reconstruction.json`,
+`photo-schematic.svg` and `photo-reconstruction.net`. Import the original board,
+then photograph and project in the app to review, edit and export the case.
+Follow the [photo workflow](PCB_INVESTIGATION.md#reconstruct-from-a-photograph)
+for new images. Hypotheses never enter the confirmed netlist.

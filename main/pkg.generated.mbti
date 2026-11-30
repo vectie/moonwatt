@@ -17,6 +17,11 @@ type Model
 type Msg
 
 #derive(Eq)
+type PcbInspector
+
+type PcbMsg
+
+#derive(Eq)
 type R2Sim
 
 #derive(Eq, @debug.Debug)

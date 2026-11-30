@@ -1,0 +1,58 @@
+----
+import {
+  "moonbitlang/async",
+  "moonbitlang/async/shell",
+  "moonbitlang/x/fs",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+}
+----
+
+///|
+fn field(j : Json,key : String) -> Json raise {guard j is Object(m) else{fail("object")};m.get(key).unwrap_or_else(()=>fail("Missing \{key}"))}
+
+///|
+fn text(j : Json) -> String raise {guard j is String(s) else{fail("string")};s}
+
+///|
+fn array(j : Json) -> Array[Json] raise {guard j is Array(a) else{fail("array")};a}
+
+///|
+async fn call(args : Array[String]) -> Json {
+  let output=@shell.Cmd("_build/native/debug/build/cmd/pcb/pcb.exe",args).output(max_output_bytes=16*1024*1024)
+  output.check()
+  @json.parse(output.stdout())
+}
+
+///|
+async fn main {
+  let args=@env.args()
+  if args.length()!=2{fail("Pass the original ELF .kicad_pcb path")}
+  let path=args[1]
+  @shell.Cmd("moon",["build","cmd/pcb","--target","native"]).run()
+  for reference in ["M1","M2","M3","M4","M16","M17"] {
+    let component=field(call(["component",path,reference,"0","1"]),"result")
+    let pad=array(field(component,"pads"))[0]
+    let record:Json={"reference":reference,"board_anchor":field(pad,"board_anchor")}
+    println(record.stringify())
+  }
+  let component=field(call(["component",path,"P26","0","100"]),"result")
+  let nets:Map[String,Bool]=Map([])
+  for pad in array(field(component,"pads")) {
+    if ["1","2","4","8","10","17"].contains(text(field(pad,"number"))) {
+      let record:Json={"pin":field(pad,"number"),"net":field(pad,"net"),"anchor":field(pad,"board_anchor")}
+      println(record.stringify())
+      nets[text(field(pad,"net"))]=true
+    }
+  }
+  nets["GND"]=true
+  let names=nets.keys().collect();names.sort()
+  for name in names {
+    println("Analyzing \{name}")
+    let report=call(["continuity",path,name])
+    let result=field(report,"result")
+    @fs.write_string_to_file("_build/pcb-investigations/elf/check-\{name}.json",report.stringify())
+    let compact:Json={"net":name,"status":field(result,"status"),"islands":field(result,"island_count"),"regions":field(result,"selected_regions"),"shorts":array(field(result,"shorts")).length(),"ambiguous":array(field(result,"ambiguous_contacts")).length(),"unsupported":array(field(result,"unsupported")).length()}
+    println(compact.stringify())
+  }
+}

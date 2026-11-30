@@ -1,0 +1,116 @@
+///|
+fn pcb_test_emit() -> @rabbita.Emit[PcbMsg] {
+  @commands.Emit(_ => @rabbita.none)
+}
+
+///|
+test "late net replies cannot overwrite a changed layer or net selection" {
+  let model = { ..pcb_initial(), busy: true, net: "CURRENT", layer: "B.Cu", }
+  let response : Json = {
+    "command": "net",
+    "layer": "F.Cu",
+    "report": { "result": { "net": "OLD" } },
+    "svg": "old svg",
+    "schematic": {},
+  }
+  let (next, _) = pcb_update(
+    model,
+    Reply(response.stringify()),
+    pcb_test_emit(),
+  )
+  assert_false(next.busy)
+  assert_eq(next.copper_svg, "")
+  assert_eq(next.net, "CURRENT")
+  assert_eq(next.layer, "B.Cu")
+}
+
+///|
+test "late photo reconstruction cannot replace newly edited evidence" {
+  let model = { ..pcb_initial(), busy: true, project: "{\"revision\":2}", }
+  let response : Json = {
+    "command": "reconstructed",
+    "report": { "project": { "revision": 1 }, "svg": "old schematic" },
+  }
+  let (next, _) = pcb_update(
+    model,
+    Reply(response.stringify()),
+    pcb_test_emit(),
+  )
+  assert_eq(next.photo_report, "{}")
+  assert_false(next.busy)
+  assert_eq(next.project, model.project)
+}
+
+///|
+test "changing imported boards retains the photo's source identity instead of rebinding it" {
+  let model = { ..pcb_initial(), project: "{\"source_sha256\":\"old-board\"}", }
+  let response : Json = {
+    "command": "loaded",
+    "catalog": {
+      "source": { "sha256": "new-board" },
+      "result": { "nets": ["N"] },
+    },
+    "coverage": {},
+    "project": { "source_sha256": "new-board" },
+  }
+  let (next, _) = pcb_update(
+    model,
+    Reply(response.stringify()),
+    pcb_test_emit(),
+  )
+  assert_eq(next.project, model.project)
+  assert_true(next.loaded)
+}
+
+///|
+test "keyboard image coordinates create the same datum record as a pointer" {
+  let model = {
+    ..pcb_initial(),
+    mode: "fit",
+    photo_url: "blob:test",
+    photo_width: 1000,
+    photo_height: 1000,
+    project: "{\"landmarks\":[],\"pads\":[],\"traces\":[]}",
+    datum_x: "10",
+    datum_y: "20",
+    pixel_x: "300",
+    pixel_y: "400",
+  }
+  let (next, _) = pcb_update(model, Action("mark-coordinate"), pcb_test_emit())
+  let landmarks = pa(pg(pj(next.project), "landmarks"))
+  assert_eq(landmarks.length(), 1)
+  assert_eq(pn(landmarks[0], "pixel_x"), 300.0)
+  assert_eq(pn(landmarks[0], "board_x_mm"), 10.0)
+  assert_eq(pn(landmarks[0], "board_y_mm"), 20.0)
+  let invalid = { ..model, pixel_x: "1001", }
+  let (rejected, _) = pcb_update(
+    invalid,
+    Action("mark-coordinate"),
+    pcb_test_emit(),
+  )
+  assert_true(!rejected.error.is_empty())
+  assert_eq(pa(pg(pj(rejected.project), "landmarks")).length(), 0)
+}
+
+///|
+test "worker reset keeps editable evidence while requiring the source to be reimported" {
+  let model = {
+    ..pcb_initial(),
+    loaded: true,
+    busy: true,
+    project: "{\"preserve\":true}",
+  }
+  let response : Json = {
+    "command": "error",
+    "reset": true,
+    "message": "Analysis cancelled. Reimport the source.",
+  }
+  let (next, _) = pcb_update(
+    model,
+    Reply(response.stringify()),
+    pcb_test_emit(),
+  )
+  assert_false(next.loaded)
+  assert_false(next.busy)
+  assert_eq(next.project, model.project)
+}

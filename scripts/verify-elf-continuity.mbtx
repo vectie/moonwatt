@@ -1,0 +1,56 @@
+----
+import {
+  "moonbitlang/async",
+  "moonbitlang/async/shell",
+  "moonbitlang/x/fs",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+}
+----
+
+///|
+fn field(j : Json,key : String) -> Json raise {guard j is Object(m) else{fail("object")};m.get(key).unwrap_or_else(()=>fail("Missing \{key}"))}
+
+///|
+fn integer(j : Json) -> Int raise {guard j is Number(n,..) else{fail("number")};n.to_int()}
+
+///|
+async fn call(args : Array[String]) -> Json {
+  let output=@shell.Cmd("_build/native/debug/build/cmd/pcb/pcb.exe",args).output(max_output_bytes=16*1024*1024)
+  output.check();@json.parse(output.stdout())
+}
+
+///|
+async fn main {
+  let args=@env.args()
+  if args.length()!=2{fail("Pass the unmodified original ELF .kicad_pcb path")}
+  @shell.Cmd("moon",["build","cmd/pcb","--target","native"]).run()
+  let source=@fs.read_file_to_string(args[1])
+  let net="UART6--UART9--TX"
+  guard field(field(call(["net",args[1],net,"0","100"]),"result"),"copper") is Array(items) else{fail("copper")}
+  for kind in ["segment","via"] {
+    let candidates=items.filter(item=>field(item,"kind")==Json::string(kind))
+    let candidate=candidates[candidates.length()/2]
+    let span=field(candidate,"evidence")
+    let start=integer(field(span,"start_utf16"))
+    let end=integer(field(span,"end_utf16_exclusive"))
+    let path="_build/pcb-investigations/elf/mutation-cut-\{kind}.kicad_pcb"
+    @fs.write_string_to_file(path,source[:start].to_owned()+source[end:].to_owned())
+    let report=call(["continuity",path,net])
+    assert_eq(field(field(report,"result"),"status"),Json::string("disconnected"))
+    @fs.write_string_to_file("\{path}.report.json",report.stringify())
+    println("Removed one \{kind} while preserving pad net labels: disconnected, as required.")
+  }
+  let mut end=source.length()-1
+  while source[end]<=' '{end-=1}
+  assert_true(source[end]==')')
+  let bridge="(segment (start 104.491105 69.7206) (end 107.031105 69.7206) (width 0.2) (layer \"F.Cu\") (net \"UART6--UART9--TX\"))"
+  let path="_build/pcb-investigations/elf/mutation-short.kicad_pcb"
+  @fs.write_string_to_file(path,source[:end].to_owned()+bridge+source[end:].to_owned())
+  let report=call(["continuity",path,net])
+  assert_eq(field(field(report,"result"),"status"),Json::string("short_detected"))
+  @fs.write_string_to_file("\{path}.report.json",report.stringify())
+  println("Added a geometric TX-to-RX bridge with different declared labels: short detected, as required.")
+  assert_eq(@fs.read_file_to_string(args[1]),source)
+  println("All mutations stayed under ignored _build; original ELF source is unchanged.")
+}

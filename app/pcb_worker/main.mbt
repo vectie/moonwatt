@@ -1,0 +1,199 @@
+///|
+priv struct Session {
+  mut board : @investigation.Board?
+  mut copper : @investigation.Copper?
+  mut image : Bytes
+  mut image_path : String
+  mut source_hash : String
+}
+
+///|
+let session : Session = {
+  board: None,
+  copper: None,
+  image: b"",
+  image_path: "",
+  source_hash: "",
+}
+
+///|
+fn project() -> Json raise {
+  guard @investigation.photo_project() is Object(fields) else {
+    fail("project schema")
+  }
+  if !session.source_hash.is_empty() {
+    fields["source_sha256"] = Json::string(session.source_hash)
+  }
+  if !session.image.is_empty() {
+    let identity = @investigation.photo_identity(
+      session.image,
+      path=session.image_path,
+    )
+    fields["image_sha256"] = field(identity, "sha256")
+  }
+  Json::object(fields)
+}
+
+///|
+fn field(value : Json, key : String) -> Json raise {
+  guard value is Object(fields) else { fail("Expected request object") }
+  fields.get(key).unwrap_or_else(() => fail("Missing \{key}"))
+}
+
+///|
+fn text(value : Json, key : String) -> String raise {
+  guard field(value, key) is String(s) else { fail("Expected \{key}") }
+  s
+}
+
+///|
+fn run(request : String, bytes : Bytes, pixels : Bytes) -> Json raise {
+  let req = @json.parse(request)
+  match text(req, "command") {
+    "load" => {
+      let source = @utf8.decode(bytes, ignore_bom=false)
+      let board = @investigation.Board::parse(source, path=text(req, "name"))
+      let copper = @investigation.Copper::new(board)
+      // Replace the previous board only after a completely successful import.
+      session.board = Some(board)
+      session.copper = Some(copper)
+      session.source_hash = text(field(copper.coverage(), "source"), "sha256")
+      {
+        "command": "loaded",
+        "catalog": copper.catalog(),
+        "coverage": copper.coverage(),
+        "project": project(),
+      }
+    }
+    "net" => {
+      let copper = session.copper.unwrap_or_else(() => {
+        fail("Import a PCB design first")
+      })
+      let name = text(req, "net")
+      let layer = text(req, "layer")
+      let result = copper.inspect(name, layer)
+      {
+        "command": "net",
+        "layer": layer,
+        "report": field(result, "report"),
+        "svg": field(result, "svg"),
+        "schematic": field(result, "schematic"),
+      }
+    }
+    "audit" => {
+      let copper = session.copper.unwrap_or_else(() => {
+        fail("Import a PCB design first")
+      })
+      {
+        "command": "audit",
+        "report": copper.audit(progress=fn(name, index, total) {
+          if index % 10 == 0 || index == total {
+            progress(name, index, total)
+          }
+        }),
+      }
+    }
+    "component" => {
+      let board = session.board.unwrap_or_else(() => {
+        fail("Import a PCB design first")
+      })
+      let offset = match req {
+        Object(m) =>
+          match m.get("offset") {
+            Some(Number(n, ..)) => n.to_int()
+            _ => 0
+          }
+        _ => 0
+      }
+      {
+        "command": "component",
+        "component": board.component(text(req, "reference"), offset~, limit=100),
+      }
+    }
+    "photo" => {
+      guard field(req, "width") is Number(w, ..) &&
+        field(req, "height") is Number(h, ..) else {
+        fail("Image dimensions missing")
+      }
+      let identity = @investigation.photo_identity(
+        bytes,
+        path=text(req, "name"),
+      )
+      if field(identity, "width") != field(req, "width") ||
+        field(identity, "height") != field(req, "height") {
+        fail(
+          "Decoded photo dimensions differ from raw image frame; normalize orientation first",
+        )
+      }
+      let candidates = @investigation.photo_candidates(
+        pixels,
+        w.to_int(),
+        h.to_int(),
+      )
+      session.image = bytes
+      session.image_path = text(req, "name")
+      {
+        "command": "photo",
+        "width": w,
+        "height": h,
+        "candidates": candidates,
+        "project": project(),
+      }
+    }
+    "reconstruct" => {
+      if session.image.is_empty() {
+        fail("Import the corresponding photo first")
+      }
+      {
+        "command": "reconstructed",
+        "report": @investigation.photo_reconstruct(
+          field(req, "project"),
+          session.image,
+          image_path=session.image_path,
+          source=session.copper,
+        ),
+      }
+    }
+    "evidence" => {
+      let board = session.board.unwrap_or_else(() => {
+        fail("Import a PCB design first")
+      })
+      guard field(req, "start") is Number(a, ..) &&
+        field(req, "end") is Number(b, ..) else {
+        fail("Evidence span missing")
+      }
+      {
+        "command": "evidence",
+        "evidence": board.evidence(a.to_int(), b.to_int()),
+      }
+    }
+    _ => fail("Unknown investigation command")
+  }
+}
+
+///|
+fn handle(request : String, bytes : Bytes, pixels : Bytes) -> String {
+  run(request, bytes, pixels).stringify() catch {
+    @investigation.Invalid(message) => {
+      let error : Json = { "command": "error", "message": message }
+      error.stringify()
+    }
+    error => {
+      let result : Json = { "command": "error", "message": error.to_string() }
+      result.stringify()
+    }
+  }
+}
+
+///|
+extern "js" fn listen(handler : (String, Bytes, Bytes) -> String) -> Unit =
+  #| handler => { self.onmessage = ({data}) => { self.pcbCurrentRequestId=data.id; try { const result = handler(data.request, data.bytes || new Uint8Array(), data.pixels || new Uint8Array()); self.postMessage({id:data.id,result}); } catch (error) { self.postMessage({id:data.id,result:JSON.stringify({command:'error',message:String(error)})}); } }; }
+
+///|
+extern "js" fn progress(name : String, index : Int32, total : Int32) -> Unit =
+  #| (name,index,total) => self.postMessage({id:self.pcbCurrentRequestId,progress:true,result:JSON.stringify({command:'progress',name,index,total})})
+
+///|
+fn main {
+  listen(handle)
+}

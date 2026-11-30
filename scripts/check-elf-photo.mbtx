@@ -1,0 +1,56 @@
+----
+import {
+  "moonbitlang/async",
+  "moonbitlang/async/shell",
+  "moonbitlang/x/fs",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+  "moonbitlang/x/crypto",
+}
+----
+
+///|
+fn field(j : Json,key : String) -> Json raise {guard j is Object(m) else{fail("object")};m.get(key).unwrap_or_else(()=>fail("Missing \{key}"))}
+
+///|
+async fn main {
+  let args=@env.args()
+  if args.length()!=3{fail("Pass ELF source and the original assembled-board photo")}
+  @shell.Cmd("moon",["build","cmd/pcb","--target","native"]).run()
+  // Manually identified screw/hole centres in the original 1279×1706 photograph.
+  // CAD pad centres (not footprint origins) are the board-coordinate datums.
+  // This is a source-assisted image check, not an independent board survey.
+  let project:Json={"schema":"moonwatt.photo-project.v1","side":"front",
+    "image_sha256":@crypto.bytes_to_hex_string(@crypto.sha256(@fs.read_file(args[2]))),
+    "source_sha256":"6251b1e04417970c50053541265ccbd2d7930807e1d9ccd6bdb5454cc1190fce",
+    "datum_source":"Manually located ELF M1/M2/M3/M4 hole/screw centres in the supplied board-and-antenna-reference.jpg; CAD pad centres from original source hash. M16 and M17 are withheld checks. Not independently surveyed.",
+    "pixel_uncertainty":5,"datum_uncertainty_mm":0.01,"max_check_error_mm":0.8,
+    "landmarks":[
+      {"id":"M1","pixel_x":375,"pixel_y":950,"board_x_mm":182.601105,"board_y_mm":139.0036,"check":false},
+      {"id":"M3","pixel_x":1043,"pixel_y":932,"board_x_mm":92.001105,"board_y_mm":139.0036,"check":false},
+      {"id":"M2","pixel_x":1048,"pixel_y":1430,"board_x_mm":92.001105,"board_y_mm":71.0036,"check":false},
+      {"id":"M4","pixel_x":394,"pixel_y":1434,"board_x_mm":182.601105,"board_y_mm":71.0036,"check":false},
+      {"id":"M16-check","pixel_x":628,"pixel_y":1429,"board_x_mm":150.001105,"board_y_mm":71.0036,"check":true},
+      {"id":"M17-check","pixel_x":1041,"pixel_y":1071,"board_x_mm":92.001105,"board_y_mm":120.0036,"check":true}
+    ],"observations":[],
+    "pads":[
+      {"reference":"P26","pin":"2","value":"ELF 40-pin header","pixel_x":1013,"pixel_y":1440,"identity_confirmed":true},
+      {"reference":"P26","pin":"4","value":"ELF 40-pin header","pixel_x":995,"pixel_y":1440,"identity_confirmed":true},
+      {"reference":"P26","pin":"8","value":"ELF 40-pin header","pixel_x":958,"pixel_y":1441,"identity_confirmed":true},
+      {"reference":"P26","pin":"10","value":"ELF 40-pin header","pixel_x":940,"pixel_y":1441,"identity_confirmed":true}
+    ],"traces":[
+      {"from":"P26:2","to":"P26:4","basis":"source_copper","note":"Header identities manually annotated using the known physical pin order. The shared 5 V copper path must be established by source geometry, not by this occluded top-side photograph.","points":[]}
+    ]}
+  let directory="_build/pcb-investigations/elf"
+  @fs.write_string_to_file("\{directory}/photo-project.json",project.stringify(indent=2))
+  let result=@shell.Cmd("_build/native/debug/build/cmd/pcb/pcb.exe",["reconstruct",args[2],"\{directory}/photo-project.json",args[1]]).output(max_output_bytes=8*1024*1024)
+  // Persist failures too, so calibration/reconstruction rejections are reviewable.
+  @fs.write_string_to_file("\{directory}/photo-reconstruction.json",result.stdout())
+  result.check()
+  let report=@json.parse(result.stdout())
+  guard field(report,"svg") is String(svg) && field(report,"netlist") is String(netlist) else{fail("Missing schematic output")}
+  @fs.write_string_to_file("\{directory}/photo-schematic.svg",svg)
+  @fs.write_string_to_file("\{directory}/photo-reconstruction.net",netlist)
+  let compact:Json={"image":field(report,"image"),"registration":field(report,"registration"),"nodes":field(report,"nodes"),"nets":field(report,"nets"),"hypotheses":field(report,"hypotheses")}
+  println(compact.stringify())
+}

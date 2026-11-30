@@ -9,6 +9,14 @@ import {
 // Values
 pub fn millimetres_to_nm(String) -> Int64 raise InvestigationError
 
+pub fn photo_candidates(Bytes, Int32, Int32) -> @json.Json raise InvestigationError
+
+pub fn photo_identity(Bytes, path~ : String) -> @json.Json raise InvestigationError
+
+pub fn photo_project() -> @json.Json
+
+pub fn photo_reconstruct(@json.Json, Bytes, image_path~ : String, source? : Copper?) -> @json.Json raise InvestigationError
+
 pub fn photo_report(@json.Json, Bytes, image_path~ : String) -> @json.Json raise InvestigationError
 
 // Errors
@@ -28,6 +36,18 @@ pub fn Board::net_svg(Self, String) -> String raise InvestigationError
 pub fn Board::parse(String, path~ : String) -> Self raise InvestigationError
 pub fn Board::search(Self, String, offset? : Int32, limit? : Int32) -> @json.Json raise InvestigationError
 pub fn Board::summary(Self) -> @json.Json raise InvestigationError
+
+pub struct Copper {
+  // private fields
+}
+pub fn Copper::audit(Self, progress? : (String, Int32, Int32) -> Unit) -> @json.Json raise InvestigationError
+pub fn Copper::catalog(Self) -> @json.Json raise InvestigationError
+pub fn Copper::continuity(Self, String) -> @json.Json raise InvestigationError
+pub fn Copper::coverage(Self) -> @json.Json
+pub fn Copper::inspect(Self, String, String) -> @json.Json raise InvestigationError
+pub fn Copper::new(Board) -> Self raise InvestigationError
+pub fn Copper::schematic(Self, String) -> @json.Json raise InvestigationError
+pub fn Copper::view_svg(Self, String, String) -> String raise InvestigationError
 
 // Type aliases
 
