@@ -1,0 +1,386 @@
+----
+import {
+  "moonbitlang/async",
+  "moonbitlang/async/shell",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+  "moonbitlang/x/fs",
+  "moonbitlang/x/crypto",
+}
+----
+
+///|
+fn get(j : Json, k : String) -> Json raise {
+  guard j is Object(f) else { fail("Expected object") }
+  f.get(k).unwrap_or_else(() => fail("Missing " + k))
+}
+
+///|
+fn str(j : Json) -> String raise {
+  guard j is String(s) else { fail("Expected string") }
+  s
+}
+
+///|
+fn items(j : Json) -> Array[Json] raise {
+  guard j is Array(a) else { fail("Expected array") }
+  a
+}
+
+///|
+async fn command(exe : String, args : Array[String], log : String) -> Unit {
+  let out = @shell.Cmd(exe, args).output(
+    max_output_bytes=64 * 1024 * 1024,
+    timeout_ms=600000,
+  )
+  @fs.write_string_to_file(
+    "_build/elf-replica/" + log,
+    out.stdout() + out.stderr(),
+  )
+  out.check()
+}
+
+///|
+fn read(path : String) -> Json raise {
+  @json.parse(@fs.read_file_to_string("_build/elf-replica/" + path))
+}
+
+///|
+fn write(path : String, j : Json) -> Unit raise {
+  @fs.write_string_to_file("_build/elf-replica/" + path, j.stringify(indent=2))
+}
+
+///|
+async fn query(args : Array[String], path : String) -> Json {
+  let out = @shell.Cmd("_build/native/debug/build/cmd/pcb/pcb.exe", args).output(
+    max_output_bytes=64 * 1024 * 1024,
+    timeout_ms=600000,
+  )
+  out.check()
+  let result = @json.parse(out.stdout())
+  write(path, result)
+  result
+}
+
+///|
+async fn main {
+  let args = @env.args()
+  if args.length() != 3 {
+    fail(
+      "Usage: moon run scripts/export-elf-jlc.mbtx ORIGINAL_ALTIUM_SOURCE_DIRECTORY KICAD_CLI",
+    )
+  }
+  let root = args[1]
+  let cli = args[2]
+  if !@fs.path_exists("_build/elf-replica") {
+    @fs.create_dir("_build/elf-replica")
+  }
+  let dir = "_build/elf-replica/"
+  if @fs.path_exists(dir + "cam") {
+    let mut previous = 1
+    while @fs.path_exists(dir + "cam-previous-\{previous}") {
+      previous += 1
+    }
+    @shell.Cmd("mv", [dir + "cam", dir + "cam-previous-\{previous}"]).run()
+  }
+  let original = root + "/ELF 2 V1.2.PcbDoc"
+  let fresh = dir + "fresh.kicad_pcb"
+  let board = dir + "elf-carrier-review.kicad_pcb"
+  command(cli, ["version"], "kicad-version.txt")
+  command(
+    cli,
+    [
+      "pcb",
+      "import",
+      "--format",
+      "altium",
+      "--output",
+      fresh,
+      "--report-format",
+      "json",
+      "--report-file",
+      dir + "import-report.json",
+      original,
+    ],
+    "import.log",
+  )
+  command(
+    "moon",
+    ["run", "scripts/inspect-pcb.mbtx", "--clean", fresh, board],
+    "outline-clean.log",
+  )
+  command(
+    "moon",
+    ["run", "scripts/prepare-elf-replica.mbtx", root, board],
+    "prepare.log",
+  )
+  // These are documented screening limits, not a JLC-approved stackup or a
+  // translation of all Altium rules. No exclusion is used to hide a violation.
+  let rules : Json = {
+    "board": {
+      "design_settings": {
+        "rules": {
+          "min_clearance": 0.09,
+          "min_track_width": 0.09,
+          "min_via_diameter": 0.4,
+          "min_through_hole_diameter": 0.2,
+          "min_via_annular_width": 0.1,
+          "min_hole_to_hole": 0.254,
+          "min_copper_edge_clearance": 0.2,
+          "min_silk_clearance": 0.15,
+          "min_silk_text_height": 1.0,
+          "min_silk_text_thickness": 0.15,
+        },
+      },
+    },
+    "net_settings": {
+      "classes": [
+        {
+          "name": "Default",
+          "clearance": 0.09,
+          "track_width": 0.1,
+          "via_diameter": 0.4,
+          "via_drill": 0.2,
+          "diff_pair_width": 0.1,
+          "diff_pair_gap": 0.15,
+        },
+      ],
+      "meta": { "version": 3 },
+    },
+    "meta": { "filename": "elf-carrier-review.kicad_pro", "version": 1 },
+  }
+  @fs.write_string_to_file(
+    dir + "elf-carrier-review.kicad_pro",
+    rules.stringify(indent=2),
+  )
+  command(
+    cli,
+    [
+      "pcb",
+      "drc",
+      "--format",
+      "json",
+      "--units",
+      "mm",
+      "--output",
+      dir + "drc-jlc-review.json",
+      board,
+    ],
+    "drc-jlc-review.log",
+  )
+  command(
+    cli,
+    [
+      "pcb",
+      "export",
+      "gerbers",
+      "--layers",
+      "F.Cu,In1.Cu,In2.Cu,B.Cu,F.Mask,B.Mask,F.SilkS,B.SilkS,F.Paste,B.Paste,Edge.Cuts",
+      "--subtract-soldermask",
+      "--precision",
+      "6",
+      "--output",
+      dir + "cam/",
+      board,
+    ],
+    "gerber.log",
+  )
+  command(
+    cli,
+    [
+      "pcb",
+      "export",
+      "drill",
+      "--format",
+      "excellon",
+      "--excellon-units",
+      "mm",
+      "--excellon-oval-format",
+      "alternate",
+      "--excellon-separate-th",
+      "--generate-report",
+      "--report-path",
+      dir + "drill-report.txt",
+      "--output",
+      dir + "cam/",
+      board,
+    ],
+    "drill.log",
+  )
+  command(
+    cli,
+    [
+      "pcb",
+      "export",
+      "pos",
+      "--format",
+      "csv",
+      "--units",
+      "mm",
+      "--side",
+      "both",
+      "--output",
+      dir + "kicad-placement.csv",
+      board,
+    ],
+    "placement.log",
+  )
+  let cam = get(
+    query(["cam-check", board, dir + "cam"], "cam-check.json"),
+    "result",
+  )
+  let placement = get(
+    query(
+      ["placement-check", board, dir + "kicad-placement.csv"],
+      "placement-check.json",
+    ),
+    "result",
+  )
+  let comparison = read("source-comparison.json")
+  let assembly = read("assembly-ledger.json")
+  let drc = read("drc-jlc-review.json")
+  let counts : Map[String, Int32] = Map([])
+  let violations = items(get(drc, "violations"))
+  let mut errors = 0
+  for v in violations {
+    let severity = str(get(v, "severity"))
+    let key = severity + ":" + str(get(v, "type"))
+    counts[key] = counts.get(key).unwrap_or(0) + 1
+    if severity == "error" {
+      errors += 1
+    }
+  }
+  let parts = get(assembly, "result")
+  let ar = match parts {
+    Object(f) => f.copy()
+    _ => fail("assembly")
+  }
+  // The complete schematic sheets remain local evidence, outside the portable
+  // app review; the purchasing ledger already retains the relevant parameters.
+  ar.remove("source_sheets")
+  let artifacts : Array[Json] = []
+  let names = @fs.read_dir(dir + "cam").to_owned()
+  names.sort()
+  for name in names {
+    let bytes = @fs.read_file(dir + "cam/" + name)
+    artifacts.push({
+      "path": name,
+      "local_path": "cam/" + name,
+      "bytes": bytes.length(),
+      "sha256": @crypto.bytes_to_hex_string(@crypto.sha256(bytes)),
+    })
+  }
+  for
+    name in [
+      "bom-review.csv", "placement-review.csv", "kicad-placement.csv", "elf-carrier-review.kicad_pcb",
+      "elf-carrier-review.kicad_pro", "source-comparison.json", "cam-check.json",
+      "placement-check.json", "drc-jlc-review.json", "drill-report.txt", "import-report.json",
+    ] {
+    let bytes = @fs.read_file(dir + name)
+    artifacts.push({
+      "path": name,
+      "bytes": bytes.length(),
+      "sha256": @crypto.bytes_to_hex_string(@crypto.sha256(bytes)),
+    })
+  }
+  let blockers : Array[Json] = [
+    {
+      "id": "purchasing",
+      "detail": "\{get(parts,"missing_verified_mpn").stringify()} assembly positions lack a verified purchasing MPN; source specifications and in-house codes are not supplier matching.",
+    },
+    {
+      "id": "stackup",
+      "detail": "Original Altium stack is approximately 0.624 mm. No JLC stackup/impedance match or manufacturer confirmation is present; do not substitute standard 1.6 mm.",
+    },
+    {
+      "id": "source-fidelity",
+      "detail": "Track/via/pad anchor checks do not validate every pad shape, custom slot, saved fill, mask or omitted Mechanical 46. Complete artwork comparison remains required.",
+    },
+    {
+      "id": "assembly-geometry",
+      "detail": "Footprint-origin transforms are checked; JLC part-library centroid, bottom-side pin-1/rotation and exact connector variants remain unverified.",
+    },
+    {
+      "id": "panel-tooling",
+      "detail": "Original M5-M8 tooling holes lie outside the 120 x 75 mm carrier profile. Carrier-only versus retained panel rails must be resolved before release.",
+    },
+  ]
+  if errors > 0 {
+    blockers.push({
+      "id": "drc",
+      "detail": "\{errors} unexcluded DRC errors remain under the documented screening rules. Reports may be capped per category; counts are reported entries, not proof of a complete issue inventory.",
+    })
+  }
+  if get(cam, "structural_check_passed") != Json::boolean(true) {
+    blockers.push({
+      "id": "cam",
+      "detail": "CAM structural/drill comparison failed.",
+    })
+  }
+  if get(placement, "source_transform_check_passed") != Json::boolean(true) {
+    blockers.push({
+      "id": "placement",
+      "detail": "Independent placement transform comparison failed.",
+    })
+  }
+  let review : Json = {
+    "schema": "moonwatt.fabrication-review.v1",
+    "board": "ELF 2 V1.2 carrier",
+    "status": "blocked",
+    "release_ready": false,
+    "source": get(comparison, "source"),
+    "comparison": get(comparison, "result"),
+    "assembly": Json::object(ar),
+    "cam": cam,
+    "placement": placement,
+    "drc": {
+      "counts": counts,
+      "reported_errors": errors,
+      "violations": violations,
+    },
+    "blockers": blockers,
+    "artifacts": artifacts,
+    "screening_project": rules,
+    "toolchain": {
+      "application": "MoonWatt MoonBit audit/packaging",
+      "cam_exporter": @fs.read_file_to_string(dir + "kicad-version.txt")
+      .trim()
+      .to_owned(),
+    },
+    "scope": "Engineering review package, not released for ordering. No files were uploaded to JLCPCB and no order was submitted.",
+  }
+  write("manufacturing-review.json", review)
+  let warning = "NOT FOR ORDER — ELF carrier engineering review\n\n" +
+    blockers.map(b => str(get(b, "detail"))).join("\n\n") +
+    "\n"
+  @fs.write_string_to_file(dir + "NOT_FOR_ORDER.txt", warning)
+  let zip = dir + "ELF-carrier-ENGINEERING-REVIEW.zip"
+  if @fs.path_exists(zip) {
+    let mut previous = 1
+    while @fs.path_exists(zip + ".previous-\{previous}") {
+      previous += 1
+    }
+    @shell.Cmd("mv", [zip, zip + ".previous-\{previous}"]).run()
+  }
+  let sources = artifacts.map(a => {
+    guard a is Object(f) else { fail("artifact") }
+    dir + str(f.get("local_path").unwrap_or_else(() => get(a, "path")))
+  })
+  command(
+    "zip",
+    [
+      "-q",
+      "-j",
+      zip,
+      dir + "NOT_FOR_ORDER.txt",
+      dir + "manufacturing-review.json",
+    ] +
+    sources,
+    "zip.log",
+  )
+  command("zip", ["-T", zip], "zip-test.log")
+  println("Prepared " + zip)
+  println(
+    "Release remains blocked; import manufacturing-review.json in MoonWatt to inspect the evidence and exact unresolved items.",
+  )
+}

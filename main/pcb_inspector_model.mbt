@@ -39,6 +39,8 @@ struct PcbInspector {
   show_candidates : Bool
   schematic_origin : String
   audit : String
+  fabrication : String
+  fabrication_query : String
 }
 
 ///|
@@ -82,6 +84,8 @@ fn pcb_initial() -> PcbInspector {
     show_candidates: false,
     schematic_origin: "source",
     audit: "{}",
+    fabrication: "{}",
+    fabrication_query: "",
   }
 }
 
@@ -144,6 +148,7 @@ fn pcb_field(
       { ..model, net: value, report: "{}", copper_svg: "", schematic: "{}", }
     "layer" => { ..model, layer: value, copper_svg: "", }
     "query" => { ..model, query: value, }
+    "fabrication_query" => { ..model, fabrication_query: value, }
     "reference" => { ..model, reference: value, }
     "project" => { ..model, project: value, photo_report: "{}", }
     "photo_side" => {

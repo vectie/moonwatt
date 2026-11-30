@@ -53,8 +53,9 @@ window.moonwattPcbRequest = async (raw, callback) => {
         const width=image.width, height=image.height; image.close();
         const candidateUrl = URL.createObjectURL(file);
         send({command:'photo',name:file.name,width,height}, result => {const data=JSON.parse(result); if(data.command!=='error'){if(photoUrl)URL.revokeObjectURL(photoUrl);photoUrl=candidateUrl;data.url=photoUrl;}else URL.revokeObjectURL(candidateUrl); callback(JSON.stringify(data));}, bytes,pixels);
-      } else if (request.kind === 'project') {
-        callback(JSON.stringify({command:'project',project:JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes))}));
+      } else if (request.kind === 'project' || request.kind === 'fabrication') {
+        const value=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+        callback(JSON.stringify(request.kind==='fabrication'?{command:'fabrication',report:value}:{command:'project',project:value}));
       } else send({command:'load',name:file.name},callback,bytes);
     } else if (request.command === 'demo') {
       const response=await fetch('/examples/elf-uart.kicad_pcb');

@@ -4,6 +4,63 @@ fn pcb_test_emit() -> @rabbita.Emit[PcbMsg] {
 }
 
 ///|
+test "manufacturing imports cannot replace retained evidence with an unqualified ready claim" {
+  let model = {
+    ..pcb_initial(),
+    fabrication: "{\"retained\":true}",
+    busy: true,
+  }
+  let response : Json = {
+    "command": "fabrication",
+    "report": {
+      "schema": "moonwatt.fabrication-review.v1",
+      "status": "ready",
+      "release_ready": true,
+      "source": {
+        "sha256": "0123456789012345678901234567890123456789012345678901234567890123",
+      },
+    },
+  }
+  let (next, _) = pcb_update(
+    model,
+    Reply(response.stringify()),
+    pcb_test_emit(),
+  )
+  assert_eq(next.fabrication, model.fabrication)
+  assert_false(next.busy)
+  assert_false(next.error.is_empty())
+}
+
+///|
+test "manufacturing review retains its source identity independently of the current board" {
+  let model = {
+    ..pcb_initial(),
+    catalog: "{\"source\":{\"sha256\":\"different\"}}",
+  }
+  let report : Json = {
+    "schema": "moonwatt.fabrication-review.v1",
+    "status": "blocked",
+    "release_ready": false,
+    "source": {
+      "sha256": "0123456789012345678901234567890123456789012345678901234567890123",
+    },
+    "assembly": {},
+    "comparison": {},
+    "cam": {},
+    "blockers": [{ "id": "example", "detail": "pending source evidence" }],
+  }
+  let response : Json = { "command": "fabrication", "report": report }
+  let (next, _) = pcb_update(
+    model,
+    Reply(response.stringify()),
+    pcb_test_emit(),
+  )
+  assert_eq(next.fabrication, report.stringify())
+  assert_eq(next.catalog, model.catalog)
+  assert_eq(next.tab, "fabrication")
+}
+
+///|
 test "late net replies cannot overwrite a changed layer or net selection" {
   let model = { ..pcb_initial(), busy: true, net: "CURRENT", layer: "B.Cu", }
   let response : Json = {

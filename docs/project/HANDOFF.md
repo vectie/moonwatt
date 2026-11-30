@@ -1,5 +1,45 @@
 # MoonWatt handoff
 
+## ELF fabrication investigation · 1 December 2026
+
+- `docs/ELF_JLCPCB_REPLICA.md` records the current **engineering hold**. Do not
+  describe the generated Gerbers or BOM review as an order-ready replica.
+- `scripts/export-elf-jlc.mbtx ORIGINAL_SOURCE_DIRECTORY KICAD_CLI` imports,
+  cleans the three known outline fragments, independently compares originals,
+  extracts all schematic parameters, plots CAM, checks drills/placements and
+  packages a local engineering review. KiCad is explicitly the external plotting
+  and DRC tool; MoonBit owns extraction/comparison/packaging/UI. It does not order.
+- Direct Altium CFB parsing is in `pcb/altium_*`. Header-excluded schematic
+  OwnerIndex differs from the record array index by one; binary records still
+  occupy indices. Decode parameter values independently: a legacy byte in one
+  field must not corrupt another field's `%UTF8%Name`/`%UTF8%Text` override.
+- All 468 component transforms, 7,028 tracks, 1,534 vias and 2,073 original pad
+  anchors/drills match. 43 component-owned vias become footprint pads. NPTH pad
+  labels can disappear; custom pad/slot/mask/fill contours still need validation.
+- Original stack sum is 0.6237224 mm, including mask; imported rounding yields
+  0.6234 mm. Do not substitute 1.6 mm or invent a matching JLC stackup code.
+- All 437 assembly positions have schematic parameters, plus 14 DNP and 17
+  mechanical footprints. Internal stock codes are not manufacturer part numbers.
+  P1-P4 socket identities, connector variants and supplier/package matching remain
+  unresolved. Preserve DNP and do not guess LCSC numbers from footprint values.
+- Actual CAM has eleven Gerbers, 1,663 PTH hits (20 slots) and 20 NPTH hits, all
+  matching the derived board within export rounding. Full unfiltered placement
+  export has 468 checked rows. These are structural checks, not full DFM.
+- Latest screening has 259 reported errors; repeated fresh imports produced
+  257–259 entries, differing in zero-length-track crossing candidates and UUIDs.
+  Retain each run's report/hashes. Do not suppress all thermal, hole,
+  annular or mask findings to claim success. The zero-length-track crossing
+  report needs a documented geometric disposition. M5-M8 outside-profile tooling
+  and unmapped Mechanical 46 also require resolution before ordering.
+- The app's Manufacturing review tab imports the local JSON and retains its
+  source hash separately. Full native outputs and original vendor files remain
+  outside Git/in ignored `_build`. Source queries, lab simulations and neck
+  hardware behavior are unchanged.
+- Verification passed: 105 JS tests, 50 native PCB tests, production build,
+  all local/ZIP artifact hashes and negative tests using altered actual drills
+  and an omitted actual placement row. Packaged browser imported the matching
+  PCB/report, checked source binding, filtered parts and exported review data.
+
 ## Independent repository · 1 December 2026
 
 - The checkout is `~/Workspace/moonwatt`, moved out of MoonRobo. Its remote is

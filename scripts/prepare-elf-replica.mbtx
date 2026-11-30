@@ -1,0 +1,91 @@
+----
+import {
+  "moonbitlang/async",
+  "moonbitlang/async/shell",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+  "moonbitlang/x/fs",
+}
+----
+
+///|
+fn field(j : Json, key : String) -> Json raise {
+  guard j is Object(f) else { fail("Expected object") }
+  f.get(key).unwrap_or_else(() => fail("Missing " + key))
+}
+
+///|
+fn text(j : Json) -> String raise {
+  guard j is String(s) else { fail("Expected string") }
+  s
+}
+
+///|
+async fn pcb(args : Array[String]) -> Json {
+  let out = @shell.Cmd("_build/native/debug/build/cmd/pcb/pcb.exe", args).output(
+    max_output_bytes=64 * 1024 * 1024,
+    timeout_ms=600000,
+  )
+  out.check()
+  @json.parse(out.stdout())
+}
+
+///|
+async fn main {
+  let args = @env.args()
+  if args.length() != 3 {
+    fail(
+      "Usage: prepare-elf-replica.mbtx ORIGINAL_SOURCE_DIRECTORY DERIVED.kicad_pcb",
+    )
+  }
+  if !@fs.path_exists("_build/elf-replica") {
+    @fs.create_dir("_build/elf-replica")
+  }
+  @shell.Cmd("moon", ["build", "cmd/pcb", "--target", "native"]).run()
+  let root = args[1]
+  let board = args[2]
+  let sheets : Array[Json] = []
+  let names = @fs.read_dir(root).to_owned()
+  names.sort()
+  for name in names {
+    if name.has_suffix(".SchDoc") {
+      let sheet = pcb(["altium-bom", root + "/" + name])
+      sheets.push(sheet)
+    }
+  }
+  @fs.write_string_to_file(
+    "_build/elf-replica/schematic-evidence.json",
+    Json::array(sheets).stringify(indent=2),
+  )
+  let original = root + "/ELF 2 V1.2.PcbDoc"
+  let comparison = pcb(["compare-altium", board, original])
+  @fs.write_string_to_file(
+    "_build/elf-replica/source-comparison.json",
+    comparison.stringify(indent=2),
+  )
+  let assembly = pcb([
+    "assembly", board, "_build/elf-replica/schematic-evidence.json",
+  ])
+  @fs.write_string_to_file(
+    "_build/elf-replica/assembly-ledger.json",
+    assembly.stringify(indent=2),
+  )
+  let result = field(assembly, "result")
+  @fs.write_string_to_file(
+    "_build/elf-replica/bom-review.csv",
+    text(field(result, "bom_csv")),
+  )
+  @fs.write_string_to_file(
+    "_build/elf-replica/placement-review.csv",
+    text(field(result, "cpl_csv")),
+  )
+  println(
+    "Assembly: \{field(result,"assemble").stringify()}, DNP: \{field(result,"dnp").stringify()}, mechanical: \{field(result,"mechanical").stringify()}",
+  )
+  println(
+    "Missing schematic: \{field(result,"missing_schematic").stringify()}, missing verified purchasing MPN: \{field(result,"missing_verified_mpn").stringify()}",
+  )
+  println(
+    field(field(comparison, "result"), "primitive_comparison").stringify(),
+  )
+}

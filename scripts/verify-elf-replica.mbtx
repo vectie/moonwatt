@@ -1,0 +1,138 @@
+----
+import {
+  "moonbitlang/async",
+  "moonbitlang/async/shell",
+  "moonbitlang/core/json",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/x/fs",
+  "moonbitlang/x/crypto",
+}
+----
+
+///|
+fn get(j : Json, k : String) -> Json raise {
+  guard j is Object(f) else { fail("Expected object") }
+  f.get(k).unwrap_or_else(() => fail("Missing " + k))
+}
+
+///|
+fn str(j : Json) -> String raise {
+  guard j is String(s) else { fail("Expected string") }
+  s
+}
+
+///|
+fn items(j : Json) -> Array[Json] raise {
+  guard j is Array(a) else { fail("Expected array") }
+  a
+}
+
+///|
+fn digest(b : Bytes) -> String {
+  @crypto.bytes_to_hex_string(@crypto.sha256(b))
+}
+
+///|
+async fn query(args : Array[String]) -> Json {
+  let out = @shell.Cmd("_build/native/debug/build/cmd/pcb/pcb.exe", args).output(
+    max_output_bytes=16 * 1024 * 1024,
+    timeout_ms=600000,
+  )
+  out.check()
+  get(@json.parse(out.stdout()), "result")
+}
+
+///|
+async fn main {
+  let dir = "_build/elf-replica/"
+  let report = @json.parse(
+    @fs.read_file_to_string(dir + "manufacturing-review.json"),
+  )
+  let artifacts = items(get(report, "artifacts"))
+  for artifact in artifacts {
+    let name = str(get(artifact, "path"))
+    guard artifact is Object(a) else { fail("artifact") }
+    let artifact_path = str(
+      a.get("local_path").unwrap_or_else(() => get(artifact, "path")),
+    )
+    let hash = str(get(artifact, "sha256"))
+    assert_eq(digest(@fs.read_file(dir + artifact_path)), hash)
+    let extracted = @shell.Cmd("unzip", [
+      "-p",
+      dir + "ELF-carrier-ENGINEERING-REVIEW.zip",
+      name,
+    ]).output(max_output_bytes=64 * 1024 * 1024)
+    extracted.check()
+    assert_eq(digest(@utf8.encode(extracted.stdout())), hash)
+  }
+  let p = get(get(report, "comparison"), "primitive_comparison")
+  for
+    (a, b) in [
+      ("original_copper_tracks", "matched_tracks"),
+      ("original_vias", "matched_vias"),
+      ("original_pads", "matched_pads"),
+    ] {
+    assert_eq(get(p, a), get(p, b))
+  }
+  assert_eq(
+    get(get(report, "cam"), "structural_check_passed"),
+    Json::boolean(true),
+  )
+  assert_eq(
+    get(get(report, "placement"), "source_transform_check_passed"),
+    Json::boolean(true),
+  )
+  assert_eq(get(report, "release_ready"), Json::boolean(false))
+  assert_true(!items(get(report, "blockers")).is_empty())
+  let negative = dir + "cam-negative-test"
+  if !@fs.path_exists(negative) {
+    @fs.create_dir(negative)
+  }
+  let mut changed = false
+  for name in @fs.read_dir(dir + "cam") {
+    let original = @fs.read_file_to_string(dir + "cam/" + name)
+    let copy = if name.has_suffix("-PTH.drl") {
+      assert_true(original.contains("T1C0.203"))
+      changed = true
+      original.replace_all(old="T1C0.203", new="T1C0.403")
+    } else {
+      original
+    }
+    @fs.write_string_to_file(negative + "/" + name, copy)
+  }
+  assert_true(changed)
+  let board = dir + "elf-carrier-review.kicad_pcb"
+  assert_eq(
+    get(query(["cam-check", board, negative]), "structural_check_passed"),
+    Json::boolean(false),
+  )
+  let rows = @fs.read_file_to_string(dir + "kicad-placement.csv")
+    .split("\n")
+    .collect()
+  let missing = dir + "missing-placement-negative.csv"
+  @fs.write_string_to_file(
+    missing,
+    ([rows[0]] + rows[2:].to_owned()).map(s => s.to_owned()).join("\n"),
+  )
+  assert_eq(
+    get(
+      query(["placement-check", board, missing]),
+      "source_transform_check_passed",
+    ),
+    Json::boolean(false),
+  )
+  // Negative tests only touch derived copies. Confirm originals still match.
+  for artifact in artifacts {
+    guard artifact is Object(a) else { fail("artifact") }
+    let artifact_path = str(
+      a.get("local_path").unwrap_or_else(() => get(artifact, "path")),
+    )
+    assert_eq(
+      digest(@fs.read_file(dir + artifact_path)),
+      str(get(artifact, "sha256")),
+    )
+  }
+  println(
+    "Verified all artifact and ZIP-entry hashes; actual altered drills and omitted placement rows fail. Engineering hold remains explicit.",
+  )
+}

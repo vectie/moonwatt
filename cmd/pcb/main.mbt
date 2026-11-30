@@ -16,6 +16,12 @@ fn usage() -> String {
     #|  pcb evidence BOARD.kicad_pcb START_UTF16 END_UTF16
     #|  pcb photo IMAGE MANIFEST.json
     #|  pcb reconstruct IMAGE PROJECT.json [BOARD.kicad_pcb]
+    #|  pcb altium ORIGINAL.PcbDoc_or_SchDoc [STREAM]
+    #|  pcb altium-bom ORIGINAL.SchDoc
+    #|  pcb compare-altium BOARD.kicad_pcb ORIGINAL.PcbDoc
+    #|  pcb assembly BOARD.kicad_pcb SCHEMATIC_EVIDENCE_ARRAY.json
+    #|  pcb cam-check BOARD.kicad_pcb CAM_DIRECTORY
+    #|  pcb placement-check BOARD.kicad_pcb KICAD_UNFILTERED_PLACEMENT.csv
     #|JSON on stdout; errors are JSON with a nonzero exit status.
   help
 }
@@ -39,6 +45,58 @@ fn run(args : Array[String]) -> Json raise {
     fail(usage())
   }
   let command = args[1]
+  if command == "placement-check" && args.length() == 4 {
+    return @investigation.Board::parse(read_text(args[2]), path=args[2]).check_placements(
+      read_text(args[3]),
+    )
+  }
+  if command == "altium-bom" {
+    return @investigation.Altium::parse(@fs.read_file(args[2])).schematic_bom(
+      path=args[2],
+    )
+  }
+  if command == "compare-altium" && args.length() == 4 {
+    return @investigation.Board::parse(read_text(args[2]), path=args[2]).compare_altium(
+      @fs.read_file(args[3]),
+    )
+  }
+  if command == "assembly" && args.length() == 4 {
+    guard @json.parse(read_text(args[3])) is Array(sheets) else {
+      fail("Expected schematic evidence array")
+    }
+    return @investigation.Board::parse(read_text(args[2]), path=args[2]).assembly(
+      sheets,
+    )
+  }
+  if command == "cam-check" && args.length() == 4 {
+    let files : Array[(String, String)] = []
+    for name in @fs.read_dir(args[3]) {
+      if name.has_suffix(".drl") ||
+        [
+          ".gtl", ".gbl", ".g1", ".g2", ".gts", ".gbs", ".gto", ".gbo", ".gtp", ".gbp",
+          ".gm1",
+        ].any(s => name.has_suffix(s)) {
+        files.push((name, read_text(args[3] + "/" + name)))
+      }
+    }
+    return @investigation.Board::parse(read_text(args[2]), path=args[2]).check_cam(
+      files,
+    )
+  }
+  if command == "altium" {
+    let archive = @investigation.Altium::parse(@fs.read_file(args[2]))
+    if args.length() == 3 {
+      return Json::array(archive.names().map(Json::string))
+    }
+    if args.length() == 4 {
+      return Json::array(
+        archive
+        .records(args[3])
+        .map(fields => Json::object(fields.map((_, v) => Json::string(v)))),
+      )
+    }
+    fail(usage())
+  }
   if command == "reconstruct" {
     if args.length() != 4 && args.length() != 5 {
       fail("Usage: pcb reconstruct IMAGE PROJECT.json [BOARD.kicad_pcb]")

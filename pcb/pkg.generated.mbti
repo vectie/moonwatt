@@ -26,9 +26,22 @@ pub suberror InvestigationError {
 }
 
 // Types and methods
+pub struct Altium {
+  // private fields
+}
+pub fn Altium::names(Self) -> Array[String]
+pub fn Altium::parse(Bytes) -> Self raise InvestigationError
+pub fn Altium::records(Self, String) -> Array[Map[String, String]] raise InvestigationError
+pub fn Altium::schematic_bom(Self, path~ : String) -> @json.Json raise InvestigationError
+pub fn Altium::stream(Self, String) -> Bytes raise InvestigationError
+
 pub struct Board {
   // private fields
 }
+pub fn Board::assembly(Self, Array[@json.Json]) -> @json.Json raise InvestigationError
+pub fn Board::check_cam(Self, Array[(String, String)]) -> @json.Json raise InvestigationError
+pub fn Board::check_placements(Self, String) -> @json.Json raise InvestigationError
+pub fn Board::compare_altium(Self, Bytes) -> @json.Json raise InvestigationError
 pub fn Board::component(Self, String, offset? : Int32, limit? : Int32) -> @json.Json raise InvestigationError
 pub fn Board::evidence(Self, Int32, Int32) -> @json.Json raise InvestigationError
 pub fn Board::net(Self, String, offset? : Int32, limit? : Int32) -> @json.Json raise InvestigationError

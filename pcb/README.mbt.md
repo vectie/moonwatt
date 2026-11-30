@@ -6,6 +6,30 @@ browser worker uses the same engine. See
 [the investigation guide](../docs/PCB_INVESTIGATION.md) for CLI use, photo
 registration, source limitations and the ELF audit.
 
+`Altium` reads original CFB streams and schematic purchasing parameters directly.
+`Board::compare_altium`, `assembly`, `check_cam` and `check_placements` support
+the [ELF manufacturing review](../docs/ELF_JLCPCB_REPLICA.md). These evidence
+checks do not approve a board for ordering.
+
+```mbt check
+///|
+test "manufacturing APIs reject missing evidence" {
+  let board = @pcb.Board::parse(
+    "(kicad_pcb (version 20260206))",
+    path="fixture",
+  )
+  assert_true(board.assembly([]) is Object(_))
+  assert_true(board.check_cam([]) is Object(_))
+  let rejected = try {
+    ignore(@pcb.Altium::parse(b"not an Altium compound file"))
+    false
+  } catch {
+    @pcb.Invalid(_) => true
+  }
+  assert_true(rejected)
+}
+```
+
 Prepare geometry once and share it between reports and app views:
 
 ```mbt check

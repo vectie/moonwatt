@@ -6,6 +6,12 @@ worker keeps analysis off the browser's main thread. JavaScript handles browser
 file/image APIs, worker messages, coordinates and downloads. Files are processed
 on the device, without an upload service or hardware control.
 
+The **Manufacturing review** tab imports the native ELF export's BOM, source
+comparison, stackup, CAM/drill/placement checks and unresolved release issues.
+See [the ELF JLCPCB investigation](ELF_JLCPCB_REPLICA.md) for the reproducible
+workflow and its current engineering hold. A connected-net report is not a
+fabrication release.
+
 ```console
 npm run dev
 ```

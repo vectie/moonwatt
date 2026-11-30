@@ -51,6 +51,10 @@ layer views, geometric continuity and shorts, whole-board audits, component/sour
 inspection and evidence-assisted photo-to-schematic reconstruction. Editable
 image/source-bound projects, SVGs and netlists export from the app.
 See the [verified ELF results](docs/ELF_SOURCE_INVESTIGATION.md).
+The **Manufacturing review** tab imports the native
+[ELF carrier export investigation](docs/ELF_JLCPCB_REPLICA.md), including original
+Altium comparisons, BOM specifications, stackup and checked fabrication outputs.
+The current package has unresolved release issues and is not ready to order.
 
 ## Included workflows
 
