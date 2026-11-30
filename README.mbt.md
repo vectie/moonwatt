@@ -45,6 +45,11 @@ under `_build/moonwatt-site/` within this checkout.
 The [two-layer PCB fabrication workflow](docs/PCB_FABRICATION.md) checks
 explicitly routed carrier geometry and writes Gerbers and separate drill files.
 
+The [PCB investigation tools](docs/PCB_INVESTIGATION.md) inspect real KiCad
+source with file hashes, exact coordinates, original pad/net/copper evidence
+and source-based SVG views. A separate photo path registers manual landmarks
+with independent error checks. See the [first ELF investigation](docs/ELF_SOURCE_INVESTIGATION.md).
+
 ## Included workflows
 
 - **Your boards:** PRX100-D Artix-7 and the user's dual USB-C S3-N16R8

@@ -14,4 +14,5 @@ preferred_target = "js"
 
 import {
   "moonbit-community/rabbita@0.17.2",
+  "moonbitlang/x@0.5.9",
 }

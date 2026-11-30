@@ -1,0 +1,34 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "vectie/moonwatt/pcb"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+}
+
+// Values
+pub fn millimetres_to_nm(String) -> Int64 raise InvestigationError
+
+pub fn photo_report(@json.Json, Bytes, image_path~ : String) -> @json.Json raise InvestigationError
+
+// Errors
+#derive(@debug.Debug)
+pub suberror InvestigationError {
+  Invalid(String)
+}
+
+// Types and methods
+pub struct Board {
+  // private fields
+}
+pub fn Board::component(Self, String, offset? : Int32, limit? : Int32) -> @json.Json raise InvestigationError
+pub fn Board::evidence(Self, Int32, Int32) -> @json.Json raise InvestigationError
+pub fn Board::net(Self, String, offset? : Int32, limit? : Int32) -> @json.Json raise InvestigationError
+pub fn Board::net_svg(Self, String) -> String raise InvestigationError
+pub fn Board::parse(String, path~ : String) -> Self raise InvestigationError
+pub fn Board::search(Self, String, offset? : Int32, limit? : Int32) -> @json.Json raise InvestigationError
+pub fn Board::summary(Self) -> @json.Json raise InvestigationError
+
+// Type aliases
+
+// Traits

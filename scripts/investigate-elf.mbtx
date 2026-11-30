@@ -1,0 +1,85 @@
+----
+import {
+  "moonbitlang/async",
+  "moonbitlang/async/shell",
+  "moonbitlang/x/fs",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+}
+----
+
+///|
+fn field(value : Json, key : String) -> Json raise {
+  guard value is Object(fields) else { fail("Expected object") }
+  fields.get(key).unwrap_or_else(() => fail("Missing \{key}"))
+}
+
+///|
+fn text(value : Json) -> String raise {
+  guard value is String(s) else { fail("Expected string") }
+  s
+}
+
+///|
+fn lookup(records : Array[Json], key : String, expected : Json) -> Json raise {
+  for record in records { if field(record,key) == expected { return record } }
+  fail("Record absent: \{key}=\{expected.stringify()}")
+}
+
+///|
+async fn capture(arguments : Array[String]) -> String {
+  let output = @shell.Cmd("_build/native/debug/build/cmd/pcb/pcb.exe", arguments).output(max_output_bytes=8*1024*1024)
+  output.check()
+  output.stdout()
+}
+
+///|
+async fn main {
+  let args = @env.args()
+  if args.length() != 2 { fail("Usage: moon run scripts/investigate-elf.mbtx PATH/elf.kicad_pcb") }
+  let path = args[1]
+  let directory = "_build/pcb-investigations/elf"
+  @shell.Cmd("moon", ["build", "cmd/pcb", "--target", "native"]).run()
+  for d in ["_build/pcb-investigations", directory] {
+    if !@fs.path_exists(d) { @fs.create_dir(d) }
+  }
+  let summary_text = capture(["summary",path])
+  @fs.write_string_to_file("\{directory}/summary.json",summary_text)
+  let summary = field(@json.parse(summary_text),"result")
+  let compact : Json = { "footprints":field(summary,"footprints"), "pads":field(summary,"pads"),
+    "numbered_pads":field(summary,"numbered_pads"), "unnumbered_pads":field(summary,"unnumbered_pads"),
+    "named_nets":field(summary,"named_nets"), "root_item_counts":field(summary,"root_item_counts") }
+  println(compact.stringify())
+  let p26_text = capture(["component",path,"P26","0","100"])
+  @fs.write_string_to_file("\{directory}/P26.json",p26_text)
+  guard field(field(@json.parse(p26_text),"result"),"pads") is Array(pads) else { fail("P26 pads missing") }
+  // Compare the trusted schematic-facing P26 pins and the previous CAD extract.
+  guard @json.parse(@fs.read_file_to_string("web/elf-placements.json")) is Array(legacy) else { fail("Legacy catalog is not an array") }
+  let previous = lookup(legacy,"ref",Json::string("P26"))
+  guard field(previous,"pads") is Array(old_pads) else { fail("Legacy pads missing") }
+  assert_eq(pads.length(), old_pads.length())
+  for p in pads {
+    let number = field(p,"number")
+    let old = lookup(old_pads,"number",number)
+    assert_eq(field(p,"net"),field(old,"net"))
+  }
+  for (number,expected) in [("1","VCC_3V3"),("6","GND")] {
+    let p = lookup(pads,"number",Json::string(number))
+    assert_eq(field(p,"net"),Json::string(expected))
+  }
+  for number in ["8","10"] {
+    let p = lookup(pads,"number",Json::string(number))
+    let name = text(field(p,"net"))
+    let stem = "P26-\{number}"
+    let net_text = capture(["net",path,name,"0","100"])
+    @fs.write_string_to_file("\{directory}/\{stem}-net.json",net_text)
+    let net_result = field(@json.parse(net_text),"result")
+    guard field(net_result,"pads") is Array(members) else { fail("Net members missing") }
+    let member_names = members.map(m => text(field(m,"reference")) + ":" + text(field(field(m,"pad"),"number")))
+    @fs.write_string_to_file("\{directory}/\{stem}-copper.svg",capture(["svg",path,name]))
+    let brief : Json = { "pin":number,"net":name,"anchor":field(p,"board_anchor"),
+      "members":member_names,"copper_counts":field(net_result,"copper_counts") }
+    println(brief.stringify())
+  }
+  println("P26's 40 net assignments match the existing CAD catalog. Read-only source evidence exported to \{directory}.")
+}
