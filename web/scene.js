@@ -53,7 +53,7 @@ function fitModels(models, camera, direction, minimum=5, margin=1.12) {
 function boardModel(kind, pins, nodeId, pickables, endpoints) {
   if (kind === 'elf') return createElfBoard({ box, cylinder, label, trace, material, group, dark, metal, gold }, pins, pickables, endpoints);
   const root = new THREE.Group(), parts = [];
-  const narrow = ['nano', 'pico', 'stm32', 'esp32', 'nodemcu'].includes(kind);
+  const narrow = ['nano', 'pico', 'stm32', 'esp32', 'nodemcu', 't1-feather'].includes(kind);
   const pi = kind === 'pi4', mega = kind === 'mega';
   const w = narrow ? 1.55 : mega ? 4.2 : 3.1;
   const d = narrow ? 3.1 : 2.65;
@@ -71,7 +71,7 @@ function boardModel(kind, pins, nodeId, pickables, endpoints) {
   {
     box(chip, narrow ? .76 : .62, .17, narrow ? .82 : 1.3, 0, .26, .02, dark);
     for (let i = 0; i < 12; i++) for (const s of [-1, 1]) box(chip, .14, .035, .035, s * (narrow ? .44 : .37), .25, -.52 + i * .1, metal, 0);
-    label(chip, ['esp32', 'nodemcu'].includes(kind) ? 'ESPRESSIF' : pi ? 'BCM2711' : kind === 'pico' ? 'RP2040' : 'ATMEL', 0, .36, 0, .34);
+    label(chip, ['esp32', 'nodemcu'].includes(kind) ? 'ESPRESSIF' : pi ? 'BCM2711' : ['pico', 't1-feather'].includes(kind) ? 'RP2040' : 'ATMEL', 0, .36, 0, .34);
     if (['esp32', 'nodemcu'].includes(kind)) box(chip, 1.15, .17, 1.24, 0, .28, -.65, metal);
   }
   const usb = group(root, 1, parts);
@@ -117,8 +117,13 @@ function moduleModel(node, pins, pickables, endpoints) {
   const root = new THREE.Group();
   const servo = node.kind === 'sts' || node.kind === 'servo';
   const battery = node.kind === 'battery' || node.kind === 'servo-power';
+  const consoleSwitch = ['t1-enable', 't1-grip', 't1-pause'].includes(node.kind);
   const passive=['resistor','capacitor'].includes(node.kind);
-  if(passive) {
+  const consoleResistor = {'t1-pullup': '10 kΩ', 't1-series': '1 kΩ', 't1-pulldown': '100 kΩ'}[node.kind];
+  if (consoleResistor) {
+    componentBody({box,label},root,{id:node.id,kind:'resistor',width:12,depth:5,height:3,text:''}).position.y=.2;
+    label(root, consoleResistor, 0, .34, 0, .19, '#8c9bad');
+  } else if(passive) {
     const id=`NODE.${node.id}`;
     componentBody({box,label},root,{id,kind:node.kind,width:12,depth:5,height:3,text:''}).position.y=.2;
     root.userData.component=id;
@@ -142,9 +147,14 @@ function moduleModel(node, pins, pickables, endpoints) {
       for (const x of [-.08, .08]) cylinder(root, .02, .26, x, .3, 0, metal);
       box(root, .36, .08, .12, -.27, .24, .34, material(0xc4a877));
     } else if (node.kind === 'pot') { cylinder(root, .33, .28, 0, .35, 0, metal); cylinder(root, .16, .4, 0, .6, 0, dark); }
+    else if (node.kind === 't1-stick') {
+      box(root, .8, .3, .8, 0, .34, 0, metal);
+      cylinder(root, .13, .38, 0, .59, 0, dark);
+      cylinder(root, .39, .15, 0, .82, 0, dark);
+    }
     else if (node.kind === 'ultrasonic') { for (const x of [-.36, .36]) { cylinder(root, .26, .35, x, .4, 0, metal); cylinder(root, .2, .02, x, .59, 0, dark); } }
     else if (node.kind === 'oled') { box(root, 1.05, .1, .7, 0, .27, 0, dark); label(root, '23°C  55%', 0, .34, 0, .4, '#75dcff'); }
-    else if (node.kind === 'button') { box(root, .65, .2, .65, 0, .3, 0, metal); cylinder(root, .24, .2, 0, .5, 0, material(0xde7457)); }
+    else if (node.kind === 'button' || consoleSwitch) { box(root, .65, .2, .65, 0, .3, 0, metal); cylinder(root, .24, .2, 0, .5, 0, material(node.kind === 't1-pause' ? 0xe9b148 : 0xde7457)); }
     else if (node.kind === 'motor') { cylinder(root, .32, 1, 0, .6, 0, material(0xe9b148)); const wheel = cylinder(root, .6, .23, .58, .6, 0, dark); wheel.rotation.z = Math.PI / 2; }
     else {
       box(root, .54, .16, .4, -.27, .29, 0, dark);
@@ -323,7 +333,7 @@ export function startViewport() {
       } else {
         const count = data.nodes.length;
         data.nodes.forEach((node, i) => {
-          const isBoard = ['uno', 'nano', 'mega', 'esp32', 'nodemcu', 'pico', 'stm32', 'pi4', 'elf'].includes(node.kind);
+          const isBoard = ['uno', 'nano', 'mega', 'esp32', 'nodemcu', 'pico', 'stm32', 'pi4', 'elf', 't1-feather'].includes(node.kind);
           const model = isBoard ? boardModel(node.kind, data.pins[i], node.id, pickables, endpoints) : moduleModel(node, data.pins[i], pickables, endpoints);
           const x = count <= 2 ? (i === 0 ? -1.4 : 1.65) : i === 0 ? (node.kind === 'elf' ? -3.5 : -3) : i === 1 ? .1 : 2.9 + Math.floor((i - 2) / 3) * 2.4;
           const z = i < 2 ? .1 : [-1.85, .25, 2.25][(i - 2) % 3];

@@ -408,7 +408,11 @@ fn update_message(msg : Msg, model : Model) -> Model {
             completed,
             running: true,
             panel: "serial",
-            notice: "Behavioral simulation running in your browser.",
+            notice: if model.mission >= 13 {
+              "Static wiring check passed."
+            } else {
+              "Behavioral simulation running in your browser."
+            },
           }
         }
       }

@@ -1,0 +1,455 @@
+----
+import {
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+  "moonbitlang/x/fs",
+}
+----
+
+///|
+type Point = (Double, Double)
+
+///|
+#derive(FromJson)
+struct Feature {
+  id : String
+  kind : String
+  net : Int32
+  layer : String
+  a : Point
+  b : Point
+  size : Point
+  mask : Bool
+  terminal : Bool
+}
+
+///|
+#derive(FromJson)
+struct Hole {
+  id : String
+  at : Point
+  diameter : Double
+  plated : Bool
+}
+
+///|
+#derive(FromJson)
+struct Board {
+  schema : String
+  width : Double
+  height : Double
+  nets : Array[String]
+  copper : Array[Feature]
+  holes : Array[Hole]
+}
+
+///|
+fn length(x : Double, y : Double) -> Double {
+  (x * x + y * y).sqrt()
+}
+
+///|
+fn point_to_line(p : Point, a : Point, b : Point) -> Double {
+  let (x, y) = p
+  let (ax, ay) = a
+  let (bx, by) = b
+  let dx = bx - ax
+  let dy = by - ay
+  let size = dx * dx + dy * dy
+  if size == 0.0 {
+    return length(x - ax, y - ay)
+  }
+  let t = (((x - ax) * dx + (y - ay) * dy) / size).clamp(min=0.0, max=1.0)
+  length(x - ax - t * dx, y - ay - t * dy)
+}
+
+///|
+fn orientation(a : Point, b : Point, c : Point) -> Double {
+  (b.0 - a.0) * (c.1 - a.1) - (b.1 - a.1) * (c.0 - a.0)
+}
+
+///|
+fn inside(p : Point, low : Point, high : Point) -> Bool {
+  p.0 >= low.0 && p.0 <= high.0 && p.1 >= low.1 && p.1 <= high.1
+}
+
+///|
+fn line_distance(a : Point, b : Point, c : Point, d : Point) -> Double {
+  if a.0.min(b.0) <= c.0.max(d.0) &&
+    c.0.min(d.0) <= a.0.max(b.0) &&
+    a.1.min(b.1) <= c.1.max(d.1) &&
+    c.1.min(d.1) <= a.1.max(b.1) &&
+    orientation(a, b, c) * orientation(a, b, d) <= 0.0 &&
+    orientation(c, d, a) * orientation(c, d, b) <= 0.0 {
+    return 0.0
+  }
+  point_to_line(a, c, d)
+  .min(point_to_line(b, c, d))
+  .min(point_to_line(c, a, b))
+  .min(point_to_line(d, a, b))
+}
+
+///|
+fn Feature::bounds(self : Feature) -> (Point, Point) {
+  let (w, h) = self.size
+  let (a, b) = (self.a, self.b)
+  (
+    (a.0.min(b.0) - w / 2.0, a.1.min(b.1) - h / 2.0),
+    (a.0.max(b.0) + w / 2.0, a.1.max(b.1) + h / 2.0),
+  )
+}
+
+///|
+fn rect_to_line(rect : Feature, other : Feature) -> Double {
+  let (low, high) = rect.bounds()
+  if inside(other.a, low, high) || inside(other.b, low, high) {
+    return 0.0
+  }
+  let nw = (low.0, high.1)
+  let se = (high.0, low.1)
+  line_distance(low, nw, other.a, other.b)
+  .min(line_distance(nw, high, other.a, other.b))
+  .min(line_distance(high, se, other.a, other.b))
+  .min(line_distance(se, low, other.a, other.b))
+}
+
+///|
+fn gap(a : Feature, b : Feature) -> Double {
+  match (a.kind, b.kind) {
+    ("rect", "rect") =>
+      length(
+        ((a.a.0 - b.a.0).abs() - (a.size.0 + b.size.0) / 2.0).max(0.0),
+        ((a.a.1 - b.a.1).abs() - (a.size.1 + b.size.1) / 2.0).max(0.0),
+      )
+    ("rect", _) => rect_to_line(a, b) - b.size.0 / 2.0
+    (_, "rect") => rect_to_line(b, a) - a.size.0 / 2.0
+    _ => line_distance(a.a, a.b, b.a, b.b) - (a.size.0 + b.size.0) / 2.0
+  }
+}
+
+///|
+fn root(parents : Array[Int32], index : Int32) -> Int32 {
+  for cursor = index; parents[cursor] != cursor; {
+    continue parents[cursor]
+  } nobreak {
+    cursor
+  }
+}
+
+///|
+fn circular(id : String, at : Point, diameter : Double) -> Feature {
+  {
+    id,
+    kind: "circle",
+    net: 0,
+    layer: "both",
+    a: at,
+    b: at,
+    size: (diameter, diameter),
+    mask: false,
+    terminal: false,
+  }
+}
+
+///|
+fn valid_size(value : Double, minimum : Double, maximum : Double) -> Bool {
+  value >= minimum && value <= maximum
+}
+
+///|
+fn Board::check(self : Board) -> Array[String] raise {
+  guard self.schema == "moonwatt.pcb/v1" &&
+    valid_size(self.width, 5.0, 300.0) &&
+    valid_size(self.height, 5.0, 300.0) &&
+    self.nets is ["", _, ..] &&
+    self.copper.length() > 0 &&
+    self.copper.length() <= 1500 &&
+    self.holes.length() <= 750 else {
+    fail("Unsupported MoonWatt board dimensions, schema, or feature count")
+  }
+  let problems = []
+  let parents = self.copper.mapi((index, _) => index)
+  let by_id : Map[String, Feature] = Map([])
+  let drilled : Map[String, Unit] = Map([])
+  let net_names : Map[String, Unit] = Map([])
+  for index, name in self.nets {
+    if net_names.contains(name) || (index > 0 && name == "") {
+      fail("Missing or duplicate net name")
+    }
+    net_names[name] = ()
+  }
+  for a in self.copper {
+    guard !by_id.contains(a.id) &&
+      a.id != "" &&
+      a.net >= 0 &&
+      a.net < self.nets.length() &&
+      ["line", "circle", "rect"].contains(a.kind) &&
+      ["front", "back", "both"].contains(a.layer) &&
+      valid_size(a.size.0, 0.15, 20.0) &&
+      valid_size(a.size.1, 0.15, 20.0) &&
+      (a.kind == "line" || a.a == a.b) &&
+      (a.kind == "rect" || a.size.0 == a.size.1) &&
+      (
+        a.kind != "line" ||
+        (a.a != a.b && a.net > 0 && a.layer != "both" && !a.mask && !a.terminal)
+      ) else {
+      fail("Invalid or unsupported copper feature: \{a.id}")
+    }
+    by_id[a.id] = a
+    let (low, high) = a.bounds()
+    if !inside(low, (0.3, 0.3), (self.width - 0.3, self.height - 0.3)) ||
+      !inside(high, (0.3, 0.3), (self.width - 0.3, self.height - 0.3)) {
+      problems.push("Copper/edge clearance: \{a.id}")
+    }
+  }
+  for i, a in self.copper {
+    for j in (i + 1)..<self.copper.length() {
+      let b = self.copper[j]
+      if a.layer == b.layer || a.layer == "both" || b.layer == "both" {
+        let distance = gap(a, b)
+        if a.net == b.net && a.net != 0 {
+          if distance <= 0.000001 {
+            parents[root(parents, i)] = root(parents, j)
+          }
+        } else if distance < 0.2 - 0.000001 {
+          problems.push("Copper clearance/short: \{a.id} / \{b.id}")
+        }
+        if a.mask && b.mask && distance < 0.2 - 0.000001 {
+          problems.push("Mask web: \{a.id} / \{b.id}")
+        }
+      }
+    }
+  }
+  let components : Map[Int32, Int32] = Map([])
+  let endpoints : Map[Int32, Int32] = Map([])
+  for i, feature in self.copper {
+    if feature.net > 0 {
+      let parent = root(parents, i)
+      match components.get(feature.net) {
+        Some(old) if old != parent =>
+          problems.push("Open net \{self.nets[feature.net]} at \{feature.id}")
+        None => components[feature.net] = parent
+        _ => ()
+      }
+      if feature.terminal {
+        endpoints[feature.net] = endpoints.get(feature.net).unwrap_or(0) + 1
+      }
+    }
+  }
+  for net in 1..<self.nets.length() {
+    if endpoints.get(net).unwrap_or(0) < 2 {
+      problems.push("Net needs at least two pads: \{self.nets[net]}")
+    }
+  }
+  for i, hole in self.holes {
+    guard hole.id != "" &&
+      !drilled.contains(hole.id) &&
+      valid_size(hole.diameter, 0.3, 8.0) else {
+      fail("Invalid or duplicate drill: \{hole.id}")
+    }
+    drilled[hole.id] = ()
+    let round = circular(hole.id, hole.at, hole.diameter)
+    let (low, high) = round.bounds()
+    if !inside(low, (0.3, 0.3), (self.width - 0.3, self.height - 0.3)) ||
+      !inside(high, (0.3, 0.3), (self.width - 0.3, self.height - 0.3)) {
+      problems.push("Drill/edge clearance: \{hole.id}")
+    }
+    if hole.plated {
+      guard by_id.get(hole.id) is Some(pad) &&
+        pad.kind != "line" &&
+        pad.layer == "both" &&
+        pad.a == hole.at &&
+        pad.size.0.min(pad.size.1) >= hole.diameter + 0.3 - 0.000001 else {
+        fail("Missing plated lands or inadequate annular ring: \{hole.id}")
+      }
+    }
+    for j in (i + 1)..<self.holes.length() {
+      let other = self.holes[j]
+      if gap(round, circular(other.id, other.at, other.diameter)) < 0.25 {
+        problems.push("Drill clearance: \{hole.id} / \{other.id}")
+      }
+    }
+    if !hole.plated {
+      for feature in self.copper {
+        if gap(round, feature) < 0.25 {
+          problems.push(
+            "Copper to unplated drill clearance: \{hole.id} / \{feature.id}",
+          )
+        }
+      }
+    }
+  }
+  for a in self.copper {
+    if a.layer == "both" && !drilled.contains(a.id) {
+      problems.push("Copper requires a plated drill: \{a.id}")
+    }
+  }
+  problems
+}
+
+///|
+fn aperture(feature : Feature, expand : Double) -> String {
+  let w = feature.size.0 + expand
+  let h = feature.size.1 + expand
+  if feature.kind == "rect" {
+    "R,\{w}X\{h}"
+  } else {
+    "C,\{w}"
+  }
+}
+
+///|
+fn coordinate(at : Point, height : Double) -> String {
+  let x = (at.0 * 1000000.0).round().to_int()
+  let y = ((height - at.1) * 1000000.0).round().to_int()
+  "X\{x}Y\{y}"
+}
+
+///|
+fn drill_mm(value : Double) -> String {
+  // Drill files and Gerber share a millionth-of-a-millimetre grid.
+  // An explicit decimal on every axis prevents implicit Excellon scaling.
+  let millionths = (value * 1000000.0).round().to_int()
+  let decimal = (millionths % 1000000).to_string().pad_start(6, '0')
+  "\{millionths / 1000000}.\{decimal}"
+}
+
+///|
+test "drill millimetres always have a decimal and match the Gerber grid" {
+  assert_eq(drill_mm(4.0), "4.000000")
+  assert_eq(drill_mm(63.0 - 41.870000000000005), "21.130000")
+  assert_eq(drill_mm(31.7765), "31.776500")
+}
+
+///|
+fn Board::gerber(
+  self : Board,
+  features : Array[Feature],
+  mask : Bool,
+  function : String,
+) -> String {
+  let file = StringBuilder()
+  file <+
+    "G04 MoonWatt PCB v1*\n%FSLAX46Y46*%\n%MOMM*%\n%TF.FileFunction,\{function}*%\n%LPD*%\nG01*\n"
+  let ids : Map[String, Int32] = Map([])
+  let mut next = 10
+  for a in features {
+    let shape = aperture(a, if mask { 0.1 } else { 0.0 })
+    if !ids.contains(shape) {
+      ids[shape] = next
+      file <+ "%ADD\{next}\{shape}*%\n"
+      next += 1
+    }
+  }
+  let mut previous = 0
+  for a in features {
+    let code = ids[aperture(a, if mask { 0.1 } else { 0.0 })]
+    if code != previous {
+      file <+ "D\{code}*\n"
+      previous = code
+    }
+    let start = coordinate(a.a, self.height)
+    if a.kind == "line" {
+      file <+ "\{start}D02*\n\{coordinate(a.b, self.height)}D01*\n"
+    } else {
+      file <+ "\{start}D03*\n"
+    }
+  }
+  file <+ "M02*\n"
+  file.to_string()
+}
+
+///|
+fn Board::drill(self : Board, plated : Bool) -> String {
+  let result = StringBuilder()
+  let tools : Map[Double, Int32] = Map([])
+  result <+
+    "M48\n;TYPE=\{if plated { "PLATED" } else { "NON_PLATED" }}\nMETRIC\n"
+  for hole in self.holes {
+    if hole.plated == plated && !tools.contains(hole.diameter) {
+      let index = tools.length() + 1
+      tools[hole.diameter] = index
+      let tool = index.to_string().pad_start(2, '0')
+      result <+ "T\{tool}C\{drill_mm(hole.diameter)}\n"
+    }
+  }
+  result <+ "%\nG05\n"
+  for diameter, index in tools {
+    let tool = index.to_string().pad_start(2, '0')
+    result <+ "T\{tool}\n"
+    for hole in self.holes {
+      if hole.plated == plated && hole.diameter == diameter {
+        result <+
+          "X\{drill_mm(hole.at.0)}Y\{drill_mm(self.height - hole.at.1)}\n"
+      }
+    }
+  }
+  result <+ "M30\n"
+  result.to_string()
+}
+
+///|
+fn Board::write_fabrication(self : Board, directory : String) -> Unit raise {
+  let outline = [
+    (0.0, 0.0),
+    (self.width, 0.0),
+    (self.width, self.height),
+    (0.0, self.height),
+    (0.0, 0.0),
+  ]
+  let edges = [
+    for i in 1..<outline.length() => {
+      {
+        ..circular("outline", outline[i - 1], 0.05),
+        kind: "line",
+        b: outline[i],
+      }
+    }
+  ]
+  @fs.write_string_to_file(
+    directory + "/outline.gm1",
+    self.gerber(edges, false, "Profile,NP"),
+  )
+  for
+    (layer, side, code, mask, copper) in [
+      ("front", "Top", "L1", "front.gts", "front.gtl"),
+      ("back", "Bot", "L2", "back.gbs", "back.gbl"),
+    ] {
+    let features = self.copper.filter(a => a.layer == layer || a.layer == "both")
+    @fs.write_string_to_file(
+      directory + "/" + copper,
+      self.gerber(features, false, "Copper,\{code},\{side}"),
+    )
+    @fs.write_string_to_file(
+      directory + "/" + mask,
+      self.gerber(features.filter(a => a.mask), true, "Soldermask,\{side}"),
+    )
+  }
+  @fs.write_string_to_file(directory + "/plated.drl", self.drill(true))
+  @fs.write_string_to_file(directory + "/unplated.drl", self.drill(false))
+}
+
+///|
+fn main raise {
+  guard @env.args() is [_, manifest, output] else {
+    fail(
+      "Usage: moon run --target native scripts/pcb-fabricate.mbtx -- <board.pcb.json> <output-dir|--check>",
+    )
+  }
+  let board : Board = @json.from_json(
+    @json.parse(@fs.read_file_to_string(manifest), reject_duplicate_keys=true),
+  )
+  let problems = board.check()
+  for problem in problems {
+    println(problem)
+  }
+  if !problems.is_empty() {
+    fail("PCB check failed. No fabrication files written.")
+  }
+  if output != "--check" {
+    board.write_fabrication(output)
+  }
+  println(
+    "MoonWatt PCB check passed: \{board.nets.length() - 1} nets, \{board.copper.length()} copper features, \{board.holes.length()} drills",
+  )
+}

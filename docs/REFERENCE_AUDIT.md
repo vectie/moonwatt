@@ -74,5 +74,5 @@ and the prior `CIRCUIT_WIRING.json`. Reference interface:
 The copied SVGs are the user's earlier generated wiring artifacts; private
 network/device records and the full schematic were not copied into the site.
 
-The parent [neck control runbook](../../docs/E1_NECK_CONTROL.md) remains the
-authority for actual hardware. No parent control source was changed.
+MoonRobo's [neck control runbook](https://github.com/vectie/moonrobo/blob/main/docs/E1_NECK_CONTROL.md)
+remains the authority for actual hardware. No MoonRobo control source was changed.

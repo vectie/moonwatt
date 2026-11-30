@@ -1,12 +1,17 @@
 import '../_build/js/release/build/main/main.js';
 import './style.css';
 import './refinements.css';
-import { startViewport } from './scene.js';
+import { startR2Controls } from './console-r2.js';
+import './console-r2.css';
 
 let theme;
 try { theme = localStorage.getItem('moonwatt.theme'); } catch {}
 if (theme === 'dark') document.documentElement.dataset.theme = 'dark';
-startViewport();
+if (new URLSearchParams(location.search).get('console') === 'r2') {
+  startR2Controls();
+} else {
+  import('./scene.js').then(({ startViewport }) => startViewport());
+}
 
 let audio, master, playing = false;
 function toggleAudio(button) {

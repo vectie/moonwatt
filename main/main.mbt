@@ -24,10 +24,11 @@ extern "js" fn write_route(
 ///|
 fn restore() -> Model {
   let saved = restore_saved_model(read_storage())
+  let last_mission = @lab.missions().length() - 1
   // Restoring a lesson never resumes a simulation or an unfinished connection.
   let mut restored = {
     ..saved,
-    mission: saved.mission.clamp(min=0, max=12),
+    mission: saved.mission.clamp(min=0, max=last_mission),
     assembly: saved.assembly.clamp(min=0, max=8),
     quiz: saved.quiz.clamp(min=-1, max=8),
     running: false,
@@ -58,6 +59,8 @@ fn restore() -> Model {
       },
       board: if route_value("board") == "elf" {
         "elf"
+      } else if route_value("board") == "t1-feather" && page == "workbench" {
+        "t1-feather"
       } else {
         @lab.board(route_value("board")).id
       },
@@ -67,7 +70,7 @@ fn restore() -> Model {
       let index : Int32 = @json.from_json(@json.parse(route_value("mission"))) catch {
         _ => restored.mission
       }
-      let safe = index.clamp(min=0, max=12)
+      let safe = index.clamp(min=0, max=last_mission)
       if safe != restored.mission {
         restored = update(Mission(safe), restored)
       }
@@ -91,7 +94,15 @@ fn restore() -> Model {
 }
 
 ///|
+extern "js" fn console_r2_requested() -> Bool =
+  #| () => new URLSearchParams(location.search).get('console') === 'r2'
+
+///|
 fn main {
+  if console_r2_requested() {
+    mount_r2_console()
+    return
+  }
   @rabbita.new(() => {
     let (model, emit) = @rabbita.create_pure_state(restore(), update=(
       model,

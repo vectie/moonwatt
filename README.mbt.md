@@ -1,8 +1,11 @@
 # MoonWatt
 
-An independent MoonBit subproject of MoonRobo: explore electronics, connect
+An independent MoonBit repository: explore electronics, connect
 circuits, assemble study models, and learn how robots work. The name is
 `moon` + `watt` (four letters).
+
+Repository: [vectie/moonwatt](https://github.com/vectie/moonwatt).
+The local checkout is `~/Workspace/moonwatt`, separate from MoonRobo.
 
 The starting mission is the **ELF 2 V1.2 neck interface** from the earlier
 “搜集 VR 机器人遥操作方案” conversation. It uses the verified P26 physical
@@ -33,8 +36,14 @@ npm run build
 
 The production site is emitted to `dist/`. `npm run preview` serves that
 output on port 4186. All authored build orchestration is MoonBit `.mbtx`.
-The nested `moon.work` keeps this module independent of MoonRobo's native
+The repository's `moon.work` keeps this module independent of MoonRobo's native
 learning and hardware dependencies.
+
+`moon run scripts/prepare-site.mbtx` prepares an isolated source/static export
+under `_build/moonwatt-site/` within this checkout.
+
+The [two-layer PCB fabrication workflow](docs/PCB_FABRICATION.md) checks
+explicitly routed carrier geometry and writes Gerbers and separate drill files.
 
 ## Included workflows
 
@@ -49,6 +58,9 @@ learning and hardware dependencies.
 - Eight reference boards plus the ELF P26 study; original procedural 3D models,
   six camera presets, orbit, zoom, exploded views, and part selection.
 - Eleven reference circuit missions, one ELF mission, and free build.
+- The [Vectie T1 handheld console workbench](http://127.0.0.1:5186/#workspace=circuits&page=workbench&mission=13)
+  models the Feather carrier inputs and their pull-ups. See the
+  [electrical concept](public/t1-console-r0.txt) for the pin assignment.
 - Searchable parts, pin-to-pin wiring, wire removal, undo, reference wiring,
   static electrical checks, progress, reference firmware, and a virtual serial
   panel with adjustable inputs.

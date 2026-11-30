@@ -248,12 +248,83 @@ pub fn missions() -> Array[Mission] {
       nodes: [n("b", "uno")],
       wires: [],
     },
+    t1_console_mission(),
+    t1_console_carrier_mission(),
   ]
 }
 
 ///|
 pub fn mission(index : Int32) -> Mission {
-  missions()[index.clamp(min=0, max=12)]
+  let all = missions()
+  all[index.clamp(min=0, max=all.length() - 1)]
+}
+
+///|
+fn t1_console_mission() -> Mission {
+  {
+    name: "Vectie T1 handheld console",
+    level: "Your project",
+    minutes: 10,
+    description: "Wire the USB-powered input board for the Vectie T1 console prototype.",
+    learn: "A 3.3 V rail feeds the stick. Enable and Grip close to ground; Pause opens its normally closed contact. The 10 kΩ pull-ups give open contacts a defined HIGH level. MoonRobo owns the interpretation of these inputs.",
+    nodes: [
+      n("feather", "t1-feather"),
+      n("stick", "t1-stick"),
+      n("enable", "t1-enable"),
+      n("grip", "t1-grip"),
+      n("pause", "t1-pause"),
+      n("r_enable", "t1-pullup"),
+      n("r_grip", "t1-pullup"),
+      n("r_pause", "t1-pullup"),
+    ],
+    wires: [
+      w("feather.3V3", "stick.VCC"),
+      w("feather.GND", "stick.GND"),
+      w("stick.X", "feather.A0"),
+      w("stick.Y", "feather.A1"),
+      w("feather.GND", "enable.COM"),
+      w("feather.GND", "grip.COM"),
+      w("feather.GND", "pause.COM"),
+      w("feather.D5", "enable.NO"),
+      w("feather.D6", "grip.NO"),
+      w("feather.D9", "pause.NC"),
+      w("feather.3V3", "r_enable.A"),
+      w("feather.3V3", "r_grip.A"),
+      w("feather.3V3", "r_pause.A"),
+      w("r_enable.B", "feather.D5"),
+      w("r_grip.B", "feather.D6"),
+      w("r_pause.B", "feather.D9"),
+    ],
+  }
+}
+
+///|
+fn t1_console_carrier_mission() -> Mission {
+  let study = t1_console_mission()
+  {
+    ..study,
+    name: "Vectie T1 console carrier R1",
+    description: "Trace the carrier's analog range guards and three switch inputs.",
+    learn: "The stick supply and return each pass through 1 kΩ. Two 100 kΩ pull-downs bring open wipers toward ground. The switch pull-ups retain the R0 assignments. The OLED connects to the Feather's onboard STEMMA QT.",
+    nodes: study.nodes +
+    [
+      n("r_v", "t1-series"),
+      n("r_return", "t1-series"),
+      n("r_x", "t1-pulldown"),
+      n("r_y", "t1-pulldown"),
+    ],
+    wires: study.wires[2:].to_owned() +
+    [
+      w("feather.3V3", "r_v.A"),
+      w("r_v.B", "stick.VCC"),
+      w("feather.GND", "r_return.B"),
+      w("r_return.A", "stick.GND"),
+      w("feather.GND", "r_x.A"),
+      w("r_x.B", "feather.A0"),
+      w("feather.GND", "r_y.A"),
+      w("r_y.B", "feather.A1"),
+    ],
+  }
 }
 
 ///|

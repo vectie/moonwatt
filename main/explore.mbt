@@ -40,7 +40,7 @@ fn missions_view(emit : @rabbita.Emit[Msg], model : Model) -> Html {
           h2("Small builds. Real understanding."),
           p(class="muted", "Start with a spark, then connect the whole system."),
         ]),
-        badge("12 guided missions + free build"),
+        badge("\{@lab.missions().length() - 1} guided missions + free build"),
       ]),
       div(
         class="mission-grid",

@@ -1,0 +1,24 @@
+Vectie T1 handheld console R0 — electrical concept
+
+U1 is the candidate standard Adafruit Feather RP2040. Its onboard USB-C
+connector takes data and power from the development host. The R0 carrier is
+a proposed breakout and passive input board around U1. It has no battery rail,
+radio, or robot power and actuator connectors.
+
+3V3/GND    Passive two-axis stick end terminals
+A0 / GP26  Stick X wiper
+A1 / GP27  Stick Y wiper
+D5 / GP07  Enable contact NO to GND, 10 kΩ to 3V3
+D6 / GP08  Grip contact NO to GND, 10 kΩ to 3V3
+D9 / GP09  Pause contact NC to GND, 10 kΩ to 3V3
+
+Pause electrical HIGH means pause (including an open contact or open wire).
+Released or open Enable reads HIGH and never grants intent. Pressed Grip
+reads LOW. A short to GND can defeat a single-channel contact, so the console
+cannot serve as the robot's independent stop circuit.
+
+Source for U1 names: https://learn.adafruit.com/adafruit-feather-rp2040-pico/pinouts
+Logical pin names are vendor-documented. Stick and switch selections, their
+connector pin order, dimensional footprints, filtering, current and noise
+measurements, PCB routing and first-power checks are pending. MoonWatt checks
+connectivity. MoonRobo checks simulated operator input behavior.

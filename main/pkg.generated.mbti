@@ -2,6 +2,7 @@
 package "vectie/moonwatt/main"
 
 import {
+  "moonbitlang/core/debug",
   "moonbitlang/core/json",
 }
 
@@ -14,6 +15,12 @@ import {
 type Model
 
 type Msg
+
+#derive(Eq)
+type R2Sim
+
+#derive(Eq, @debug.Debug)
+type R2Status
 
 // Type aliases
 

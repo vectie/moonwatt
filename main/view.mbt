@@ -103,6 +103,7 @@ fn render(emit : @rabbita.Emit[Msg], model : Model) -> Html {
         span("MoonWatt"),
         span(class="byline", "by MoonRobo"),
       ]),
+      a(class="button", href="/?console=r2", "T1 console"),
       nav(
         class="workspace-switch",
         attrs=attrs([("aria-label", "Workspace")]),
@@ -668,7 +669,13 @@ fn workbench(emit : @rabbita.Emit[Msg], model : Model) -> Html {
                 "inspector-tab"
               },
               on_click=emit(Panel(panel)),
-              panel,
+              if model.mission >= 13 && panel == "code" {
+                "Pin assignments"
+              } else if model.mission >= 13 && panel == "serial" {
+                "Check"
+              } else {
+                panel
+              },
             )
           }),
         ],
@@ -771,6 +778,12 @@ fn steps(emit : @rabbita.Emit[Msg], model : Model) -> Html {
     ]),
     if model.mission == 0 {
       elf_details()
+    } else if model.mission == 13 {
+      a(
+        href="/t1-console-r0.txt",
+        target=Blank,
+        "Open board design and pin assignments",
+      )
     } else {
       div("")
     },
@@ -822,6 +835,23 @@ fn elf_details() -> Html {
 
 ///|
 fn code_panel(model : Model) -> Html {
+  if model.mission >= 13 {
+    return div(class="lesson-content", [
+      h2("Input mapping"),
+      pre([
+        code(
+          "A0 / A1   stick X / Y\nD5        Enable when LOW\nD6        Grip when LOW\nD9        Pause when HIGH",
+        ),
+      ]),
+      if model.mission == 14 {
+        p(
+          "J1 connects the stick through the 1 kΩ supply and return resistors. J2 carries the three switch/ground pairs. The OLED plugs into the Feather.",
+        )
+      } else {
+        a(href="/t1-console-r0.txt", target=Blank, "Open R0 board study")
+      },
+    ])
+  }
   div(class="lesson-content", [
     h2("Reference sketch"),
     p(
@@ -878,6 +908,19 @@ fn reference_code(model : Model) -> String {
 
 ///|
 fn serial_panel(emit : @rabbita.Emit[Msg], model : Model) -> Html {
+  if model.mission >= 13 {
+    return div(class="lesson-content", [
+      h2("Wiring check"),
+      p(
+        attrs=attrs([("aria-live", "polite")]),
+        if model.running {
+          "The reference nets pass the static check. Try input events in the MoonRobo simulator."
+        } else {
+          "Complete the wiring and press Run to check the reference nets."
+        },
+      ),
+    ])
+  }
   let output = if !model.running {
     "Simulation is stopped.\nComplete the wiring and press Run."
   } else {

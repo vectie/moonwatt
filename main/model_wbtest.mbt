@@ -25,6 +25,18 @@ test "changing workspace stops simulation and resets activities" {
 }
 
 ///|
+test "the T1 console checks its own nets and keeps the free-build route" {
+  let console = update(Mission(13), initial())
+  assert_eq(console.board, "t1-feather")
+  assert_true(!update(Run, console).running)
+  let checked = update(Run, update(WireAll, console))
+  assert_eq(checked.wires.length(), 16)
+  assert_eq(checked.notice, "Static wiring check passed.")
+  assert_eq(checked.completed, [13])
+  assert_eq(@lab.mission(12).name, "Free build")
+}
+
+///|
 test "hint and wrong answer do not award first try credit" {
   let quiz = update(Quiz, update(Workspace("robots"), initial()))
   let correct = update(Answer(0), quiz)

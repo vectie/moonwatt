@@ -4,8 +4,9 @@ import {
 }
 ----
 
-// Run from moonwatt/. Export only this module into the parent's ignored output/.
-// Never initialize a nested Git repository inside the tracked subproject.
+// Run from the MoonWatt repository root. Keep the export inside its ignored
+// build directory and exclude repository metadata and dependency caches.
+
 ///|
 fn copy_tree(source : String, target : String) -> Unit raise {
   if @fs.is_dir(source) {
@@ -27,9 +28,9 @@ fn copy_tree(source : String, target : String) -> Unit raise {
 
 ///|
 fn main raise {
-  let destination = "../output/moonwatt-site"
-  if !@fs.path_exists("../output") {
-    @fs.create_dir("../output")
+  let destination = "_build/moonwatt-site"
+  if !@fs.path_exists("_build") {
+    @fs.create_dir("_build")
   }
   if !@fs.path_exists(destination) {
     @fs.create_dir(destination)

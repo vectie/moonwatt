@@ -1,7 +1,7 @@
 # MoonWatt
 
-- This is an independent nested MoonBit module. Run Moon tools here, using
-  this directory's `moon.work`, rather than building the parent native module.
+- This is the independent `vectie/moonwatt` repository. Run Moon tools here,
+  using this directory's `moon.work`; MoonRobo remains a separate native project.
 - Keep catalogs, state, graph checks, scoring, and UI in MoonBit. Keep the
   browser renderer separate in `web/`.
 - Use `.mbtx` for authored automation. Run `moon test --target js`, then
@@ -12,4 +12,5 @@
 - Preserve the ELF P26 provenance and the distinction between schematic
   verification and untested interface hardware. Never equate a netlist check
   with qualification of the physical circuit.
-- Preserve unrelated concurrent changes in the parent repository.
+- Read `docs/project/HANDOFF.md` and preserve unrelated concurrent work here
+  and in sibling repositories.

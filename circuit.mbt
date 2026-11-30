@@ -44,6 +44,14 @@ pub fn component_name(kind : String) -> String {
     "resistor" => "Resistor"
     "capacitor" => "Capacitor"
     "sts" => "STS3215 · neck servo"
+    "t1-feather" => "Feather RP2040 · T1 console"
+    "t1-stick" => "3.3 V analog stick"
+    "t1-enable" => "Enable · normally open"
+    "t1-grip" => "Grip · normally open"
+    "t1-pause" => "Pause · normally closed"
+    "t1-pullup" => "10 kΩ pull-up"
+    "t1-series" => "1 kΩ in series"
+    "t1-pulldown" => "100 kΩ pull-down"
     _ => board(kind).name
   }
 }
@@ -101,7 +109,27 @@ pub fn pins(node : Node) -> Array[Pin] {
     }
   }
   let defs : Array[(String, String, Int32)] = match node.kind {
-    "resistor" | "capacitor" => [("A", "passive", 0), ("B", "passive", 0)]
+    "resistor" | "capacitor" | "t1-pullup" | "t1-series" | "t1-pulldown" =>
+      [("A", "passive", 0), ("B", "passive", 0)]
+    "t1-feather" =>
+      [
+        ("3V3", "power", 3),
+        ("GND", "ground", 0),
+        ("A0", "input", 3),
+        ("A1", "input", 3),
+        ("D5", "input", 3),
+        ("D6", "input", 3),
+        ("D9", "input", 3),
+      ]
+    "t1-stick" =>
+      [
+        ("VCC", "supply", 3),
+        ("GND", "ground", 0),
+        ("X", "passive", 0),
+        ("Y", "passive", 0),
+      ]
+    "t1-enable" | "t1-grip" => [("COM", "passive", 0), ("NO", "passive", 0)]
+    "t1-pause" => [("COM", "passive", 0), ("NC", "passive", 0)]
     "led" | "buzzer" => [("SIG", "input", 5), ("GND", "ground", 0)]
     "rgb" =>
       [

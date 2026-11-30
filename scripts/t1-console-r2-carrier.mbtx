@@ -1,0 +1,626 @@
+----
+import {
+  "moonbitlang/core/env",
+  "moonbitlang/core/priority_queue" @pq,
+  "moonbitlang/x/fs",
+}
+----
+
+///|
+type Point = (Double, Double)
+
+///|
+let width = 84.0
+
+///|
+let height = 63.0
+
+///|
+#derive(ToJson)
+struct Copper {
+  id : String
+  kind : String
+  net : Int32
+  layer : String
+  a : Point
+  b : Point
+  size : Point
+  mask : Bool
+  terminal : Bool
+}
+
+///|
+#derive(ToJson)
+struct Drill {
+  id : String
+  at : Point
+  diameter : Double
+  plated : Bool
+}
+
+///|
+struct Layout {
+  nets : Array[String]
+  copper : Array[Copper]
+  holes : Array[Drill]
+  pins : StringBuilder
+}
+
+///|
+fn Layout::pad(
+  self : Layout,
+  id : String,
+  name : String,
+  net : String,
+  at : Point,
+  drill : Double,
+  first~ : Bool = false,
+) -> Unit {
+  let plated = drill > 0.0
+  let index = match self.nets.search(net) {
+    Some(index) => index
+    None => {
+      self.nets.push(net)
+      self.nets.length() - 1
+    }
+  }
+  self.copper.push({
+    id,
+    kind: if first || !plated {
+      "rect"
+    } else {
+      "circle"
+    },
+    net: index,
+    layer: if plated {
+      "both"
+    } else {
+      "front"
+    },
+    a: at,
+    b: at,
+    size: if plated {
+      (1.65, 1.65)
+    } else {
+      (1.10, 1.35)
+    },
+    mask: true,
+    terminal: true,
+  })
+  if plated {
+    self.holes.push({ id, at, diameter: drill, plated: true, })
+  }
+  self.pins <+ "\{id},\{name},\{net},\{at.0},\{at.1}\n"
+}
+
+///|
+fn Layout::connector(
+  self : Layout,
+  ref_ : String,
+  origin : Point,
+  pins : Array[String],
+  vertical~ : Bool = false,
+) -> Unit {
+  for i, pin in pins {
+    let step = i.to_double() * 2.0
+    let (x, y) = origin
+    let at = if vertical { (x, y + step) } else { (x + step, y) }
+    self.pad("\{ref_}.\{i + 1}", pin, pin, at, 0.8, first=i == 0)
+  }
+}
+
+///|
+fn Layout::passive(
+  self : Layout,
+  ref_ : String,
+  at : Point,
+  net1 : String,
+  net2 : String,
+) -> Unit {
+  self.pad(ref_ + ".1", "", net1, at, 0.0)
+  self.pad(ref_ + ".2", "", net2, (at.0 + 1.95, at.1), 0.0)
+}
+
+///|
+fn place_carrier() -> Layout {
+  let board = { nets: [""], copper: [], holes: [], pins: StringBuilder(), }
+  board.pins <+ "Pad,Function,Net,X_mm,Y_mm\n"
+  // Socket coordinates follow the manufacturer's 4884 rev B board.
+  // Its USB edge overhangs the carrier at Y=66. JA.16 is RESET.
+  let analog = [
+    ("D4", ""),
+    ("TX", ""),
+    ("RX", ""),
+    ("MI", ""),
+    ("MO", "MOSI_SRC"),
+    ("SCK", "SCK_SRC"),
+    ("D25", ""),
+    ("D24", ""),
+    ("A3", "RY"),
+    ("A2", "RX"),
+    ("A1", "LY"),
+    ("A0", "LX"),
+    ("GND", "GND"),
+    ("3V", "3V3"),
+    ("3V", "3V3"),
+    ("RESET", ""),
+  ]
+  let digital = [
+    ("BAT", ""),
+    ("EN", ""),
+    ("USB", "VBUS"),
+    ("D13", ""),
+    ("D12", "TFT_RST"),
+    ("D11", "TFT_DC"),
+    ("D10", "TFT_CS"),
+    ("D9", "PAUSE_N"),
+    ("D6", ""),
+    ("D5", "ENABLE_N"),
+    ("SCL", "SCL"),
+    ("SDA", "SDA"),
+  ]
+  for i, signal in analog {
+    board.pad(
+      "JA.\{i + 1}",
+      signal.0,
+      signal.1,
+      (52.16, 21.55 + 2.54 * i.to_double()),
+      1.0,
+      first=i == 0,
+    )
+  }
+  for i, signal in digital {
+    board.pad(
+      "JD.\{i + 1}",
+      signal.0,
+      signal.1,
+      (31.7765, 49.49 - 2.54 * i.to_double()),
+      1.0,
+      first=i == 0,
+    )
+  }
+  let io = [
+    ("GPB0", "Y_N"),
+    ("GPB1", "SELECT_N"),
+    ("GPB2", "START_N"),
+    ("GPB3", ""),
+    ("GPB4", "L2_N"),
+    ("GPB5", "R2_N"),
+    ("GPB6", "R1_N"),
+    ("GPB7", ""),
+    ("VDD", "3V3"),
+    ("VSS", "GND"),
+    ("NC", ""),
+    ("SCL", "SCL"),
+    ("SDA", "SDA"),
+    ("NC", ""),
+    ("A0", "GND"),
+    ("A1", "GND"),
+    ("A2", "GND"),
+    ("RESET", "IO_RESET_N"),
+    ("INTB", ""),
+    ("INTA", ""),
+    ("GPA0", "UP_N"),
+    ("GPA1", "DOWN_N"),
+    ("GPA2", "LEFT_N"),
+    ("GPA3", "RIGHT_N"),
+    ("GPA4", "X_N"),
+    ("GPA5", "A_N"),
+    ("GPA6", "B_N"),
+    ("GPA7", ""),
+  ]
+  for i, signal in io {
+    let column = if i < 14 { i } else { 27 - i }
+    board.pad(
+      "U2.\{i + 1}",
+      signal.0,
+      signal.1,
+      (6.8 + 2.54 * column.to_double(), if i < 14 { 4.4 } else { 12.02 }),
+      0.85,
+      first=i == 0,
+    )
+  }
+  board.connector("J1", (49.0, 8.0), [
+    "GND", "VBUS", "TFT_SCK", "TFT_MOSI", "TFT_CS", "TFT_DC", "TFT_RST",
+  ])
+  board.connector("J2", (26.4, 33.0), ["LV", "LX", "LY", "LRET"], vertical=true)
+  board.connector("J3", (57.6, 43.0), ["RV", "RX", "RY", "RRET"], vertical=true)
+  board.connector("J4", (8.0, 16.4), [
+    "GND", "UP_N", "DOWN_N", "LEFT_N", "RIGHT_N",
+  ])
+  board.connector("J5", (68.0, 16.0), [
+    "GND", "X_N", "A_N", "B_N", "Y_N", "PAUSE_N",
+  ])
+  board.connector(
+    "J6",
+    (26.4, 47.0),
+    ["GND", "SELECT_N", "START_N"],
+    vertical=true,
+  )
+  board.connector(
+    "J7",
+    (57.6, 25.0),
+    ["GND", "ENABLE_N", "L2_N", "R2_N", "R1_N"],
+    vertical=true,
+  )
+  for
+    i, row in [
+      ((21.0, 33.0), "3V3", "LV"),
+      ((21.0, 40.0), "LRET", "GND"),
+      ((61.0, 43.0), "3V3", "RV"),
+      ((61.0, 49.0), "RRET", "GND"),
+      ((46.0, 46.5), "LX", "GND"),
+      ((46.0, 44.0), "LY", "GND"),
+      ((46.0, 41.5), "RX", "GND"),
+      ((46.0, 39.0), "RY", "GND"),
+      ((27.0, 27.0), "PAUSE_N", "3V3"),
+      ((61.0, 26.0), "ENABLE_N", "3V3"),
+      ((34.0, 16.0), "SCL", "3V3"),
+      ((34.0, 19.0), "SDA", "3V3"),
+      ((30.0, 10.0), "IO_RESET_N", "3V3"),
+      ((63.0, 29.0), "SCK_SRC", "TFT_SCK"),
+      ((56.0, 37.5), "MOSI_SRC", "TFT_MOSI"),
+    ] {
+    board.passive("R\{i + 1}", row.0, row.1, row.2)
+  }
+  board.passive("C1", (27.0, 2.4), "3V3", "GND")
+  board.passive("C2", (31.5, 2.4), "3V3", "GND")
+  board.pad("TP1.1", "3V3", "3V3", (42.0, 56.0), 1.0)
+  board.pad("TP2.1", "GND", "GND", (42.0, 59.0), 1.0)
+  board.pad("TP3.1", "VBUS", "VBUS", (36.0, 53.0), 1.0)
+  for i, at in [(4.0, 6.0), (80.0, 6.0), (4.0, 56.0), (80.0, 56.0)] {
+    board.holes.push({ id: "H\{i + 1}", at, diameter: 3.2, plated: false, })
+  }
+  board
+}
+
+///|
+let scale = 4
+
+///|
+let columns : Int32 = width.to_int() * scale
+
+///|
+let rows : Int32 = height.to_int() * scale
+
+///|
+let stride : Int32 = columns * rows
+
+///|
+fn grid_id(x : Int32, y : Int32, layer : Int32) -> Int32 {
+  x + y * columns + layer * stride
+}
+
+///|
+fn cell(id : Int32) -> (Int32, Int32, Int32) {
+  (id % columns, id / columns % rows, id / stride)
+}
+
+///|
+fn coordinate(id : Int32) -> Point {
+  let (x, y, _) = cell(id)
+  (x.to_double() / scale.to_double(), y.to_double() / scale.to_double())
+}
+
+///|
+fn snap(point : Point) -> (Int32, Int32) {
+  (
+    (point.0 * scale.to_double()).round().to_int(),
+    (point.1 * scale.to_double()).round().to_int(),
+  )
+}
+
+///|
+fn trace_width(net : String) -> Double {
+  match net {
+    "VBUS" => 0.65
+    "GND" | "3V3" => 0.52
+    _ => 0.28
+  }
+}
+
+///|
+fn paint(
+  blocked : FixedArray[Bool],
+  a : Point,
+  b : Point,
+  half : Point,
+  layer : String,
+) -> Unit {
+  let factor = scale.to_double()
+  let x0 = ((a.0.min(b.0) - half.0) * factor).ceil().to_int().max(0)
+  let x1 = ((a.0.max(b.0) + half.0) * factor).floor().to_int().min(columns - 1)
+  let y0 = ((a.1.min(b.1) - half.1) * factor).ceil().to_int().max(0)
+  let y1 = ((a.1.max(b.1) + half.1) * factor).floor().to_int().min(rows - 1)
+  for y in y0..<=y1 {
+    for x in x0..<=x1 {
+      if layer != "back" {
+        blocked[grid_id(x, y, 0)] = true
+      }
+      if layer != "front" {
+        blocked[grid_id(x, y, 1)] = true
+      }
+    }
+  }
+}
+
+///|
+fn Layout::obstacles(
+  self : Layout,
+  net : Int32,
+  radius : Double,
+  via : Bool,
+) -> FixedArray[Bool] {
+  let blocked = FixedArray::make(2 * stride, false)
+  for c in self.copper {
+    if c.net != net {
+      let margin = 0.25 + radius
+      paint(
+        blocked,
+        c.a,
+        c.b,
+        (c.size.0 / 2.0 + margin, c.size.1 / 2.0 + margin),
+        c.layer,
+      )
+    }
+  }
+  for h in self.holes {
+    if via || !h.plated {
+      let half = if h.plated {
+        h.diameter.max(0.95) / 2.0 + 0.52
+      } else {
+        h.diameter / 2.0 + 0.30 + radius
+      }
+      paint(blocked, h.at, h.at, (half, half), "both")
+    }
+  }
+  blocked
+}
+
+///|
+#derive(Compare, Eq)
+struct Search {
+  priority : Int32
+  id : Int32
+  distance : Int32
+}
+
+///|
+fn estimate(id : Int32, target : (Int32, Int32)) -> Int32 {
+  let (x, y, _) = cell(id)
+  ((x - target.0).abs() + (y - target.1).abs()) * 10
+}
+
+///|
+fn Layout::find_route(
+  self : Layout,
+  a : Copper,
+  b : Copper,
+) -> Array[Int32] raise {
+  let blocked = self.obstacles(
+    a.net,
+    trace_width(self.nets[a.net]) / 2.0,
+    false,
+  )
+  let via_blocked = self.obstacles(a.net, 0.38, true)
+  let (sx, sy) = snap(a.a)
+  let target = snap(b.a)
+  let costs = FixedArray::make(2 * stride, 1_000_000)
+  let parent = FixedArray::make(2 * stride, -1)
+  let queue : @pq.PriorityQueue[Search] = @pq.PriorityQueue([])
+  for layer in 0..<2 {
+    let id = grid_id(sx, sy, layer)
+    if (layer == 0 || a.layer == "both") && !blocked[id] {
+      costs[id] = 0
+      queue.push({ priority: -estimate(id, target), id, distance: 0, })
+    }
+  }
+  while queue.pop() is Some(work) {
+    let (x, y, layer) = cell(work.id)
+    if work.distance != costs[work.id] {
+      continue
+    }
+    if (x, y) == target && (layer == 0 || b.layer == "both") {
+      let path = []
+      for id = work.id; id >= 0; {
+        path.push(id)
+        continue parent[id]
+      }
+      return path.rev()
+    }
+    let other = grid_id(x, y, 1 - layer)
+    for
+      (nx, ny, nl, step) in [
+        (x + 1, y, layer, if layer == 0 { 10 } else { 15 }),
+        (x - 1, y, layer, if layer == 0 { 10 } else { 15 }),
+        (x, y + 1, layer, if layer == 1 { 10 } else { 15 }),
+        (x, y - 1, layer, if layer == 1 { 10 } else { 15 }),
+        (x, y, 1 - layer, 75),
+      ] {
+      if nx < scale ||
+        nx > columns - scale ||
+        ny < scale ||
+        ny > rows - scale ||
+        (nl != layer && (via_blocked[work.id] || via_blocked[other])) {
+        continue
+      }
+      let id = grid_id(nx, ny, nl)
+      let distance = work.distance + step
+      if blocked[id] || distance >= costs[id] {
+        continue
+      }
+      costs[id] = distance
+      parent[id] = work.id
+      queue.push({ priority: -distance - estimate(id, target), id, distance, })
+    }
+  }
+  fail("No route for \{self.nets[a.net]}: \{a.id} to \{b.id}")
+}
+
+///|
+fn Layout::segment(
+  self : Layout,
+  net : Int32,
+  side : Int32,
+  a : Point,
+  b : Point,
+) -> Unit {
+  if a == b {
+    return
+  }
+  let w = trace_width(self.nets[net])
+  self.copper.push({
+    id: "T\{self.copper.length()}",
+    kind: "line",
+    net,
+    layer: if side == 0 {
+      "front"
+    } else {
+      "back"
+    },
+    a,
+    b,
+    size: (w, w),
+    mask: false,
+    terminal: false,
+  })
+}
+
+///|
+fn Layout::route(self : Layout, a : Copper, b : Copper) -> Unit raise {
+  let path = self.find_route(a, b)
+  let start = path[0]
+  let finish = path[path.length() - 1]
+  let (_, _, first_side) = cell(start)
+  self.segment(a.net, first_side, a.a, coordinate(start))
+  let mut start_segment = start
+  for i in 1..<path.length() {
+    let previous = path[i - 1]
+    let current = path[i]
+    let (_, _, side) = cell(previous)
+    let step = current - previous
+    if step.abs() == stride {
+      let at = coordinate(previous)
+      self.segment(a.net, side, coordinate(start_segment), at)
+      let id = "V\{self.copper.length()}"
+      self.copper.push({
+        id,
+        kind: "circle",
+        net: a.net,
+        layer: "both",
+        a: at,
+        b: at,
+        size: (0.76, 0.76),
+        mask: false,
+        terminal: false,
+      })
+      self.holes.push({ id, at, diameter: 0.35, plated: true, })
+      start_segment = current
+    } else if i + 1 == path.length() || path[i + 1] - current != step {
+      self.segment(a.net, side, coordinate(start_segment), coordinate(current))
+      start_segment = current
+    }
+  }
+  let (_, _, last_side) = cell(finish)
+  self.segment(a.net, last_side, coordinate(finish), b.a)
+}
+
+///|
+fn Layout::connect(self : Layout, net : Int32) -> Unit raise {
+  let pads = self.copper.filter(c => c.terminal && c.net == net)
+  let connected = [pads.pop().unwrap()]
+  while !pads.is_empty() {
+    let mut nearest = 1_000_000.0
+    let mut target = 0
+    let mut source = 0
+    for i, a in connected {
+      for j, b in pads {
+        let length = (a.a.0 - b.a.0).abs() + (a.a.1 - b.a.1).abs()
+        if length < nearest {
+          nearest = length
+          source = i
+          target = j
+        }
+      }
+    }
+    let pad = pads.remove(target)
+    self.route(connected[source], pad)
+    connected.push(pad)
+  }
+}
+
+///|
+fn Layout::drawing(self : Layout) -> String {
+  let out = StringBuilder()
+  out <+
+    "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 180 76\"><title>T1 R2 MoonWatt carrier routing</title>"
+  for
+    (label, side, color, left) in [
+      ("FRONT COPPER", "front", "#ffb579", 3),
+      ("BACK COPPER · SAME VIEW", "back", "#a6caf7", 93),
+    ] {
+    out <+
+      "<g transform=\"translate(\{left} 9)\"><rect width=\"84\" height=\"63\" rx=\"0.5\" fill=\"#22363c\"/><text x=\"0\" y=\"-2.4\" font-size=\"2.4\" font-family=\"sans-serif\">\{label}</text>"
+    for c in self.copper {
+      let (w, h) = c.size
+      let (x, y) = c.a
+      let (bx, by) = c.b
+      if c.layer == side || c.layer == "both" {
+        match c.kind {
+          "line" =>
+            out <+
+              "<line x1=\"\{x}\" y1=\"\{y}\" x2=\"\{bx}\" y2=\"\{by}\" stroke=\"\{color}\" stroke-width=\"\{w}\" stroke-linecap=\"round\"/>"
+          "rect" =>
+            out <+
+              "<rect x=\"\{x - w / 2.0}\" y=\"\{y - h / 2.0}\" width=\"\{w}\" height=\"\{h}\" fill=\"#e4ce85\"/>"
+          _ =>
+            out <+
+              "<circle cx=\"\{x}\" cy=\"\{y}\" r=\"\{w / 2.0}\" fill=\"#e4ce85\"/>"
+        }
+      }
+    }
+    for h in self.holes {
+      out <+
+        "<circle cx=\"\{h.at.0}\" cy=\"\{h.at.1}\" r=\"\{h.diameter / 2.0}\" fill=\"#192728\"/>"
+    }
+    out <+ "</g>"
+  }
+  out <+ "</svg>\n"
+  out.to_string()
+}
+
+///|
+fn main raise {
+  guard @env.args() is [_, directory] else {
+    fail(
+      "Usage: moon run --target native scripts/t1-console-r2-carrier.mbtx -- <output-dir>",
+    )
+  }
+  let board = place_carrier()
+  let priority = [
+    "UP_N", "DOWN_N", "LEFT_N", "RIGHT_N", "VBUS", "PAUSE_N", "ENABLE_N", "SCK_SRC",
+    "TFT_SCK", "MOSI_SRC", "TFT_MOSI", "3V3", "GND",
+  ]
+  for name in priority {
+    board.connect(board.nets.search(name).unwrap())
+  }
+  for i in 1..<board.nets.length() {
+    if !priority.contains(board.nets[i]) {
+      board.connect(i)
+    }
+  }
+  let manifest : Json = {
+    "schema": "moonwatt.pcb/v1",
+    "width": width,
+    "height": height,
+    "nets": ToJson::to_json(board.nets),
+    "copper": ToJson::to_json(board.copper),
+    "holes": ToJson::to_json(board.holes),
+  }
+  @fs.write_string_to_file(
+    directory + "/t1-console-r2-carrier.pcb.json",
+    manifest.stringify(indent=2),
+  )
+  @fs.write_string_to_file(directory + "/pad-map.csv", board.pins.to_string())
+  @fs.write_string_to_file(directory + "/routing.svg", board.drawing())
+}
