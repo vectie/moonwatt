@@ -107,3 +107,30 @@ test "unmodeled contacts prevent a definite open in a copy" {
     is { "result": { "pair": { "after": "indeterminate", .. }, .. }, .. },
   )
 }
+
+///|
+test "a compact large-net walk keeps exact land evidence and restores drawing on demand" {
+  let pads = StringBuilder()
+  for i in 0..<51 {
+    pads.write_string(
+      "(pad \"\{i+1}\" smd rect (at \{i} 0) (size 0.4 0.4) (layers \"F.Cu\") (net \"N\"))\n",
+    )
+  }
+  let c = copper_fixture(
+    "(segment (start 0 0) (end 50 0) (width 0.1) (layer \"F.Cu\") (net \"N\"))\n" +
+    "(footprint \"F\" (at 0 0) (property \"Reference\" \"J1\")\n" +
+    pads.to_string() +
+    ")",
+  )
+  let w = c.workspace()
+  let small = w.select("N", "All", defer_route=true)
+  let full = w.select("N", "All", retain_report=true, retain_drawing=true)
+  guard small is { "route": { "svg": "", "steps": [_, _, _], .. }, .. } &&
+    full is { "scans": 1, "route": { "svg": String(svg), .. }, .. } &&
+    svg != "" else {
+    fail("expected a compact path and a full drawing")
+  }
+  for field in ["endpoints", "steps", "reachable"] {
+    assert_eq(get(get(small, "route"), field), get(get(full, "route"), field))
+  }
+}

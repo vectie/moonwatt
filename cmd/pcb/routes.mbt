@@ -18,7 +18,19 @@ fn route_profile(
     expected[finish] = route
   }
   let w = copper.workspace()
-  let cold = w.select(net, "All", start~, finish=left)
+  let cold = w.select(net, "All", start~, finish=left, defer_route=true)
+  let large = cold is { "schematic": { "result": { "svg": "", .. }, .. }, .. }
+  let witnesses : Map[Int32, Json] = Map([])
+  for finish in [left, right] {
+    guard expected[finish] is Object(fields) else {
+      fail("Missing route fields")
+    }
+    let copy = fields.copy()
+    if large {
+      copy["svg"] = ""
+    }
+    witnesses[finish] = Json::object(copy)
+  }
   let times : Array[Double] = []
   let sizes : Array[Int32] = []
   for i in 0..<10 {
@@ -31,6 +43,7 @@ fn route_profile(
       finish~,
       retain_report=true,
       retain_drawing=true,
+      defer_route=true,
     )
     let size = @utf8.encode(response.stringify()).length()
     times.push((@env.now() - begin).to_double())
@@ -44,10 +57,24 @@ fn route_profile(
         "schematic": Null,
         ..
       } &&
-      route == expected[finish] else {
+      route == witnesses[finish] else {
       fail(
         "Endpoint change diverged from cold route or repeated a scan or drawing",
       )
+    }
+  }
+  for finish in [left, right] {
+    guard w.select(
+        net,
+        "All",
+        start~,
+        finish~,
+        retain_report=true,
+        retain_drawing=true,
+      )
+      is { "route": route, "scans": 1, .. } &&
+      route == expected[finish] else {
+      fail("On-demand drawing differs from cold route")
     }
   }
   times.sort()
@@ -55,6 +82,7 @@ fn route_profile(
     "net": net,
     "scans": 1,
     "cold_equal": true,
+    "context_deferred": large,
     "initial_bytes": @utf8.encode(cold.stringify()).length(),
     "switch_bytes": sizes,
     "median_ms": (times[4] + times[5]) / 2,

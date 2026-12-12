@@ -98,3 +98,6 @@
 @media(max-width:700px) { .pcb-copper-layout{grid-template-columns:minmax(0,1fr);}.pcb-toolbar{flex-wrap:wrap;}.pcb-inspector .app-header{flex-wrap:wrap;gap:12px;}.pcb-inspector .app-header>.muted{display:none;}.pcb-sidebar{gap:12px;}.pcb-diagram-scroll{max-height:620px;}.pcb-empty{min-height:260px;padding:20px;}.pcb-inspector .page-tabs{overflow-x:auto;}.pcb-live{line-height:1.5;}.pcb-source-card code{font-size:11px;} }
 @media(prefers-reduced-motion:reduce) {.pcb-inspector *{transition:none!important;}}
 @media(max-width:700px) {.pcb-inspector .byline{display:none;}.pcb-inspector main{padding:12px;}.pcb-inspector .pcb-live{margin:0 12px;}.pcb-inspector .pcb-error{margin:12px;}.pcb-inspector .brand{font-size:21px;}}
+
+.pcb-walk { display: flex; flex-wrap: wrap; gap: .4rem; }
+.pcb-walk button { white-space: normal; overflow-wrap: anywhere; }

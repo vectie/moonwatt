@@ -189,6 +189,7 @@ fn pcb_worker_action(
           "case": "",
         }
       "analyze" => model.net_request()
+      "route-context" => model.net_request(context=true)
       "region" => model.region_request()
       "diagram" => { "command": "diagram", "net": model.net }
       "audit" => { "command": "audit" }

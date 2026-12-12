@@ -287,3 +287,39 @@ test "late replies cannot replace the second E1 with the first on the same net" 
     assert_true(next.study == stale.study && next.report == @json.null)
   }
 }
+
+///|
+test "drawing a path keeps the current trial and ignores a reply for a different land" {
+  let source : Json = { "sha256": pcb_hash("fixture") }
+  let a = {
+    ..pcb_initial(),
+    busy: true,
+    loaded: true,
+    catalog: { "source": source },
+    report: { "source": source, "result": { "net": "GND" } },
+    schematic: { "source": source },
+    copper_svg: "base",
+    net: "GND",
+    study: {
+      ..Study::new(),
+      start: "10",
+      finish: "21",
+      prediction: "connected",
+      target: "7",
+      experiment: { "after": "disconnected" },
+    },
+  }
+  let reply : Json = {
+    "command": "net",
+    "source_sha256": pcb_hash("fixture"),
+    "request": a.net_request(context=true),
+    "route": { "endpoints": { "start": 10, "end": 21 }, "svg": "path" },
+  }
+  let (drawn, _) = pcb_study_reply(a, reply)
+  assert_eq(ps(drawn.study.route, "svg"), "path")
+  assert_eq(drawn.copper_svg, "base")
+  assert_true({ ..drawn.study, route: a.study.route, } == a.study)
+  let changed = pcb_field(a, "finish", "22")
+  let (ignored, _) = pcb_study_reply(changed, reply)
+  assert_true(ignored.study == changed.study)
+}

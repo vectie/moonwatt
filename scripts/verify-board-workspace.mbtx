@@ -138,6 +138,54 @@ async fn verify_tx(board : String) -> Unit {
 }
 
 ///|
+async fn verify_branch(
+  board : String,
+  top : String,
+  bottom : String,
+  cut : Bool,
+) -> Unit {
+  let data = run_check(["neighborhood", board, top, bottom])
+  guard data
+    is { "result": { "columns": [{ "pins": Array(pins), .. }, _], .. }, .. } &&
+    pins.filter(p => p is { "pin": "2", .. })
+    is [
+      {
+        "land": { "kind": "resistor", "far": { "net": "VCC_3V3", .. }, .. },
+        "declared": 3,
+        "groups": [{ "neighbors": Array(neighbors), .. }],
+        ..
+      },
+    ] else {
+    fail("Missing tap for \{top}")
+  }
+  assert_eq(neighbors.length(), if cut { 1 } else { 2 })
+  let kind = if bottom == "C1" { "capacitor" } else { "resistor" }
+  assert_eq(
+    neighbors.any(n => {
+      n
+      is {
+        "reference": String(r),
+        "kind": String(k),
+        "pin": "1",
+        "far": { "net": "GND", "pin": "2", .. },
+        ..
+      } &&
+      r == bottom &&
+      k == kind
+    }),
+    !cut,
+  )
+  if top == "R29" {
+    assert_true(
+      neighbors.any(n => n is { "reference": "U4", "pin": "3", "far": Null, .. }),
+    )
+  } else {
+    assert_true(neighbors.any(n => n is { "reference": "TP7", "pin": "1", .. }))
+  }
+  println("\{top}:2 · \{neighbors.length()} neighboring lands · \{board}")
+}
+
+///|
 async fn verify_review(root : String) -> Unit {
   let board = root + "/elf-carrier-review.kicad_pcb"
   let report = root + "/manufacturing-review.json"
@@ -327,6 +375,7 @@ async fn verify_review(root : String) -> Unit {
   for pin in ["P1:68", "Q8:2", "R81:2"] {
     assert_true(pads.contains(Json::string(pin)))
   }
+  verify_branch(board, "R29", "R32", false)
   let gates = run_check(["neighborhood", board, "Q8", "Q9"])
   guard gates
     is {
@@ -466,6 +515,9 @@ async fn main {
   println(
     "SENSE · Both browser trials match native. J1:1 and J1:2 stay connected. J1:3 leaves the island.",
   )
+  verify_branch("docs/examples/tap.kicad_pcb", "R501", "R502", false)
+  verify_branch("docs/examples/tap-cut.kicad_pcb", "R501", "R502", true)
+  verify_branch("public/examples/rc-step.kicad_pcb", "R1", "C1", false)
   verify_tx("public/examples/elf-uart.kicad_pcb")
   if args.length() > 1 {
     verify_review(args[1])

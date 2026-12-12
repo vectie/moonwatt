@@ -53,6 +53,8 @@ fn NetWorkspace::ready(
 ///|
 /// Return a fresh route. Omit the drawing and report only when the caller
 /// already displays those results from this same board, net and layer.
+/// For large nets the caller can request just the path witnesses, then
+/// request the full route context from the same graph when needed.
 pub fn NetWorkspace::select(
   self : NetWorkspace,
   net : String,
@@ -62,9 +64,17 @@ pub fn NetWorkspace::select(
   retain_report~ : Bool = false,
   retain_drawing~ : Bool = false,
   defer_large~ : Bool = true,
+  defer_route~ : Bool = false,
 ) -> Json raise InvestigationError {
   let p = self.ready(net)
-  let route = self.copper.walk(p.paths, p.sketch, start, finish)
+  let deferred = p.sketch is { "result": { "svg": "", .. }, .. }
+  let route = self.copper.walk(
+    p.paths,
+    p.sketch,
+    start,
+    finish,
+    draw=!(defer_route && deferred),
+  )
   let sketch = if retain_report {
     @json.null
   } else if defer_large {

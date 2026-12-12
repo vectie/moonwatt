@@ -122,12 +122,13 @@ fn pcb_study_reply(
       )
     }
     "net" => {
+      let context = pg(reply, "request") is { "context": true, .. }
       let reuse = pg(reply, "report") == @json.null
       let report = if reuse { model.report } else { pg(reply, "report") }
       if !model.loaded ||
         (reuse && ps(reply, "source_sha256") != pcb_digest(model.catalog)) ||
         pcb_digest(report) != pcb_digest(model.catalog) ||
-        pg(reply, "request") != model.net_request() ||
+        pg(reply, "request") != model.net_request(context~) ||
         ps(pg(report, "result"), "net") != model.net {
         return (
           {
@@ -144,7 +145,11 @@ fn pcb_study_reply(
           busy: false,
           error: "",
           report,
-          study: model.study.with_route(pg(reply, "route")),
+          study: if context {
+            { ..model.study, route: pg(reply, "route"), }
+          } else {
+            model.study.with_route(pg(reply, "route"))
+          },
           copper_svg: if pg(reply, "svg") == @json.null {
             model.copper_svg
           } else {

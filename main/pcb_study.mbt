@@ -83,8 +83,9 @@ fn Study::clear_route(s : Study) -> Study {
 }
 
 ///|
-fn PcbInspector::net_request(m : PcbInspector) -> Json {
+fn PcbInspector::net_request(m : PcbInspector, context~ : Bool = false) -> Json {
   {
+    "context": context,
     "command": "net",
     "retain_report": m.report != @json.null &&
     m.schematic != @json.null &&

@@ -127,10 +127,41 @@ fn pcb_route_view(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
         p(
           "\{pa(pg(s.route,"reachable")).length()} of \{nodes.length()} lands reachable from this start · independent of the exported contact sample",
         ),
-        pcb_svg(ps(s.route, "svg"), "100"),
-        p(
-          "① Start · ② Destination · amber front · blue back · violet inner · \{steps.length()} witnessed regions",
-        ),
+        if ps(s.route, "svg") == "" {
+          div(class="pcb-results", [
+            div(
+              class="pcb-walk",
+              steps.mapi((i, step) => {
+                let r = pg(step, "region")
+                let ev = pg(r, "evidence")
+                let part = if ps(r, "reference") == "" {
+                  ps(r, "kind")
+                } else {
+                  "\{ps(r,"reference")}:\{ps(r,"pin")}"
+                }
+                pcb_button(
+                  emit,
+                  "pick:\{ps(ev,"start_utf16")}",
+                  "\{i+1} · \{part} · \{ps(r,"layer")} · L\{ps(ev,"line")}",
+                  disabled=m.busy,
+                )
+              }),
+            ),
+            pcb_button(
+              emit,
+              "route-context",
+              "Draw path context",
+              disabled=m.busy,
+            ),
+          ])
+        } else {
+          div([
+            pcb_svg(ps(s.route, "svg"), "100"),
+            p(
+              "① Start · ② Destination · amber front · blue back · violet inner · \{steps.length()} witnessed regions",
+            ),
+          ])
+        },
         details([
           summary("Walk the \{steps.length()} regions and inspect source lines"),
           div(

@@ -263,6 +263,7 @@ fn run(request : String, bytes : Bytes, pixels : Bytes) -> Json raise {
         finish~,
         retain_report=req is { "retain_report": true, .. },
         retain_drawing=req is { "retain_drawing": true, .. },
+        defer_route=!(req is { "context": true, .. }),
       )
       {
         "command": "net",
