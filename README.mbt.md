@@ -135,9 +135,16 @@ and continue a saved case with its original trials intact.
   [ELF evidence audit](public/elf-wiring-audit.txt).
 
 The UI, model, state transitions, catalogs, connection graph, validation, and
-lessons are MoonBit. JavaScript is confined to Three.js rendering, browser
+lessons are MoonBit. JavaScript is confined to MoonRend rendering, browser
 integration, pointer picking, animation, and optional audio. There is no React
 application or JavaScript domain model.
+
+The browser uses the versioned local MoonRend module
+[`web/moonrend-v1.mjs`](web/moonrend-v1.mjs) and WebGL 2. Board inspection
+loads the standalone [Meshopt decoder](public/meshoptimizer-LICENSE.md)
+on demand for the five compressed GLBs. The board loader accepts only the
+packaged model IDs. `npm run test:renderer` checks all five assets, CAD
+transforms, drilled outlines and cable geometry without opening a device.
 
 ## API example
 

@@ -1,4 +1,4 @@
-import * as THREE from 'three';
+import * as MoonRend from './moonrend-v1.mjs';
 import prx from './prx100-board.json';
 import s3 from './s3-board.json';
 import { electronics as m } from './electronics-materials.js';
@@ -8,18 +8,18 @@ import { componentBody } from './component-geometry.js';
 // and photo-matched S3 header labels are source connectivity. No ECB geometry.
 const scale=.04;
 function makePlate(parent,w,d,material,holes) {
-  const shape=new THREE.Shape();const r=.11;
+  const shape=new MoonRend.Shape();const r=.11;
   shape.moveTo(-w/2+r,-d/2);shape.lineTo(w/2-r,-d/2);shape.quadraticCurveTo(w/2,-d/2,w/2,-d/2+r);
   shape.lineTo(w/2,d/2-r);shape.quadraticCurveTo(w/2,d/2,w/2-r,d/2);shape.lineTo(-w/2+r,d/2);
   shape.quadraticCurveTo(-w/2,d/2,-w/2,d/2-r);shape.lineTo(-w/2,-d/2+r);shape.quadraticCurveTo(-w/2,-d/2,-w/2+r,-d/2);
-  for(const [x,z]of holes){const path=new THREE.Path();path.absarc(x,-z,.075,0,Math.PI*2,true);shape.holes.push(path);}
-  const board=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth:.064,bevelEnabled:false,curveSegments:16}),material);
+  for(const [x,z]of holes){const path=new MoonRend.Path();path.absarc(x,-z,.075,0,Math.PI*2,true);shape.holes.push(path);}
+  const board=new MoonRend.Mesh(new MoonRend.ExtrudeGeometry(shape,{depth:.064,bevelEnabled:false,curveSegments:16}),material);
   board.rotation.x=-Math.PI/2;parent.add(board);board.receiveShadow=true;board.castShadow=true;
 }
 
 function body(h,parent,p) {
   const {box,cylinder,label}=h,[wm,dm,hm]=p.size,w=wm*scale,d=dm*scale,t=hm*scale;
-  const id=p.component.id,g=new THREE.Group();g.userData.component=id;parent.add(g);
+  const id=p.component.id,g=new MoonRend.Group();g.userData.component=id;parent.add(g);
   const type=p.body;
   if(['resistor','capacitor','inductor','crystal','qfn','semiconductor'].includes(type)) {
     componentBody(h,g,{id,kind:type==='semiconductor'?'qfn':type,width:wm,depth:dm,height:hm,text:p.label});
@@ -60,15 +60,15 @@ function body(h,parent,p) {
     box(g,w,t,d,0,t/2,0,m.metal,.01);box(g,w*.7,.015,d*.8,0,t+.005,0,m.ic,.002);
     const knob=box(g,w*.56,.07,d*.35,0,t+.035,d*.2,m.ic,.005);g.userData.knob=knob;
   } else if(type==='led'||type==='rgb') {
-    const glow=new THREE.MeshStandardMaterial({color:type==='rgb'?0xeeeeeb:0xb6c59a,emissive:0x000000,roughness:.33});
+    const glow=new MoonRend.MeshStandardMaterial({color:type==='rgb'?0xeeeeeb:0xb6c59a,emissive:0x000000,roughness:.33});
     box(g,w,t,d,0,t/2,0,glow,.009);g.userData.glow=glow;
     if(type==='rgb')cylinder(g,w*.32,.008,0,t+.006,0,m.silver);
   } else if(type==='segment') {
     box(g,w,t,d,0,t/2,0,m.plastic,.01);
     const digits=[];
     for(let n=0;n<6;n++){
-      const digit=new THREE.Group();digit.position.x=(n-2.5)*w/6;digit.position.y=t+.008;g.add(digit);
-      const mat=new THREE.MeshStandardMaterial({color:0x35151b,emissive:0x000000,roughness:.35});
+      const digit=new MoonRend.Group();digit.position.x=(n-2.5)*w/6;digit.position.y=t+.008;g.add(digit);
+      const mat=new MoonRend.MeshStandardMaterial({color:0x35151b,emissive:0x000000,roughness:.35});
       const bits=[];const dw=w/7.8,dh=d*.73;
       for(const [x,z,horiz]of[[0,-dh/2,true],[dw/2,-dh/4,false],[dw/2,dh/4,false],[0,dh/2,true],[-dw/2,dh/4,false],[-dw/2,-dh/4,false],[0,0,true]]){
         const segment=box(digit,horiz?dw*.8:dw*.13,.006,horiz?dw*.13:dh*.36,x,0,z,mat.clone(),.004);bits.push(segment.material);
@@ -97,7 +97,7 @@ function body(h,parent,p) {
     }
     for(let i=0;i<14;i++)for(const sign of[-1,1])box(g,.03,.025,.025,sign*w*.51,.025,(i-6.5)*.055+d*.12,m.gold,0);
   } else if(type==='mount') {
-    const ring=new THREE.Mesh(new THREE.TorusGeometry(w*.4,w*.09,8,24),m.gold);ring.rotation.x=-Math.PI/2;g.add(ring);
+    const ring=new MoonRend.Mesh(new MoonRend.TorusGeometry(w*.4,w*.09,8,24),m.gold);ring.rotation.x=-Math.PI/2;g.add(ring);
   } else if(type==='pot') {
     box(g,w,t*.5,d,0,t*.25,0,m.plastic,.005);cylinder(g,w*.35,t*.4,0,t*.65,0,m.metal);box(g,w*.5,.004,.012,0,t*.86,0,m.ic,0);
   } else if(type==='rf') {
@@ -109,13 +109,13 @@ function body(h,parent,p) {
 }
 
 export function createConnectedBoard(h,id) {
-  const data=id==='s3'?s3:prx,root=new THREE.Group(),registry=Object.create(null),byId=new Map();
+  const data=id==='s3'?s3:prx,root=new MoonRend.Group(),registry=Object.create(null),byId=new Map();
   root.userData.components=registry;root.userData.parts=Array.from({length:8},(_,i)=>h.group(root,i,[]));
-  const pcb=new THREE.Group();root.add(pcb);
+  const pcb=new MoonRend.Group();root.add(pcb);
   const w=data.width*scale,d=data.height*scale;
   const holes=id==='s3'?[]:[[-w/2+.2,-d/2+.2],[w/2-.2,-d/2+.2],[-w/2+.2,d/2-.2],[w/2-.2,d/2-.2],[-w*.33,d*.48],[w*.08,d*.25]];
-  makePlate(pcb,w,d,id==='s3'?new THREE.MeshStandardMaterial({color:0x111a20,roughness:.5}):m.pcb,holes);
-  for(const [x,z]of holes){const ring=new THREE.Mesh(new THREE.TorusGeometry(.1,.024,8,24),m.gold);ring.rotation.x=-Math.PI/2;ring.position.set(x,.071,z);pcb.add(ring);}
+  makePlate(pcb,w,d,id==='s3'?new MoonRend.MeshStandardMaterial({color:0x111a20,roughness:.5}):m.pcb,holes);
+  for(const [x,z]of holes){const ring=new MoonRend.Mesh(new MoonRend.TorusGeometry(.1,.024,8,24),m.gold);ring.rotation.x=-Math.PI/2;ring.position.set(x,.071,z);pcb.add(ring);}
   for(const part of data.parts){const g=body(h,root.userData.parts[part.component.group],part);registry[part.component.id]=g;byId.set(part.component.id,part);}
   if(id==='s3')for(const part of data.parts.filter(p=>['S3.J1','S3.J3'].includes(p.component.id))){
     const side=part.at[0]<0?-1:1;
@@ -129,7 +129,7 @@ export function createConnectedBoard(h,id) {
   root.userData.padPosition=endpoint=>{
     const [ref,n]=endpoint.split(':'),part=byId.get(ref),g=registry[ref];if(!part||!g)return null;
     const pin=part.component.pins.find(p=>p.number===n);if(!pin)return null;
-    return g.localToWorld(new THREE.Vector3(pin.x*scale,.003,pin.y*scale));
+    return g.localToWorld(new MoonRend.Vector3(pin.x*scale,.003,pin.y*scale));
   };
   root.userData.netPads=net=>data.parts.flatMap(p=>p.component.pins.filter(pin=>pin.net&&pin.net===net).map(pin=>`${p.component.id}:${pin.number}`));
   const patterns=[0x3f,0x06,0x5b,0x4f,0x66,0x6d,0x7d,0x07,0x7f,0x6f];

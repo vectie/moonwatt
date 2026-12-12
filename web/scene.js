@@ -1,7 +1,6 @@
 import { libraryPreviews } from './board-previews.js';
-import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import * as MoonRend from './moonrend-v1.mjs';
+const { OrbitControls, RoundedBoxGeometry } = MoonRend;
 import { createElfBoard } from './elf-board.js';
 import { createEcbKit } from './ecb-kit.js';
 import { createConnectedBoard } from './connected-board.js';
@@ -10,42 +9,43 @@ import { componentBody } from './component-geometry.js';
 
 const colors = { pcb: 0x177a68, dark: 0x222c3b, metal: 0xbfc8ce, gold: 0xc7a151, blue: 0x365fd6, cream: 0xf1f3f3 };
 const wireColors = [0x5274db, 0xd2864b, 0x7f68c0, 0x319a83, 0xc6586a];
-const material = (color, metalness = 0, roughness = .48) => new THREE.MeshStandardMaterial({ color, metalness, roughness });
+const material = (color, metalness = 0, roughness = .48) => new MoonRend.MeshStandardMaterial({ color, metalness, roughness });
 const dark = electronics.ic, metal = electronics.metal, gold = electronics.gold;
 const bodyMat = material(colors.cream, .25, .4), accent = material(colors.blue, .45);
 
 function box(parent, w, h, d, x, y, z, mat, round = .04) {
-  const mesh = new THREE.Mesh(round ? new RoundedBoxGeometry(w, h, d, 2, Math.min(round, w / 4, h / 4, d / 4)) : new THREE.BoxGeometry(w, h, d), mat);
+  const mesh = new MoonRend.Mesh(round ? new RoundedBoxGeometry(w, h, d, 2, Math.min(round, w / 4, h / 4, d / 4)) : new MoonRend.BoxGeometry(w, h, d), mat);
   mesh.position.set(x, y, z); mesh.castShadow = true; mesh.receiveShadow = true; parent.add(mesh); return mesh;
 }
 function cylinder(parent, r, h, x, y, z, mat, r2 = r) {
-  const mesh = new THREE.Mesh(new THREE.CylinderGeometry(r, r2, h, 20), mat);
+  const mesh = new MoonRend.Mesh(new MoonRend.CylinderGeometry(r, r2, h, 20), mat);
   mesh.position.set(x, y, z); mesh.castShadow = true; parent.add(mesh); return mesh;
 }
 function label(parent, text, x, y, z, scale = 1, color = '#e7faf3', horizontal = true) {
   const canvas = document.createElement('canvas'); canvas.width = 512; canvas.height = 96;
   const ctx = canvas.getContext('2d'); ctx.font = '600 36px system-ui'; ctx.fillStyle = color; ctx.textAlign = 'center'; ctx.fillText(text, 256, 63);
-  const texture = new THREE.CanvasTexture(canvas);
-  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(2.8 * scale, .525 * scale), new THREE.MeshBasicMaterial({ map: texture, transparent: true, depthWrite: false, side: THREE.DoubleSide }));
+  const texture = new MoonRend.CanvasTexture(canvas);
+  const mesh = new MoonRend.Mesh(new MoonRend.PlaneGeometry(2.8 * scale, .525 * scale), new MoonRend.MeshBasicMaterial({ map: texture, transparent: true, depthWrite: false, side: MoonRend.DoubleSide }));
   if (horizontal) mesh.rotation.x = -Math.PI / 2;
   mesh.position.set(x, y, z); parent.add(mesh); return mesh;
 }
 function trace(parent, points, color = 0x55a18a) {
-  const curve = new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p)), false, 'catmullrom', .02);
-  const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 12, .012, 4, false), material(color, .35)); parent.add(mesh);
+  const curve = new MoonRend.CatmullRomCurve3(points.map(p => new MoonRend.Vector3(...p)), false, 'catmullrom', .02);
+  const mesh = new MoonRend.Mesh(new MoonRend.TubeGeometry(curve, 12, .012, 4, false), material(color, .35)); parent.add(mesh);
 }
-function group(parent, index, parts) { const g = new THREE.Group(); g.userData.part = index; parent.add(g); parts[index] = g; return g; }
+function group(parent, index, parts) { const g = new MoonRend.Group(); g.userData.part = index; parent.add(g); parts[index] = g; return g; }
+
 
 function fitModels(models, camera, direction, minimum=5, margin=1.12) {
-  const bounds = new THREE.Box3();
-  models.forEach(model => bounds.union(new THREE.Box3().setFromObject(model)));
-  const target = bounds.getCenter(new THREE.Vector3());
-  const right = new THREE.Vector3().crossVectors(camera.up, direction).normalize();
-  const up = new THREE.Vector3().crossVectors(direction, right).normalize();
-  const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  const bounds = new MoonRend.Box3();
+  models.forEach(model => bounds.union(new MoonRend.Box3().setFromObject(model)));
+  const target = bounds.getCenter(new MoonRend.Vector3());
+  const right = new MoonRend.Vector3().crossVectors(camera.up, direction).normalize();
+  const up = new MoonRend.Vector3().crossVectors(direction, right).normalize();
+  const tan = Math.tan(MoonRend.MathUtils.degToRad(camera.fov / 2));
   let distance = minimum;
   for (const x of [bounds.min.x, bounds.max.x]) for (const y of [bounds.min.y, bounds.max.y]) for (const z of [bounds.min.z, bounds.max.z]) {
-    const p = new THREE.Vector3(x,y,z).sub(target);
+    const p = new MoonRend.Vector3(x,y,z).sub(target);
     distance = Math.max(distance, Math.abs(p.dot(right)) * margin / (tan * camera.aspect) + p.dot(direction), Math.abs(p.dot(up)) * margin / tan + p.dot(direction));
   }
   return { target, position: target.clone().addScaledVector(direction, distance) };
@@ -53,7 +53,7 @@ function fitModels(models, camera, direction, minimum=5, margin=1.12) {
 
 function boardModel(kind, pins, nodeId, pickables, endpoints) {
   if (kind === 'elf') return createElfBoard({ box, cylinder, label, trace, material, group, dark, metal, gold }, pins, pickables, endpoints);
-  const root = new THREE.Group(), parts = [];
+  const root = new MoonRend.Group(), parts = [];
   const narrow = ['nano', 'pico', 'stm32', 'esp32', 'nodemcu', 't1-feather'].includes(kind);
   const pi = kind === 'pi4', mega = kind === 'mega';
   const w = narrow ? 1.55 : mega ? 4.2 : 3.1;
@@ -61,7 +61,7 @@ function boardModel(kind, pins, nodeId, pickables, endpoints) {
   const pcb = material(pi || kind === 'pico' ? 0x24785b : kind === 'stm32' ? 0x24649f : ['esp32', 'nodemcu'].includes(kind) ? 0x273943 : 0x167b90, .12);
   box(root, w, .11, d, 0, .1, 0, pcb);
   for (const x of [-w / 2 + .18, w / 2 - .18]) for (const z of [-d / 2 + .18, d / 2 - .18]) {
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(.085, .027, 8, 16), gold); ring.rotation.x = Math.PI / 2; ring.position.set(x, .165, z); root.add(ring);
+    const ring = new MoonRend.Mesh(new MoonRend.TorusGeometry(.085, .027, 8, 16), gold); ring.rotation.x = Math.PI / 2; ring.position.set(x, .165, z); root.add(ring);
     cylinder(root, .06, .016, x, .17, z, dark);
   }
   for (let i = 0; i < 18; i++) {
@@ -100,7 +100,7 @@ function boardModel(kind, pins, nodeId, pickables, endpoints) {
     box(root, .06, .035, .12, -.45 + (i % 5) * .22, .185, .55 + Math.floor(i / 5) * .12, i % 3 ? dark : material(0xbbaa89), .01);
   }
   const led = material(0x45cba1); led.emissive.set(0x0a6b45); cylinder(root, .04, .035, w * .2, .19, -.6, led);
-  const pinGroup = new THREE.Group(); root.add(pinGroup);
+  const pinGroup = new MoonRend.Group(); root.add(pinGroup);
   pins.forEach((pin, i) => {
     const x = i % 2 ? w / 2 - .12 : -w / 2 + .12;
     const z = -d * .34 + Math.floor(i / 2) * d * .084;
@@ -115,7 +115,7 @@ function boardModel(kind, pins, nodeId, pickables, endpoints) {
 }
 
 function moduleModel(node, pins, pickables, endpoints) {
-  const root = new THREE.Group();
+  const root = new MoonRend.Group();
   const servo = node.kind === 'sts' || node.kind === 'servo';
   const battery = node.kind === 'battery' || node.kind === 'servo-power';
   const consoleSwitch = ['t1-enable', 't1-grip', 't1-pause'].includes(node.kind);
@@ -143,8 +143,8 @@ function moduleModel(node, pins, pickables, endpoints) {
   } else {
     box(root, node.kind === 'interface' ? 1.9 : 1.3, .09, 1.25, 0, .15, 0, material(node.kind === 'interface' ? 0x217960 : 0x216e86));
     if (node.kind === 'led' || node.kind === 'rgb') {
-      const led = material(0xd95751, .15, .2); led.transparent = true; led.opacity = .9; led.emissive = new THREE.Color(0x290000);
-      const bulb = new THREE.Mesh(new THREE.SphereGeometry(.23, 20, 12), led); bulb.position.set(0, .5, 0); root.add(bulb); root.userData.led = led;
+      const led = material(0xd95751, .15, .2); led.transparent = true; led.opacity = .9; led.emissive = new MoonRend.Color(0x290000);
+      const bulb = new MoonRend.Mesh(new MoonRend.SphereGeometry(.23, 20, 12), led); bulb.position.set(0, .5, 0); root.add(bulb); root.userData.led = led;
       for (const x of [-.08, .08]) cylinder(root, .02, .26, x, .3, 0, metal);
       box(root, .36, .08, .12, -.27, .24, .34, material(0xc4a877));
     } else if (node.kind === 'pot') { cylinder(root, .33, .28, 0, .35, 0, metal); cylinder(root, .16, .4, 0, .6, 0, dark); }
@@ -172,14 +172,14 @@ function moduleModel(node, pins, pickables, endpoints) {
 }
 
 function robotModel(id) {
-  const root = new THREE.Group(), parts = [], limbs = [];
+  const root = new MoonRend.Group(), parts = [], limbs = [];
   const g = i => group(root, i, parts);
   if (id === 'go2') {
     box(g(0), 2.7, .8, 1.15, 0, 1.7, 0, material(0xc4bba0, .35));
     box(g(1), 1.1, .13, .85, -.25, 2.17, 0, dark);
     for (let i = 0; i < 4; i++) {
       const leg = i < 2 ? (parts[2] || g(2)) : (parts[3] || g(3));
-      const pivot = new THREE.Group(); pivot.position.set(i % 2 ? 1 : -1, 1.65, i < 2 ? -.55 : .55); leg.add(pivot); limbs.push(pivot);
+      const pivot = new MoonRend.Group(); pivot.position.set(i % 2 ? 1 : -1, 1.65, i < 2 ? -.55 : .55); leg.add(pivot); limbs.push(pivot);
       cylinder(pivot, .23, .34, 0, 0, 0, dark); box(pivot, .2, .7, .23, 0, -.4, 0, bodyMat); box(pivot, .16, .65, .17, .15, -1, 0, dark); cylinder(pivot, .14, .18, .16, -1.37, 0, dark);
     }
     cylinder(g(4), .23, .2, 1.1, 1.9, .25, accent);
@@ -210,7 +210,7 @@ function robotModel(id) {
     box(g(0), 1.15, .45, .65, 0, 1.85, 0, dark, .12);
     box(g(1), .65, .48, .2, 0, 2.35, .45, accent);
     for (let i = 0; i < 2; i++) {
-      const leg = g(i + 2); const pivot = new THREE.Group(); pivot.position.set(i ? .35 : -.35, 1.7, 0); leg.add(pivot); limbs.push(pivot);
+      const leg = g(i + 2); const pivot = new MoonRend.Group(); pivot.position.set(i ? .35 : -.35, 1.7, 0); leg.add(pivot); limbs.push(pivot);
       cylinder(pivot, .21, .32, 0, 0, 0, metal);
       box(pivot, .36, .65, .37, 0, -.4, 0, shell, .1);
       cylinder(pivot, .18, .38, 0, -.78, 0, dark);
@@ -222,7 +222,7 @@ function robotModel(id) {
     box(torso, .77, .38, .06, 0, 2.7, -.36, dark, .09);
     label(torso, micro ? 'MICRODUCK' : id.toUpperCase(), 0, 2.58, -.4, .28, '#c3d1e5', false);
     for (let i = 0; i < 2; i++) {
-      const arm = g(i + 5); const pivot = new THREE.Group(); pivot.position.set(i ? .82 : -.82, 2.85, 0); arm.add(pivot); limbs.push(pivot);
+      const arm = g(i + 5); const pivot = new MoonRend.Group(); pivot.position.set(i ? .82 : -.82, 2.85, 0); arm.add(pivot); limbs.push(pivot);
       cylinder(pivot, .2, .32, 0, 0, 0, dark);
       box(pivot, .29, .65, .3, 0, -.38, 0, shell, .09);
       cylinder(pivot, .15, .3, 0, -.78, 0, metal);
@@ -241,14 +241,14 @@ function robotModel(id) {
 // Imports without an associated assembly expose only known footprint origins.
 // The markers have a fixed screen-scale convention, never guessed bodies.
 function placementModel(records) {
-  const root = new THREE.Group(), components = Object.create(null);
-  const layer = new THREE.Group();
+  const root = new MoonRend.Group(), components = Object.create(null);
+  const layer = new MoonRend.Group();
   root.add(layer);
   root.userData.parts = [layer];
   root.userData.components = components;
-  const bounds = new THREE.Box2();
-  for (const p of records) bounds.expandByPoint(new THREE.Vector2(p.x, p.y));
-  const center = bounds.getCenter(new THREE.Vector2()), span = bounds.getSize(new THREE.Vector2());
+  const bounds = new MoonRend.Box3();
+  for (const p of records) bounds.expandByPoint(new MoonRend.Vector3(p.x, p.y, 0));
+  const center = bounds.getCenter(new MoonRend.Vector3()), span = bounds.getSize(new MoonRend.Vector3());
   const scale = 4 / Math.max(span.x, span.y, 1);
   for (const p of records) {
     const dot = cylinder(layer, .045, .045, (p.x-center.x)*scale, .03, (p.y-center.y)*scale, accent);
@@ -263,17 +263,28 @@ function buildDevice(id) {
 }
 
 export function startViewport() {
-  const previews = libraryPreviews(THREE, id => id === 'elf'
+  const previews = libraryPreviews(MoonRend, id => id === 'elf'
     ? boardModel('elf', [], 'preview', [], {}) : buildDevice(id), fitModels);
-  let host, renderer, scene, camera, controls, content, data, signature = '', raycaster = new THREE.Raycaster();
+  let host, renderer, scene, camera, controls, content, data, signature = '', raycaster = new MoonRend.Raycaster();
   let pickables = [], endpoints = {}, models = [], targets = [], labelSprites = [], lastTime = 0, phase = 0;
   let resizeObserver;
-  let forceCamera = false, savedView, dirty = true, ticking = false, lastPose = '';
+  let forceCamera = false, savedView, dirty = true, lastPose = '';
   const viewKey = state => JSON.stringify([state.source, state.board, state.device_board,
     state.fit, state.camera, state.camera === 'component' ? state.hardware_id : '']);
   let selectionLayer, pinLabel, marker;
-  const projected = new THREE.Vector3();
+  const projected = new MoonRend.Vector3();
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  // An idle CAD view can contain several million triangles. Repaint it only
+  // when its contents or camera change. Damping and animation request more
+  // frames until they settle.
+  let framePending = false;
+  function invalidate() {
+    if (framePending) return;
+    framePending = true;
+    requestAnimationFrame(frame);
+  }
+  reduced.addEventListener('change',invalidate);
+  document.addEventListener('visibilitychange',invalidate);
   const dispose = object => object.traverse(o => { o.userData.disposed = true; o.geometry?.dispose(); if (o.material?.map) { o.material.map.dispose(); o.material.dispose(); } });
 
   function attach(next) {
@@ -288,29 +299,32 @@ export function startViewport() {
       pickables = []; endpoints = {}; models = []; targets = []; labelSprites = [];
       return;
     }
-    scene = new THREE.Scene();
-    camera = new THREE.PerspectiveCamera(38, 1, .1, 100);
-    try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); }
+    scene = new MoonRend.Scene();
+    camera = new MoonRend.PerspectiveCamera(38, 1, .1, 100);
+    try { renderer = new MoonRend.WebGLRenderer({ antialias: true, alpha: true }); }
     catch { host.textContent = '3D view unavailable. Use the pin map and parts list to continue.'; return; }
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.setClearColor(0x000000, 0); host.appendChild(renderer.domElement);
-    renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1;
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.shadowMap.enabled = true; renderer.shadowMap.type = MoonRend.PCFSoftShadowMap;
+    renderer.outputColorSpace = MoonRend.SRGBColorSpace; renderer.setClearColor(0x000000, 0); host.appendChild(renderer.domElement);
+    renderer.toneMapping = MoonRend.ACESFilmicToneMapping; renderer.toneMappingExposure = 1;
     controls = new OrbitControls(camera, renderer.domElement); controls.enableDamping = true; controls.maxPolarAngle = Math.PI * .88; controls.minDistance = 3; controls.maxDistance = 28;
-    scene.add(new THREE.HemisphereLight(0xffffff, 0x78898b, 2.8));
-    const sun = new THREE.DirectionalLight(0xffffff, 3.5); sun.position.set(-5, 10, 4); sun.castShadow = true;
+    controls.addEventListener('change',invalidate);
+    renderer.domElement.addEventListener('webglcontextrestored',() => { dirty = true; invalidate(); });
+    scene.add(new MoonRend.HemisphereLight(0xffffff, 0x78898b, 2.8));
+    const sun = new MoonRend.DirectionalLight(0xffffff, 3.5); sun.position.set(-5, 10, 4); sun.castShadow = true;
     sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -12, right: 12, top: 12, bottom: -12 }); sun.shadow.bias = -.001; scene.add(sun);
-    const fill = new THREE.DirectionalLight(0xa5bdff, 1.2); fill.position.set(4, 6, -8); scene.add(fill);
-    const under = new THREE.DirectionalLight(0xc8dfff, 2.4); under.position.set(0,-8,4); under.visible = false; scene.add(under); scene.userData.under = under;
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.ShadowMaterial({ opacity: .13 })); floor.rotation.x = -Math.PI / 2; floor.position.y = -.03; floor.receiveShadow = true; scene.add(floor);
-    const grid = new THREE.GridHelper(60, 120, 0xc8d2dc, 0xdce2e8); grid.material.transparent = true; grid.material.opacity = .23; scene.add(grid); scene.userData.grid = grid; scene.userData.floor = floor;
-    content = new THREE.Group(); scene.add(content);
-    selectionLayer = new THREE.Group(); scene.add(selectionLayer);
+    const fill = new MoonRend.DirectionalLight(0xa5bdff, 1.2); fill.position.set(4, 6, -8); scene.add(fill);
+    const under = new MoonRend.DirectionalLight(0xc8dfff, 2.4); under.position.set(0,-8,4); under.visible = false; scene.add(under); scene.userData.under = under;
+    const floor = new MoonRend.Mesh(new MoonRend.PlaneGeometry(80, 80), new MoonRend.ShadowMaterial({ opacity: .13 })); floor.rotation.x = -Math.PI / 2; floor.position.y = -.03; floor.receiveShadow = true; scene.add(floor);
+    const grid = new MoonRend.GridHelper(60, 120, 0xc8d2dc, 0xdce2e8); grid.material.transparent = true; grid.material.opacity = .23; grid.material.depthWrite = false; scene.add(grid); scene.userData.grid = grid; scene.userData.floor = floor;
+    content = new MoonRend.Group(); scene.add(content);
+    selectionLayer = new MoonRend.Group(); scene.add(selectionLayer);
     resizeObserver = new ResizeObserver(() => {
       if (!host || !renderer) return;
       const { width, height } = host.getBoundingClientRect(), ratio = width / Math.max(1,height);
       const changed = Math.abs(camera.aspect-ratio) > .001;
       dirty = true;
       renderer.setSize(width,height,false); camera.aspect = ratio; camera.updateProjectionMatrix();
+      invalidate();
       if (changed && ['workbench','kit','desk'].includes(data?.page)) { forceCamera = true; signature = ''; update(); }
     }); resizeObserver.observe(host);
     pinLabel = document.createElement('span');
@@ -329,7 +343,7 @@ export function startViewport() {
     renderer.domElement.addEventListener('pointermove', e => {
       if (e.buttons) { tooltip.hidden = true; return; }
       const rect = renderer.domElement.getBoundingClientRect();
-      raycaster.setFromCamera(new THREE.Vector2((e.clientX - rect.left) / rect.width * 2 - 1, -(e.clientY - rect.top) / rect.height * 2 + 1), camera);
+      raycaster.setFromCamera(new MoonRend.Vector2((e.clientX - rect.left) / rect.width * 2 - 1, -(e.clientY - rect.top) / rect.height * 2 + 1), camera);
       const hit = hitTarget();
       const name = hit && (hit.object.userData.land || hit.object.userData.pin || componentOf(hit.object));
       tooltip.hidden = !name; tooltip.textContent = name || '';
@@ -341,7 +355,7 @@ export function startViewport() {
     renderer.domElement.addEventListener('pointerup', e => {
       if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 7) return;
       const rect = renderer.domElement.getBoundingClientRect();
-      raycaster.setFromCamera(new THREE.Vector2((e.clientX - rect.left) / rect.width * 2 - 1, -(e.clientY - rect.top) / rect.height * 2 + 1), camera);
+      raycaster.setFromCamera(new MoonRend.Vector2((e.clientX - rect.left) / rect.width * 2 - 1, -(e.clientY - rect.top) / rect.height * 2 + 1), camera);
       const hit = hitTarget(); if (!hit) return;
       let object = hit.object;
       const component=data.page==='desk' ? (object.userData.land || componentOf(object)) : componentOf(object);
@@ -357,9 +371,9 @@ export function startViewport() {
     previews();
     const next = document.getElementById('viewport'); if (next !== host) attach(next);
     if (!host || !renderer) return;
-    if (!ticking) { ticking = true; requestAnimationFrame(frame); }
     let incoming; try { incoming = JSON.parse(host.dataset.scene); } catch { return; }
     if (host.dataset.scene === signature) return;
+    invalidate();
     dirty = true;
     const old = data; data = incoming; signature = host.dataset.scene;
     const structural = !old || old.source !== data.source || old.workspace !== data.workspace || old.page !== data.page || old.board !== data.board || old.robot !== data.robot || old.device_board !== data.device_board || JSON.stringify(old.nodes) !== JSON.stringify(data.nodes) || JSON.stringify(old.wires) !== JSON.stringify(data.wires);
@@ -393,10 +407,10 @@ export function startViewport() {
         });
         content.updateMatrixWorld(true);
         data.wires.forEach((wire, i) => {
-          const a = endpoints[wire.a]?.object.getWorldPosition(new THREE.Vector3()), b = endpoints[wire.b]?.object.getWorldPosition(new THREE.Vector3()); if (!a || !b) return;
+          const a = endpoints[wire.a]?.object.getWorldPosition(new MoonRend.Vector3()), b = endpoints[wire.b]?.object.getWorldPosition(new MoonRend.Vector3()); if (!a || !b) return;
           const mid = a.clone().lerp(b, .5); mid.y += .5 + (i % 4) * .16;
-          const curve = new THREE.CatmullRomCurve3([a, a.clone().add(new THREE.Vector3(0, .25, 0)), mid, b.clone().add(new THREE.Vector3(0, .25, 0)), b]);
-          const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 35, .027, 8, false), material(wireColors[i % wireColors.length], .15)); content.add(mesh);
+          const curve = new MoonRend.CatmullRomCurve3([a, a.clone().add(new MoonRend.Vector3(0, .25, 0)), mid, b.clone().add(new MoonRend.Vector3(0, .25, 0)), b]);
+          const mesh = new MoonRend.Mesh(new MoonRend.TubeGeometry(curve, 35, .027, 8, false), material(wireColors[i % wireColors.length], .15)); content.add(mesh);
         });
       }
       models.forEach(model => model.userData.parts?.forEach((g, index) => { if (g) { g.userData.base = g.position.clone(); targets.push({ g, index }); } }));
@@ -411,11 +425,11 @@ export function startViewport() {
       forceCamera = false;
       const bench = data.workspace === 'circuits' && data.page === 'workbench', robot = data.workspace === 'robots';
       const elf = data.workspace === 'circuits' && (bench ? data.nodes.some(n => n.kind === 'elf') : data.board === 'elf');
-      const target = robot ? new THREE.Vector3(0, 1.7, 0) : new THREE.Vector3(bench ? .3 : 0, elf ? .15 : 0, elf ? -1.6 : 0);
+      const target = robot ? new MoonRend.Vector3(0, 1.7, 0) : new MoonRend.Vector3(bench ? .3 : 0, elf ? .15 : 0, elf ? -1.6 : 0);
       controls.target.copy(target);
       const size = bench ? Math.max(12, Math.ceil(data.nodes.length / 5) * 5 + 8) : robot ? 7.3 : elf ? 9.6 : 7.9;
       const directions = { top: [0, size * 1.35, .01], bottom: [0, -size * 1.35, .01], side: [size * 1.2, size * .15, 0], front: [0, size * (robot ? .08 : .65), size], back: [0, size * (robot ? .08 : .65), -size], iso: [size * .52, size * (robot ? .3 : .95), size * .75] };
-      const direction = new THREE.Vector3(...(directions[data.camera] || directions.iso));
+      const direction = new MoonRend.Vector3(...(directions[data.camera] || directions.iso));
       if (desk && data.camera==='iso') direction.set(.16,1,.46);
       if (desk && data.camera==='component') direction.set(0, data.side === 'back' ? -1 : 1, .04);
       controls.maxPolarAngle = desk ? Math.PI : Math.PI * .88;
@@ -427,7 +441,7 @@ export function startViewport() {
         controls.target.copy(restore.target);
         camera.position.copy(restore.position);
         camera.lookAt(controls.target);
-      } else if(data.camera==='component'&&focus&&!new THREE.Box3().setFromObject(focus).isEmpty()) {
+      } else if(data.camera==='component'&&focus&&!new MoonRend.Box3().setFromObject(focus).isEmpty()) {
         const fit=fitModels([focus],camera,direction.normalize(),.45);
         controls.target.copy(fit.target);camera.position.copy(fit.position);camera.lookAt(fit.target);
       } else if (desk && models.length) {
@@ -478,7 +492,7 @@ export function startViewport() {
       }
     });
     // Assembly shows a translucent footprint for the next group.
-    targets.forEach(({g,index}) => { if (data.page === 'assemble' && index === data.assembly) { g.visible = true; g.traverse(o => { if (o.isMesh) { o.material = o.userData.ghost ||= new THREE.MeshStandardMaterial({ color: 0x6690ef, transparent: true, opacity: .2, wireframe: true }); } }); } });
+    targets.forEach(({g,index}) => { if (data.page === 'assemble' && index === data.assembly) { g.visible = true; g.traverse(o => { if (o.isMesh) { o.material = o.userData.ghost ||= new MoonRend.MeshStandardMaterial({ color: 0x6690ef, transparent: true, opacity: .2, wireframe: true }); } }); } });
     const edits=new Map((data.hardware_edits||[]).map(e=>[e.id,e]));
     models.forEach(model=>{
       if (desk && model.userData.elfCad) model.userData.parts[7].visible = false;
@@ -500,8 +514,8 @@ export function startViewport() {
     marker = null; pinLabel.hidden = true;
     const members=new Set(data.hardware_members||[]);
     function outline(object,color) {
-      const bounds=new THREE.Box3().setFromObject(object); if(bounds.isEmpty())return;
-      const helper=new THREE.Box3Helper(bounds.expandByScalar(.008),color);
+      const bounds=new MoonRend.Box3().setFromObject(object); if(bounds.isEmpty())return;
+      const helper=new MoonRend.Box3Helper(bounds.expandByScalar(.008),color);
       helper.material.depthTest=false; helper.material.transparent=true; helper.material.opacity=.85; selectionLayer.add(helper);
     }
     for(const model of models) {
@@ -510,11 +524,11 @@ export function startViewport() {
         const ref = data.hardware_id;
         const pad = data.pin && ref + ':' + data.pin;
         const pin = ref==='P26' ? endpoints['hero.P'+data.pin]?.object : null;
-        marker = pin?.getWorldPosition(new THREE.Vector3()) || (pad && model.userData.padPosition?.(pad));
+        marker = pin?.getWorldPosition(new MoonRend.Vector3()) || (pad && model.userData.padPosition?.(pad));
         const pinMatched = !!marker;
         if (!marker && model.userData.components[ref]) {
-          const box = new THREE.Box3().setFromObject(model.userData.components[ref]);
-          if (!box.isEmpty()) marker = box.getCenter(new THREE.Vector3());
+          const box = new MoonRend.Box3().setFromObject(model.userData.components[ref]);
+          if (!box.isEmpty()) marker = box.getCenter(new MoonRend.Vector3());
         }
         pinLabel.textContent = pinMatched ? pad : ref;
         pinLabel.classList.toggle('mw-focus', data.camera === 'component');
@@ -531,26 +545,29 @@ export function startViewport() {
         if(data.hardware_net) {
           const points=(data.hardware_nets||[data.hardware_net]).flatMap(net=>model.userData.netPads(net)).map(p=>model.userData.padPosition(p)).filter(Boolean);
           if(points.length) {
-            const dots=new THREE.InstancedMesh(new THREE.SphereGeometry(.022,8,6),new THREE.MeshBasicMaterial({color:0xe9b958,depthTest:false}),points.length);
-            points.forEach((p,i)=>dots.setMatrixAt(i,new THREE.Matrix4().makeTranslation(p.x,p.y,p.z))); selectionLayer.add(dots);
+            const dots=new MoonRend.InstancedMesh(new MoonRend.SphereGeometry(.022,8,6),new MoonRend.MeshBasicMaterial({color:0xe9b958,depthTest:false}),points.length);
+            points.forEach((p,i)=>dots.setMatrixAt(i,new MoonRend.Matrix4().makeTranslation(p.x,p.y,p.z))); selectionLayer.add(dots);
           }
         }
         for(const jumper of data.hardware_jumpers||[]) {
           const a=model.userData.padPosition(jumper.a),b=model.userData.padPosition(jumper.b); if(!a||!b)continue;
           const middle=a.clone().lerp(b,.5);middle.y+=.35;
-          const curve=new THREE.CatmullRomCurve3([a,middle,b]);selectionLayer.add(new THREE.Mesh(new THREE.TubeGeometry(curve,24,.018,6,false),electronics.gold));
+          const curve=new MoonRend.CatmullRomCurve3([a,middle,b]);selectionLayer.add(new MoonRend.Mesh(new MoonRend.TubeGeometry(curve,24,.018,6,false),electronics.gold));
         }
       }
     }
   }
 
   function frame(time) {
-    if (!host?.isConnected) { ticking = false; if (host) attach(null); return; }
-    requestAnimationFrame(frame);
+    framePending = false;
+    if (!host?.isConnected) { if (host) attach(null); return; }
     const dt = Math.min((time - lastTime) / 1000, .05); lastTime = time;
     if (document.hidden || !renderer || !data) return;
     phase += dt;
-    controls.autoRotate = !!data.rotate && !reduced.matches; controls.autoRotateSpeed = 1.2; controls.update();
+    controls.autoRotate = !!data.rotate && !reduced.matches; controls.autoRotateSpeed = 1.2; controls.update(dt);
+    if (!reduced.matches && (controls.autoRotate ||
+        (data.running && data.mission === 1) ||
+        (data.workspace === 'robots' && data.page === 'drive' && data.drive !== 'idle'))) invalidate();
     if (data.page === 'desk') {
       const a = camera.position, b = controls.target;
       const pose = [a.x,a.y,a.z,b.x,b.y,b.z].join(',');

@@ -1,6 +1,6 @@
-import * as THREE from 'three';
+import * as MoonRend from './moonrend-v1.mjs';
 
-const pbr = (color, metalness=0, roughness=.5) => new THREE.MeshStandardMaterial({color,metalness,roughness});
+const pbr = (color, metalness=0, roughness=.5) => new MoonRend.MeshStandardMaterial({color,metalness,roughness});
 // Shared physical finishes for CAD and constructed components. Text labels use
 // transparent glyph maps; no board or component photograph is used as a surface.
 export const electronics = {

@@ -9,8 +9,9 @@
     "dev": "vite --host 127.0.0.1 --port 5186",
     "preview": "vite preview --host 127.0.0.1 --port 4186",
     "check": "moon check --target js",
-    "test": "moon test --target js"
+    "test": "moon test --target js && npm run test:renderer",
+    "test:renderer": "node --test web/renderer.test.mjs"
   },
-  "dependencies": { "three": "0.185.0" },
+  "dependencies": { "meshoptimizer": "1.3.0" },
   "devDependencies": { "vite": "7.0.0" }
 }

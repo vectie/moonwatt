@@ -1,5 +1,17 @@
 # MoonWatt handoff
 
+## MoonRend viewport
+
+- Keep the local `web/moonrend-v1.mjs` release and the browser's
+  `web/board-glb.js` loader together. Use `npm run test:renderer` after
+  updating the renderer or re-exporting CAD. The five local boards use
+  Meshopt-compressed, normalized 16-bit positions and normals with an
+  eight-byte stride. Preserve node names, placement transforms and material
+  names. A CAD reference such as P26 must still resolve on the copied scene.
+- Dashed hypothesis links remain separate from measured geometry. The
+  read-only CAD loader accepts only the packaged boards. The renderer never
+  writes to the circuit model, fabrication data or physical hardware.
+
 ## ELF fabrication investigation · 1 December 2026
 
 - `docs/ELF_JLCPCB_REPLICA.md` records the current **engineering hold**. Do not

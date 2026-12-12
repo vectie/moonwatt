@@ -1,11 +1,11 @@
-import * as THREE from 'three';
+import * as MoonRend from './moonrend-v1.mjs';
 import { electronics as m } from './electronics-materials.js';
 
 // All dimensions passed to this factory are millimetres. Component instances
 // retain their reference ID independently of their assembly group.
 export function componentBody(h, parent, {id,kind,width,depth,height,text=''}) {
   const {box,label}=h, s=.04;
-  const root=new THREE.Group(); root.name=id; root.userData.component=id; parent.add(root);
+  const root=new MoonRend.Group(); root.name=id; root.userData.component=id; parent.add(root);
   const w=width*s,d=depth*s,t=height*s;
   if(kind==='resistor'||kind==='capacitor') {
     box(root,w*.7,t,d,0,t/2,0,kind==='capacitor'?m.ceramic:m.resistor,.002);
