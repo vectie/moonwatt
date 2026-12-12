@@ -86,6 +86,10 @@ fn Study::clear_route(s : Study) -> Study {
 fn PcbInspector::net_request(m : PcbInspector) -> Json {
   {
     "command": "net",
+    "retain_report": m.report != @json.null &&
+    m.schematic != @json.null &&
+    pcb_digest(m.catalog) == pcb_digest(m.report),
+    "retain_drawing": m.copper_svg != "",
     "net": m.net,
     "layer": m.layer,
     "start": @string.parse_int(m.study.start) catch {
@@ -101,6 +105,7 @@ fn PcbInspector::net_request(m : PcbInspector) -> Json {
 fn PcbInspector::copper_trial(m : PcbInspector) -> Json {
   {
     "kind": "copper",
+    "scope": "pair",
     "net": m.net,
     "change": m.study.change,
     "offset": m.study.target,

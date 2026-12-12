@@ -150,6 +150,7 @@ fn pcb_worker_action(
           "case": "",
         }
       "analyze" => model.net_request()
+      "diagram" => { "command": "diagram", "net": model.net }
       "audit" => { "command": "audit" }
       "fabrication-file" =>
         {

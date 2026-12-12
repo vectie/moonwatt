@@ -30,20 +30,24 @@ fn pcb_schematic_view(
         [("source", "Selected copper net"), ("photo", "Photo evidence")],
       ),
     ]),
-    if svg.is_empty() {
+    if !from_photo && pa(pg(source, "nodes")).length() > 50 {
+      div([
+        pcb_route_view(emit, model),
+        if svg == "" {
+          pcb_button(
+            emit,
+            "diagram",
+            "Draw all \{pa(pg(source,"nodes")).length()} terminals",
+            disabled=model.busy,
+          )
+        } else {
+          pcb_svg(svg, model.zoom, fit=false)
+        },
+      ])
+    } else if svg.is_empty() {
       pcb_empty(
         "No schematic yet", "Analyze a source net, or calibrate a photograph and reconstruct its recorded connection evidence.",
       )
-    } else if !from_photo && pa(pg(source, "nodes")).length() > 50 {
-      div([
-        pcb_route_view(emit, model),
-        details([
-          summary(
-            "Full external-pin diagram · \{pa(pg(source,"nodes")).length()} rows",
-          ),
-          pcb_svg(svg, model.zoom, fit=false),
-        ]),
-      ])
     } else {
       pcb_svg(svg, model.zoom, fit=false)
     },
@@ -64,8 +68,7 @@ fn pcb_schematic_view(
         emit,
         "download-netlist",
         "Export reconstructed netlist",
-        disabled=svg.is_empty() ||
-          ps(if from_photo { photo } else { source }, "netlist") == "",
+        disabled=ps(if from_photo { photo } else { source }, "netlist") == "",
       ),
     ]),
     if from_photo {

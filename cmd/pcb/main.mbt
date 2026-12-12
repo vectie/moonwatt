@@ -12,10 +12,11 @@ fn usage() -> String {
     #|  pcb review-index BOARD.kicad_pcb REVIEW.json
     #|  pcb locate BOARD.kicad_pcb SHA256 UUID [UUID]
     #|  pcb experiment BOARD.kicad_pcb segment|via|bridge
-    #|  pcb experiment BOARD.kicad_pcb segment|via NET OFFSET_UTF16
+    #|  pcb experiment BOARD.kicad_pcb segment|via NET OFFSET_UTF16 [START_UTF16 END_UTF16]
     #|  pcb audit BOARD.kicad_pcb
     #|  pcb schematic BOARD.kicad_pcb NET_NAME
     #|  pcb inspect BOARD.kicad_pcb NET_NAME LAYER_OR_All [START_UTF16 END_UTF16]
+    #|  pcb route-profile BOARD.kicad_pcb NET_NAME START_UTF16 END_A_UTF16 END_B_UTF16
     #|  pcb svg BOARD.kicad_pcb NET_NAME
     #|  pcb evidence BOARD.kicad_pcb START_UTF16 END_UTF16
     #|  pcb photo IMAGE MANIFEST.json
@@ -160,6 +161,15 @@ fn run(args : Array[String]) -> Json raise {
     return @investigation.photo_report(manifest, bytes, image_path=args[2])
   }
   let board = @investigation.Board::parse(read_text(args[2]), path=args[2])
+  if command == "route-profile" && args.length() == 7 {
+    return route_profile(
+      board,
+      args[3],
+      integer(args[4]),
+      integer(args[5]),
+      integer(args[6]),
+    )
+  }
   if command == "revision" && args.length() == 4 {
     return board.compare_revision(
       @investigation.Board::parse(read_text(args[3]), path=args[3]),
@@ -174,6 +184,17 @@ fn run(args : Array[String]) -> Json raise {
       args[3],
       integer(args[5]),
     )
+  }
+  if command == "experiment" && args.length() == 8 {
+    return @investigation.Copper::new(board)
+      .workspace()
+      .experiment(
+        args[4],
+        args[3],
+        integer(args[5]),
+        integer(args[6]),
+        integer(args[7]),
+      )
   }
   if command == "review-index" && args.length() == 4 {
     return @investigation.Copper::new(board).review_index(

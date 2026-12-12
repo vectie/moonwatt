@@ -1,0 +1,109 @@
+///|
+test "warm routes retain only the chosen graph and cuts preserve later UTF16 pad offsets" {
+  let c = copper_fixture(
+    (
+      #|(segment (start 0 0) (end 4 0) (width 0.1) (layer "F.Cu") (net "N"))
+      #|(segment (start 0 0) (end 2 3) (width 0.1) (layer "F.Cu") (net "N"))
+      #|(segment (start 2 3) (end 4 0) (width 0.1) (layer "F.Cu") (net "N"))
+      #|(segment (start 2 0) (end 2 -2) (width 0.1) (layer "F.Cu") (net "N"))
+      #|(segment (start 10 0) (end 14 0) (width 0.1) (layer "F.Cu") (net "B"))
+      #|(footprint "F" (at 0 0) (property "Reference" "J1")
+      #| (pad "1" smd rect (at 0 0) (size 0.4 0.4) (layers "F.Cu") (net "N"))
+      #| (pad "2" smd rect (at 4 0) (size 0.4 0.4) (layers "F.Cu") (net "N"))
+      #| (pad "2" smd rect (at 2 -2) (size 0.4 0.4) (layers "F.Cu") (net "N")))
+    ),
+  )
+  let w = c.workspace()
+  let cold = w.select("N", "All")
+  guard cold
+    is {
+      "route": {
+        "endpoints": { "start": Number(a, ..), "end": Number(b, ..), .. },
+        "steps": [
+          _,
+          {
+            "region": { "evidence": { "start_utf16": Number(x, ..), .. }, .. },
+            ..
+          },
+          _,
+        ],
+        ..
+      },
+      ..
+    } else {
+    fail("expected shortcut")
+  }
+  let start = a.to_int()
+  let finish = b.to_int()
+  let trial = w.experiment("N", "segment", x.to_int(), start, finish)
+  assert_true(
+    trial
+    is {
+      "result": {
+        "after": "disconnected",
+        "pair": {
+          "after": "connected",
+          "no_longer_reached": [{ "pin": "2", .. }],
+          ..
+        },
+        "route": { "steps": [_, _, _, _], .. },
+        ..
+      },
+      ..
+    },
+  )
+  for _ in 0..<10 {
+    let warm = w.select(
+      "N",
+      "All",
+      start~,
+      finish~,
+      retain_drawing=true,
+      retain_report=true,
+    )
+    assert_true(
+      warm is { "report": Null, "svg": Null, "schematic": Null, "scans": 1, .. },
+    )
+    assert_eq(get(warm, "route"), get(cold, "route"))
+  }
+  assert_true(w.select("N", "B.Cu") is { "scans": 1, .. })
+  assert_eq(w.diagram("N"), c.schematic("N"))
+  assert_true(w.select("B", "All") is { "scans": 2, .. })
+  assert_true(w.select("N", "All") is { "scans": 3, .. })
+}
+
+///|
+test "unmodeled contacts prevent a definite open in a copy" {
+  let c = copper_fixture(
+    (
+      #|(segment (start 0 0) (end 4 0) (width 0.1) (layer "F.Cu") (net "N"))
+      #|(via (at 0 0) (size 0.6) (drill 0.3) (layers "Unknown" "Other") (net "N"))
+      #|(footprint "F" (at 0 0) (property "Reference" "J1")
+      #| (pad "1" smd rect (at 0 0) (size 0.4 0.4) (layers "F.Cu") (net "N"))
+      #| (pad "2" smd rect (at 4 0) (size 0.4 0.4) (layers "F.Cu") (net "N")))
+    ),
+  )
+  let w = c.workspace()
+  guard w.select("N", "All")
+    is {
+      "route": {
+        "endpoints": { "start": Number(a, ..), "end": Number(b, ..), .. },
+        "steps": [
+          _,
+          {
+            "region": { "evidence": { "start_utf16": Number(x, ..), .. }, .. },
+            ..
+          },
+          _,
+        ],
+        ..
+      },
+      ..
+    } else {
+    fail("route")
+  }
+  assert_true(
+    w.experiment("N", "segment", x.to_int(), a.to_int(), b.to_int())
+    is { "result": { "pair": { "after": "indeterminate", .. }, .. }, .. },
+  )
+}

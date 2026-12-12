@@ -33,6 +33,49 @@ pub fn Copper::experiment(
   change : String,
   offset : Int32,
 ) -> Json raise InvestigationError {
+  self.run_edit(name, change, offset, None)
+}
+
+///|
+/// Recompute a selected pair and the whole net separately. The workspace
+/// retains the original contact graph and never adopts the edited copy.
+pub fn NetWorkspace::experiment(
+  self : NetWorkspace,
+  name : String,
+  change : String,
+  offset : Int32,
+  start : Int32,
+  finish : Int32,
+) -> Json raise InvestigationError {
+  let p = self.ready(name)
+  let before = self.copper.walk(p.paths, p.sketch, start, finish, draw=false)
+  guard start >= 0 &&
+    finish >= 0 &&
+    before is { "steps": Array(steps), .. } &&
+    (
+      change == "bridge" ||
+      steps.any(s => {
+        s
+        is {
+          "region": { "evidence": { "start_utf16": Number(n, ..), .. }, .. },
+          ..
+        } &&
+        n == offset.to_double()
+      })
+    ) else {
+    raise Invalid("Choose a witnessed route and an edit on that path.")
+  }
+  self.copper.run_edit(name, change, offset, Some((p, before, start, finish)))
+}
+
+///|
+fn Copper::run_edit(
+  self : Copper,
+  name : String,
+  change : String,
+  offset : Int32,
+  selection : (PreparedNet, Json, Int32, Int32)?,
+) -> Json raise InvestigationError {
   let source = self.board.text
   let mut edit : Json = @json.null
   let modified = if change == "bridge" {
@@ -74,11 +117,39 @@ pub fn Copper::experiment(
     }
     let span = obj.node.span
     edit = { "removed": span.json() }
-    source[:span.start].to_owned() + source[span.end:].to_owned()
+    // Preserve the UTF-16 offsets and lines of every surviving object.
+    // The v2 whole-net solver keeps its original byte deletion and digest.
+    let gap = StringBuilder()
+    if selection is Some(_) {
+      for i in span.start..<span.end {
+        gap.write_char(
+          match source[i] {
+            '\n' => '\n'
+            '\r' => '\r'
+            _ => ' '
+          },
+        )
+      }
+    }
+    source[:span.start].to_owned() +
+    gap.to_string() +
+    source[span.end:].to_owned()
   }
-  let baseline = self.continuity(name)
   let copy = Copper::new(Board::parse(modified, path="isolated lesson"))
-  let check = copy.continuity(name)
+  let (baseline, check, pair, route) = match selection {
+    None =>
+      (self.continuity(name), copy.continuity(name), @json.null, @json.null)
+    Some((p, before, start, finish)) => {
+      let next = copy.prepare(name)
+      let after = copy.walk(next.paths, next.sketch, start, finish)
+      (
+        p.report,
+        next.report,
+        p.pair_result(before, after, next.report, start, finish),
+        after,
+      )
+    }
+  }
   self.board.envelope({
     "kind": "experiment",
     "net": name,
@@ -88,6 +159,56 @@ pub fn Copper::experiment(
     "labels_unchanged": true,
     "before": property(property(baseline, "result"), "status"),
     "after": property(property(check, "result"), "status"),
+    "pair": pair,
+    "route": route,
     "copy": check,
   })
+}
+
+///|
+fn PreparedNet::pair_result(
+  p : PreparedNet,
+  before : Json,
+  after : Json,
+  check : Json,
+  start : Int32,
+  finish : Int32,
+) -> Json raise InvestigationError {
+  let whole = string_field(property(check, "result"), "status")
+  let status = if after is { "steps": Array(_), .. } {
+    "connected"
+  } else if whole == "disconnected" && after is { "endpoints": _, .. } {
+    "disconnected"
+  } else {
+    "indeterminate"
+  }
+  let reached = match after {
+    { "reachable": Array(a), .. } => a
+    _ => []
+  }
+  let previous = property(before, "reachable")
+  guard previous is Array(old) &&
+    p.sketch is { "result": { "nodes": Array(nodes), .. }, .. } else {
+    raise Invalid("Route has no land index")
+  }
+  let lost : Array[Json] = []
+  let ends : Array[Json] = []
+  for node in nodes {
+    let id = property(node, "offset")
+    if id == Json::number(start.to_double()) ||
+      id == Json::number(finish.to_double()) {
+      ends.push(node)
+    }
+    if old.contains(id) && !reached.contains(id) {
+      lost.push(node)
+    }
+  }
+  {
+    "before": "connected",
+    "after": status,
+    "ends": ends,
+    "no_longer_reached": lost,
+    "reached": reached.length(),
+    "previously_reached": old.length(),
+  }
 }

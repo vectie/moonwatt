@@ -91,9 +91,35 @@ fn pcb_study_reply(
         @rabbita.none,
       )
     }
+    "diagram" => {
+      let diagram = pg(reply, "schematic")
+      if model.loaded &&
+        ps(reply, "net") == model.net &&
+        pcb_digest(diagram) == pcb_digest(model.catalog) {
+        return (
+          {
+            ..model,
+            busy: false,
+            schematic: diagram,
+            notice: "External-pin diagram ready.",
+          },
+          @rabbita.none,
+        )
+      }
+      (
+        {
+          ..model,
+          busy: false,
+          notice: "Selection changed. Open the current diagram again.",
+        },
+        @rabbita.none,
+      )
+    }
     "net" => {
-      let report = pg(reply, "report")
+      let reuse = pg(reply, "report") == @json.null
+      let report = if reuse { model.report } else { pg(reply, "report") }
       if !model.loaded ||
+        (reuse && ps(reply, "source_sha256") != pcb_digest(model.catalog)) ||
         pcb_digest(report) != pcb_digest(model.catalog) ||
         pg(reply, "request") != model.net_request() ||
         ps(pg(report, "result"), "net") != model.net {
@@ -113,8 +139,16 @@ fn pcb_study_reply(
           error: "",
           report,
           study: model.study.with_route(pg(reply, "route")),
-          copper_svg: ps(reply, "svg"),
-          schematic: pg(reply, "schematic"),
+          copper_svg: if pg(reply, "svg") == @json.null {
+            model.copper_svg
+          } else {
+            ps(reply, "svg")
+          },
+          schematic: if reuse {
+            model.schematic
+          } else {
+            pg(reply, "schematic")
+          },
           notice: "Copper analysis completed. Contact witnesses and source spans are available below.",
         },
         @rabbita.none,

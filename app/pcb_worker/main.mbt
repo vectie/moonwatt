@@ -2,6 +2,7 @@
 priv struct Session {
   mut board : @investigation.Board?
   mut copper : @investigation.Copper?
+  mut workspace : @investigation.NetWorkspace?
   photos : Map[String, (Bytes, String)]
   mut source_hash : String
 }
@@ -10,6 +11,7 @@ priv struct Session {
 let session : Session = {
   board: None,
   copper: None,
+  workspace: None,
   photos: Map([]),
   source_hash: "",
 }
@@ -67,6 +69,7 @@ fn run(request : String, bytes : Bytes, pixels : Bytes) -> Json raise {
       // Replace the previous board only after a completely successful import.
       session.board = Some(board)
       session.copper = Some(copper)
+      session.workspace = Some(copper.workspace())
       session.source_hash = text(field(copper.coverage(), "source"), "sha256")
       {
         "command": "loaded",
@@ -155,7 +158,19 @@ fn run(request : String, bytes : Bytes, pixels : Bytes) -> Json raise {
         "pullup" => board.component(text(trial, "reference"))
         "copper" => {
           let offset = @string.parse_int(text(trial, "offset"))
-          copper.experiment(text(trial, "net"), text(trial, "change"), offset)
+          let net = text(trial, "net")
+          let change = text(trial, "change")
+          if trial is { "scope": "pair", .. } && session.workspace is Some(w) {
+            w.experiment(
+              net,
+              change,
+              offset,
+              @string.parse_int(text(trial, "start")),
+              @string.parse_int(text(trial, "finish")),
+            )
+          } else {
+            copper.experiment(net, change, offset)
+          }
         }
         _ => fail("Unknown experiment")
       }
@@ -166,8 +181,13 @@ fn run(request : String, bytes : Bytes, pixels : Bytes) -> Json raise {
         "case": field(req, "case"),
       }
     }
+    "diagram" => {
+      guard session.workspace is Some(w) else { fail("Import a PCB first") }
+      let net = text(req, "net")
+      { "command": "diagram", "net": net, "schematic": w.diagram(net) }
+    }
     "net" => {
-      let copper = session.copper.unwrap_or_else(() => {
+      let workspace = session.workspace.unwrap_or_else(() => {
         fail("Import a PCB design first")
       })
       let name = text(req, "net")
@@ -180,10 +200,19 @@ fn run(request : String, bytes : Bytes, pixels : Bytes) -> Json raise {
         { "finish": Number(n, ..), .. } => n.to_int()
         _ => -1
       }
-      let result = copper.inspect(name, layer, start~, finish~)
+      let result = workspace.select(
+        name,
+        layer,
+        start~,
+        finish~,
+        retain_report=req is { "retain_report": true, .. },
+        retain_drawing=req is { "retain_drawing": true, .. },
+      )
       {
         "command": "net",
         "request": req,
+        "source_sha256": session.source_hash,
+        "scans": field(result, "scans"),
         "route": field(result, "route"),
         "report": field(result, "report"),
         "svg": field(result, "svg"),

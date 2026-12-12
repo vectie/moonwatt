@@ -14,7 +14,7 @@ fn pcb_reply(
     | "comparison"
     | "fabrication" => pcb_review_reply(model, reply)
     "photo" | "project" | "reconstructed" => pcb_photo_reply(model, reply)
-    "net" | "experiment" => pcb_study_reply(model, reply)
+    "net" | "experiment" | "diagram" => pcb_study_reply(model, reply)
     "point" => (pcb_point(model, reply), @rabbita.none)
     "error" => {
       let model = if pg(reply, "reset") == Json::boolean(true) {

@@ -46,6 +46,7 @@ fn Copper::walk(
   diagram : Json,
   start : Int32,
   finish : Int32,
+  draw~ : Bool = true,
 ) -> Json raise InvestigationError {
   guard diagram is { "result": { "nodes": Array(nodes), .. }, .. } else {
     raise Invalid("Missing modeled lands")
@@ -125,6 +126,10 @@ fn Copper::walk(
     "endpoints": endpoints,
     "reachable": reachable,
     "steps": steps,
-    "svg": self.detail_svg(marks, colors, frame_path=true),
+    "svg": if draw {
+      self.detail_svg(marks, colors, frame_path=true)
+    } else {
+      ""
+    },
   }
 }

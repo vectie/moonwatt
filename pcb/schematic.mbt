@@ -103,6 +103,7 @@ fn Copper::schematic_from(
   self : Copper,
   name : String,
   analysis : Json,
+  defer_large~ : Bool = false,
 ) -> Json raise InvestigationError {
   let result = field_json(analysis, "result")
   let nodes : Array[Json] = []
@@ -160,7 +161,11 @@ fn Copper::schematic_from(
       )
     },
     "continuity_status": field_json(result, "status"),
-    "svg": schematic_svg(nodes, nets, "\{name} · geometric connectivity"),
+    "svg": if defer_large && nodes.length() > 50 {
+      ""
+    } else {
+      schematic_svg(nodes, nets, "\{name} · geometric connectivity")
+    },
     "scope": "reconstructed external connectivity; not the original vendor schematic",
   })
 }
@@ -174,13 +179,5 @@ pub fn Copper::inspect(
   start~ : Int32 = -1,
   finish~ : Int32 = -1,
 ) -> Json raise InvestigationError {
-  let paths = ContactGraph::new()
-  let report = self.scan_contacts(name, Some(paths))
-  let schematic = self.schematic_from(name, report)
-  {
-    "report": report,
-    "svg": self.view_svg(name, layer),
-    "schematic": schematic,
-    "route": self.walk(paths, schematic, start, finish),
-  }
+  self.workspace().select(name, layer, start~, finish~, defer_large=false)
 }

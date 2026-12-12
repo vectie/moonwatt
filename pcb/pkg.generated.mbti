@@ -77,6 +77,14 @@ pub fn Copper::review_index(Self, @json.Json) -> @json.Json raise InvestigationE
 pub fn Copper::schematic(Self, String) -> @json.Json raise InvestigationError
 pub fn Copper::uart_experiment(Self, String) -> @json.Json raise InvestigationError
 pub fn Copper::view_svg(Self, String, String) -> String raise InvestigationError
+pub fn Copper::workspace(Self) -> NetWorkspace
+
+pub struct NetWorkspace {
+  // private fields
+}
+pub fn NetWorkspace::diagram(Self, String) -> @json.Json raise InvestigationError
+pub fn NetWorkspace::experiment(Self, String, String, Int32, Int32, Int32) -> @json.Json raise InvestigationError
+pub fn NetWorkspace::select(Self, String, String, start? : Int32, finish? : Int32, retain_report? : Bool, retain_drawing? : Bool, defer_large? : Bool) -> @json.Json raise InvestigationError
 
 // Type aliases
 

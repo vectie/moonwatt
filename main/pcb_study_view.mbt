@@ -148,11 +148,15 @@ fn pcb_route_view(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
           )
         } else {
           p(
-            "The result covers the entire selected net. Another branch may still provide a path.",
+            "Another branch may still provide a path. Check both selected lands and the rest of the net.",
           )
         },
         p(
-          "Keep the pad labels. Change only an isolated copy of the copper and predict what the solver will find.",
+          if s.change == "bridge" {
+            "What will happen to the whole TX net?"
+          } else {
+            "Will these two lands still connect in the edited copy?"
+          },
         ),
         div(class="pcb-row", [
           pcb_select(emit, "change", "Change", s.change, changes),
@@ -171,7 +175,11 @@ fn pcb_route_view(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
             ("", "Choose a result"),
             ("connected", "Connected"),
             ("disconnected", "Disconnected"),
-            ("short_detected", "Short"),
+            if s.change == "bridge" {
+              ("short_detected", "Short")
+            } else {
+              ("indeterminate", "Insufficient evidence")
+            },
           ]),
           pcb_button(
             emit,
@@ -182,26 +190,7 @@ fn pcb_route_view(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
           ),
         ]),
         if s.experiment != @json.null {
-          let res = pg(s.experiment, "result")
-          let after = ps(res, "after")
-          div([
-            strong(
-              "\{if after==s.prediction {"Prediction matched"}else{"Prediction differed"}} · \{ps(res,"before")} → \{after}",
-            ),
-            p(
-              match after {
-                "connected" =>
-                  "A conducting path remains in the modified copy. Check alternate branches."
-                "short_detected" => "Different named nets now share copper."
-                "disconnected" =>
-                  "The edit broke a contact chain. Equal labels cannot restore it."
-                _ => "Inspect the retained witnesses and coverage."
-              },
-            ),
-            pcb_raw_fields(
-              emit, m, "raw-experiment", "Edit and copy evidence", res,
-            ),
-          ])
+          pcb_pair_result(emit, m)
         } else {
           span("")
         },
