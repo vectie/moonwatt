@@ -34,22 +34,44 @@ fn pcb_point(model : PcbInspector, message : Json) -> PcbInspector {
       notice: "\{points.length()} trace points recorded. Add connection when the path reaches the destination pad.",
     }
   }
-  let (key, record) : (String, Json) = if model.mode == "pad" {
-    if model.photo_ref.is_empty() || model.pin.is_empty() {
+  let (key, record) : (String, Json) = if model.mode == "pad" ||
+    model.mode == "unknown" {
+    let known = model.mode == "pad"
+    if known && (model.photo_ref.is_empty() || model.pin.is_empty()) {
       return {
         ..model,
         error: "Enter a reference and pin number before marking a pad.",
       }
     }
+    let ids = @investigation.photo_mark_ids(
+      pa(pg(Json::object(fields), "pads")),
+    )
+    let mut serial = ids.length() + 1
+    while ids.contains("mark-\{serial}") {
+      serial += 1
+    }
     (
       "pads",
       {
-        "reference": model.photo_ref,
-        "pin": model.pin,
-        "value": model.value,
+        "mark_id": "mark-\{serial}",
+        "reference": if known {
+          model.photo_ref
+        } else {
+          ""
+        },
+        "pin": if known {
+          model.pin
+        } else {
+          ""
+        },
+        "value": if known {
+          model.value
+        } else {
+          "Unknown feature"
+        },
         "pixel_x": x,
         "pixel_y": y,
-        "identity_confirmed": true,
+        "identity_confirmed": known,
       },
     )
   } else {

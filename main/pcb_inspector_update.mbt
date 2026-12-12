@@ -55,6 +55,11 @@ fn pcb_action(
     pcb_export(model, action)
     return (model, @rabbita.none)
   }
+  if action.split(":").to_array() is [op, raw] &&
+    (op == "identify" || op == "confirm-mark") {
+    let index = @string.parse_int(raw) catch { _ => -1 }
+    return (model.identify_mark(index, op == "confirm-mark"), @rabbita.none)
+  }
   if action.split(":").to_array() is [_, _] {
     return pcb_review_action(model, action, emit)
   }

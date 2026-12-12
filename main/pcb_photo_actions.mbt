@@ -70,7 +70,13 @@ fn pcb_photo_action(
     guard pj(model.project) is Object(fields) else {
       return ({ ..model, error: "Import a photo first.", }, @rabbita.none)
     }
-    if model.from.is_empty() || model.to.is_empty() || model.note.is_empty() {
+    let ids = @investigation.photo_mark_ids(
+      pa(pg(Json::object(fields), "pads")),
+    )
+    if !ids.contains(model.from) ||
+      !ids.contains(model.to) ||
+      model.from == model.to ||
+      model.note.is_empty() {
       return (
         { ..model, error: "Enter both pad IDs and an evidence note.", },
         @rabbita.none,
@@ -125,6 +131,13 @@ fn pcb_photo_reply(
           busy: false,
           error: "",
           photo_url: ps(reply, "url"),
+          from: "",
+          to: "",
+          mode: "inspect",
+          photo_ref: "",
+          pin: "",
+          value: "",
+          note: "",
           image_hash: hash,
           photo_width: pn(reply, "width").to_int(),
           photo_height: pn(reply, "height").to_int(),
@@ -166,6 +179,9 @@ fn pcb_photo_reply(
           busy: false,
           error: "",
           project: project.stringify(indent=2),
+          from: "",
+          to: "",
+          note: "",
           trace_points: "[]",
           photo_report: "{}",
           notice: "Evidence project imported. Reconstruction validates it against the matching photograph and source.",

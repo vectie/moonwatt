@@ -28,8 +28,18 @@ fn schematic_svg(
     let id = string_json(n, "id")
     let y = 85 + i * 70
     positions[id] = y
+    let reference = string_field(n, "reference")
+    let pin = string_field(n, "pin")
+    let label = if reference == "" || pin == "" {
+      id + " · unidentified"
+    } else if string_field(n, "basis") == "source_component_identity" ||
+      node_label(reference, pin) == id {
+      reference + " · pin " + pin
+    } else {
+      id + " · " + node_label(reference, pin)
+    }
     body.write_string(
-      "<g data-photo-pad=\"\{xml(id)}\"><rect x=\"30\" y=\"\{y-24}\" width=\"330\" height=\"48\" rx=\"6\" fill=\"#18352b\" stroke=\"#8dafa0\"/><text x=\"45\" y=\"\{y-4}\" fill=\"#f3f8f4\" font-size=\"14\">\{xml(string_json(n,"reference"))} · pin \{xml(string_json(n,"pin"))}</text><text x=\"45\" y=\"\{y+14}\" fill=\"#b7cdc3\" font-size=\"11\">\{xml(string_json(n,"value"))}</text><line x1=\"360\" x2=\"390\" y1=\"\{y}\" y2=\"\{y}\" stroke=\"#b7cdc3\" stroke-width=\"2\"/><circle cx=\"390\" cy=\"\{y}\" r=\"3\" fill=\"#fff2b1\"/></g>",
+      "<g data-photo-pad=\"\{xml(id)}\"><rect x=\"30\" y=\"\{y-24}\" width=\"330\" height=\"48\" rx=\"6\" fill=\"#18352b\" stroke=\"#8dafa0\"/><text x=\"45\" y=\"\{y-4}\" fill=\"#f3f8f4\" font-size=\"14\">\{xml(label)}</text><text x=\"45\" y=\"\{y+14}\" fill=\"#b7cdc3\" font-size=\"11\">\{xml(string_field(n,"value"))}</text><line x1=\"360\" x2=\"390\" y1=\"\{y}\" y2=\"\{y}\" stroke=\"#b7cdc3\" stroke-width=\"2\"/><circle cx=\"390\" cy=\"\{y}\" r=\"3\" fill=\"#fff2b1\"/></g>",
     )
   }
   for i in 0..<nets.length() {

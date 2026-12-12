@@ -25,8 +25,28 @@ fn bool_property(value : Json, key : String) -> Bool {
 }
 
 ///|
-fn photo_pad_id(pad : Json) -> String raise InvestigationError {
-  node_label(text_property(pad, "reference"), text_property(pad, "pin"))
+/// Photo mark keys are scoped by the image digest and photographed side.
+/// Legacy unique labels remain valid trace endpoints. Repeated legacy labels
+/// have no unambiguous endpoint, so each gets a separate provisional key.
+pub fn photo_mark_ids(pads : Array[Json]) -> Array[String] {
+  let counts : Map[String, Int32] = Map([])
+  let labels = pads.map(p => {
+    let label = node_label(string_field(p, "reference"), string_field(p, "pin"))
+    if string_field(p, "mark_id").is_empty() {
+      counts[label] = counts.get(label).unwrap_or(0) + 1
+    }
+    label
+  })
+  pads.mapi((i, p) => {
+    let id = string_field(p, "mark_id")
+    if !id.is_empty() {
+      id
+    } else if labels[i] != ":" && counts[labels[i]] == 1 {
+      labels[i]
+    } else {
+      "legacy-\{i+1}"
+    }
+  })
 }
 
 ///|
@@ -53,6 +73,8 @@ fn Copper::match_photo_pad(
           "owner": p.span.start.to_string(),
           "reference": refdes(fp),
           "pin": p.word(1),
+          "footprint": fp.word(1),
+          "value": value(fp),
           "net": nullable(self.board.net_name(p)),
           "distance_mm": residual,
           "evidence": p.span.json(),
@@ -79,6 +101,8 @@ fn Copper::match_photo_pad(
       },
       "status": if matches.is_empty() {
         "no_match"
+      } else if matches.length() == 1 && (reference == "" || pin == "") {
+        "candidate · confirm the marking"
       } else if matches.length() == 1 {
         "identity conflict"
       } else {
@@ -121,12 +145,13 @@ pub fn photo_reconstruct(
   let registration_fields = fields.copy()
   let observations : Array[Json] = []
   let ids : Map[String, Int32] = Map([])
+  let marks = photo_mark_ids(pads)
   for i in 0..<pads.length() {
     let p = pads[i]
-    let id = photo_pad_id(p)
+    let id = marks[i]
     if ids.contains(id) {
       raise Invalid(
-        "Duplicate photo pad identity \{id}; use distinct physical pin identifiers",
+        "Duplicate photo mark \{id}. Give each observation its own mark_id.",
       )
     }
     ids[id] = i
@@ -135,7 +160,7 @@ pub fn photo_reconstruct(
       "pixel_x": number_property(p, "pixel_x"),
       "pixel_y": number_property(p, "pixel_y"),
       "basis": "observed_surface_feature",
-      "claim": "Manually identified \{id}",
+      "claim": "Observed mark \{id}",
     })
   }
   registration_fields["observations"] = Json::array(observations)
@@ -149,11 +174,13 @@ pub fn photo_reconstruct(
   let matches : Map[String, Json] = Map([])
   for i in 0..<pads.length() {
     let p = pads[i]
-    let id = photo_pad_id(p)
-    let reference = text_property(p, "reference")
-    let pin = text_property(p, "pin")
-    let confirmation = bool_property(p, "identity_confirmed")
-    let match_result : Json = if bool_property(p, "hidden") {
+    let id = marks[i]
+    let reference = string_field(p, "reference")
+    let pin = string_field(p, "pin")
+    let confirmation = bool_property(p, "identity_confirmed") &&
+      reference != "" &&
+      pin != ""
+    let found : Json = if bool_property(p, "hidden") {
       {
         "status": "hidden",
         "next": "Obtain an unobstructed view of this contact or separate source evidence.",
@@ -182,6 +209,18 @@ pub fn photo_reconstruct(
           }
       }
     }
+    let previous = string_field(p, "source_owner")
+    let match_result : Json = if previous != "" &&
+      string_field(found, "owner") != "" &&
+      previous != string_field(found, "owner") {
+      {
+        "status": "source land changed",
+        "candidates": [found],
+        "next": "Check calibration and the original land before rebinding.",
+      }
+    } else {
+      found
+    }
     matches[id] = match_result
     let value = match p {
       Object(f) =>
@@ -197,7 +236,11 @@ pub fn photo_reconstruct(
       "pin": pin,
       "value": value,
       "identity_confirmed": confirmation,
-      "basis": "manual_photo_identity",
+      "basis": if confirmation {
+        "manual_photo_identity"
+      } else {
+        "observed_surface_feature"
+      },
       "position": mapped[i],
       "source_match": match_result,
     })
@@ -229,8 +272,8 @@ pub fn photo_reconstruct(
     }
     if bool_property(pads[a], "hidden") ||
       bool_property(pads[b], "hidden") ||
-      !bool_property(pads[a], "identity_confirmed") ||
-      !bool_property(pads[b], "identity_confirmed") {
+      !bool_property(nodes[a], "identity_confirmed") ||
+      !bool_property(nodes[b], "identity_confirmed") {
       raise Invalid(
         "Confirm both photo pad identities before accepting a connection",
       )
@@ -271,6 +314,13 @@ pub fn photo_reconstruct(
       }
       let ma = matches[from]
       let mb = matches[to]
+      if string_field(ma, "owner") == "" ||
+        string_field(mb, "owner") == "" ||
+        string_field(ma, "owner") == string_field(mb, "owner") {
+        raise Invalid(
+          "Source evidence needs two distinct, uniquely matched lands. Inspect nearby candidates first.",
+        )
+      }
       let owner_a = text_property(ma, "owner")
       let owner_b = text_property(mb, "owner")
       let net = text_property(ma, "net")
@@ -316,7 +366,7 @@ pub fn photo_reconstruct(
     if !groups.contains(r) {
       groups[r] = []
     }
-    groups[r].push(photo_pad_id(pads[i]))
+    groups[r].push(marks[i])
   }
   let nets : Array[Json] = []
   let roots = groups.keys().collect()
@@ -356,7 +406,14 @@ pub fn photo_reconstruct(
     })
   }
   let display = nets + hypotheses
-  let netlist = netlist_text(nodes, nets)
+  let labels : Map[(String, String), Bool] = Map([])
+  let exportable = nodes.all(n => {
+    let label = (string_field(n, "reference"), string_field(n, "pin"))
+    let ok = label.0 != "" && label.1 != "" && !labels.contains(label)
+    labels[label] = true
+    ok
+  })
+  let netlist = if exportable { netlist_text(nodes, nets) } else { "" }
   {
     "schema": "moonwatt.photo-schematic.v1",
     "image": property(calibrated, "image"),

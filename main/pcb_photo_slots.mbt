@@ -86,7 +86,7 @@ fn pcb_observations(
       p(
         "Search radius is the local estimated error with a 0.25 mm minimum. A unique anchor still needs independent identification.",
       ),
-      ..pa(pg(report, "nodes")).map(n => {
+      ..pa(pg(report, "nodes")).mapi((index, n) => {
         let candidate = pg(n, "source_match")
         let choices = if ps(candidate, "owner") != "" {
           [candidate]
@@ -94,21 +94,42 @@ fn pcb_observations(
           pa(pg(candidate, "candidates"))
         }
         div(class="pcb-source-card", [
-          strong("\{ps(n,"id")} · \{ps(candidate,"status")}"),
+          strong(
+            "\{ps(n,"id")} · \{ps(n,"reference")} \{ps(n,"pin")} · \{ps(candidate,"status")}",
+          ),
           p(
             "Estimated error \{pcb_fab_number(pg(n,"position"),"estimated_error_mm")} mm · \{choices.length()} candidates",
           ),
           div(
             class="pcb-row",
             choices.map(c => {
-              pcb_button(
-                emit,
-                "pick:\{ps(c,"owner")}",
-                "\{ps(c,"reference")}:\{ps(c,"pin")} · \{pcb_fab_number(c,"distance_mm")} mm · L\{ps(pg(c,"evidence"),"line")}",
-                disabled=!linked || m.busy,
-              )
+              div([
+                p("\{ps(c,"footprint")} · \{ps(c,"value")}"),
+                pcb_button(
+                  emit,
+                  "pick:\{ps(c,"owner")}",
+                  "\{ps(c,"reference")}:\{ps(c,"pin")} · \{pcb_fab_number(c,"distance_mm")} mm · L\{ps(pg(c,"evidence"),"line")}",
+                  disabled=!linked || m.busy,
+                ),
+              ])
             }),
           ),
+          if linked &&
+            choices is [c] &&
+            ps(c, "pin") != "" &&
+            (
+              ps(candidate, "owner") != "" ||
+              ps(candidate, "status").has_prefix("candidate")
+            ) {
+            pcb_button(
+              emit,
+              "confirm-mark:\{index}",
+              "Confirm \{ps(n,"id")} as \{ps(c,"reference")}:\{ps(c,"pin")}",
+              disabled=m.busy,
+            )
+          } else {
+            span("")
+          },
           p(ps(candidate, "next")),
         ])
       }),

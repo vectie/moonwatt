@@ -22,14 +22,27 @@ fn pcb_photo_svg(model : PcbInspector) -> String {
       "<circle cx=\"\{pn(c,"x")}\" cy=\"\{pn(c,"y")}\" r=\"\{radius}\" fill=\"none\" stroke=\"#ffbd69\" stroke-width=\"1\" opacity=\"0.4\"/>",
     )
   }
+  let ids = @investigation.photo_mark_ids(pa(pg(project, "pads")))
+  let nodes = pa(pg(pj(model.photo_report), "nodes"))
   for key in ["landmarks", "pads"] {
-    for mark in pa(pg(project, key)) {
+    for i, mark in pa(pg(project, key)) {
       let x = pn(mark, "pixel_x")
       let y = pn(mark, "pixel_y")
       let caption = if key == "pads" {
-        ps(mark, "reference") + ":" + ps(mark, "pin")
+        let label = ps(mark, "reference") + ":" + ps(mark, "pin")
+        if label == ":" || label == ids[i] {
+          ids[i]
+        } else {
+          ids[i] + " · " + label
+        }
       } else {
         ps(mark, "id")
+      }
+      if key == "pads" && nodes.get(i) is Some(node) && ps(node, "id") == ids[i] {
+        let error = pn(pg(node, "position"), "approx_error_pixels")
+        overlay.write_string(
+          "<circle cx=\"\{x}\" cy=\"\{y}\" r=\"\{error}\" fill=\"none\" stroke=\"#ffe198\" stroke-dasharray=\"5 3\" stroke-width=\"2\"/>",
+        )
       }
       let color = if key == "pads" {
         "#64d5ff"
@@ -56,6 +69,22 @@ fn pcb_photo_svg(model : PcbInspector) -> String {
 ///|
 fn pcb_photo_view(emit : @rabbita.Emit[PcbMsg], model : PcbInspector) -> Html {
   let project = pj(model.project)
+  let pads = pa(pg(project, "pads"))
+  let ids = @investigation.photo_mark_ids(pads)
+  let choices = [("", "Choose a mark")] +
+    ids.mapi((i, id) => {
+      let label = ps(pads[i], "reference") + ":" + ps(pads[i], "pin")
+      (
+        id,
+        if label == ":" {
+          id + " · unknown"
+        } else if label == id {
+          id
+        } else {
+          id + " · " + label
+        },
+      )
+    })
   div(class="pcb-copper-layout", [
     aside(class="pcb-sidebar", [
       h2("Photo evidence"),
@@ -103,6 +132,7 @@ fn pcb_photo_view(emit : @rabbita.Emit[PcbMsg], model : PcbInspector) -> Html {
         ("inspect", "Inspect / no marking"),
         ("fit", "Fitting datum"),
         ("check", "Independent check datum"),
+        ("unknown", "Unknown feature"),
         ("pad", "Identified pad"),
         ("trace", "Visible trace path point"),
       ]),
@@ -116,6 +146,10 @@ fn pcb_photo_view(emit : @rabbita.Emit[PcbMsg], model : PcbInspector) -> Html {
             "Use measured or source-identified centres spread across the board. Reserve at least one separate point to check the fit.",
           ),
         ])
+      } else if model.mode == "unknown" {
+        p(
+          "Mark the feature now. Calibrate and reconstruct to see nearby source candidates, or assign a label later with Identified pad.",
+        )
       } else if model.mode == "pad" {
         div([
           pcb_input(emit, "photo_ref", "Component reference", model.photo_ref),
@@ -152,8 +186,8 @@ fn pcb_photo_view(emit : @rabbita.Emit[PcbMsg], model : PcbInspector) -> Html {
         ),
       ]),
       h3("Connection evidence"),
-      pcb_input(emit, "from", "From pad ID", model.from),
-      pcb_input(emit, "to", "To pad ID", model.to),
+      pcb_select(emit, "from", "From mark", model.from, choices),
+      pcb_select(emit, "to", "To mark", model.to, choices),
       pcb_select(emit, "basis", "Connection basis", model.basis, [
         ("source_copper", "Matched source copper path"),
         ("manual_visible_trace", "Manually inspected visible trace"),
@@ -198,6 +232,43 @@ fn pcb_photo_view(emit : @rabbita.Emit[PcbMsg], model : PcbInspector) -> Html {
         )
       } else {
         div(id="pcb-photo-stage", [pcb_svg(pcb_photo_svg(model), model.zoom)])
+      },
+      if !pads.is_empty() {
+        div(
+          class="pcb-results",
+          [
+            h3("Observed features"),
+            p(
+              "Dashed circles approximate local registration error after reconstruction. To label an existing mark, enter the reference and pin in Identified pad.",
+            ),
+            ..pads.mapi((i, pad) => {
+              div(class="pcb-entry", [
+                span(
+                  "\{choices[i+1].1} · (\{ps(pad,"pixel_x")}, \{ps(pad,"pixel_y")})",
+                ),
+                if model.mode == "pad" {
+                  pcb_button(
+                    emit,
+                    "identify:\{i}",
+                    "Apply label to \{ids[i]}",
+                    disabled=model.busy ||
+                      model.photo_ref == "" ||
+                      model.pin == "",
+                  )
+                } else {
+                  span("")
+                },
+              ])
+            }),
+          ],
+        )
+      } else {
+        span("")
+      },
+      if model.photo_report != "{}" {
+        pcb_observations(emit, model, pj(model.photo_report))
+      } else {
+        span("")
       },
       details(class="pcb-ledger", [
         summary("Edit evidence ledger, accuracy settings and records"),

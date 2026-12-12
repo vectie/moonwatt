@@ -64,11 +64,19 @@ fn pcb_schematic_view(
         emit,
         "download-netlist",
         "Export reconstructed netlist",
-        disabled=svg.is_empty() || (!from_photo && ps(source, "netlist") == ""),
+        disabled=svg.is_empty() ||
+          ps(if from_photo { photo } else { source }, "netlist") == "",
       ),
     ]),
     if from_photo {
       div(class="pcb-results", [
+        if svg != "" && ps(photo, "netlist") == "" {
+          p(
+            "Unknown or repeated terminals stay separate in the diagram. Export the evidence project to retain physical mark IDs.",
+          )
+        } else {
+          span("")
+        },
         div(class="pcb-row", [
           metric(
             "Accepted links",

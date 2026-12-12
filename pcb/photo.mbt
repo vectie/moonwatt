@@ -326,6 +326,10 @@ pub fn photo_report(
         propagated = propagated.max(distance(a - x, b - y))
       }
     }
+    let error_mm = propagated + fit_max.max(check_max) + datum_error
+    let (dx, dy) = transform.map(u + 1.0, v)
+    let (ex, ey) = transform.map(u, v + 1.0)
+    let scale = distance(dx - x, dy - y).min(distance(ex - x, ey - y))
     observations.push({
       "id": text_property(observation, "id"),
       "claim": text_property(observation, "claim"),
@@ -334,7 +338,8 @@ pub fn photo_report(
       "pixel_y": v,
       "board_x_mm": x,
       "board_y_mm": y,
-      "estimated_error_mm": propagated + fit_max.max(check_max) + datum_error,
+      "estimated_error_mm": error_mm,
+      "approx_error_pixels": error_mm / scale.max(1.0e-9),
       "error_scope": "local pixel perturbation plus datum uncertainty and observed residual; not a certified bound",
       "electrical_status": "unverified; annotation does not establish a net",
     })

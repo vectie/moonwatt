@@ -17,6 +17,8 @@ pub fn photo_candidates(Bytes, Int32, Int32) -> @json.Json raise InvestigationEr
 
 pub fn photo_identity(Bytes, path~ : String) -> @json.Json raise InvestigationError
 
+pub fn photo_mark_ids(Array[@json.Json]) -> Array[String]
+
 pub fn photo_project() -> @json.Json
 
 pub fn photo_reconstruct(@json.Json, Bytes, image_path~ : String, source? : Copper?) -> @json.Json raise InvestigationError
