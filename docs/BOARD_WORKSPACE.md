@@ -72,6 +72,34 @@ impedance leaves a floating node. **Keep comparison** adds both conditions
 to the session. Reset clears the current edit. No simulated choice
 alters the BOM, copper, lab lesson or real device.
 
+## Follow through a resistor
+
+On the full ELF carrier, choose **Local circuit → Trace R37 to R36 →
+Model R37:1**. For a public example, import [two-hop](examples/two-hop.kicad_pcb),
+enter R602 and R601, and choose **Read circuit → Model R602:1**.
+
+1. The first result is floating. The model ends at the far pad of R37
+   (R602 in the example). The other column by itself adds no branches.
+2. Choose **Follow through R37** or **Follow through R602**. The probe
+   stays in place. The next island includes a 20 kΩ branch to an assumed
+   3.3 V rail. With no other load both nodes read 3.3 V. Remove either
+   resistor to see the probe float, then restore it.
+3. Choose **Set probe to 0 V**. The ideal sink draws 157.143 µA and the
+   midpoint reads 0.157143 V. Clear the probe voltage to remove the sink.
+   **Reset node model** clears this probe's settings and extensions. Switching
+   probes on this board retains drafts until the next design import. Keep
+   and export any trials you need after that.
+4. Check **Outside this model** for omitted devices. Neither the module
+   nor Q4 contributes a behavioral model. On P26 expand each pin individually.
+   A floating GND probe can be explicitly assigned 0 V. A signal without
+   supported passives needs a load or device model to predict its voltage.
+
+When arriving from the ELF explorer, compare the proposed supply, jumpers
+and edits in the model. Only an explicit **Apply** changes one local
+substitution or removal. Matching requires a recognized design, one unique
+reference, matching kind, marking, pin numbers and net assignments, and an
+eligible populated position. Supplies and jumpers remain separate.
+
 ## Calculate at a physical land
 
 1. In **Local circuit**, select **Explore R29 and R32** on the full ELF
@@ -79,9 +107,10 @@ alters the BOM, copper, lab lesson or real device.
    enter R501 and R502 and choose **Read circuit**.
 2. Choose **Model R29:2** or **Model R501:2**. The selected copper island
    determines the branches. Check the far pad of each resistor and capacitor.
-   The proposed GND and VCC_3V3 boundaries are independent ideal voltage
-   sources. Clear a field to leave that end open. Unmodeled device pins
-   contribute no load. Check their source lines before using the result.
+   The proposed GND and VCC_3V3 boundaries are ideal voltage sources.
+   Each drive applies to its whole copper island. Clear a field to remove
+   that drive. Another drive on the same island may still apply. Unmodeled
+   device pins contribute no load. Check the source lines before using the result.
 3. Change one resistor or remove it. The original calculation stays visible.
    At the ELF tap expect 0.597297 V. Removing R29 gives 0 V. Restore it
    and remove R32 for 3.3 V. U4 pin 3 has no behavioral model here.
@@ -91,6 +120,23 @@ alters the BOM, copper, lab lesson or real device.
 4. Record **My prediction** and **My explanation**. Choose **Keep node trial**
    for every version you want to compare, then **Export current case**
    under **Compare & reopen** before switching source or closing the page.
+
+For a conflict check, load [shared supply](examples/tap-shared.kicad_pcb),
+model R501:2, leave R501 at 3.3 V and enter 0 for **R502 far pad**.
+The app names the two conflicting terminals. Repeat with [split supply](examples/tap-split.kicad_pcb).
+The assignments are identical but the two isolated sources give 2.2 V.
+
+### Compare a DC observation
+
+In a solved copper model open **Compare a DC observation**. Select the exact
+driven reference land. Enter the observed voltage, absolute uncertainty
+and supply, load and instrument conditions. Confirm matching DC conditions
+only when they apply. The difference is observed voltage minus the modeled
+probe-to-reference voltage. It is a signed residual, with no pass/fail
+threshold. Missing context or a changed drive requires another check.
+For a synthetic ELF example, 0.600 ± 0.005 V at R29:2 relative to R32:2
+gives +0.002703 V. This entry never acts as a source. Use **Clear observation**
+to remove it from your draft.
 
 ## Compare time steps
 
@@ -108,14 +154,24 @@ reopen** and use **Rerun experiment** on each entry. **Inspect model**
 opens one entry for editing. **Reopen local circuit** returns to the
 last exported view, including the open R1 branch and the explanation.
 
+To extend the case, choose **Continue from this case → Inspect model #1**.
+Edit **My explanation**, keep the new trial and export. The two originals
+are inherited and the third cites the parent. Reopen the file with the same
+board to rerun each entry. **Export session only** excludes inherited
+history. The session limit of 12 kept trials applies separately. Old models
+retain independent terminals until you select **Start a copper model**.
+
 ## Follow a large net
 
 For a larger test, import the full derived ELF board and analyze GND.
 Choose P26:6 and each P18:E1 by source line in turn. The two lands at
 L34408 and L34418 in the [tested revision](BOARD_WORKSPACE_V2.md) have
 different paths. **Schematic** shows the selected path first on large nets.
-For nets over 50 lands use the numbered buttons to inspect each source
-line. **Draw path context** adds the local drawing without clearing a
+For nets over 50 lands, the initial copper view uses enlarged markers
+at pad centers. Pick a marker for source evidence. **Draw full copper**
+loads polygons and saved fills. **Export copper SVG** always exports
+the full drawing for the selected layer, even from the overview.
+Use the numbered buttons to inspect each path source line. **Draw path context** adds the local drawing without clearing a
 prediction. Expand the pin diagram separately to see all terminals.
 Endpoint changes reuse the contact graph and layer drawing. Changing
 layers redraws the copper. Changing boards discards the graph.
@@ -283,5 +339,5 @@ pcb console-artwork CONSOLE.pcb.json CAM_DIRECTORY
 ~~~
 
 See the [first seven phases](BOARD_WORKSPACE_PLAN.md), [product review](MOONWATT_PRODUCT_REVIEW.md),
-[v2 results](BOARD_WORKSPACE_V2.md), [circuit investigation checks](BOARD_WORKSPACE_V3.md)
-and [v4 simulation results](BOARD_WORKSPACE_V4.md).
+[v2 results](BOARD_WORKSPACE_V2.md), [circuit investigation checks](BOARD_WORKSPACE_V3.md),
+[v4 simulation results](BOARD_WORKSPACE_V4.md) and [v5 physical models](BOARD_WORKSPACE_V5.md).

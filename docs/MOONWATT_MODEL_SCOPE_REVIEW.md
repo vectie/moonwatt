@@ -2,8 +2,10 @@
 
 12 December 2026 · examined `f26c428`. [Workspace v4](BOARD_WORKSPACE_V4.md)
 records the shipped changes and checks. This review adds observations,
-three small reproductions and a proposed sequence. The application still
-uses the v4 model.
+three small reproductions and a proposed sequence. All observations below
+describe the v4 baseline. See the [v5 implementation and measurements](BOARD_WORKSPACE_V5.md)
+and [current workflow](BOARD_WORKSPACE.md#follow-through-a-resistor) for
+the resulting changes.
 
 **First improvement to ship** — let a learner start at a connector, see
 where the calculation stops and follow one more passive component to a

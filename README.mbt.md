@@ -80,8 +80,13 @@ the [two recorded trials](docs/examples/rc-step.case.json).
 
 [What circuit did we actually solve?](docs/MOONWATT_MODEL_SCOPE_REVIEW.md)
 explains why two views can give different answers for the same ELF land.
-Try the [two-resistor chain](docs/examples/two-hop.kicad_pcb) to see where
-the local calculation stops.
+The [v5 plan and results](docs/BOARD_WORKSPACE_V5.md) show how to extend
+that calculation. On the full ELF board choose **Local circuit → Trace R37
+to R36 → Model R37:1 → Follow through R37**. Or import the
+[two-resistor chain](docs/examples/two-hop.kicad_pcb) and follow R602
+from R602:1. The unloaded probe goes from floating to 3.3 V. Set the probe
+to 0 V and inspect the midpoint. You can now compare a manual DC observation
+and continue a saved case with its original trials intact.
 
 ## Included workflows
 

@@ -256,14 +256,29 @@
 
 ## Model scope review · 12 December 2026
 
-- [After v4](../MOONWATT_MODEL_SCOPE_REVIEW.md) records the current
+- [After v4](../MOONWATT_MODEL_SCOPE_REVIEW.md) records the v4
   one-island boundary. R37:1 appears floating while R37:2 reads 3.3 V.
   R36 is on the next island. Keep the selected physical land distinct
   from the electrical node when extending the model.
 - The shared and split TAP fixtures differ by one supply segment. V4
   permits opposite far-pad voltages in both. A copper-bound solve must
   distinguish those cases. Preserve independent boundaries in v4 replay.
-- Loading and rerunning a case does not import its trials into the current
-  export. A different probe clears draft settings. Keep the original case
+- In v4, loading and rerunning a case did not import its trials into the
+  export. A different probe cleared draft settings. Keep the original case
   when continuing a study. Measure cold base drawing and repeated island
   data separately from the warm route.
+
+## Copper-bound studies · 12 December 2026
+
+- [V5 results](../BOARD_WORKSPACE_V5.md) include the optional local ELF
+  regression. Run it with `MOONWATT_ELF_REVIEW` set to the derived board.
+  The public TAP and two-hop inputs exercise the same model without ELF.
+- A source offset identifies a land only within its board. Discard island
+  membership and probe drafts on import. A new selection must preserve
+  historical settings on return. Converting a legacy model is an edit.
+- Hash the saved envelope before expanding baseline references. Rerun on
+  fresh source geometry. Imported history remains separate until the user
+  opts in. An observation cannot supply a missing electrical boundary.
+- The overview uses enlarged markers. Full export always uses the selected
+  net and layer on the original drawing. Check both P18:E1 source lines
+  when changing the worker or rendering.
