@@ -73,3 +73,53 @@ test "local extraction uses the island around a physical land and independently 
   )
   assert_true(run(c) == row)
 }
+
+///|
+test "model history restores editable assumptions and compares a fresh source calculation" {
+  let a = divider_study(false)
+  let c = { ..a, expanded: [231], }
+  let active = { ..pcb_initial(), loaded: true, catalog: c.report, circuit: c, }.keep_node()
+  let draft = c
+    .set("node-prediction", "expect zero")
+    .set("node-remove-" + c.probe, "yes")
+    .set("node-explanation", "Only the ground branch remains.")
+  let item = { ..active, circuit: draft, }.keep_node()
+  let record = pj(item.make_record().stringify())
+  let clean = { ..pcb_initial(), loaded: true, catalog: c.report, }.open_record(
+    record,
+  )
+  assert_true(clean.can_replay())
+  assert_eq(clean.journal.trials().length(), 2)
+  let restored = CircuitStudy::restore(pg(record, "circuit")).unwrap()
+  assert_eq(restored.probe, c.probe)
+  assert_eq(restored.expanded, [231])
+  assert_eq(restored.right, "R502")
+  assert_true(restored.report == @json.null)
+  assert_true(restored.settings == draft.settings)
+  for i, saved in clean.journal.trials() {
+    let reply : Json = {
+      "trial": pg(saved, "trial"),
+      "case": i,
+      "report": c.report,
+    }
+    let rerun = clean.receive_trial(reply)
+    assert_true(rerun.journal.rerun is { "same": true, .. })
+    let mismatch = { ..clean, catalog: divider_study(true).report, }
+    assert_false(mismatch.can_replay())
+    assert_true(mismatch.receive_trial(reply).journal.rerun == @json.null)
+  }
+  let summary = trial_summary(clean.journal.trials()[1])
+  assert_true(
+    summary.contains("Only the ground") &&
+    summary.contains("expect zero") &&
+    summary.contains("R501 removed"),
+  )
+  let changed = clean.open_record(
+    pj(record.stringify().replace_all(old="island-dc/1", new="retired")),
+  )
+  let trial = pg(clean.journal.trials()[0], "trial")
+  assert_true(
+    changed.receive_trial({ "trial": trial, "case": 0, "report": c.report }).journal.rerun
+    is { "same": false, .. },
+  )
+}

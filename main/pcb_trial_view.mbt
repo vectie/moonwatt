@@ -1,6 +1,9 @@
 ///|
 fn trial_summary(item : Json) -> String {
   let t = pg(item, "trial")
+  if ps(t, "kind") == "island" {
+    return node_summary(item)
+  }
   if ps(t, "kind") == "pullup" {
     let after = pg(item, "after")
     let before = pg(item, "before")
@@ -71,6 +74,16 @@ fn pcb_experiment_history(
             },
           ),
           p(trial_summary(e)),
+          if ps(pg(e, "trial"), "kind") == "island" {
+            pcb_button(
+              emit,
+              "restore-island:\{i}",
+              "Inspect model #\{i+1}",
+              disabled=m.busy || !m.can_replay(),
+            )
+          } else {
+            span("")
+          },
           p("\{ps(e,"solver")} · \{ps(e,"boundary")}"),
           pcb_button(
             emit,

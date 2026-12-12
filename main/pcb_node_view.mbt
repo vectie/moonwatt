@@ -81,6 +81,12 @@ fn node_view(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
     } else {
       span("")
     },
+    pcb_input(
+      emit,
+      "node-prediction",
+      "My prediction",
+      c.settings.get("node-prediction").unwrap_or(""),
+    ),
     div(
       class=if state == "solved" {
         "pcb-status connected"
@@ -117,6 +123,27 @@ fn node_view(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
       class="pcb-branches",
       rows.map(row => node_branch(emit, row, pa(pg(result, "currents")), m.busy)),
     ),
-    pcb_button(emit, "reset-node", "Reset node model", disabled=m.busy),
+    pcb_input(
+      emit,
+      "node-explanation",
+      "My explanation",
+      c.settings.get("node-explanation").unwrap_or(""),
+    ),
+    div(class="pcb-row", [
+      pcb_button(
+        emit,
+        "keep-node",
+        if m.journal.history.contains(item) {
+          "Model kept"
+        } else {
+          "Keep node trial"
+        },
+        primary=true,
+        disabled=m.busy ||
+          state == "invalid" ||
+          m.journal.history.contains(item),
+      ),
+      pcb_button(emit, "reset-node", "Reset node model", disabled=m.busy),
+    ]),
   ])
 }

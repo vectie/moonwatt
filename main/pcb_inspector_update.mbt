@@ -45,6 +45,9 @@ fn pcb_action(
       }
       "branch-left" | "branch-right" | "expand-net" =>
         model.circuit_action(op.to_owned(), index, emit)
+      "restore-island" if index >= 0 &&
+        model.journal.trials().get(index) is Some(e) =>
+        model.reopen_circuit(pg(pg(e, "trial"), "view"), emit)
       "rerun" => model.rerun_trial(index, emit)
       "research" =>
         (
@@ -70,6 +73,9 @@ fn pcb_action(
     return (model, @rabbita.none)
   }
   match action {
+    "keep-node" => (model.keep_node(), @rabbita.none)
+    "reopen-circuit" =>
+      model.reopen_circuit(pg(model.journal.record, "circuit"), emit)
     "reset-node" =>
       (
         { ..model, circuit: { ..model.circuit, settings: Map([]), }, },

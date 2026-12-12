@@ -144,6 +144,12 @@ fn PcbInspector::make_record(m : PcbInspector) -> Json {
   {
     "schema": "moonwatt.case.v2",
     "experiments": m.experiment_records(),
+    "circuit": if !m.circuit.columns().is_empty() &&
+      pcb_digest(m.circuit.report) == sha {
+      m.circuit.view()
+    } else {
+      @json.null
+    },
     "release_ready": false,
     "source": source,
     "inputs": inputs,

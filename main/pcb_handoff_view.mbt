@@ -75,6 +75,17 @@ fn pcb_handoff_view(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
       let missing = deps.filter(d => !files.contains(ps(d, "sha256")))
       div(class="pcb-results", [
         h3("\{ps(r,"net")} · \{ps(r,"engine")}"),
+        if ps(r, "schema") == "moonwatt.case.v2" &&
+          pg(r, "circuit") != @json.null {
+          pcb_button(
+            emit,
+            "reopen-circuit",
+            "Reopen local circuit",
+            disabled=m.busy || !m.can_replay(),
+          )
+        } else {
+          span("")
+        },
         pcb_experiment_history(emit, m),
         code(pcb_digest(r)),
         p(

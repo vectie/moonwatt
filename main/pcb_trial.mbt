@@ -157,6 +157,12 @@ fn PcbInspector::keep_dc(m : PcbInspector) -> PcbInspector {
 fn PcbInspector::active_experiments(m : PcbInspector) -> Array[Json] {
   let entries = []
   if m.loaded &&
+    pcb_digest(m.circuit.report) == pcb_digest(m.catalog) &&
+    m.circuit.node_record() is Some(e) &&
+    ps(pg(e, "after"), "state") != "invalid" {
+    entries.push(e)
+  }
+  if m.loaded &&
     m.study.experiment != @json.null &&
     pcb_digest(m.study.experiment) == pcb_digest(m.catalog) {
     entries.push(copper_record(m.copper_trial(), m.study.experiment))
@@ -250,6 +256,14 @@ fn PcbInspector::receive_trial(m : PcbInspector, reply : Json) -> PcbInspector {
         return invalid
       }
       copper_record(trial, report)
+    }
+    "island" => {
+      guard CircuitStudy::restore(pg(trial, "view")) is Some(c) &&
+        { ..c, report, }.node_record() is Some(item) &&
+        pg(item, "trial") == trial else {
+        return invalid
+      }
+      item
     }
     "pullup" => {
       let s = {
