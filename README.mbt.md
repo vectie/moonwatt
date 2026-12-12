@@ -56,6 +56,10 @@ The **Manufacturing review** tab imports the native
 Altium comparisons, BOM specifications, stackup and checked fabrication outputs.
 The current package has unresolved release issues and is not ready to order.
 
+The [MoonWatt product review](docs/MOONWATT_PRODUCT_REVIEW.md) proposes
+following a single physical pad across reports, copper, photos and lessons.
+It includes ELF examples and acceptance tests for future work.
+
 ## Included workflows
 
 - **Your boards:** PRX100-D Artix-7 and the user's dual USB-C S3-N16R8

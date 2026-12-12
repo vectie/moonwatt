@@ -154,3 +154,15 @@
   Light/dark layouts and the console error log were checked. The browser viewport
   override returned a 1280 px document despite requesting 390 px, so narrow-screen
   CSS was reviewed but a real mobile viewport was not visually verified.
+
+## Real-board investigation priorities · 12 December 2026
+
+- [Product review](../MOONWATT_PRODUCT_REVIEW.md) records proposed work.
+  Keep physical pad identity when crossing views. The ELF catalog has 21
+  repeated nonempty reference/pin pairs. P18:E1 alone covers two lands with
+  distinct DRC locations. A component lookup cannot disambiguate them.
+- In the saved review, all 514 DRC error-item references resolve to 243
+  distinct UUID declarations in the matching derived file. Restrict lookup
+  to its exact digest. The two ELF conversions have different P26 UUIDs
+  despite matching pin assignments and board anchors. Never transfer
+  reviewed conclusions to another file solely on that match.
