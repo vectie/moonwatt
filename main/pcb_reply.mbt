@@ -5,6 +5,7 @@ fn pcb_reply(
   emit : @rabbita.Emit[PcbMsg],
 ) -> (PcbInspector, @rabbita.Cmd) {
   match ps(reply, "command") {
+    "parts" => (model.merge_library(pg(reply, "data")), @rabbita.none)
     "features"
     | "handoff"
     | "digest"

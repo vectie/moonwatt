@@ -47,6 +47,7 @@ struct PcbInspector {
   comparison : Json
   delta_index : String
   journal : Journal
+  library : PartLibrary
   fabrication_query : String
   focus : Json
   finding : Int32
@@ -108,6 +109,7 @@ fn pcb_initial() -> PcbInspector {
     comparison: @json.null,
     delta_index: "0",
     journal: Journal::new(),
+    library: PartLibrary::new(),
     fabrication_query: "",
     focus: @json.null,
     finding: -1,
@@ -174,6 +176,11 @@ fn pcb_field(
   key : String,
   value : String,
 ) -> PcbInspector {
+  if key.has_prefix("part-") {
+    let draft = model.library.draft.copy()
+    draft[key] = value
+    return { ..model, library: { ..model.library, draft, }, }
+  }
   match key {
     "review_note" => { ..model, journal: { ..model.journal, note: value, }, }
     "alternative" =>

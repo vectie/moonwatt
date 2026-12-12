@@ -59,6 +59,7 @@ fn run(request : String, bytes : Bytes, pixels : Bytes) -> Json raise {
         "report": report,
       }
     }
+    "parts" => { "command": "parts", "data": @json.parse(@utf8.decode(bytes)) }
     "load" => {
       let source = @utf8.decode(bytes, ignore_bom=false)
       let board = @investigation.Board::parse(source, path=text(req, "name"))

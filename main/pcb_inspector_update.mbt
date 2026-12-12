@@ -32,6 +32,24 @@ fn pcb_action(
   if !model.busy && action == "annotate" {
     return (model.annotate(), @rabbita.none)
   }
+  if action == "save-research" {
+    return (model.record_part(), @rabbita.none)
+  }
+  if action == "export-research" {
+    pcb_download(
+      "moonwatt-part-research.json",
+      model.library.export_json().stringify(indent=2),
+      "application/json",
+    )
+    return (model, @rabbita.none)
+  }
+  if action.split(":").to_array() is ["research", raw] {
+    let position = @string.parse_int(raw) catch { _ => -1 }
+    return (
+      { ..model, library: { ..model.library, position, draft: Map([]), }, },
+      pcb_jump("part-research"),
+    )
+  }
   if action == "raw-component" || action == "raw-report" {
     return (
       {
@@ -113,6 +131,8 @@ fn pcb_worker_action(
           },
         }
       "demo" => { "command": "demo" }
+      "import-research" =>
+        { "command": "file", "kind": "parts", "input": "pcb-part-library" }
       "handoff" =>
         { "command": "file", "kind": "handoff", "input": "pcb-handoff" }
       "verify" => { "command": "verify" }

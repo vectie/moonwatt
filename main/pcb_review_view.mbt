@@ -149,6 +149,7 @@ fn pcb_inventory(
     class="pcb-analysis pcb-results",
     [
       h3("Assembly inventory · \{parts.length()} positions"),
+      pcb_library_view(emit, m, parts),
       p(
         "\{ps(research,"placements")} fitted candidates in \{groups.length()} research groups · \{ps(assembly,"dnp")} DNP · \{ps(assembly,"mechanical")} mechanical · \{pa(pg(research,"missing")).length()} missing specifications · \{ps(research,"split_codes")} stock codes across multiple groups",
       ),
@@ -181,6 +182,29 @@ fn pcb_inventory(
           div([
             strong("\{ps(part,"value")} · \{ps(part,"footprint")}"),
             p(ps(part, "specification")),
+            if ps(part, "populate") == "assemble" {
+              let count = m.library.lookup(part, m.journal.report_hash).length()
+              div(class="pcb-row", [
+                pcb_button(
+                  emit,
+                  "research:\{ids[0]}",
+                  "Research \{ps(part,"reference")}",
+                  disabled=!m.matched(),
+                ),
+                if count > 0 {
+                  badge("\{count} candidate records")
+                } else {
+                  span("")
+                },
+                if ps(part, "specification") == "" {
+                  p(part_question(part))
+                } else {
+                  span("")
+                },
+              ])
+            } else {
+              span("")
+            },
             if grouped {
               p(
                 class="muted",

@@ -184,6 +184,7 @@ fn pcb_review_reply(
           busy: false,
           error: "",
           fabrication: report,
+          library: { ..model.library, position: -1, draft: Map([]), },
           journal: {
             ..model.journal,
             report_hash: ps(reply, "sha256"),

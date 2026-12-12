@@ -27,6 +27,8 @@ pub fn photo_report(@json.Json, Bytes, image_path~ : String) -> @json.Json raise
 
 pub fn research_groups(Array[@json.Json]) -> @json.Json
 
+pub fn research_signature(@json.Json) -> @json.Json
+
 // Errors
 #derive(@debug.Debug)
 pub suberror InvestigationError {

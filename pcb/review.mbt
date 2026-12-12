@@ -8,6 +8,23 @@ fn string_field(value : Json, key : String) -> String {
 }
 
 ///|
+/// Exact research identity, including library prefix and original stock code.
+/// Use only for fitted candidates. A match never approves a substitution.
+pub fn research_signature(part : Json) -> Json {
+  let fields = match part {
+    { "source_fields": f, .. } => f
+    _ => @json.null
+  }
+  [
+    string_field(part, "value"),
+    string_field(part, "footprint"),
+    string_field(part, "specification"),
+    string_field(fields, "存货编码"),
+    string_field(fields, "symbol"),
+  ]
+}
+
+///|
 /// Group only the lookup work. Each index points back to one unmodified
 /// ledger row, retaining its own placement, source and purchasing evidence.
 pub fn research_groups(parts : Array[Json]) -> Json {
@@ -29,13 +46,7 @@ pub fn research_groups(parts : Array[Json]) -> Json {
     if spec.is_empty() {
       missing.push(i)
     }
-    let key : Json = [
-      string_field(p, "value"),
-      string_field(p, "footprint"),
-      spec,
-      stock,
-      string_field(fields, "symbol"),
-    ]
+    let key = research_signature(p)
     let rows = keys.get_or_init(key.stringify(), () => [])
     if rows.is_empty() && stock != "" && stock != "0" {
       stocks[stock] = stocks.get(stock).unwrap_or(0) + 1

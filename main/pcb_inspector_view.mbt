@@ -276,7 +276,7 @@ fn mount_pcb_inspector() -> Unit {
     let (model, emit) = @rabbita.create_state_with_init(
       init=fn(emit) {
         (
-          pcb_lab_entry(route_value("land"), route_value("pin")),
+          pcb_lab_entry(route_value("land"), route_value("pin")).restore_library(),
           @commands.custom_cmd(scheduler => {
             pcb_listen(reply => scheduler.add(emit(Reply(reply))))
           }),
@@ -289,6 +289,16 @@ fn mount_pcb_inspector() -> Unit {
           ps(pj(next.project), "image_sha256") == next.image_hash &&
           ps(pj(next.project), "side") == next.side {
           pcb_case_save(next.project)
+        }
+        if next.library.entries != model.library.entries &&
+          !save_parts(next.library.export_json().stringify()) {
+          return (
+            {
+              ..next,
+              error: "Local storage is unavailable. Export the research library to keep it.",
+            },
+            command,
+          )
         }
         (next, command)
       },
