@@ -31,7 +31,7 @@ fn pcb_library_view(
     details(
       [
         summary(
-          "Parts research · \{lib.entries.length()} local records · import or export",
+          "Parts research · local records \{lib.entries.length()} · import or export",
         ),
         p(
           "Records are unverified references. A match reuses research only. No purchasing code, placement or simulation is changed.",
@@ -49,10 +49,26 @@ fn pcb_library_view(
             disabled=lib.entries.is_empty(),
           ),
         ]),
-        ..lib.entries.map(e => {
+        if lib.removed != @json.null {
+          pcb_button(
+            emit,
+            "undo-removal",
+            "Undo removal of \{ps(pg(lib.removed,"fields"),"part-mpn")}",
+            disabled=m.busy,
+          )
+        } else {
+          span("")
+        },
+        ..lib.entries.mapi((i, e) => {
           details([
             summary("\{ps(pg(e,"fields"),"part-mpn")} · \{ps(e,"reference")}"),
             pcb_candidate(e),
+            pcb_button(
+              emit,
+              "remove-candidate:\{i}",
+              "Remove candidate \{ps(pg(e,"fields"),"part-mpn")} · \{ps(e,"reference")}",
+              disabled=m.busy,
+            ),
           ])
         }),
       ],
@@ -85,9 +101,7 @@ fn pcb_library_view(
       ps(part, "populate") == "assemble" {
       let key = @investigation.research_signature(part)
       let matches = lib.lookup(part, m.journal.report_hash)
-      let complete = ps(part, "specification").trim() != "" &&
-        ps(part, "footprint") != "" &&
-        ps(part, "value") != ""
+      let complete = can_share_research(part)
       let refs = parts.filter(p => {
         ps(p, "populate") == "assemble" &&
         @investigation.research_signature(p) == key

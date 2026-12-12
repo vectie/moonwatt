@@ -2,13 +2,14 @@
 #derive(Eq)
 struct PartLibrary {
   entries : Array[Json]
+  removed : Json
   position : Int32
   draft : Map[String, String]
 }
 
 ///|
 fn PartLibrary::new() -> PartLibrary {
-  { entries: [], position: -1, draft: Map([]), }
+  { entries: [], removed: @json.null, position: -1, draft: Map([]), }
 }
 
 ///|
@@ -28,6 +29,13 @@ let research_fields : Array[(String, String)] = [
 ]
 
 ///|
+fn can_share_research(part : Json) -> Bool {
+  ["specification", "footprint", "value"].all(field => {
+    ps(part, field).trim() != ""
+  })
+}
+
+///|
 fn PartLibrary::lookup(
   self : PartLibrary,
   part : Json,
@@ -37,9 +45,7 @@ fn PartLibrary::lookup(
     return []
   }
   let signature = @investigation.research_signature(part)
-  let complete = ps(part, "specification").trim() != "" &&
-    ps(part, "footprint") != "" &&
-    ps(part, "value") != ""
+  let complete = can_share_research(part)
   self.entries.filter(e => {
     pg(e, "signature") == signature &&
     (
@@ -47,6 +53,35 @@ fn PartLibrary::lookup(
       (ps(e, "report") == report && ps(e, "reference") == ps(part, "reference"))
     )
   })
+}
+
+///|
+fn PcbInspector::remove_candidate(
+  m : PcbInspector,
+  index : Int32,
+) -> PcbInspector {
+  let lib = m.library
+  guard !m.busy && index >= 0 && lib.entries.get(index) is Some(removed) else {
+    return m
+  }
+  let entries = lib.entries.copy()
+  ignore(entries.remove(index))
+  {
+    ..m,
+    library: { ..lib, entries, removed, },
+    notice: "Candidate removed from this browser. The assembly ledger is unchanged.",
+    error: "",
+  }
+}
+
+///|
+fn PcbInspector::undo_candidate_removal(m : PcbInspector) -> PcbInspector {
+  guard !m.busy && m.library.removed != @json.null else { return m }
+  let next = m.merge_library({
+    "schema": "moonwatt.parts.v1",
+    "entries": [m.library.removed],
+  })
+  { ..next, library: { ..next.library, removed: @json.null, }, }
 }
 
 ///|
@@ -126,7 +161,7 @@ fn PcbInspector::merge_library(m : PcbInspector, data : Json) -> PcbInspector {
     busy: false,
     error: "",
     library: { ..m.library, entries, },
-    notice: "\{entries.length()} research records in this browser. Check each placement separately.",
+    notice: "Local research records · \{entries.length()}. Check each placement separately.",
   }
 }
 

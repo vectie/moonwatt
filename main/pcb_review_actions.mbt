@@ -1,94 +1,92 @@
 ///|
+fn pcb_return_finding(model : PcbInspector) -> (PcbInspector, @rabbita.Cmd) {
+  let mut review = model.review
+  if !review.matches().contains(model.finding) {
+    review = { ..review, query: "", rule: "all", feature: "", }
+  }
+  for i, n in review.matches() {
+    if n == model.finding {
+      review = { ..review, page: i / pcb_page_size * pcb_page_size, }
+      break
+    }
+  }
+  (
+    { ..model, review, tab: "fabrication", },
+    pcb_jump("finding-\{model.finding}"),
+  )
+}
+
+///|
 fn pcb_review_action(
   model : PcbInspector,
-  action : String,
+  kind : StringView,
+  index : Int32,
   emit : @rabbita.Emit[PcbMsg],
 ) -> (PcbInspector, @rabbita.Cmd) {
-  if action == "return-finding" {
-    let mut review = model.review
-    if !review.matches().contains(model.finding) {
-      review = { ..review, query: "", rule: "all", feature: "", }
-    }
-    for i, n in review.matches() {
-      if n == model.finding {
-        review = { ..review, page: i / pcb_page_size * pcb_page_size, }
-        break
-      }
-    }
-    return (
-      { ..model, review, tab: "fabrication", },
-      pcb_jump("finding-\{model.finding}"),
-    )
+  if index < 0 {
+    return (model, @rabbita.none)
   }
-  if action.split(":").to_array() is [kind, v] {
-    let index = @string.parse_int(v) catch {
-      _ => return (model, @rabbita.none)
-    }
-    if index < 0 {
-      return (model, @rabbita.none)
-    }
-    match kind {
-      "findings" =>
-        return (
-          { ..model, review: { ..model.review, page: index, }, },
-          @rabbita.none,
+  match kind {
+    "findings" =>
+      return (
+        { ..model, review: { ..model.review, page: index, }, },
+        @rabbita.none,
+      )
+    "inventory" =>
+      return (
+        { ..model, review: { ..model.review, part_page: index, }, },
+        @rabbita.none,
+      )
+    "finding" =>
+      if model.review.rows.get(index) is Some(row) {
+        return pcb_locate(model, pa(pg(row, "items")), index, "", emit)
+      }
+    "part" =>
+      if model.matched() &&
+        pa(pg(pg(model.fabrication, "assembly"), "parts")).get(index)
+        is Some(part) {
+        return pcb_locate(
+          model,
+          [{ "offset": pg(pg(part, "evidence"), "start_utf16") }],
+          -1,
+          "",
+          emit,
         )
-      "inventory" =>
+      }
+    "pick" => return pcb_locate(model, [{ "offset": index }], -1, "", emit)
+    "bom" =>
+      if model.matched() && model.objects().get(index) is Some(obj) {
         return (
-          { ..model, review: { ..model.review, part_page: index, }, },
-          @rabbita.none,
+          {
+            ..model,
+            tab: "fabrication",
+            review: { ..model.review, part_page: 0, inventory: "all", },
+            fabrication_query: ps(obj, "reference"),
+          },
+          pcb_jump("pcb-inventory"),
         )
-      "finding" =>
-        if model.review.rows.get(index) is Some(row) {
-          return pcb_locate(model, pa(pg(row, "items")), index, "", emit)
+      }
+    "follow" =>
+      if model.objects().get(index) is Some(obj) {
+        let next = pcb_field(model, "net", ps(obj, "net"))
+        let start = if ps(obj, "kind") == "pad" {
+          ps(pg(obj, "evidence"), "start_utf16")
+        } else {
+          ""
         }
-      "part" =>
-        if model.matched() &&
-          pa(pg(pg(model.fabrication, "assembly"), "parts")).get(index)
-          is Some(part) {
-          return pcb_locate(
-            model,
-            [{ "offset": pg(pg(part, "evidence"), "start_utf16") }],
-            -1,
-            "",
-            emit,
-          )
-        }
-      "pick" => return pcb_locate(model, [{ "offset": index }], -1, "", emit)
-      "bom" =>
-        if model.matched() && model.objects().get(index) is Some(obj) {
-          return (
-            {
-              ..model,
-              tab: "fabrication",
-              review: { ..model.review, part_page: 0, inventory: "all", },
-              fabrication_query: ps(obj, "reference"),
-            },
-            pcb_jump("pcb-inventory"),
-          )
-        }
-      "follow" =>
-        if model.objects().get(index) is Some(obj) {
-          let next = pcb_field(model, "net", ps(obj, "net"))
-          let start = if ps(obj, "kind") == "pad" {
-            ps(pg(obj, "evidence"), "start_utf16")
-          } else {
-            ""
-          }
-          return pcb_action(
-            {
-              ..next,
-              query: "",
-              layer: "All",
-              schematic_origin: "source",
-              study: { ..next.study, start, finish: "", },
-            },
-            "analyze",
-            emit,
-          )
-        }
-      _ => ()
-    }
+        return pcb_action(
+          {
+            ..next,
+            query: "",
+            layer: "All",
+            schematic_origin: "source",
+            study: { ..next.study, start, finish: "", },
+          },
+          "analyze",
+          emit,
+        )
+      }
+    _ => ()
   }
   (model, @rabbita.none)
 }

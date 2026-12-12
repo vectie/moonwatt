@@ -192,7 +192,7 @@ fn pcb_inventory(
                   disabled=!m.matched(),
                 ),
                 if count > 0 {
-                  badge("\{count} candidate records")
+                  badge("Candidates · \{count}")
                 } else {
                   span("")
                 },

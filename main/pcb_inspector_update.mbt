@@ -26,66 +26,54 @@ fn pcb_action(
   action : String,
   emit : @rabbita.Emit[PcbMsg],
 ) -> (PcbInspector, @rabbita.Cmd) {
-  if !model.busy && action == "resume" {
-    return model.resume_record(emit)
-  }
-  if action.split(":").to_array() is ["rerun", raw] {
-    return model.rerun_trial(@string.parse_int(raw) catch { _ => -1 }, emit)
-  }
-  if !model.busy && action == "annotate" {
-    return (model.annotate(), @rabbita.none)
-  }
-  if action == "save-research" {
-    return (model.record_part(), @rabbita.none)
-  }
-  if action == "export-research" {
-    pcb_download(
-      "moonwatt-part-research.json",
-      model.library.export_json().stringify(indent=2),
-      "application/json",
-    )
-    return (model, @rabbita.none)
-  }
-  if action.split(":").to_array() is ["research", raw] {
-    let position = @string.parse_int(raw) catch { _ => -1 }
-    return (
-      { ..model, library: { ..model.library, position, draft: Map([]), }, },
-      pcb_jump("part-research"),
-    )
-  }
-  if ["raw-component", "raw-report", "raw-experiment"].contains(action) {
-    return (
-      {
-        ..model,
-        raw_panel: if model.raw_panel == action {
-          ""
-        } else {
-          action
-        },
-      },
-      @rabbita.none,
-    )
-  }
-  if action == "clear-focus" {
-    return (
-      { ..model, focus: @json.null, finding: -1, excerpt: "", },
-      @rabbita.none,
-    )
+  if action.split(":").to_array() is [op, raw] {
+    let index = @string.parse_int(raw) catch {
+      _ => return (model, @rabbita.none)
+    }
+    return match op {
+      "rerun" => model.rerun_trial(index, emit)
+      "research" =>
+        (
+          {
+            ..model,
+            library: { ..model.library, position: index, draft: Map([]), },
+          },
+          if index >= 0 {
+            pcb_jump("part-research")
+          } else {
+            @rabbita.none
+          },
+        )
+      "remove-candidate" => (model.remove_candidate(index), @rabbita.none)
+      "identify" | "confirm-mark" =>
+        (model.identify_mark(index, op == "confirm-mark"), @rabbita.none)
+      _ => pcb_review_action(model, op, index, emit)
+    }
   }
   if action.has_prefix("download-") {
     pcb_export(model, action)
     return (model, @rabbita.none)
   }
-  if action.split(":").to_array() is [op, raw] &&
-    (op == "identify" || op == "confirm-mark") {
-    let index = @string.parse_int(raw) catch { _ => -1 }
-    return (model.identify_mark(index, op == "confirm-mark"), @rabbita.none)
-  }
-  if action.split(":").to_array() is [_, _] {
-    return pcb_review_action(model, action, emit)
-  }
   match action {
-    "return-finding" => pcb_review_action(model, action, emit)
+    "resume" if !model.busy => model.resume_record(emit)
+    "annotate" if !model.busy => (model.annotate(), @rabbita.none)
+    "save-research" if !model.busy => (model.record_part(), @rabbita.none)
+    "undo-removal" => (model.undo_candidate_removal(), @rabbita.none)
+    "export-research" => {
+      pcb_download(
+        "moonwatt-part-research.json",
+        model.library.export_json().stringify(indent=2),
+        "application/json",
+      )
+      (model, @rabbita.none)
+    }
+    "raw-component" | "raw-report" | "raw-experiment" => {
+      let raw_panel = if model.raw_panel == action { "" } else { action }
+      ({ ..model, raw_panel, }, @rabbita.none)
+    }
+    "clear-focus" =>
+      ({ ..model, focus: @json.null, finding: -1, excerpt: "", }, @rabbita.none)
+    "return-finding" => pcb_return_finding(model)
     "lab-tx" | "lab-pullup" | "signal" | "restore-study" =>
       pcb_study_action(model, action, emit)
     "mark-coordinate"

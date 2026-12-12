@@ -65,6 +65,27 @@ test "reusable research requires exact electrical and package evidence and does 
 }
 
 ///|
+test "removing a local candidate leaves board evidence unchanged and undo avoids duplicates" {
+  let m = recorded_part(test_part("25V X5R", "A:0402", "C1"))
+  let (removed, _) = pcb_update(
+    m,
+    Action("remove-candidate:0"),
+    pcb_test_emit(),
+  )
+  assert_true(removed.library.entries.is_empty())
+  assert_eq(removed.fabrication, m.fabrication)
+  assert_true(removed.library.export_json() is { "entries": [], .. })
+  let (restored, _) = pcb_update(
+    removed,
+    Action("undo-removal"),
+    pcb_test_emit(),
+  )
+  assert_eq(restored.library.entries, m.library.entries)
+  let merged = removed.merge_library(m.library.export_json())
+  assert_eq(merged.undo_candidate_removal().library.entries, m.library.entries)
+}
+
+///|
 test "missing specifications stay position bound and conflicting labels remain visible" {
   let a = test_part("", "A:0402", "C1")
   let m = recorded_part(a)
