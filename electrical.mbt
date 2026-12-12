@@ -32,55 +32,6 @@ pub(all) struct ElectricalResult {
 }
 
 ///|
-/// Parse SI resistor/capacitor values, including 4K7 and 0R links.
-pub fn electrical_value(raw : String, kind : String) -> Double? {
-  let s = raw
-    .trim()
-    .to_owned()
-    .to_lower()
-    .replace_all(old="µ", new="u")
-    .replace_all(old="μ", new="u")
-    .replace_all(old="Ω", new="r")
-    .replace_all(old="ω", new="r")
-  if s == "" ||
-    s.contains("nc") ||
-    s.contains("dnp") ||
-    s.contains("unspecified") {
-    return None
-  }
-  let units : Array[(String, Double)] = if kind == "capacitor" {
-    [
-      ("pf", 1.0e-12),
-      ("nf", 1.0e-9),
-      ("uf", 1.0e-6),
-      ("mf", 1.0e-3),
-      ("f", 1.0),
-      ("p", 1.0e-12),
-      ("n", 1.0e-9),
-      ("u", 1.0e-6),
-    ]
-  } else {
-    [("ohm", 1.0), ("meg", 1.0e6), ("k", 1.0e3), ("m", 1.0e6), ("r", 1.0)]
-  }
-  for (unit, multiplier) in units {
-    if s.contains(unit) {
-      let bits = s.split(unit).to_array()
-      let left = bits[0].to_owned()
-      let right = bits.get(1).map(v => v.to_owned()).unwrap_or("")
-      let value = if right == "" { left } else { "\{left}.\{right}" }
-      let n = @string.parse_double(value) catch { _ => return None }
-      return if n >= 0.0 && n < 1.0e15 { Some(n * multiplier) } else { None }
-    }
-  }
-  let n = @string.parse_double(s) catch { _ => return None }
-  if n >= 0.0 && n < 1.0e15 {
-    Some(n)
-  } else {
-    None
-  }
-}
-
-///|
 pub fn hardware_electrical_parts(
   edits : Array[HardwareEdit],
 ) -> Array[ElectricalPart] {
@@ -94,15 +45,7 @@ fn passive_electrical_parts(
 ) -> Array[ElectricalPart] {
   let parts = []
   for c in components {
-    if !hardware_enabled(c.id, edits) ||
-      c.pins.length() != 2 ||
-      !["resistor", "capacitor"].contains(c.kind) {
-      continue
-    }
-    if c.pins[0].net == "" || c.pins[1].net == "" {
-      continue
-    }
-    if electrical_value(hardware_value(c, edits), c.kind) is Some(value) {
+    if c.passive_spec(edits).nominal is Some(value) {
       parts.push({
         id: c.id,
         a: c.pins[0].net,

@@ -176,7 +176,7 @@ fn hardware_panel(emit : @rabbita.Emit[Msg], model : Model) -> Html {
       Some(c) => component_details(emit, model, c)
       None => p("Select a component to inspect it.")
     },
-    electrical_panel(emit, model),
+    electrical_panel(emit, model, catalog),
     if has_elf && !kit {
       details([
         summary("Assembly groups"),
@@ -253,6 +253,7 @@ fn component_details(
     },
     if editable {
       div(class="hardware-edit", [
+        passive_note(c, model.hardware_edits),
         label(class="hardware-field", [
           span("Value"),
           input(
@@ -467,12 +468,17 @@ fn component_details(
 }
 
 ///|
-fn electrical_panel(emit : @rabbita.Emit[Msg], model : Model) -> Html {
+fn electrical_panel(
+  emit : @rabbita.Emit[Msg],
+  model : Model,
+  catalog : Array[@lab.HardwareComponent],
+) -> Html {
   let parts = electrical_parts(model)
   let report = model.hardware_report
   let solved = report.nets.filter(n => n.volts is Some(_)).length()
   details(class="electrical-panel", [
     summary("Electrical analysis · DC & RC"),
+    coverage_note(catalog, model.hardware_edits),
     p(
       class="muted",
       "Analyze known resistor/capacitor values and your wires. Apply an explicit supply relative to \{hardware_ground(model)}. Unknown values and semiconductor behavior are excluded.",

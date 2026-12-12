@@ -85,6 +85,8 @@ pub fn part_description(String) -> String
 
 pub fn parts_catalog() -> Array[(String, String)]
 
+pub fn passive_spec(String, String) -> PassiveSpec
+
 pub fn pins(Node) -> Array[Pin]
 
 pub fn prx100_components() -> Array[HardwareComponent]
@@ -189,6 +191,7 @@ pub(all) struct HardwareComponent {
   kind : String
   pins : Array[HardwarePin]
 }
+pub fn HardwareComponent::passive_spec(Self, Array[HardwareEdit]) -> PassiveSpec
 
 #derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct HardwareEdit {
@@ -226,6 +229,13 @@ pub(all) struct NetReading {
 pub(all) struct Node {
   id : String
   kind : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PassiveSpec {
+  nominal : Double?
+  tolerance : Double?
+  reason : String
 }
 
 #derive(@debug.Debug, @json.FromJson, @json.ToJson)
