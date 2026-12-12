@@ -237,3 +237,19 @@
 - Use R29/R32 at NetR29_2 to distinguish missing model inputs from a
   floating node. Preserve raw values and DNP state. The PRX100 missing
   values and S3 missing internal pins require different evidence.
+
+## Simulation and replay · 12 December 2026
+
+- [Workspace v4](../BOARD_WORKSPACE_V4.md) resolves the 65 omissions above.
+  Keep the catalog and inspector on the same passive reader. Test the
+  entire suffix, including spelled ohm units ending in m. The same
+  physical pad can appear in both columns. Selecting it again must keep
+  the active edits. Reset is a separate operation.
+- Use the land offset and source hash when rebuilding a trial. Only the
+  selected island supplies neighbors. Never infer ground on C71 from
+  the synthetic RC example. The cut TAP fixture deliberately keeps the
+  same net label on both sides.
+- Large-net paths can carry valid steps and an empty SVG. Ask for the
+  drawing on the same graph without clearing the trial. Compare browser
+  latency separately from serialization time. The v4 payload reduction
+  did not produce a measurable improvement in the paired browser run.

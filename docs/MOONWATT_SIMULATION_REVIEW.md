@@ -1,9 +1,9 @@
 # MoonWatt after v3 · Which parts actually entered the calculation?
 
-12 December 2026 · reviewed `ef0e23b`. [Workspace v3](BOARD_WORKSPACE_V3.md)
-is the shipped baseline. This is an investigation and a proposed next sequence.
-The tests below ran on local data. No component values or runtime behavior
-were changed in the product.
+12 December 2026 · historical review of [workspace v3](BOARD_WORKSPACE_V3.md)
+at `ef0e23b`. Observations and original counts below describe that revision.
+See [the five implementation phases and measured results](BOARD_WORKSPACE_V4.md)
+for current coverage, the circuit editor, case replay and rendering costs.
 
 **Start with one question.** I can follow the copper to U4 pin 3. Why does
 MoonWatt show no voltage there, and which parts would I need to understand

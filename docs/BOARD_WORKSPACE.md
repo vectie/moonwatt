@@ -72,14 +72,53 @@ impedance leaves a floating node. **Keep comparison** adds both conditions
 to the session. Reset clears the current edit. No simulated choice
 alters the BOM, copper, lab lesson or real device.
 
+## Calculate at a physical land
+
+1. In **Local circuit**, select **Explore R29 and R32** on the full ELF
+   board. For a portable example import [tap](examples/tap.kicad_pcb),
+   enter R501 and R502 and choose **Read circuit**.
+2. Choose **Model R29:2** or **Model R501:2**. The selected copper island
+   determines the branches. Check the far pad of each resistor and capacitor.
+   The proposed GND and VCC_3V3 boundaries are independent ideal voltage
+   sources. Clear a field to leave that end open. Unmodeled device pins
+   contribute no load. Check their source lines before using the result.
+3. Change one resistor or remove it. The original calculation stays visible.
+   At the ELF tap expect 0.597297 V. Removing R29 gives 0 V. Restore it
+   and remove R32 for 3.3 V. U4 pin 3 has no behavioral model here.
+   In the portable example expect 2.2 V. Reimport [the cut copy](examples/tap-cut.kicad_pcb)
+   and model R501:2 again. Only the supply branch remains and it gives
+   3.3 V even though both disconnected lands still name TAP.
+4. Record **My prediction** and **My explanation**. Choose **Keep node trial**
+   for every version you want to compare, then **Export current case**
+   under **Compare & reopen** before switching source or closing the page.
+
+## Compare time steps
+
+Choose **Copper & continuity → Open 100 ns RC example → Model R1:2**.
+This [synthetic board](../public/examples/rc-step.kicad_pcb) starts at
+zero capacitor voltage. Set **Time window** to 5τ. Refine **Integration
+step** from τ to τ/100. The blue calculation approaches the amber
+exponential. At 100 ns it changes from 1.65 V to 2.079953 V against
+2.085998 V analytically. Removing R1 leaves the node floating at DC.
+These assumptions apply to the example only.
+
+To repeat the two runs, open [the saved case](examples/rc-step.case.json)
+under **Compare & reopen**, load the RC example, return to **Compare &
+reopen** and use **Rerun experiment** on each entry. **Inspect model**
+opens one entry for editing. **Reopen local circuit** returns to the
+last exported view, including the open R1 branch and the explanation.
+
+## Follow a large net
+
 For a larger test, import the full derived ELF board and analyze GND.
 Choose P26:6 and each P18:E1 by source line in turn. The two lands at
 L34408 and L34418 in the [tested revision](BOARD_WORKSPACE_V2.md) have
 different paths. **Schematic** shows the selected path first on large nets.
-Expand the pin diagram to see all terminals. For nets over 50 lands the
-worker defers drawing the full schematic. Endpoint changes reuse the current
-contact graph and the layer drawing. Changing layers redraws the copper.
-Changing boards discards the graph.
+For nets over 50 lands use the numbered buttons to inspect each source
+line. **Draw path context** adds the local drawing without clearing a
+prediction. Expand the pin diagram separately to see all terminals.
+Endpoint changes reuse the contact graph and layer drawing. Changing
+layers redraws the copper. Changing boards discards the graph.
 
 ## Review a manufacturing package
 
@@ -204,8 +243,10 @@ the physical assembly, the accuracy of someone's note or a release decision.
 board plus any current calculation. Predictions are retained automatically.
 Use **Keep comparison** to retain a DC result before editing another value.
 Export before changing designs or reloading the page. The v2 case carries
-each question, edit or DC boundary conditions, solver version and expected
-outcome. Earlier v2 trials retain whole-net scoring and the original
+each question, model version, expected result and edits. Island cases
+include both columns, expanded lands, probe, boundaries, omissions, RC
+settings and written reasoning. Reloading reconstructs the evidence from
+the matching PCB. Earlier v2 trials retain whole-net scoring and the original
 high-impedance DC baseline. **Rerun experiment** computes on the matching source, independent
 of **Reopen selection**. Inspect any difference between saved and fresh
 results. Legacy v1 cases retain selection replay with no recorded experiment.
@@ -218,6 +259,7 @@ uses the saved ELF fixture and an extracted two-layer console package.
 ~~~sh
 moon test --target js
 moon test --target native pcb
+moon test --target native passive_test.mbt
 moon run scripts/verify-board-workspace.mbtx
 moon run scripts/verify-board-workspace.mbtx _build/elf-replica CONSOLE.pcb.json CONSOLE_CAM_DIRECTORY
 ~~~
@@ -240,6 +282,6 @@ pcb compare-plots FIRST_DIRECTORY SECOND_DIRECTORY
 pcb console-artwork CONSOLE.pcb.json CAM_DIRECTORY
 ~~~
 
-See the [first seven phases](BOARD_WORKSPACE_PLAN.md), the
-[product review](MOONWATT_PRODUCT_REVIEW.md) and the
-[v2 results](BOARD_WORKSPACE_V2.md) and [circuit investigation checks](BOARD_WORKSPACE_V3.md).
+See the [first seven phases](BOARD_WORKSPACE_PLAN.md), [product review](MOONWATT_PRODUCT_REVIEW.md),
+[v2 results](BOARD_WORKSPACE_V2.md), [circuit investigation checks](BOARD_WORKSPACE_V3.md)
+and [v4 simulation results](BOARD_WORKSPACE_V4.md).

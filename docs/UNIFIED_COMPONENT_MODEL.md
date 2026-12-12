@@ -24,10 +24,12 @@ robot views and reference wiring remain available.
 ## Electrical behavior
 
 `electrical.mbt` solves linear nodal equations for resistors and capacitors.
-DC opens capacitors. RC uses backward Euler at a fixed 1 ms simulation
-step, preserving capacitor voltage between steps and pause/resume. The
-100 ms interface timer deliberately slows playback; displayed analysis
-time and waveform intervals are simulation time, not wall time.
+DC opens capacitors. RC uses backward Euler. **RC window · 80 samples**
+offers steps from 1 ns to 10 ms and defaults to 1 ms. Each interface tick
+advances one step. Pause and resume preserve capacitor voltage. Changing
+the window resets the history so a trace has one time scale. The inspector
+also compares a grounded single-capacitor step with its analytic response
+in [Local circuit](BOARD_WORKSPACE.md#calculate-at-a-physical-land).
 
 Supply net and voltage are explicit boundary conditions relative to GND.
 The inspector accepts 0–24 V and rejects invalid input. Changing a supply
@@ -40,7 +42,12 @@ chains connecting different source voltages fail analysis.
 
 Zero-ohm resistors and wires use a 1 mΩ approximation. Initial capacitor
 voltages are zero. Values such as 4K7, 0R, 100nF and 1uF are parsed with
-their SI scale. NC/DNP and unspecified source values are excluded.
+their SI scale. The shared [passive reader](../passive.mbt) preserves
+tolerance separately from nominal value. Use explicit mΩ and MΩ for
+milliohms and megohms. Bare lowercase m on a resistor is ambiguous.
+The catalog panel lists exclusions by reason. Select a part to compare
+the original marking with an override. DNP, NC and unspecified source
+values remain outside the default calculation.
 
 The supplied material does not contain behavioral models for RK3588,
 memory, regulators, USB, RF or other semiconductors. Those devices expose

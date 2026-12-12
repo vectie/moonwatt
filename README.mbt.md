@@ -70,10 +70,13 @@ photo links stay in the editable ledger. Revision comparison shows the
 terminals affected by a changed copper event. Try the [three-land example](docs/examples/three-land-branch.kicad_pcb)
 to see how a network can split while the selected pair stays connected.
 
-The [simulation coverage review](docs/MOONWATT_SIMULATION_REVIEW.md)
-documents a current limitation. The ELF lab omits 65 resistors whose
-values include a tolerance suffix. The R29/R32 example shows how to
-check which parts actually entered a calculation.
+The [simulation review](docs/MOONWATT_SIMULATION_REVIEW.md) found 65 skipped
+ELF resistors. The [five completed phases](docs/BOARD_WORKSPACE_V4.md)
+account for all 329 passive positions, including 13 marked DNP. On the
+full ELF board choose **Local circuit → Explore R29 and R32 → Model R29:2**.
+Change a branch, explain the result and reopen it on the same source.
+Without a private board, choose **Open 100 ns RC example** or replay
+the [two recorded trials](docs/examples/rc-step.case.json).
 
 ## Included workflows
 
