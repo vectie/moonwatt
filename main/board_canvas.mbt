@@ -36,7 +36,7 @@ fn PcbInspector::desk_title(m : PcbInspector) -> String {
 
 ///|
 fn PcbInspector::desk_net(m : PcbInspector) -> String {
-  if !m.loaded {
+  if !m.has_board() {
     return ""
   }
   if m.net != "" {
@@ -65,7 +65,10 @@ fn desk_canvas(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
   let data : Json = {
     "workspace": "circuits",
     "page": "desk",
-    "board": if elf {
+    "device_board": d.family,
+    "board": if m.catalog_only() {
+      "device"
+    } else if elf {
       "elf"
     } else {
       "placements"
@@ -90,7 +93,7 @@ fn desk_canvas(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
       @json.null
     },
     "source": pcb_digest(m.catalog),
-    "placements": if elf {
+    "placements": if m.has_catalog() {
       []
     } else {
       m
@@ -108,7 +111,7 @@ fn desk_canvas(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
   div(class="mw-canvas", [
     if m.loaded && m.desk_parts().is_empty() {
       div(class="mw-wait", "This design has no footprint positions.")
-    } else if m.loaded {
+    } else if m.has_board() {
       div(
         id="viewport",
         attrs=attrs([
@@ -117,6 +120,8 @@ fn desk_canvas(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
             "aria-label",
             if elf {
               "ELF carrier 3D model"
+            } else if m.catalog_only() {
+              m.desk_board_name() + " reconstructed model"
             } else {
               "Footprint locations"
             },
@@ -175,7 +180,7 @@ fn desk_canvas(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
       ),
       desk_btn(emit, Action("desk-out"), "Zoom out", "out", compact=true),
       desk_btn(emit, Action("desk-in"), "Zoom in", "in", compact=true),
-      if elf {
+      if m.has_catalog() {
         desk_btn(
           emit,
           Field("desk-camera", "component"),
@@ -194,7 +199,7 @@ fn desk_canvas(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
 ///|
 fn PcbInspector::pin_list(m : PcbInspector) -> Array[Json] {
   let source = m.desk_pin_rows()
-  if m.is_elf() &&
+  if m.has_catalog() &&
     @lab.hardware_component(m.reference) is Some(c) &&
     c.pins.length() > source.length() {
     return c.pins.map(p => {
@@ -203,6 +208,23 @@ fn PcbInspector::pin_list(m : PcbInspector) -> Array[Json] {
     })
   }
   source
+}
+
+///|
+/// The carrier top is rotated 180° relative to its KiCad XY drawing.
+/// Turning over the board reverses rows, not the order of columns.
+fn header_layout(pins : Array[Json], backside : Bool) -> Array[Json] {
+  let indexed : Map[String, Json] = Map([])
+  for pin in pins {
+    indexed[ps(pin, "pin")] = pin
+  }
+  let rows : Array[Json] = []
+  for i in 0..<40 {
+    let n = 39 - i / 2 * 2 + (if backside { 1 - i % 2 } else { i % 2 })
+    guard indexed.get(n.to_string()) is Some(pin) else { return [] }
+    rows.push(pin)
+  }
+  rows
 }
 
 ///|
@@ -250,15 +272,8 @@ fn desk_pins(
   }
   if header {
     div(
-      class="mw-header-pins",
-      [
-        ..[0, 20].map(start => {
-          div(
-            class="mw-bank",
-            Array::makei(20, i => pin_button(pins[start + i])),
-          )
-        }),
-      ],
+      class="mw-bank",
+      header_layout(pins, m.desk.side == "back").map(pin_button),
     )
   } else if pins.is_empty() {
     p("No pin records available.")
@@ -277,6 +292,9 @@ fn desk_pins(
 fn desk_missing(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
   if m.busy {
     return p("Resolving the selected land…")
+  }
+  if m.catalog_only() {
+    return catalog_scope(emit, m)
   }
   if !m.loaded {
     return desk_btn(emit, Field("desk-popup", "open"), "Open PCB", "open")
@@ -306,12 +324,39 @@ fn desk_board(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
   let net = m.desk_net()
   let other = m.desk_terminal(m.study.finish)
   let count = m.desk_steps()
+  let physical = m.is_elf() &&
+    m.reference == "P26" &&
+    m.pin_list().length() == 40
+  let value = if m.has_catalog() &&
+    @lab.hardware_component(m.reference) is Some(part) {
+    [part.value, part.footprint, part.side].filter(s => s != "").join(" · ")
+  } else {
+    match m.desk_parts().filter(p => ps(p, "reference") == m.reference).get(0) {
+      Some(c) => ps(c, "value")
+      None => ""
+    }
+  }
   div(class="mw-stage", [
-    desk_canvas(emit, m),
+    div(class="mw-board-surface", [
+      desk_canvas(emit, m),
+      if physical {
+        div(class="mw-pinstrip", [
+          div(class="mw-row", [
+            h3(
+              "P26 · " + (if m.desk.side == "back" { "Bottom" } else { "Top" }),
+            ),
+            span(id + " · " + desk_signal(net)),
+          ]),
+          desk_pins(emit, m, true),
+        ])
+      } else {
+        span("")
+      },
+    ]),
     aside(class="mw-panel", [
       div(class="mw-part", [
         div(class="mw-row", [
-          h1(if m.loaded { id } else { "Board" }),
+          h1(if m.has_board() { id } else { "Board" }),
           desk_btn(
             emit,
             Field("desk-popup", "search"),
@@ -327,13 +372,22 @@ fn desk_board(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
           span("")
         },
       ]),
-      div(class="mw-contacts", [
-        div(class="mw-row", [
-          h3(m.reference),
-          span("\{m.pin_list().length()} pins"),
-        ]),
-        desk_pins(emit, m, true),
-      ]),
+      if physical {
+        div(class="mw-spec", [h3("40-pin header"), p(value)])
+      } else {
+        div(class="mw-contacts", [
+          div(class="mw-row", [
+            h3(m.reference),
+            span("\{m.pin_list().length()} pins"),
+          ]),
+          if value != "" {
+            p(value)
+          } else {
+            span("")
+          },
+          desk_pins(emit, m, false),
+        ])
+      },
       div(class="mw-path", [
         h2([desk_icon("layers"), span("Copper path")]),
         if count > 0 && other != @json.null {
@@ -364,5 +418,55 @@ fn desk_board(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
         },
       ]),
     ]),
+  ])
+}
+
+///|
+fn catalog_scope(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
+  let net = m.desk_net()
+  let is_photo = m.desk.family == "s3"
+  let refs : Array[String] = []
+  if net != "" && m.desk.page == "circuit" {
+    for part in m.catalog_parts() {
+      for p in part.pins {
+        if p.net == net {
+          refs.push(part.id + ":" + p.number)
+        }
+      }
+    }
+  }
+  div(class="mw-missing", [
+    strong(
+      if is_photo {
+        "Photo labels only"
+      } else {
+        "Schematic assignments only"
+      },
+    ),
+    p(
+      if is_photo {
+        "The photo identifies visible parts and header labels. Internal connections need the original board file."
+      } else {
+        "The DDRV1.0 schematic identifies pins. Placement is approximate and physical routes are unknown."
+      },
+    ),
+    if refs.length() > 0 {
+      div(
+        class="mw-assignments",
+        [
+          h3("\{refs.length()} catalog pins · " + net),
+          ..refs.map(id => {
+            button(class="mw-btn", on_click=emit(Field("desk-part", id)), id)
+          }),
+        ],
+      )
+    } else {
+      span("")
+    },
+    desk_btn(emit, Field("desk-popup", "open"), "Open PCB", "open"),
+    desk_link(
+      "/?lab=1#workspace=circuits&page=devices&device=" + m.desk.family,
+      "Open board in Lab",
+    ),
   ])
 }

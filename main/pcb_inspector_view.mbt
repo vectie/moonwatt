@@ -281,7 +281,7 @@ fn mount_pcb_inspector(page~ : String = "") -> Unit {
           {
             ..pcb_lab_entry(route_value("land"), route_value("pin")),
             desk: BoardDesk::new(page),
-            busy: page != "",
+            busy: page != "" && page != "library" && page != "investigations",
             lab_context: pj(route_value("study")),
           }.restore_library(),
           @commands.custom_cmd(scheduler => {

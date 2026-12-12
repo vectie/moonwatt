@@ -1,0 +1,238 @@
+///|
+fn desk_brand(emit : @rabbita.Emit[PcbMsg]) -> Html {
+  button(
+    class="mw-logo",
+    title="Board library",
+    attrs=attrs([("aria-label", "Board library")]),
+    on_click=emit(Field("desk-page", "library")),
+    [desk_icon("mark"), span("MoonWatt")],
+  )
+}
+
+///|
+fn library_header(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
+  let home = m.desk.page == "library"
+  header(class="mw-header mw-library-header", [
+    desk_brand(emit),
+    nav(
+      class="mw-library-nav",
+      attrs=attrs([("aria-label", "Main navigation")]),
+      [
+        ..[("library", "Boards"), ("investigations", "Investigations")].map(item => {
+          button(
+            class="mw-section",
+            attrs=attrs([
+              (
+                "aria-pressed",
+                if m.desk.page == item.0 {
+                  "true"
+                } else {
+                  "false"
+                },
+              ),
+            ]),
+            on_click=emit(Field("desk-page", item.0)),
+            item.1,
+          )
+        }),
+        desk_link("/?lab=1", "Lab"),
+      ],
+    ),
+    div(class="mw-actions", [
+      if !home && m.has_board() {
+        desk_btn(emit, Field("desk-page", "board"), "Return to board", "board")
+      } else {
+        span("")
+      },
+      desk_btn(
+        emit,
+        Field("desk-popup", "open"),
+        "Open PCB",
+        "open",
+        primary=true,
+      ),
+      desk_btn(
+        emit,
+        Field("desk-popup", "tools"),
+        "More tools",
+        "menu",
+        compact=true,
+      ),
+    ]),
+  ])
+}
+
+///|
+fn desk_card(
+  emit : @rabbita.Emit[PcbMsg],
+  m : PcbInspector,
+  id : String,
+  name : String,
+  family : String,
+  count : String,
+  scope : String,
+) -> Html {
+  button(
+    class="mw-card",
+    disabled=m.busy,
+    attrs=attrs([("aria-label", "Open " + name)]),
+    on_click=emit(Field("desk-board", id)),
+    [
+      span(
+        class="mw-preview",
+        attrs=attrs([("data-board-preview", id), ("aria-hidden", "true")]),
+        [span(class="mw-preview-state", "Rendering board…")],
+      ),
+      span(class="mw-card-info", [
+        span(class="mw-card-name", [strong(name), desk_icon("arrow")]),
+        span(class="mw-card-spec", family + " · " + count),
+        span(class="mw-card-scope", [
+          desk_icon(
+            if id == "elf" {
+              "layers"
+            } else if id == "s3" {
+              "photo"
+            } else {
+              "circuit"
+            },
+          ),
+          span(scope),
+        ]),
+      ]),
+    ],
+  )
+}
+
+///|
+fn desk_library(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
+  let fpga = @lab.prx100_components().length()
+  let s3 = @lab.s3_components().length()
+  div(class="mw-library-page", [
+    section(class="mw-shelf", [
+      div(class="mw-intro", [
+        h1("Board library"),
+        p("Choose the board in front of you or open a local KiCad design."),
+      ]),
+      if m.has_board() {
+        button(class="mw-resume", on_click=emit(Field("desk-page", "board")), [
+          desk_icon("board"),
+          strong("Continue"),
+          span(m.desk_board_name()),
+          code(m.desk_title()),
+          desk_icon("arrow"),
+        ])
+      } else {
+        span("")
+      },
+      div(class="mw-collection", [
+        desk_card(
+          emit, m, "elf", "ELF 2 V1.2", "RK3588", "468 footprints", "3D assembly · UART copper excerpt",
+        ),
+        desk_card(
+          emit,
+          m,
+          "s3",
+          "ESP32-S3",
+          "N16R8",
+          "\{s3} parts",
+          "Photo model · header labels",
+        ),
+        desk_card(
+          emit,
+          m,
+          "prx100",
+          "PRX100-D",
+          "Artix-7",
+          "\{fpga} parts",
+          "Reconstructed layout · schematic pins",
+        ),
+      ]),
+      div(class="mw-library-links", [
+        section([
+          h2("Investigations"),
+          button(on_click=emit(Field("desk-page", "investigations")), [
+            desk_icon("case"),
+            span("Reopen a saved case"),
+            desk_icon("arrow"),
+          ]),
+          button(on_click=emit(Field("desk-review", "photo")), [
+            desk_icon("photo"),
+            span("Inspect a board photo"),
+            desk_icon("arrow"),
+          ]),
+        ]),
+        section([
+          h2("Examples & references"),
+          button(disabled=m.busy, on_click=emit(Field("desk-board", "rc")), [
+            desk_icon("circuit"),
+            span("100 ns RC circuit"),
+            desk_icon("arrow"),
+          ]),
+          a(
+            escape=true,
+            href="/?lab=1#workspace=circuits&page=kit",
+            attrs=attrs([("target", "_blank"), ("rel", "noopener")]),
+            [
+              desk_icon("chip"),
+              span("ECB reference kit"),
+              desk_icon("external"),
+            ],
+          ),
+        ]),
+      ]),
+    ]),
+  ])
+}
+
+///|
+fn desk_investigations(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
+  div(class="mw-investigations pcb-inspector", [
+    div(class="mw-invest-body", [
+      div(class="mw-intro", [
+        h1("Investigations"),
+        p(
+          if m.loaded {
+            "Active source · " + m.desk_source()
+          } else {
+            "Open the original KiCad design to check a case or compare a revision."
+          },
+        ),
+      ]),
+      nav(
+        class="mw-tool-tabs",
+        attrs=attrs([("aria-label", "Investigation tools")]),
+        [
+          ..[
+            ("cases", "Saved cases"),
+            ("photo", "Photos"),
+            ("schematic", "Reconstruction"),
+            ("compare", "Compare revisions"),
+            ("fabrication", "Manufacturing"),
+          ].map(item => {
+            desk_btn(
+              emit,
+              Field("tab", item.0),
+              item.1,
+              "",
+              active=m.tab == item.0,
+            )
+          }),
+        ],
+      ),
+      if m.busy || m.journal.record != @json.null || m.comparison != @json.null {
+        p(attrs=attrs([("role", "status")]), m.notice)
+      } else {
+        span("")
+      },
+      match m.tab {
+        "photo" => pcb_photo_view(emit, m)
+        "schematic" => pcb_schematic_view(emit, m)
+        "compare" => pcb_compare_view(emit, m, include_cases=false)
+        "fabrication" => pcb_fabrication_view(emit, m)
+        "copper" => pcb_copper_view(emit, m)
+        "circuit" => pcb_circuit_view(emit, m)
+        _ => pcb_handoff_view(emit, m)
+      },
+    ]),
+  ])
+}

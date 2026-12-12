@@ -7,7 +7,11 @@ fn pcb_files(id : String, caption : String) -> Html {
 }
 
 ///|
-fn pcb_compare_view(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
+fn pcb_compare_view(
+  emit : @rabbita.Emit[PcbMsg],
+  m : PcbInspector,
+  include_cases~ : Bool = true,
+) -> Html {
   div(class="pcb-results", [
     div(class="pcb-detail", [
       section(class="pcb-analysis pcb-results", [
@@ -55,7 +59,11 @@ fn pcb_compare_view(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
     } else {
       span("")
     },
-    pcb_handoff_view(emit, m),
+    if include_cases {
+      pcb_handoff_view(emit, m)
+    } else {
+      span("")
+    },
   ])
 }
 

@@ -4,6 +4,11 @@
 #derive(Eq)
 struct BoardDesk {
   page : String
+  family : String
+  collapsed : Bool
+  isolated : Bool
+  side : String
+  branch : String
   pin : String
   offset : String
   search : String
@@ -23,6 +28,11 @@ fn BoardDesk::new(page : String) -> BoardDesk {
     } else {
       desk_page(page)
     },
+    family: "",
+    collapsed: false,
+    isolated: false,
+    side: "front",
+    branch: "",
     pin: "8",
     offset: "",
     search: "",
@@ -41,23 +51,32 @@ extern "js" fn lab_requested() -> Bool =
 
 ///|
 extern "js" fn desk_route() -> String =
-  #| () => new URLSearchParams(location.search).get("view") || "board"
+  #| () => new URLSearchParams(location.search).get("view") || "library"
 
 ///|
 extern "js" fn desk_start(
   on_back : (String) -> Unit,
   ready : () -> Unit,
 ) -> Unit =
-  #| (back,ready) => { window.addEventListener("popstate",()=>back(new URLSearchParams(location.search).get("view")||"board")); setTimeout(ready,0); }
+  #| (back,ready) => { window.addEventListener("popstate",()=>back(new URLSearchParams(location.search).get("view") || "library")); setTimeout(ready,0); }
 
 ///|
-extern "js" fn desk_navigate(page : String) -> Unit =
-  #| page => { if(typeof window!=="undefined") history.pushState(null,"","/?view="+encodeURIComponent(page)); }
+extern "js" fn desk_source_route() -> String =
+  #| () => new URLSearchParams(location.search).get("source") || ""
+
+///|
+extern "js" fn desk_navigate(page : String, source : String) -> Unit =
+  #| (page,source) => {
+  #|   if(typeof window==="undefined") return;
+  #|   const query = new URLSearchParams({view:page});
+  #|   if(source && page!=="library") query.set("source",source);
+  #|   history.pushState(null,"",page==="library" ? "/" : "/?"+query);
+  #| }
 
 ///|
 fn desk_page(s : String) -> String {
   match s {
-    "copper" | "circuit" => s
+    "library" | "investigations" | "copper" | "circuit" => s
     _ => "board"
   }
 }
@@ -85,7 +104,7 @@ fn PcbInspector::desk_pin_rows(m : PcbInspector) -> Array[Json] {
 
 ///|
 fn PcbInspector::desk_choice(m : PcbInspector) -> Json? {
-  guard m.is_elf() &&
+  guard m.has_catalog() &&
     m.desk.pin != "" &&
     @lab.hardware_component(m.reference) is Some(part) &&
     part.pins.filter(p => p.number == m.desk.pin) is [pin] else {
@@ -102,13 +121,41 @@ fn PcbInspector::desk_select(
   offset : String,
   emit : @rabbita.Emit[PcbMsg],
 ) -> (PcbInspector, @rabbita.Cmd) {
-  if m.busy || !m.loaded {
+  if m.busy || !m.has_board() {
     return (m, @rabbita.none)
+  }
+  if m.catalog_only() {
+    guard @lab.hardware_component(reference) is Some(part) &&
+      @lab.hardware_family(reference) == m.desk.family else {
+      return (m, @rabbita.none)
+    }
+    let n = if pin == "" {
+      part.pins.get(0).map(p => p.number).unwrap_or("")
+    } else {
+      pin
+    }
+    return (
+      {
+        ..m,
+        reference,
+        desk: { ..m.desk, pin: n, collapsed: false, popup: "", search: "", },
+      },
+      @rabbita.none,
+    )
   }
   let next = {
     ..m,
     reference,
-    desk: { ..m.desk, pin, offset, search: "", popup: "", pending: false, },
+    desk: {
+      ..m.desk,
+      pin,
+      offset,
+      search: "",
+      popup: "",
+      branch: "",
+      collapsed: false,
+      pending: false,
+    },
     circuit: m.circuit.change(reference, ""),
     study: Study::new(),
     component: @json.null,
@@ -207,12 +254,27 @@ fn desk_after_load(
   reply : Json,
   emit : @rabbita.Emit[PcbMsg],
 ) -> (PcbInspector, @rabbita.Cmd) {
-  // The desk opens RC using the same pin-driven path as a user import.
-  guard reply is Object(fields) else { return (m, @rabbita.none) }
-  let copy = fields.copy()
-  copy["rc"] = Json::boolean(false)
-  let (fresh, _) = pcb_reply({ ..m, lab_pin: "", }, Json::object(copy), emit)
-  let initial = { ..fresh, desk: BoardDesk::new(m.desk.page), }
+  let (fresh, _) = pcb_reply({ ..m, lab_pin: "", }, reply, emit)
+  let family = if reply is { "rc": true, .. } {
+    "rc"
+  } else if fresh.is_excerpt() {
+    "elf"
+  } else {
+    "local"
+  }
+  let page = if m.desk.page == "library" {
+    if family == "rc" {
+      "circuit"
+    } else {
+      "board"
+    }
+  } else {
+    m.desk.page
+  }
+  if m.desk.page != page || (m.desk.family != "" && m.desk.family != family) {
+    desk_navigate(page, family)
+  }
+  let initial = { ..fresh, desk: { ..BoardDesk::new(page), family, }, }
   if initial.is_elf() {
     let retain = m.is_elf() &&
       initial.desk_parts().any(p => ps(p, "reference") == m.reference)
@@ -269,25 +331,69 @@ fn desk_update(
       m.desk_select(ps(n, "reference"), ps(n, "pin"), id, emit)
     }
     Action("desk-model") => (m, pcb_jump("node-study"))
-    Action("desk-init") => pcb_action({ ..m, busy: false, }, "demo", emit)
-    Field("desk-history", s) => show({ ..d, page: desk_page(s), popup: "", })
-    Field("desk-page", s) => {
-      let page = desk_page(s)
-      if d.page != page {
-        desk_navigate(page)
-      }
-      show({ ..d, page, popup: "", })
+    Action("desk-init") => m.desk_open(desk_source_route(), emit)
+    Field("desk-history", s) => m.move_view(s, false, emit)
+    Field("desk-page", s) => m.move_view(s, true, emit)
+    Field("desk-review", tab) => {
+      let (next, cmd) = m.move_view("investigations", true, emit)
+      ({ ..next, tab, }, cmd)
     }
+    Field("desk-board", family) if !m.busy => {
+      if m.has_board() && family == d.family {
+        return m.move_view(
+          if family == "rc" {
+            "circuit"
+          } else {
+            "board"
+          },
+          true,
+          emit,
+        )
+      }
+      if family == "s3" || family == "prx100" {
+        desk_navigate("board", family)
+        return (m.device_session(family, "board"), @rabbita.none)
+      }
+      pcb_action(m, if family == "rc" { "demo-rc" } else { "demo" }, emit)
+    }
+    Action("desk-toggle") => show({ ..d, collapsed: !d.collapsed, })
+    Action("desk-isolate") => show({ ..d, isolated: !d.isolated, })
+    Action("desk-flip") =>
+      desk_update(
+        m,
+        Field("desk-camera", if d.side == "back" { "top" } else { "bottom" }),
+        emit,
+      )
+    Field("desk-branch", s) =>
+      show({
+        ..d,
+        branch: if s == d.branch {
+          ""
+        } else {
+          s
+        },
+        collapsed: false,
+      })
     Field("desk-popup", s) =>
       show({ ..d, popup: if d.popup == s { "" } else { s }, search: "", })
     Field("desk-find", s) => show({ ..d, popup: "search", search: s, })
     Field("desk-camera", s) =>
-      show({ ..d, camera: s, fit: d.fit + 1, zoom: 0, })
+      show({
+        ..d,
+        camera: s,
+        side: if s == "bottom" {
+          "back"
+        } else {
+          "front"
+        },
+        fit: d.fit + 1,
+        zoom: 0,
+      })
     Action("desk-core") => show({ ..d, core: !d.core, })
     Action("desk-in") => show({ ..d, zoom: d.zoom + 1, })
     Action("desk-out") => show({ ..d, zoom: d.zoom - 1, })
     Field("desk-part", s) => {
-      if m.is_elf() && s.split(":").to_array() is [part, pin] {
+      if m.has_catalog() && s.split(":").to_array() is [part, pin] {
         return m.desk_select(part.to_owned(), pin.to_owned(), "", emit)
       }
       m.desk_select(s, "", "", emit)
@@ -304,8 +410,8 @@ fn desk_update(
       let reply = pj(raw)
       match ps(reply, "command") {
         "loaded" => desk_after_load(m, reply, emit)
-        "neighborhood" => desk_read(m, reply, emit)
-        "select-pad" =>
+        "neighborhood" if d.pending => desk_read(m, reply, emit)
+        "select-pad" if d.page != "investigations" =>
           desk_update(m, Field("desk-node", ps(reply, "offset")), emit)
         _ => pcb_reply(m, reply, emit)
       }

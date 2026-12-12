@@ -124,3 +124,45 @@ test "stale evidence and ambiguous pin names cannot become copper probes" {
   assert_eq(ps(land, "offset"), "51")
   assert_eq(desk_page("unknown"), "board")
 }
+
+///|
+test "library has no implicit source and device switches never borrow evidence" {
+  let (library, _) = { ..pcb_initial(), desk: BoardDesk::new("library"), }.desk_open(
+    "",
+    pcb_test_emit(),
+  )
+  assert_false(library.busy)
+  assert_false(library.has_board())
+  let s3 = library.device_session("s3", "board")
+  assert_true(s3.has_catalog())
+  assert_false(s3.loaded)
+  assert_eq(s3.desk_title(), "S3.J1:1")
+  let prx = s3.device_session("prx100", "circuit")
+  assert_eq(prx.desk_net(), "PRX100.TTL_TX")
+  let (invalid, _) = prx.desk_select("S3.J1", "2", "", pcb_test_emit())
+  assert_eq(invalid.desk_title(), "PRX100.U7:L17")
+  assert_eq(invalid.desk_steps(), 0)
+  let (reopen, _) = { ..pcb_initial(), desk: BoardDesk::new("board"), }.desk_open(
+    "local",
+    pcb_test_emit(),
+  )
+  assert_eq(reopen.desk.page, "library")
+  assert_false(reopen.has_board())
+}
+
+///|
+test "P26 layout follows actual numbering regardless of catalog order and flips by row" {
+  let (desk, _) = desk_fixture()
+  let pins = desk.pin_list()
+  pins.rev_in_place()
+  let top = header_layout(pins, false)
+  let bottom = header_layout(pins, true)
+  assert_eq(ps(top[0], "pin"), "39")
+  assert_eq(ps(top[38], "pin"), "1")
+  assert_eq(ps(bottom[39], "pin"), "1")
+  assert_eq(ps(top[33], "pin"), "8")
+  assert_eq(top[33], bottom[32])
+  let (back, _) = desk_update(desk, Action("desk-flip"), pcb_test_emit())
+  assert_eq(back.desk.camera, "bottom")
+  assert_eq(back.desk.side, "back")
+}

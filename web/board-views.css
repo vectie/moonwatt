@@ -52,7 +52,7 @@
 .mw-file {max-width:40%;padding-left:0}
 .mw-warning {padding:8px 24px;background:#fff1d8;color:#712e05;justify-content:space-between;overflow-wrap:anywhere}
 .mw-work {flex:1;min-height:0;position:relative}
-.mw-stage,.mw-study {display:grid;height:100%;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr) clamp(320px,25vw,410px)}
+.mw-stage,.mw-study {display:grid;height:100%;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr) var(--rail)}
 .mw-stage>*,.mw-study>* {min-width:0;min-height:0}
 .mw-canvas,.mw-diagram {background-color:var(--plane);background-image:radial-gradient(var(--dots) .85px,transparent 1px);background-size:18px 18px;position:relative;overflow:hidden;min-height:0}
 .mw-canvas #viewport {height:100%;width:100%;position:absolute;inset:0}
@@ -78,12 +78,12 @@
 .mw-part>strong {display:block;font-size:19px;margin:8px 0 1px;overflow-wrap:anywhere}
 .mw-part code,.mw-row>span {color:var(--hint)}
 .mw-row>span {font-size:13px}
-.mw-header-pins,.mw-path,.mw-path-info,.mw-missing,.mw-open {display:grid;gap:14px}
-.mw-header-pins,.mw-contacts>.mw-list {margin-top:14px}
+.mw-path,.mw-path-info,.mw-missing,.mw-open {display:grid;gap:14px}
+.mw-contacts>.mw-list {margin-top:14px}
 .mw-contacts>.mw-list {max-height:clamp(190px,34dvh,380px)}
 .mw-desk .mw-bank button.mw-pin[aria-pressed=true]:enabled:hover {background:var(--probe);color:#221a00}
-.mw-bank {display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,1fr);grid-template-columns:repeat(10,1fr);gap:3px}
-.mw-bank button.mw-pin {aspect-ratio:1/1.18;font-size:13px;padding:0;background:var(--plane);border:1px solid var(--border);border-radius:4px}
+.mw-bank {display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,1fr);grid-template-columns:repeat(20,minmax(32px,1fr));gap:3px;overflow:auto;scrollbar-width:thin;padding:3px}
+.mw-bank button.mw-pin {min-height:34px;font-size:13px;padding:0;background:var(--plane);border:1px solid var(--border);border-radius:4px}
 .mw-desk .mw-pin[aria-pressed=true],.mw-desk .mw-pin[aria-pressed=true]:hover {background:var(--probe);color:#221a00;border-color:#e6a300;font-weight:700}
 .mw-path-info>div {display:flex;gap:10px;align-items:center;font-size:16px;overflow-wrap:anywhere}
 .mw-path-info>div .mw-icon {color:var(--hint)}
@@ -124,7 +124,7 @@
 .mw-traces .pcb-diagram svg path[data-pcb-reference] {pointer-events:bounding-box}
 .mw-traces .pcb-diagram svg :is([data-pcb-reference],circle[data-pcb-offset]) {cursor:pointer}
 .mw-traces .pcb-diagram svg :is([data-pcb-reference]:hover,circle[data-pcb-offset]:hover,.mw-hot) {fill:#fff;filter:drop-shadow(0 0 .55px #7de4ff)}
-.mw-study {grid-template-columns:clamp(295px,28vw,415px) minmax(0,1fr)}
+.mw-study {grid-template-columns:var(--rail) minmax(0,1fr)}
 .mw-browser {display:grid;grid-template-rows:auto minmax(0,1fr);border-right:1px solid var(--border)}
 .mw-browser>.mw-row {padding:10px 16px 10px 6px}
 .mw-list {min-height:0}
@@ -223,3 +223,25 @@
   .mw-nav .mw-icon,.mw-browser .mw-row>span {display:none}
   .mw-camera .mw-btn {padding-inline:7px}
 }
+
+.mw-work {--rail:clamp(290px,var(--rail-width,26vw),min(500px,45vw))}
+.mw-board-surface {display:grid;grid-template-rows:minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr)}
+.mw-pinstrip {padding:11px 16px 13px;border-top:1px solid var(--border)}
+.mw-pinstrip .mw-row {padding:0 3px 6px}
+.mw-bank button[title^="P26:1 "]{box-shadow:inset 0 0 0 2px var(--action)}
+.mw-spec p,.mw-contacts p {overflow-wrap:anywhere;margin-top:6px}
+.mw-desk.mw-collapsed :is(.mw-study,.mw-stage) {grid-template-columns:minmax(0,1fr)}
+.mw-collapsed :is(.mw-panel,.mw-browser) {display:none}
+.mw-divider {position:absolute;inset:0 calc(var(--rail) - 5px) 0 auto;width:10px;cursor:col-resize;touch-action:none;z-index:1}
+.mw-circuit .mw-divider {left:calc(var(--rail) - 5px);right:auto}
+.mw-divider:is(:hover,:focus-visible) {background:var(--action);opacity:.38}
+@media(max-width:740px) {
+  .mw-divider {display:none}
+  .mw-pinstrip {padding:9px 8px}
+  .mw-bank {grid-template-columns:repeat(20,38px)}
+  .mw-study .mw-browser {order:2}
+  .mw-actions {gap:1px}
+  .mw-header .mw-actions .mw-btn.mw-compact {min-width:32px;padding:5px}
+}
+
+.mw-marker.mw-focus {box-shadow:0 0 0 14vmin transparent,0 0 0 140vmax #e6ecf538}

@@ -6,6 +6,7 @@ import './console-r2.css';
 import './pcb-inspector.js';
 import './pcb-inspector.css';
 import './board-views.css';
+import './board-library.css';
 import { bindBoardViews } from './board-views.js';
 
 let theme;

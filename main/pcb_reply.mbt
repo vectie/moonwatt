@@ -117,7 +117,8 @@ fn pcb_reply(
           layer: "All",
           query: "",
           catalog,
-          circuit: if pg(reply, "rc") == Json::boolean(true) {
+          circuit: if model.desk.page == "" &&
+            pg(reply, "rc") == Json::boolean(true) {
             CircuitStudy::new().change("R1", "C1")
           } else {
             CircuitStudy::new()
