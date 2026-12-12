@@ -44,6 +44,7 @@ fn pcb_action(
         }
         { ..model, circuit: c, }.circuit_action("neighborhood", -1, emit)
       }
+      "lab-edit" if !model.busy => (model.apply_lab_edit(index), @rabbita.none)
       "extend" if !model.busy => {
         let c = model.circuit.set("node-expand-" + raw.to_owned(), "yes")
         { ..model, circuit: c, }.circuit_action("neighborhood", -1, emit)

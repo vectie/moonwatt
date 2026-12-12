@@ -278,7 +278,10 @@ fn mount_pcb_inspector() -> Unit {
     let (model, emit) = @rabbita.create_state_with_init(
       init=fn(emit) {
         (
-          pcb_lab_entry(route_value("land"), route_value("pin")).restore_library(),
+          {
+            ..pcb_lab_entry(route_value("land"), route_value("pin")),
+            lab_context: pj(route_value("study")),
+          }.restore_library(),
           @commands.custom_cmd(scheduler => {
             pcb_listen(reply => scheduler.add(emit(Reply(reply))))
           }),

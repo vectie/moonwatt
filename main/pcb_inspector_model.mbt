@@ -59,6 +59,7 @@ struct PcbInspector {
   excerpt : String
   review : Review
   study : Study
+  lab_context : Json
   lab_pin : String
   follow_after_pick : Bool
   raw_panel : String
@@ -125,6 +126,7 @@ fn pcb_initial() -> PcbInspector {
     excerpt: "",
     review: Review::new(@json.null),
     study: Study::new(),
+    lab_context: @json.null,
     lab_pin: "",
     follow_after_pick: false,
     raw_panel: "",

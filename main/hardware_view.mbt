@@ -209,6 +209,7 @@ fn component_details(
     model.page != "devices" &&
     @lab.elf_components().any(part => part.id == c.id) &&
     !c.id.has_prefix("CORE.")
+  let fragment = if source_link { lab_fragment(model) } else { "" }
   let editable = ["resistor", "capacitor"].contains(c.kind)
   let branch = model.hardware_report.branches.filter(b => b.id == c.id).get(0)
   div(class="component-details", [
@@ -354,7 +355,7 @@ fn component_details(
                       a(
                         class="net-button",
                         escape=true,
-                        href=pcb_link(c.id, p.number),
+                        href=pcb_link(c.id, p.number) + fragment,
                         title="Inspect \{c.id}:\{p.number} in board source",
                         "\{p.number} ↗",
                       )

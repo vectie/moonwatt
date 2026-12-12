@@ -141,7 +141,8 @@ fn pcb_lab_link(m : Model) -> String {
         continue
       }
       let pins = c.pins.filter(p => p.net != "" && p.net == m.hardware_net)
-      return pcb_link(c.id, if pins is [p] { p.number } else { "" })
+      return pcb_link(c.id, if pins is [p] { p.number } else { "" }) +
+        lab_fragment(m)
     }
   }
   "/?inspect=pcb"

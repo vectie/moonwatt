@@ -81,6 +81,7 @@ fn node_view(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
   let state = ps(result, "state")
   div(id="node-study", class="pcb-results", [
     h3(ps(item, "question")),
+    lab_comparison(emit, m, result),
     p(ps(item, "boundary")),
     if ps(item, "solver") == "copper-dc/1" {
       node_scope_view(emit, c, result, m.busy)
