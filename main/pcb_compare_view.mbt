@@ -84,6 +84,7 @@ fn pcb_delta(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
           "\{ps(result,"unchanged_single_lands")} single lands agree · \{ps(result,"ambiguous_terminals")} repeated terminals · \{pa(pg(result,"differences")).length()} records to review.",
         ),
         p(ps(result, "scope")),
+        pcb_delta_lands(emit, m, pa(pg(result, "differences")), linked),
         code(pg(result, "layer_order").stringify()),
         p(
           "Recheck · " +

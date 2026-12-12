@@ -102,6 +102,16 @@ fn pcb_worker_action(
     { "command": "evidence", "start": start, "end": end }
   } else {
     match action {
+      "features" =>
+        {
+          "command": "features",
+          "report_hash": model.journal.report_hash,
+          "review": {
+            "source": pg(model.fabrication, "source"),
+            "drc": pg(model.fabrication, "drc"),
+            "assembly": { "parts": [] },
+          },
+        }
       "demo" => { "command": "demo" }
       "handoff" =>
         { "command": "file", "kind": "handoff", "input": "pcb-handoff" }

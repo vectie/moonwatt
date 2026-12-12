@@ -110,6 +110,7 @@ pub fn Copper::review_index(
     "references": references,
     "unresolved": unresolved,
     "objects": Json::object(objects),
+    "features": review_features(rows, objects),
     "research": research_groups(parts),
   })
 }

@@ -122,6 +122,7 @@ pub fn Copper::locate(
   }
   let rows : Array[Json] = []
   let marks : Array[Point?] = []
+  let masks : Array[Array[Point]] = []
   let colors : Map[Int32, String] = Map([])
   for i, item in items {
     let mut position = object_position(item)
@@ -131,6 +132,13 @@ pub fn Copper::locate(
       continue
     }
     let n = obj.node
+    let outline = obj.mask_outline() catch { _ => [] }
+    if !outline.is_empty() {
+      masks.push(outline)
+      if position is None {
+        position = Some(outline[0])
+      }
+    }
     let ids = self.objects.regions.get(n.span.start).unwrap_or([])
     let layers : Map[String, Bool] = Map([])
     for id in ids {
@@ -157,6 +165,12 @@ pub fn Copper::locate(
       "resolved": true,
       "item": item,
       "kind": n.tag(),
+      "pad_type": if n.tag() == "pad" {
+        n.word(2)
+      } else {
+        ""
+      },
+      "mask_vertices": outline.length(),
       "uuid": n.value("uuid"),
       "reference": reference,
       "unique_uuid": self.objects.by_uuid
@@ -198,7 +212,7 @@ pub fn Copper::locate(
     "kind": "selection",
     "objects": rows,
     "svg": if draw {
-      self.detail_svg(marks, colors)
+      self.detail_svg(marks, colors, masks~)
     } else {
       ""
     },

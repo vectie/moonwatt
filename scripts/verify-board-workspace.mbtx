@@ -95,6 +95,40 @@ async fn verify_review(root : String) -> Unit {
     )
   }
   assert_eq(objects.length(), 243)
+  guard index
+    is {
+      "result": {
+        "features": { "groups": Array(features), "individual": Array(rest), .. },
+        ..
+      },
+      ..
+    } else {
+    fail("No physical groups")
+  }
+  assert_eq(rest.length(), 7)
+  let counts : Map[String, Int32] = Map([])
+  let classified : Map[Int32, Bool] = Map([])
+  for g in features {
+    guard g is { "rule": String(rule), "indices": Array(ids), .. } else {
+      fail("Missing feature")
+    }
+    counts[rule] = counts.get(rule).unwrap_or(0) + 1
+    if rule == "solder_mask_bridge" {
+      assert_true(g is { "object": { "mask_vertices": 6, .. }, .. })
+    }
+    for id in ids {
+      guard id is Number(n, ..) else { fail("Row index") }
+      assert_false(classified.contains(n.to_int()))
+      classified[n.to_int()] = true
+    }
+  }
+  assert_eq(counts["hole_clearance"], 16)
+  assert_eq(counts["starved_thermal"], 55)
+  assert_eq(counts["solder_mask_bridge"], 2)
+  assert_eq(classified.length(), 252)
+  println(
+    "DRC · 252 errors across 73 physical features and seven individual reviews",
+  )
   assert_eq(groups.length(), 132)
   assert_eq(missing.length(), 6)
   guard @json.parse(@fs.read_file_to_string(report))

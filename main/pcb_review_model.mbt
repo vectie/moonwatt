@@ -1,6 +1,8 @@
 ///|
 #derive(Eq)
 struct Review {
+  features : Json
+  feature : String
   rows : Array[Json]
   search : Array[String]
   by_object : Map[String, Array[Int32]]
@@ -41,6 +43,8 @@ fn Review::new(report : Json) -> Review {
   let parts = pa(pg(pg(report, "assembly"), "parts"))
   {
     rows,
+    features: @json.null,
+    feature: "",
     by_object,
     rules,
     search,
@@ -63,7 +67,11 @@ fn pcb_rule(row : Json) -> String {
 fn Review::matches(self : Review) -> Array[Int32] {
   let q = self.query.to_lower()
   let indices = []
+  let members = self.feature_rows()
   for i, row in self.rows {
+    if self.feature != "" && !members.contains(i) {
+      continue
+    }
     if (
         self.rule == "all" ||
         (self.rule == "errors" && ps(row, "severity") == "error") ||

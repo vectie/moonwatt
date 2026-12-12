@@ -103,6 +103,18 @@ fn run(request : String, bytes : Bytes, pixels : Bytes) -> Json raise {
         }
       }
     }
+    "features" => {
+      guard session.copper is Some(copper) else {
+        fail("Load the matching PCB first")
+      }
+      let index = copper.review_index(field(req, "review"))
+      {
+        "command": "features",
+        "digest": session.source_hash,
+        "report_hash": text(req, "report_hash"),
+        "features": field(field(index, "result"), "features"),
+      }
+    }
     "locate" => {
       guard session.copper is Some(copper) && session.board is Some(board) else {
         fail("Import a PCB first")

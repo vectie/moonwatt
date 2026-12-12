@@ -5,8 +5,12 @@ fn pcb_reply(
   emit : @rabbita.Emit[PcbMsg],
 ) -> (PcbInspector, @rabbita.Cmd) {
   match ps(reply, "command") {
-    "handoff" | "digest" | "verified" | "comparison" | "fabrication" =>
-      pcb_review_reply(model, reply)
+    "features"
+    | "handoff"
+    | "digest"
+    | "verified"
+    | "comparison"
+    | "fabrication" => pcb_review_reply(model, reply)
     "photo" | "project" | "reconstructed" => pcb_photo_reply(model, reply)
     "net" | "experiment" => pcb_study_reply(model, reply)
     "point" => (pcb_point(model, reply), @rabbita.none)

@@ -250,6 +250,7 @@ fn PcbInspector::resume_record(
     review: {
       ..m.review,
       rule: ps(record, "rule"),
+      feature: "",
       query: ps(record, "filter"),
       page: 0,
     },

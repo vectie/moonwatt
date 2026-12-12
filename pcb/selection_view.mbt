@@ -22,8 +22,12 @@ fn Copper::detail_svg(
   marks : Array[Point?],
   colors : Map[Int32, String],
   frame_path~ : Bool = false,
+  masks~ : Array[Array[Point]] = [],
 ) -> String {
   let points = marks.filter_map(p => p)
+  for mask in masks {
+    points.append(mask)
+  }
   if frame_path {
     for id in colors.keys() {
       let b = self.regions[id].bounds
@@ -63,6 +67,12 @@ fn Copper::detail_svg(
     if overlaps(window, r.bounds, 0) {
       result.write_string("<g opacity=\"0.78\">\{r.path(color)}</g>")
     }
+  }
+  for mask in masks {
+    let vertices = mask.map(p => "\{p.x},\{p.y}").join(" ")
+    result.write_string(
+      "<polygon points=\"\{vertices}\" fill=\"#f592dc\" fill-opacity=\"0.4\" stroke=\"#ffb4ed\" stroke-width=\"0.025\" pointer-events=\"none\"><title>Source mask polygon</title></polygon>",
+    )
   }
   let u = w / 100.0
   for i, p in marks {

@@ -45,6 +45,7 @@ struct PcbInspector {
   audit : String
   fabrication : Json
   comparison : Json
+  delta_index : String
   journal : Journal
   fabrication_query : String
   focus : Json
@@ -105,6 +106,7 @@ fn pcb_initial() -> PcbInspector {
     audit: "{}",
     fabrication: @json.null,
     comparison: @json.null,
+    delta_index: "0",
     journal: Journal::new(),
     fabrication_query: "",
     focus: @json.null,
@@ -177,6 +179,7 @@ fn pcb_field(
     "alternative" =>
       { ..model, journal: { ..model.journal, alternative: value, }, }
     "tab" => { ..model, tab: value, }
+    "delta_index" => { ..model, delta_index: value, }
     "resistance" => { ..model, study: { ..model.study, resistance: value, }, }
     "load" => { ..model, study: { ..model.study, load: value, }, }
     "change" =>
@@ -224,7 +227,22 @@ fn pcb_field(
       }
     "inventory" =>
       { ..model, review: { ..model.review, inventory: value, part_page: 0, }, }
-    "rule" => { ..model, review: { ..model.review, rule: value, page: 0, }, }
+    "rule" =>
+      {
+        ..model,
+        review: { ..model.review, rule: value, page: 0, feature: "", },
+      }
+    "feature" =>
+      {
+        ..model,
+        review: {
+          ..model.review,
+          feature: value,
+          page: 0,
+          rule: "errors",
+          query: "",
+        },
+      }
     "drc_query" =>
       { ..model, review: { ..model.review, query: value, page: 0, }, }
     "reference" => { ..model, reference: value, lab_pin: "", }

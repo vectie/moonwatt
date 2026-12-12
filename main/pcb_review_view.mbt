@@ -43,6 +43,11 @@ fn pcb_findings(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
   let active = m.matched()
   section(class="pcb-analysis pcb-results", [
     h3("Design rule findings"),
+    if active {
+      pcb_feature_view(emit, m)
+    } else {
+      span("")
+    },
     p(
       if active {
         "Locate the exact objects on copper. Coordinates mark reported anchors and can differ from the point of minimum clearance."
@@ -273,7 +278,15 @@ fn pcb_focus_view(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
               p(
                 "Anchor \{pg(obj,"anchor_mm").stringify()} mm · \{ps(obj,"regions")} copper fragments",
               ),
-              if pn(obj, "regions") == 0 {
+              if ps(obj, "kind") == "fp_poly" && pn(obj, "mask_vertices") > 0 {
+                p(
+                  "Pink · filled source mask polygon over nearby copper. Inspect final artwork separately.",
+                )
+              } else if ps(obj, "kind") == "fp_poly" {
+                p(
+                  "Unsupported graphic contour. Check the layer and original declaration.",
+                )
+              } else if pn(obj, "regions") == 0 {
                 p("No copper shape modeled for this object.")
               } else {
                 span("")

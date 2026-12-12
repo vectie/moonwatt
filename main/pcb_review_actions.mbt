@@ -7,7 +7,7 @@ fn pcb_review_action(
   if action == "return-finding" {
     let mut review = model.review
     if !review.matches().contains(model.finding) {
-      review = { ..review, query: "", rule: "all", }
+      review = { ..review, query: "", rule: "all", feature: "", }
     }
     for i, n in review.matches() {
       if n == model.finding {
@@ -99,6 +99,36 @@ fn pcb_review_reply(
   reply : Json,
 ) -> (PcbInspector, @rabbita.Cmd) {
   match ps(reply, "command") {
+    "features" => {
+      if !model.matched() ||
+        ps(reply, "digest") != pcb_digest(model.catalog) ||
+        ps(reply, "report_hash") != model.journal.report_hash {
+        return (
+          {
+            ..model,
+            busy: false,
+            error: "Source or report changed. Rebuild groups.",
+          },
+          @rabbita.none,
+        )
+      }
+      (
+        {
+          ..model,
+          busy: false,
+          notice: "Physical groups available. All original findings remain.",
+          review: {
+            ..model.review,
+            features: pg(reply, "features"),
+            feature: "",
+            page: 0,
+            rule: "errors",
+            query: "",
+          },
+        },
+        @rabbita.none,
+      )
+    }
     "handoff" => (model.open_record(pg(reply, "project")), @rabbita.none)
     "digest" => {
       let files = model.journal.verified.copy()
@@ -122,6 +152,7 @@ fn pcb_review_reply(
         {
           ..model,
           comparison: pg(reply, "report"),
+          delta_index: "0",
           busy: false,
           error: "",
           notice: "Comparison recorded. Source files and review decisions are unchanged.",
