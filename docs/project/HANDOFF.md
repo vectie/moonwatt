@@ -209,3 +209,13 @@
   locally without modifying any position or supplier record.
 - The production check uses the worker and browser together. Render full
   experiment reports only when requested, especially on plane nets.
+
+## Open findings after v2 · 12 December 2026
+
+- [Post-v2 review](../BOARD_WORKSPACE_NEXT.md) records the tested baseline
+  at `6c8e579`. A manual trace can join two distinct source nets in a photo
+  export. Preserve the observation and check for conflicts before merging.
+- The [branch fixture](../examples/three-land-branch.kicad_pcb) isolates a
+  whole-net split with a surviving endpoint pair. Compare both scopes when
+  extending experiment replay. The ELF cut-segment fixture also shows a TX
+  break with no change in the single-terminal observations.

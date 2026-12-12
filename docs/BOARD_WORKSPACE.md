@@ -37,6 +37,12 @@ design to investigate other nets and possible contacts.
    spans are selectable in the active design. The actual module ends at the
    socket for purposes of this investigation. Hidden routing is unknown.
 
+**Reading a split net.** In the [three-land example](examples/three-land-branch.kicad_pcb)
+the direct track at L6 also feeds a third land. After cutting it, open
+**Edit and copy evidence** and inspect `copy.result.islands`. The whole net
+is disconnected, but J1:1 and J1:2 still share an island. Check the
+selected pair separately before drawing a conclusion about that path.
+
 On the complete carrier, **Explain R81** opens the resistor, its source lines
 and the signal net. The 3.3 V supply is an explicit assumption. A connection
 to that rail suggests a pull-up. It does not prove processor configuration.
@@ -122,6 +128,12 @@ can distinguish alternatives. Set a pad's "hidden" field to true in the
 ledger for an obscured landmark. Measurement notes and hypotheses never
 create electrical edges. A visible path remains a manual claim. A source
 connection requires the correct board and geometric island.
+
+**Before exporting photo connectivity**, compare manual paths with the
+matched source nets. A manual trace can currently join conflicting source
+assignments in the exported file. Preserve disputed paths as **Unverified
+hypothesis** and keep the editable ledger. See the
+[reproduced TX/RX conflict](BOARD_WORKSPACE_NEXT.md#1-resolve-contradictory-observations-before-export).
 
 ## Compare and reopen
 

@@ -1,5 +1,9 @@
 # MoonWatt product review · 12 December 2026
 
+**Latest review.** [After workspace v2](BOARD_WORKSPACE_NEXT.md) records
+new counterexamples involving photo claims, selected paths and revision
+comparisons, plus a lesson comparing two real ELF circuits.
+
 **Current results.** Both P26:6 to P18:E1 paths are now traceable. See the
 [follow-up plan and acceptance results](BOARD_WORKSPACE_V2.md) and the
 [operator guide](BOARD_WORKSPACE.md). This review preserves the original
