@@ -249,7 +249,9 @@ pub fn photo_reconstruct(
   let accepted : Array[Json] = []
   let hypotheses : Array[Json] = []
   let measurements : Array[Json] = []
-  for trace in array_property(project, "traces") {
+  let cache : Map[String, Json] = Map([])
+  let drawn : Array[DrawnLink] = []
+  for index, trace in array_property(project, "traces") {
     let from = text_property(trace, "from")
     let to = text_property(trace, "to")
     guard ids.get(from) is Some(a) && ids.get(to) is Some(b) && a != b else {
@@ -327,7 +329,7 @@ pub fn photo_reconstruct(
       if property(mb, "net") != Json::string(net) {
         raise Invalid("Matched source pins are not assigned to the same net")
       }
-      let report = copper.continuity(net)
+      let report = source_report(copper, net, cache)
       let result = property(report, "result")
       if property(result, "status") != Json::string("connected") {
         raise Invalid(
@@ -351,15 +353,23 @@ pub fn photo_reconstruct(
         "Trace basis must be manual_visible_trace, source_copper or hypothesis",
       )
     }
-    ignore(join(parents, a, b))
-    accepted.push({
+    let claim : Json = {
       "from": from,
       "to": to,
       "basis": basis,
       "note": note,
       "evidence": evidence,
-    })
+    }
+    if basis == "manual_visible_trace" {
+      drawn.push({ index, a, b, claim, })
+    } else {
+      ignore(join(parents, a, b))
+      accepted.push(claim)
+    }
   }
+  let conflicts = review_drawn_links(
+    drawn, parents, nodes, source, cache, accepted,
+  )
   let groups : Map[Int32, Array[String]] = Map([])
   for i in 0..<pads.length() {
     let r = root(parents, i)
@@ -422,6 +432,7 @@ pub fn photo_reconstruct(
     "nodes": nodes,
     "nets": nets,
     "accepted_connections": accepted,
+    "conflicts": conflicts,
     "hypotheses": hypotheses,
     "measurement_notes": measurements,
     "unconnected_pads": nets

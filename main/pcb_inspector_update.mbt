@@ -45,6 +45,7 @@ fn pcb_action(
           },
         )
       "remove-candidate" => (model.remove_candidate(index), @rabbita.none)
+      "set-hypothesis" => (model.set_hypothesis(index), @rabbita.none)
       "identify" | "confirm-mark" =>
         (model.identify_mark(index, op == "confirm-mark"), @rabbita.none)
       _ => pcb_review_action(model, op, index, emit)

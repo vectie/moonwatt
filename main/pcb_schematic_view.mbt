@@ -70,6 +70,7 @@ fn pcb_schematic_view(
     ]),
     if from_photo {
       div(class="pcb-results", [
+        pcb_disputes(emit, model, photo),
         if svg != "" && ps(photo, "netlist") == "" {
           p(
             "Unknown or repeated terminals stay separate in the diagram. Export the evidence project to retain physical mark IDs.",
