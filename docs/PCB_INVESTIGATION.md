@@ -112,7 +112,12 @@ metal/silkscreen regions; it does not invent identities or hidden wires.
 | Measurement note | Retained as a separate observation. It cannot create a modeled connection. |
 
 6. Press **Reconstruct schematic**. Inspect errors, source matches, accepted links
-   and unresolved pins. Export SVG, reconstructed `.net` connectivity and editable
+   and unresolved pins. MoonWatt checks source-supported connections first,
+   then tests whole groups of proposed manual paths. A disputed group stays
+   outside exported connectivity. Review the indicated anchor lines, correct
+   the ledger or keep an uncertain path as a hypothesis and reconstruct.
+   Photo-only links remain manual observations when no board is bound.
+   Export SVG, reconstructed `.net` connectivity and editable
    JSON evidence. Unknown or repeated terminal labels disable logical netlist
    export. Keep the ledger for those physical marks. Generic external-pin
    symbols describe the available terminals. Vendor library symbols and

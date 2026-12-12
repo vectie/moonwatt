@@ -29,33 +29,57 @@ design to investigate other nets and possible contacts.
    Repeated physical terminals stay separate. A repeated or unnamed terminal
    disables the logical netlist export to avoid joining distinct lands.
 4. In **Change** choose a track or via and use **Experiment target** to pick
-   a specific source line along the path. The result covers the whole named
-   net. A redundant path can survive removal. Each via is one edit even
+   a specific source line along the path. Predict whether the two selected
+   lands stay connected. Read the surviving path or the separated islands,
+   the lands no longer reached from the start and the whole-net status.
+   Indeterminate paths remain unscored. Each via is one edit even
    when its barrel occurs on multiple layers. The P26 lesson also offers a
-   TX/RX bridge. Predict the result, then run **Test prediction**. The worker
+   TX/RX bridge. This asks about the whole TX net. A pair can stay connected
+   even when a short appears. Run **Test prediction**. The worker
    edits a temporary source copy and rebuilds its geometry. Only original
    spans are selectable in the active design. The actual module ends at the
    socket for purposes of this investigation. Hidden routing is unknown.
 
 **Reading a split net.** In the [three-land example](examples/three-land-branch.kicad_pcb)
-the direct track at L6 also feeds a third land. After cutting it, open
-**Edit and copy evidence** and inspect `copy.result.islands`. The whole net
-is disconnected, but J1:1 and J1:2 still share an island. Check the
-selected pair separately before drawing a conclusion about that path.
+the direct track at L6 also feeds a third land. After cutting it, J1:1 and
+J1:2 share a four-region path. J1:3 is isolated. Select the lost land to
+inspect its original source. A [saved case](examples/three-land-branch.case.json)
+includes two competing predictions. Load it under **Compare & reopen**.
+Replay both trials on the exact example board. Both calculations should
+reproduce, including the first incorrect prediction.
+
+## Follow a local circuit
+
+Use **Local circuit** and enter one or two unique component references.
+**Read circuit** groups each pin's neighbors by modeled island. **Follow**
+replaces just that column. **Previous circuit** backs up one hop. Pin
+and line buttons open the underlying evidence. **Check island** expands
+individual lands when a net has over 12 lands or a component has over
+eight pads. Each device is a boundary. A shared name alone creates no edge.
+
+On a recognized full ELF design, **Compare R81 and R83**, then **Follow
+Q8:2** on the left and **Follow Q9:2** on the right. Compare the first
+pins. Q9:1 reaches R84:2 and C71:2. Q8:1 is assigned to VCC_3V3. This
+finding comes from the active source. The shortcut only supplies names.
 
 On the complete carrier, **Explain R81** opens the resistor, its source lines
 and the signal net. The 3.3 V supply is an explicit assumption. A connection
 to that rail suggests a pull-up. It does not prove processor configuration.
 Compare high impedance, an ideal low sink, removal and a substitute such as
-4K7. The existing MoonBit DC solver handles just the modeled resistor and
-boundaries. Reset the experiment to discard the edit. No simulated choice
+4K7. Original and edited values share the selected load. At an ideal low
+sink the change from 10K to 4K7 adds about 0.372 mA. Removal at high
+impedance leaves a floating node. **Keep comparison** adds both conditions
+to the session. Reset clears the current edit. No simulated choice
 alters the BOM, copper, lab lesson or real device.
 
 For a larger test, import the full derived ELF board and analyze GND.
 Choose P26:6 and each P18:E1 by source line in turn. The two lands at
 L34408 and L34418 in the [tested revision](BOARD_WORKSPACE_V2.md) have
 different paths. **Schematic** shows the selected path first on large nets.
-Expand the pin diagram to see all terminals.
+Expand the pin diagram to see all terminals. For nets over 50 lands the
+worker defers drawing the full schematic. Endpoint changes reuse the current
+contact graph and the layer drawing. Changing layers redraws the copper.
+Changing boards discards the graph.
 
 ## Review a manufacturing package
 
@@ -129,10 +153,11 @@ ledger for an obscured landmark. Measurement notes and hypotheses never
 create electrical edges. A visible path remains a manual claim. A source
 connection requires the correct board and geometric island.
 
-**Before exporting photo connectivity**, compare manual paths with the
-matched source nets. A manual trace can currently join conflicting source
-assignments in the exported file. Preserve disputed paths as **Unverified
-hypothesis** and keep the editable ledger. See the
+**Before exporting photo connectivity**, inspect any disputed paths.
+Manual paths are considered together after the source-supported links.
+A conflicting group stays in the ledger and outside the exported networks.
+Inspect the indicated source spans. Correct the observation or keep the
+path as a hypothesis, then reconstruct again. See the
 [reproduced TX/RX conflict](BOARD_WORKSPACE_NEXT.md#1-resolve-contradictory-observations-before-export).
 
 ## Compare and reopen
@@ -144,6 +169,13 @@ both sets of spans. Compare stackup text hashes and layer order separately.
 A different hash never receives the prior review automatically. Select a
 terminal difference to compare coordinates, dimensions, angles and layers
 side by side. The baseline line button returns to that specific source land.
+
+Under **Circuit impact**, choose an affected net and a changed source
+object. Read lost or gained pairs as examples of a change in terminal
+grouping. **Compare this region** frames the same coordinates on both
+boards. Amber marks the changed source geometry. Repeated or missing
+owners, unsupported artwork and changed stackups require a wider review.
+An unbound CAM difference alone cannot identify an electrical change.
 
 Select all Gerber and drill files as one set, excluding job files and ZIPs.
 Leave the first set empty for a direct comparison with the loaded ELF PCB.
@@ -168,11 +200,13 @@ activating them. The case lists missing or changed bytes individually.
 A local file hash establishes byte identity only. It cannot verify a supplier,
 the physical assembly, the accuracy of someone's note or a release decision.
 
-**Current experiments for export** lists the active calculation before
-download. For a copper edit run **Test prediction** first. For the resistor
-leave the component and its valid settings selected. A v2 case includes
-the selected edit or DC boundary conditions, versioned solver and expected
-outcome. **Rerun experiment** computes on the matching source, independent
+**Experiments for export** lists the last 12 distinct trials kept on this
+board plus any current calculation. Predictions are retained automatically.
+Use **Keep comparison** to retain a DC result before editing another value.
+Export before changing designs or reloading the page. The v2 case carries
+each question, edit or DC boundary conditions, solver version and expected
+outcome. Earlier v2 trials retain whole-net scoring and the original
+high-impedance DC baseline. **Rerun experiment** computes on the matching source, independent
 of **Reopen selection**. Inspect any difference between saved and fresh
 results. Legacy v1 cases retain selection replay with no recorded experiment.
 
@@ -196,7 +230,10 @@ pcb review-index BOARD REVIEW.json
 pcb locate BOARD SHA256 UUID [UUID]
 pcb inspect BOARD NET All [START_UTF16 END_UTF16]
 pcb experiment BOARD segment|via|bridge
-pcb experiment BOARD segment|via NET OFFSET_UTF16
+pcb experiment BOARD segment|via NET OFFSET_UTF16 [START_UTF16 END_UTF16]
+pcb experiment BOARD bridge UART6--UART9--TX -1 START_UTF16 END_UTF16
+pcb neighborhood BOARD REFERENCE [SECOND_REFERENCE]
+pcb route-profile BOARD NET START_UTF16 END_A_UTF16 END_B_UTF16
 pcb revision BOARD OTHER_BOARD
 pcb artwork BOARD CAM_DIRECTORY
 pcb compare-plots FIRST_DIRECTORY SECOND_DIRECTORY
@@ -205,4 +242,4 @@ pcb console-artwork CONSOLE.pcb.json CAM_DIRECTORY
 
 See the [first seven phases](BOARD_WORKSPACE_PLAN.md), the
 [product review](MOONWATT_PRODUCT_REVIEW.md) and the
-[follow-up acceptance results](BOARD_WORKSPACE_V2.md).
+[v2 results](BOARD_WORKSPACE_V2.md) and [circuit investigation checks](BOARD_WORKSPACE_V3.md).

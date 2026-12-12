@@ -77,6 +77,16 @@ test "geometric continuity APIs" {
   assert_true(copper.catalog() is Object(_))
   assert_true(copper.continuity("N") is Object(_))
   assert_true(copper.audit() is Object(_))
+  let workspace = copper.workspace()
+  assert_true(workspace.select("N", "All") is { "scans": 1, .. })
+  assert_true(
+    workspace.select("N", "F.Cu", retain_report=true)
+    is { "scans": 1, "report": Null, .. },
+  )
+  assert_true(
+    copper.neighborhood(["J1", "J2"])
+    is { "result": { "columns": [_, _], .. }, .. },
+  )
   assert_true(copper.inspect("N", "F.Cu") is Object(_))
   guard copper.inspect("N", "All")
     is {

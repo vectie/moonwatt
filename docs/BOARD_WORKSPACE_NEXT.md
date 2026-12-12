@@ -2,8 +2,9 @@
 
 12 December 2026 · inspected `6c8e579` on `main`. The
 [six phases and acceptance results](BOARD_WORKSPACE_V2.md) are the shipped
-baseline. This review records new tests and proposals. The changes below
-are open.
+baseline for these findings. The [implementation and checks](BOARD_WORKSPACE_V3.md)
+address the software changes below. The observations in this review describe
+the earlier version.
 
 **Product goal.** Pick a physical feature, ask a question about it and see
 which evidence supports the answer. Change one condition, check what else

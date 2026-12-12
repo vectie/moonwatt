@@ -210,12 +210,20 @@
 - The production check uses the worker and browser together. Render full
   experiment reports only when requested, especially on plane nets.
 
-## Open findings after v2 · 12 December 2026
+## Circuit investigation · 12 December 2026
 
-- [Post-v2 review](../BOARD_WORKSPACE_NEXT.md) records the tested baseline
-  at `6c8e579`. A manual trace can join two distinct source nets in a photo
-  export. Preserve the observation and check for conflicts before merging.
-- The [branch fixture](../examples/three-land-branch.kicad_pcb) isolates a
-  whole-net split with a surviving endpoint pair. Compare both scopes when
-  extending experiment replay. The ELF cut-segment fixture also shows a TX
-  break with no change in the single-terminal observations.
+- The [v3 checks](../BOARD_WORKSPACE_V3.md) address the
+  [post-v2 findings](../BOARD_WORKSPACE_NEXT.md). Resolve supported groups
+  before joining manual paths. A chain of individually plausible links can
+  still join contradictory source anchors. Preserve disputes in the ledger.
+- A route can survive a net split or a short. Use the [branch fixture](../examples/three-land-branch.kicad_pcb)
+  and [paired case](../examples/three-land-branch.case.json) to check both
+  scopes. Blanking an edit preserves surviving UTF-16 offsets and lines.
+  Keep the byte deletion used by legacy whole-net trials for digest replay.
+- Cache a single graph per immutable board and current net. Reuse a drawing
+  only if its layer still matches. An edited copy and a candidate revision
+  own their own geometry. A missing TX track can break the route while all
+  single-terminal observations still agree.
+- A DC comparison holds the drive constant. Resistances typed before a
+  removal are inactive. A v2 envelope can contain either version of the
+  calculation. Preserve the old high-impedance baseline for legacy trials.

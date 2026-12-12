@@ -63,8 +63,11 @@ The [workspace plan and results](docs/BOARD_WORKSPACE_V2.md) follow the
 On the tested ELF carrier, trace P26 pin 6 to either P18:E1 land by source
 line. With just the bundled UART excerpt, choose a track to cut in a copy,
 predict the result, then export and rerun the experiment on the same design.
-The [post-v2 review](docs/BOARD_WORKSPACE_NEXT.md) shows where evidence
-can disagree. Try the [three-land example](docs/examples/three-land-branch.kicad_pcb)
+The [circuit investigation update](docs/BOARD_WORKSPACE_V3.md) follows
+the [post-v2 review](docs/BOARD_WORKSPACE_NEXT.md). Follow both branches
+of R81 and R83 in **Local circuit** on the full ELF design. Disputed
+photo links stay in the editable ledger. Revision comparison shows the
+terminals affected by a changed copper event. Try the [three-land example](docs/examples/three-land-branch.kicad_pcb)
 to see how a network can split while the selected pair stays connected.
 
 ## Included workflows
