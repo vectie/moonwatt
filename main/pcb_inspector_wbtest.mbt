@@ -21,6 +21,15 @@ test "photo side switch restores its own image, ledger and unfinished trace" {
   assert_true(restored.current_photo() == front.current_photo())
   assert_eq(restored.other.project, "back ledger")
   assert_eq(restored.photo_report, "{}")
+  let (rejected, _) = pcb_update(
+    restored,
+    Reply(
+      "{\"command\":\"project\",\"project\":{\"image_sha256\":\"front\",\"side\":\"back\"}}",
+    ),
+    pcb_test_emit(),
+  )
+  assert_eq(rejected.project, "front ledger")
+  assert_false(rejected.error.is_empty())
 }
 
 ///|

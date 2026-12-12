@@ -71,8 +71,9 @@ accuracy. Unsupported primitives, conditional padstacks, missing fills, partial
 annular coverage and invalid geometry are explicit issues. ELF has zero omissions.
 
 Input size, regions, vertices, spatial-index entries and geometry comparisons are
-bounded. Cancellation terminates the worker: reimport source/photo to recover.
-Existing reports and editable evidence remain. Late results cannot overwrite a
+bounded. Cancellation terminates the worker. Reimport the source and photos
+to recover. Editable ledgers remain and active analysis is cleared.
+Late results cannot overwrite a
 changed net/layer selection or newly edited evidence.
 
 This analyzes saved source copper. It does not refill zones, run KiCad DRC,
@@ -84,8 +85,8 @@ power. Stored fills may be stale and a manufactured board may differ.
 This is a working **evidence-assisted** workflow. Feature detection proposes
 metal/silkscreen regions; it does not invent identities or hidden wires.
 
-1. Import the matching design first when available, then a PNG/JPEG in **Photo
-   reconstruction**. Select its photographed side. Raw encoded pixels are used;
+1. Import the matching design first when available. In **Photo reconstruction**
+   select the side before importing its PNG/JPEG. Raw encoded pixels are used,
    normalize EXIF orientation before annotation if necessary.
 2. Choose **Fitting datum**, enter board X/Y in mm and mark the feature. Use at
    least four spread-out points. Use actual **pad/hole centres**, not footprint
@@ -104,6 +105,7 @@ metal/silkscreen regions; it does not invent identities or hidden wires.
 | Matched source copper path | Photo pads must match source coordinates uniquely, image/source hashes must match, and resolved copper must connect the exact source owners. |
 | Manually inspected visible trace | Confirm both identities and record an image polyline meeting the two pad centres. This remains an analyst observation, not a measurement. |
 | Unverified hypothesis | Drawn separately as a dashed bus; excluded from connected networks and netlist export. |
+| Measurement note | Retained as a separate observation. It cannot create a modeled connection. |
 
 6. Press **Reconstruct schematic**. Inspect errors, source matches, accepted links
    and unresolved pins. Export SVG, reconstructed `.net` connectivity and editable
@@ -111,13 +113,15 @@ metal/silkscreen regions; it does not invent identities or hidden wires.
    library symbols or component internals.
 
 The **Edit evidence…** ledger permits editing/deleting datums, pads, paths,
-tolerances and notes. Metadata autosaves locally by exact image hash. Reimporting
-that photograph restores its ledger; image bytes are not stored in localStorage.
+tolerances and notes. Metadata autosaves locally by exact image hash and side.
+Reimporting that photograph on that side restores its ledger. Browser storage
+does not include the image bytes.
 Export JSON for portability. A project must match the photograph's SHA-256.
 Changing boards preserves the ledger, invalidates the old result and requires
-the matching source hash. **Bind current design to case** explicitly changes the
-pairing; coordinate matching and copper proof still apply. Other boards' wiring
-is never silently substituted.
+the matching source hash. **Bind current design to case** is for unbound
+projects. A different existing pairing stays historical. Coordinate matching
+and copper proof still apply. See the [workspace guide](BOARD_WORKSPACE.md)
+for competing candidates and case replay.
 
 A normalized planar homography handles perspective and backside reflection.
 Lens distortion, raised-component parallax and unsampled/extrapolated regions

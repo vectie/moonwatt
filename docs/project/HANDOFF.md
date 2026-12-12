@@ -166,3 +166,19 @@
   to its exact digest. The two ELF conversions have different P26 UUIDs
   despite matching pin assignments and board anchors. Never transfer
   reviewed conclusions to another file solely on that match.
+
+## Board workspace implementation · 12 December 2026
+
+- See [workspace guide](../BOARD_WORKSPACE.md) and
+  [regression results](../BOARD_WORKSPACE_PLAN.md). Run the portable check
+  with `moon run scripts/verify-board-workspace.mbtx`. Local fixture arguments
+  also exercise ELF review, saved fills and the two-layer console package.
+- Rabbita captures links by default. Use `escape=true` on links crossing
+  application entry points. Test an actual click and read the destination
+  state. Opening the href directly missed this failure.
+- A design reload invalidates physical selection. Preserve the independent
+  front and back photo projects, but recompute their checks. A different
+  source can never inherit a previous decision by reference or net name.
+- KiCad's metric drill output can fall on the opposite side of a rounding
+  tie. Preserve the exact event delta and the independent residual and
+  tolerance counts. A different event is a review prompt, not a waiver.

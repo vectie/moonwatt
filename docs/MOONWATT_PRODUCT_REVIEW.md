@@ -1,8 +1,10 @@
 # MoonWatt product review · 12 December 2026
 
-**Proposal and evidence from the ELF 2 V1.2 carrier.** The interactions below
-are proposed work. This review makes no change to fabrication or hardware
-authority.
+**Original proposal and evidence from the ELF 2 V1.2 carrier.** This document
+preserves the pre-refactor findings and acceptance criteria. See the
+[implementation and regression results](BOARD_WORKSPACE_PLAN.md) and the
+[current workspace guide](BOARD_WORKSPACE.md). Fabrication and hardware
+authority are unchanged.
 
 ## The outcome
 

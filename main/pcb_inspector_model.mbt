@@ -55,6 +55,7 @@ struct PcbInspector {
   study : Study
   lab_pin : String
   follow_after_pick : Bool
+  raw_panel : String
 }
 
 ///|
@@ -114,6 +115,7 @@ fn pcb_initial() -> PcbInspector {
     study: Study::new(),
     lab_pin: "",
     follow_after_pick: false,
+    raw_panel: "",
   }
 }
 
@@ -200,6 +202,7 @@ fn pcb_field(
       {
         ..model,
         net: value,
+        raw_panel: "",
         study: {
           ..model.study,
           route: @json.null,

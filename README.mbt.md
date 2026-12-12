@@ -45,11 +45,13 @@ under `_build/moonwatt-site/` within this checkout.
 The [two-layer PCB fabrication workflow](docs/PCB_FABRICATION.md) checks
 explicitly routed carrier geometry and writes Gerbers and separate drill files.
 
-Open **Inspect PCB**, or `/?inspect=pcb`, for the
-[real-board inspector](docs/PCB_INVESTIGATION.md): local design/photo imports,
-layer views, geometric continuity and shorts, whole-board audits, component/source
-inspection and evidence-assisted photo-to-schematic reconstruction. Editable
-image/source-bound projects, SVGs and netlists export from the app.
+Open **Inspect PCB**, or follow a pin in the ELF 3D explorer. Start with
+**Open ELF UART excerpt** and **Trace P26:8**. The
+[board workspace guide](docs/BOARD_WORKSPACE.md) covers witnessed paths,
+isolated experiments, front and back evidence, DRC locations, parts research,
+revision and CAM comparisons, and reopening a local case. The
+[investigation guide](docs/PCB_INVESTIGATION.md) covers measurement limits,
+whole-board audits, source inspection and photo-to-schematic reconstruction.
 See the [verified ELF results](docs/ELF_SOURCE_INVESTIGATION.md).
 The **Manufacturing review** tab imports the native
 [ELF carrier export investigation](docs/ELF_JLCPCB_REPLICA.md), including original

@@ -175,6 +175,8 @@ fn pcb_located(
     },
     focus,
     component,
+    raw_panel: "",
+    journal: { ..model.journal, note: "", alternative: "", },
     tab: "copper",
     busy: false,
     error: "",

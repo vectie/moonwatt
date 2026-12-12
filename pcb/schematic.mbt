@@ -143,7 +143,11 @@ fn Copper::schematic_from(
       nodes.any(n => string_field(n, "pin") == "") {
       ""
     } else {
-      netlist_text(nodes, nets)
+      netlist_text(
+        nodes,
+        nets,
+        origin="MoonWatt saved copper · SHA-256 \{self.board.sha256}",
+      )
     },
     "continuity_status": field_json(result, "status"),
     "svg": schematic_svg(nodes, nets, "\{name} · geometric connectivity"),

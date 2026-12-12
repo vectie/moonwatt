@@ -388,10 +388,11 @@ fn netlist_quote(s : String) -> String {
 fn netlist_text(
   nodes : Array[Json],
   nets : Array[Json],
+  origin~ : String = "MoonWatt photo reconstruction",
 ) -> String raise InvestigationError {
   let out = StringBuilder()
   out.write_string(
-    "(export (version \"E\") (design (source \"MoonWatt photo reconstruction\")) (components ",
+    "(export (version \"E\") (design (source \{netlist_quote(origin)})) (components ",
   )
   let refs : Map[String, Bool] = Map([])
   for n in nodes {
