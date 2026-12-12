@@ -146,6 +146,16 @@ fn pcb_circuit_view(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
       } else {
         div([
           node_view(emit, m),
+          if c.left == "R1" &&
+            c.right == "C1" &&
+            ps(pg(m.catalog, "source"), "path") == "rc-step.kicad_pcb" &&
+            c.probe == "" {
+            p(
+              "Select Model R1:2. Choose five time constants and compare the curves as you refine the step.",
+            )
+          } else {
+            span("")
+          },
           if is_elf && c.left == "R29" && c.right == "R32" && c.probe == "" {
             p(
               "Select Model R29:2 to test the divider. Predict the voltage if either resistor is removed.",

@@ -34,7 +34,7 @@
 .hardware-actions { display:flex; flex-wrap:wrap; gap:.5rem; }
 .hardware-actions .small-button { min-height: 44px; }
 .hardware-field { display:grid; gap:.4rem; font-size:.875rem; font-weight:550; min-width:0; }
-.hardware-field input { width:100%; min-width:0; min-height:44px; border:1px solid var(--border); border-radius:.5rem; padding:.6rem .7rem; background:var(--surface); color:var(--text); font:inherit; }
+.hardware-field :is(input,select) { width:100%; min-width:0; min-height:44px; border:1px solid var(--border); border-radius:.5rem; padding:.6rem .7rem; background:var(--surface); color:var(--text); font:inherit; }
 .component-list { display:grid; gap:.35rem; max-height:205px; overflow:auto; padding:.1rem; }
 .component-result { display:flex; justify-content:space-between; gap:.8rem; align-items:center; padding:.6rem .65rem; min-height:44px; width:100%; text-align:left; border:1px solid var(--border); border-radius:.5rem; color:var(--text); background:var(--surface); font:inherit; }
 .component-result > span:first-child { font-weight:650; }

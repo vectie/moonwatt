@@ -479,6 +479,25 @@ fn electrical_panel(
   details(class="electrical-panel", [
     summary("Electrical analysis · DC & RC"),
     coverage_note(catalog, model.hardware_edits),
+    label(class="hardware-field", [
+      span("RC window · 80 samples"),
+      select(
+        on_change=emit.map(v => Hardware("interval", v)),
+        [
+          "1 ns", "10 ns", "100 ns", "1 µs", "10 µs", "100 µs", "1 ms", "10 ms",
+        ].map(k => {
+          option(
+            value=k,
+            selected=k == model.hardware_interval,
+            time_label(sample_interval(k) * 80) + " · step " + k,
+          )
+        }),
+      ),
+    ]),
+    p(
+      class="muted",
+      "Changing the window resets the trace. Playback advances one simulation step per display tick.",
+    ),
     p(
       class="muted",
       "Analyze known resistor/capacitor values and your wires. Apply an explicit supply relative to \{hardware_ground(model)}. Unknown values and semiconductor behavior are excluded.",
@@ -531,7 +550,7 @@ fn electrical_panel(
       action(
         emit,
         Hardware("step", ""),
-        "Step 1 ms",
+        "Step " + model.hardware_interval,
         "play",
         class="small-button",
       ),
@@ -556,7 +575,7 @@ fn electrical_panel(
     ]),
     p(
       class="hardware-note",
-      "\{parts.filter(p=>p.kind=="resistor").length()} resistor/link models · \{parts.filter(p=>p.kind=="capacitor").length()} capacitor models · \{measured(Some(model.hardware_time*1000),"ms")}",
+      "\{parts.filter(p=>p.kind=="resistor").length()} resistor/link models · \{parts.filter(p=>p.kind=="capacitor").length()} capacitor models · \{time_label(model.hardware_time)} simulated",
     ),
     if !report.issues.is_empty() {
       p(
@@ -579,7 +598,7 @@ fn electrical_panel(
           class="probe-value",
           measured(@lab.net_voltage(report.nets, model.hardware_net), "V"),
         ),
-        waveform(model.hardware_samples),
+        waveform(model.hardware_samples, model.hardware_interval),
       ])
     } else {
       div("")
@@ -592,7 +611,7 @@ fn electrical_panel(
 }
 
 ///|
-fn waveform(samples : Array[Double]) -> Html {
+fn waveform(samples : Array[Double], interval : String) -> Html {
   if samples.length() < 2 {
     return p(
       class="muted",
@@ -616,7 +635,7 @@ fn waveform(samples : Array[Double]) -> Html {
     class="waveform",
     attrs=attrs([
       ("role", "img"),
-      ("aria-label", "Voltage samples at 1 millisecond intervals"),
+      ("aria-label", "Voltage samples every " + interval),
     ]),
     [
       @svg.svg(view_box="0 0 300 148", [
@@ -633,7 +652,7 @@ fn waveform(samples : Array[Double]) -> Html {
         @svg.svg_text(
           x=12,
           y=142,
-          text="\{samples.length()} samples · Δt 1 ms",
+          text="\{samples.length()} samples · Δt \{interval}",
           fill="#607086",
         ),
       ]),

@@ -27,6 +27,7 @@ fn pcb_source_panel(emit : @rabbita.Emit[PcbMsg], model : PcbInspector) -> Html 
       class="muted",
       "The excerpt demonstrates the two UART routes. Import the full ELF design for whole-board context and short checks.",
     ),
+    pcb_button(emit, "demo-rc", "Open 100 ns RC example", disabled=model.busy),
     if model.catalog != @json.null {
       div(class="pcb-source-card", [
         span(class="eyebrow", "CURRENT SOURCE"),

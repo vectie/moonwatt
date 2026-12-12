@@ -71,6 +71,9 @@ fn node_summary(item : Json) -> String {
   let pieces = [
     ps(pg(item, "before"), "reading") + " → " + ps(after, "reading"),
   ]
+  if pg(after, "rc") is { "dt": Number(dt, ..), "window": Number(w, ..), .. } {
+    pieces.push("RC · \{w}τ · Δt \{time_label(dt)}")
+  }
   for r in pa(pg(after, "rows")) {
     let land = pg(r, "land")
     let name = ps(land, "reference")

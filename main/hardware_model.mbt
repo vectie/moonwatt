@@ -97,7 +97,8 @@ fn electrical_parts(model : Model) -> Array[@lab.ElectricalPart] {
 
 ///|
 fn hardware_step(model : Model) -> Model {
-  let report = hardware_analysis(model, model.hardware_report.nets, 0.001)
+  let dt = sample_interval(model.hardware_interval)
+  let report = hardware_analysis(model, model.hardware_report.nets, dt)
   let samples = model.hardware_samples.copy()
   if @lab.net_voltage(report.nets, model.hardware_net) is Some(value) {
     if samples.length() >= 80 {
@@ -109,7 +110,7 @@ fn hardware_step(model : Model) -> Model {
     ..model,
     hardware_report: report,
     hardware_time: if report.issues.is_empty() {
-      model.hardware_time + 0.001
+      model.hardware_time + dt
     } else {
       model.hardware_time
     },
@@ -410,6 +411,7 @@ fn update_hardware(action : String, raw : String, model : Model) -> Model {
         running: false,
       })
     }
+    "interval" => invalidate_hardware({ ..model, hardware_interval: raw, })
     "dc" =>
       {
         ..model,

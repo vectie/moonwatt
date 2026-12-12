@@ -6,6 +6,7 @@ import {
   "moonbit-community/rabbita/svg",
   "moonbit-community/rabbita/cmd" @commands,
   "moonbitlang/core/json",
+  "moonbitlang/core/math",
   "moonbitlang/core/string",
   "moonbitlang/core/encoding/utf8",
   "moonbitlang/x/crypto",

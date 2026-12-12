@@ -42,6 +42,7 @@ struct Model {
   hardware_supply_net : String
   hardware_supply : String
   hardware_running : Bool
+  hardware_interval : String
   hardware_time : Double
   hardware_report : @lab.ElectricalResult
   hardware_samples : Array[Double]
@@ -101,6 +102,7 @@ fn initial() -> Model {
     hardware_supply_net: "VCC_3V3",
     hardware_supply: "3.3",
     hardware_running: false,
+    hardware_interval: "1 ms",
     hardware_time: 0,
     hardware_report: { nets: [], branches: [], issues: [], },
     hardware_samples: [],

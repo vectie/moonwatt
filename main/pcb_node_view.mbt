@@ -123,6 +123,7 @@ fn node_view(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
       class="pcb-branches",
       rows.map(row => node_branch(emit, row, pa(pg(result, "currents")), m.busy)),
     ),
+    rc_view(emit, c, pg(result, "rc")),
     pcb_input(
       emit,
       "node-explanation",

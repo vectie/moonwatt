@@ -161,6 +161,7 @@ fn pcb_worker_action(
           },
         }
       "demo" => { "command": "demo" }
+      "demo-rc" => { "command": "demo", "example": "rc" }
       "import-research" =>
         { "command": "file", "kind": "parts", "input": "pcb-part-library" }
       "handoff" =>

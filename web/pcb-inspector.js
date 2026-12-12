@@ -96,11 +96,12 @@ window.moonwattPcbRequest = async (raw, callback) => {
         callback(JSON.stringify({command:request.kind,project:value}));
       } else send({command:request.kind==='board'?'load':request.kind,name:file.name},callback,bytes);
     } else if (request.command === 'demo') {
-      const response=await fetch('/examples/elf-uart.kicad_pcb');
-      if(!response.ok)throw new Error('ELF excerpt could not be loaded. Import your local design instead.');
+      const rc=request.example==='rc';
+      const response=await fetch(rc?'/examples/rc-step.kicad_pcb':'/examples/elf-uart.kicad_pcb');
+      if(!response.ok)throw new Error('Example could not be loaded. Import your local design instead.');
       const bytes=new Uint8Array(await response.arrayBuffer());
       if(epoch!==generation){callback(JSON.stringify({command:'error',reset:true,message:'Example import cancelled.'}));return;}
-      send({command:'load',name:'ELF UART excerpt — full board requires local import'},callback,bytes);
+      send({command:'load',rc,name:rc?'rc-step.kicad_pcb':'ELF UART excerpt — full board requires local import'},callback,bytes);
     } else send(request,callback);
   } catch(error) { callback(JSON.stringify({command:'error',message:String(error.message || error)})); }
 };

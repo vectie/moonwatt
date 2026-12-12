@@ -96,6 +96,7 @@ fn run(request : String, bytes : Bytes, pixels : Bytes) -> Json raise {
       session.source_hash = text(field(copper.coverage(), "source"), "sha256")
       {
         "command": "loaded",
+        "rc": req is { "rc": true, .. },
         "catalog": copper.catalog(),
         "coverage": copper.coverage(),
       }

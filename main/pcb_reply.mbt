@@ -113,7 +113,11 @@ fn pcb_reply(
           layer: "All",
           query: "",
           catalog,
-          circuit: CircuitStudy::new(),
+          circuit: if pg(reply, "rc") == Json::boolean(true) {
+            CircuitStudy::new().change("R1", "C1")
+          } else {
+            CircuitStudy::new()
+          },
           region: @json.null,
           coverage: pg(reply, "coverage"),
           net: name,

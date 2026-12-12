@@ -181,6 +181,9 @@ fn pcb_after_load(
   m : PcbInspector,
   emit : @rabbita.Emit[PcbMsg],
 ) -> (PcbInspector, @rabbita.Cmd) {
+  if m.circuit.left == "R1" && m.circuit.right == "C1" {
+    return { ..m, lab_pin: "", }.circuit_action("neighborhood", -1, emit)
+  }
   if m.lab_pin == "" {
     return (m, @rabbita.none)
   }

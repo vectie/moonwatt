@@ -172,6 +172,11 @@ fn node_solve(pin : Json, settings : Map[String, String]) -> Json {
     } else {
       @json.null
     },
+    "rc": if state == "solved" && rows.length() == 2 {
+      rc_response(parts, bounds, settings)
+    } else {
+      @json.null
+    },
     "currents": if state == "solved" {
       result.branches
     } else {
