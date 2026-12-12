@@ -1,8 +1,16 @@
 # MoonWatt · from a physical board to an explanation
 
-The first decision is which board is on the bench. The second is where to
-look. An electrical answer should be traceable to the selected physical
-land, the exact drawing and any assumptions used in the calculation.
+Start with the board in hand. Find a component by its printed reference,
+point to the physical pin and follow the copper to an electrical result.
+Every answer should lead back to the land, the drawing and the assumptions
+that produced it.
+
+The previous entry point selected an ELF example before the user identified
+the board. Switching to advanced tools required another import. A long
+list of region records made it hard to see where a route changed layers.
+The library now makes source choice explicit. One session owns the probe.
+The drawing and layer groups answer the first question, and the exact
+source records are available on expansion.
 
 ## Delivery plan
 
@@ -17,7 +25,7 @@ land, the exact drawing and any assumptions used in the calculation.
 | P6 | Investigations | Reach photos, source comparisons and case replay from the same session. Keep the original lab and inspector links |
 | P7 | Verification and cleanup | Run MoonBit tests including the local ELF fixture, check interfaces, production build and rendered workflows, then push only the intended files |
 
-## Four design studies
+## Four working screens
 
 Use the physical board as the illustration. Board previews come from the
 same model as inspection. These studies use working routes in the local
@@ -67,3 +75,65 @@ case, follow R37:1 through R36 and explain the change from floating to
 - Use catalog references only within their board family. ECB stays a
   separate reference. A different board with a familiar filename gets
   its own investigation. Local PCB and case contents stay out of URLs.
+
+## What changed
+
+| Responsibility | Where to look | Behavior |
+| --- | --- | --- |
+| Source selection | [Library](../main/board_library.mbt) and [session](../main/board_session.mbt) | A catalog model can identify a part without claiming the worker has a board file. Local sources are matched by digest. |
+| Physical identity | [Desk](../main/board_desk.mbt) and [3D canvas](../main/board_canvas.mbt) | A printed pin needs a unique match. Repeated labels require an explicit land. Focus uses the mounted side. |
+| Copper | [Drawing](../main/board_copper.mbt) and [background geometry](../pcb/board_backdrop.mbt) | Request the visible layer only when needed. Paint saved fills first, then fine tracks, vias and pads. Use integer micrometres only in the muted context. |
+| Circuit | [Local diagram](../main/board_schematic.mbt) and [solver inputs](../main/pcb_node.mbt) | A symbol edits the same passive position as the detailed inspector. Island IDs are shared across branches. A fixed rail is a model assumption. |
+| Investigation | [Case recovery](../main/pcb_handoff.mbt) | A case can open as history without its original inputs. Reopen the local circuit after matching the active source. |
+
+## Reproduce the checks
+
+1. Launch the [library](http://127.0.0.1:5186/) with `npm run dev`. Open
+   each board. S3 identifies components and header labels. PRX100-D shows
+   schematic assignments. Neither has a verified copper route from this
+   catalog alone. ECB stays in the reference kit.
+2. Open the ELF example. Pick P26:8 and switch to Copper. The path to
+   P4:21 has 19 regions. Expand the two groups to see 16 on B.Cu and
+   three on F.Cu. A layer filter changes the drawing only. In Circuit
+   there is no supported passive prediction for this device pin.
+3. If the full ELF review file is available locally, import it. Search
+   for R37:1, focus it, switch to Copper and return. The camera should
+   still face the underside. In Circuit select R37 and follow through
+   it to include R36. The previously floating node becomes 3.3 V with
+   the assumed supply and no device load. No physical voltage was read.
+4. From the library open the 100 ns example and edit R1 to `2K`. Check
+   the new 200 ns prediction, switch views and return. Reset the model
+   for 100 ns. Enter measurements only as observations with their context.
+5. In Investigations open the [RC case](examples/rc-step.case.json).
+   Reopen requires the matching [source](../public/examples/rc-step.kicad_pcb).
+   The historical trial has R1 removed. Resetting starts a fresh copper
+   model. The original file is unchanged.
+
+## Delivery checks
+
+The packaged application was checked on a 1280 × 720 desktop and 375 and
+390 px phone layouts. The checks covered selection, keyboard resizing,
+search dismissal, orientation, local import, case recovery and edits.
+The additional RX route from P26:10 to P4:23 yielded 20 regions.
+
+The implementation run passed 166 JS tests, 70 native PCB tests and two
+native passive tests. Native replay reproduced the example board trials
+and the TX route, including the barrel, cut, via and bridge checks. The
+only new public MoonBit interface is `Copper::backdrop`.
+
+To repeat the checks, set `MOONWATT_ELF_REVIEW` to the path of the full
+ELF review file when available. The public examples work without it.
+
+```sh
+moon check --target js
+moon test --target js
+moon test --target native pcb
+moon test --target native passive_test.mbt
+moon run scripts/verify-board-workspace.mbtx
+moon info --target js
+moon fmt
+npm run build
+```
+
+The full carrier source, photographs and local investigation data stay
+outside the distributable application.

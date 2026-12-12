@@ -285,11 +285,25 @@
 
 ## Independent board views
 
-- The default route, `?view=copper` and `?view=circuit` share one session.
-  Keep the pending probe lookup independent of the mounted page. A fresh
-  tab or reload opens the public UART excerpt. Preserve `?lab=1`,
+- The default route opens the library without importing a board. The
+  three explicit view routes share one session. A direct view link with no
+  source uses the UART excerpt. A reload with `source=local` must ask for
+  the file again. Keep pending lookups independent of the mounted page.
+  Preserve `?lab=1`,
   `#workspace=…`, `?inspect=pcb` and `?console=r2` when changing startup.
 - A footprint origin can lie outside the board. Place mounting holes at
   their transformed pads. Check ELF M1, M3 and M4 in the top view with
   the core hidden. In copper, a segment can cover the tiny P4 pad and
   intercept its clicks. Check both directions of P26:8 and P4:21.
+
+- The ELF top is rotated 180° in the catalog relative to KiCad XY. The
+  bottom flips rows. Check P26 pins 1 and 8 in both views. Focus R37 on
+  the underside. Restore both camera position and orbit target on remount,
+  including the delayed CAD-ready and resize events.
+- Resolve a reopened probe from its source offset in either component
+  column. A right-column probe cannot inherit the left reference. Check
+  both digest and request before displaying a delayed worker result.
+- Combined copper must paint filled planes first. Late plane fills conceal
+  fine traces. The faint display layer has no selectable evidence and stays
+  out of the downloadable drawing. Keep label transforms scoped to the
+  drawing so that flipping a board never flips toolbar icons.

@@ -7,8 +7,10 @@ circuits, assemble study models, and learn how robots work. The name is
 Repository: [vectie/moonwatt](https://github.com/vectie/moonwatt).
 The local checkout is `~/Workspace/moonwatt`, separate from MoonRobo.
 
-MoonWatt opens on the ELF 2 V1.2 carrier at P26 pin 8. The browser
-uses a 3D catalog and a public UART excerpt for the first investigation.
+Start in the [board library](http://127.0.0.1:5186/). Choose ELF 2 V1.2,
+ESP32-S3 or PRX100-D, open your own KiCad design, or resume a case.
+The [board-first workflow](docs/BOARD_FIRST.md) follows one physical
+pin from its location to its saved copper and local circuit model.
 The **ELF 2 V1.2 neck interface** mission stays in the lab. This educational
 application has no robot transport or physical execution endpoint.
 
@@ -22,12 +24,14 @@ npm ci
 npm run dev
 ```
 
-Open [3D Board](http://127.0.0.1:5186/?view=board),
+For a quick UART study open [3D Board](http://127.0.0.1:5186/?view=board),
 [Copper](http://127.0.0.1:5186/?view=copper) or
 [Circuit](http://127.0.0.1:5186/?view=circuit). Use the header to move
 between the three pages with the same selection, layer and model draft.
-Use **Open PCB** to load a local KiCad board. A reload or a new tab starts
-with the example. Export a case before leaving a local investigation.
+Use **Open PCB** to load a local design. Choose **Investigations** for
+photos, reconstruction, revision comparison and case replay in the same
+session. Export a case before switching designs or reloading. Local files
+must be reselected after a reload.
 
 **More tools** opens [the lab](http://127.0.0.1:5186/?lab=1), the T1
 console and [the PCB inspector](http://127.0.0.1:5186/?inspect=pcb)
@@ -54,7 +58,7 @@ under `_build/moonwatt-site/` within this checkout.
 The [two-layer PCB fabrication workflow](docs/PCB_FABRICATION.md) checks
 explicitly routed carrier geometry and writes Gerbers and separate drill files.
 
-Open **More tools → PCB inspector & saved cases**, or follow a pin from the lab. Start with
+Open **More tools → Advanced PCB inspector**, or follow a pin from the lab. Start with
 **Open ELF UART excerpt** and **Trace P26:8**. The
 [board workspace guide](docs/BOARD_WORKSPACE.md) covers witnessed paths,
 isolated experiments, front and back evidence, DRC locations, parts research,

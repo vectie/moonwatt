@@ -6,14 +6,17 @@ connects to hardware, orders parts, waives findings or releases fabrication file
 
 ## Start with one route
 
-MoonWatt opens **3D Board** at P26 pin 8 on the ELF UART excerpt. Switch
-to **Copper** to see the path to P4 pin 21. Expand a region to read its
+In the **Board library**, select **ELF 2 V1.2** to open **3D Board** at
+P26 pin 8. Switch to **Copper** to see the path to P4 pin 21. Expand the
+layer group, then a region to read its
 contact and source line. Choose **Circuit** to inspect the same probe or
 change a model assumption. Back and Forward preserve edits in this tab.
 Use **Open PCB** to replace the excerpt with your local design.
 
-For the detailed workflow below, choose **More tools → PCB inspector &
-saved cases**. In that tab select **Open ELF UART excerpt**, then **Trace P26:8**.
+**More tools → Investigations** keeps the current board active for cases,
+photos, reconstruction, comparisons and manufacturing review. For the full
+audit workflow below choose **More tools → Advanced PCB inspector**.
+In that tab select **Open ELF UART excerpt**, then **Trace P26:8**.
 Alternatively select the ELF carrier in the 3D explorer and follow the arrow
 next to pin 8 on P26. Open the excerpt or one of the two recognized ELF imports.
 The short example contains only the TX and RX routes. Use the full local
