@@ -116,10 +116,23 @@ The packaged application was checked on a 1280 × 720 desktop and 375 and
 search dismissal, orientation, local import, case recovery and edits.
 The additional RX route from P26:10 to P4:23 yielded 20 regions.
 
-The implementation run passed 166 JS tests, 70 native PCB tests and two
-native passive tests. Native replay reproduced the example board trials
-and the TX route, including the barrel, cut, via and bridge checks. The
-only new public MoonBit interface is `Copper::backdrop`.
+The follow-up run passed 174 JS tests in both debug and release modes,
+72 native PCB tests, two native passive tests and four renderer tests.
+The [board journeys](../main/board_journey_wbtest.mbt) use parsed KiCad
+examples and deliver results through the desk's JSON reply handler. They
+also exercise selection across all 44 S3 header positions and 676 U7
+balls. These checks verify catalog selection. Physical routing for those
+two boards remains unknown.
+
+With the complete ELF review file, the [carrier test](../main/pcb_elf_scope_wbtest.mbt)
+follows P26:6 to both P18:E1 lands. The paths retain three and four
+regions respectively through Copper, Circuit and 3D Board. Native replay
+independently matched both paths and the TX barrel, cut, via and bridge
+checks. The engineering release remains on hold.
+
+The production preview reproduced both saved branch experiments. Their
+results require returning to Saved cases after each run. See the
+[reproduction steps](project/HANDOFF.md#saved-case-replay-in-the-board-workspace).
 
 To repeat the checks, set `MOONWATT_ELF_REVIEW` to the path of the full
 ELF review file when available. The public examples work without it.
@@ -127,6 +140,8 @@ ELF review file when available. The public examples work without it.
 ```sh
 moon check --target js
 moon test --target js
+moon test --target js --release
+npm run test:renderer
 moon test --target native pcb
 moon test --target native passive_test.mbt
 moon run scripts/verify-board-workspace.mbtx

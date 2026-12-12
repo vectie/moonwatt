@@ -319,3 +319,18 @@
   fine traces. The faint display layer has no selectable evidence and stays
   out of the downloadable drawing. Keep label transforms scoped to the
   drawing so that flipping a board never flips toolbar icons.
+
+## Saved case replay in the board workspace
+
+Reproduced in the production previews of `26d6f7e` and `6212578`. Import
+`docs/examples/three-land-branch.kicad_pcb`, open Investigations →
+Saved cases and load `docs/examples/three-land-branch.case.json`. Rerun
+either experiment. Both reproduce, but the screen switches to Compare
+revisions. Select Saved cases again to see **Reproduced · fresh result
+matches** under the chosen experiment.
+
+`PcbInspector::receive_trial` in [pcb_trial.mbt](../../main/pcb_trial.mbt)
+selects `compare`. The [board workspace](../../main/board_library.mbt)
+renders that tab with `include_cases=false`. The rerun result remains in
+the journal. The automated replay checks cover the calculation. Check
+where the result appears separately in the browser.
