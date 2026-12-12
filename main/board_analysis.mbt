@@ -70,7 +70,16 @@ fn desk_diagram(
 fn desk_circuit(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
   let other = m.desk_terminal(m.study.finish)
   let steps = m.desk_steps()
-  let solved = match m.circuit.node_record() {
+  let record = m.circuit.node_record()
+  let before = match record {
+    Some(item) => pg(item, "before")
+    None => @json.null
+  }
+  let physical = match record {
+    Some(item) => ps(item, "solver") == "copper-dc/1"
+    None => false
+  }
+  let solved = match record {
     Some(item) => pg(item, "after")
     None => @json.null
   }
@@ -106,7 +115,11 @@ fn desk_circuit(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
         desk_missing(emit, m)
       } else {
         div([
-          desk_diagram(emit, m, other),
+          if physical && !pa(pg(solved, "rows")).is_empty() {
+            desk_network(emit, m, solved)
+          } else {
+            desk_diagram(emit, m, other)
+          },
           div(class="mw-reading", [
             strong("Saved copper"),
             span(
@@ -118,25 +131,7 @@ fn desk_circuit(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
             ),
             span("Net · " + ps(pg(m.report, "result"), "status")),
           ]),
-          div(class="mw-reading", [
-            strong("DC model"),
-            span(
-              if solved == @json.null || ps(solved, "state") == "no branches" {
-                "Unknown voltage"
-              } else {
-                ps(solved, "reading")
-              },
-            ),
-            span(
-              if solved == @json.null {
-                "No model"
-              } else if ps(solved, "state") == "no branches" {
-                "No passive branches"
-              } else {
-                "Model prediction"
-              },
-            ),
-          ]),
+          desk_readings(before, solved),
           div(class="mw-controls", [
             desk_btn(
               emit,
@@ -158,7 +153,11 @@ fn desk_circuit(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
               disabled=m.busy,
             ),
           ]),
-          node_view(emit, m),
+          if record is Some(_) {
+            node_view(emit, m, record~)
+          } else {
+            span("")
+          },
         ])
       },
     ]),

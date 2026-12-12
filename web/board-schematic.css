@@ -1,0 +1,31 @@
+/* The diagram shares the source probe and model with the evidence below. */
+.mw-local {background:radial-gradient(var(--dots) .8px,transparent 1px) var(--plane);background-size:16px 16px;border:1px solid var(--border);border-radius:9px;padding:16px}
+.mw-local>.mw-row {padding:0 10px 12px}
+.mw-local .mw-branch {
+  width:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(112px,1.25fr) 32px minmax(0,1fr);
+  align-items:center;gap:0;text-align:left;overflow-wrap:anywhere;padding:12px
+}
+.mw-local .mw-branch[aria-expanded=true] {border-color:var(--action);background:var(--paper)}
+.mw-pole,.mw-symbol {display:grid;align-content:center;min-width:0;gap:3px}
+.mw-pole:first-child {text-align:right;padding-right:12px}
+.mw-pole:last-child {padding-left:6px}
+.mw-symbol {text-align:center;grid-template-rows:auto 38px auto}
+.mw-symbol svg {align-self:center;height:36px;width:120px;max-width:100%;margin:auto}
+.mw-branch svg {color:var(--action)}
+.mw-symbol {position:relative}
+.mw-symbol:before,.mw-symbol:after {content:"";position:absolute;top:calc(50% - 1px);height:2px;width:max(0px,50% - 59px);background:var(--action)}
+.mw-symbol:before {left:0}
+.mw-symbol:after {right:0}
+.mw-local .mw-symbol span,.mw-local .mw-pole span {font-weight:450;font-size:12px;color:var(--hint)}
+.mw-local .pcb-source-card {margin:8px 0 12px}
+.mw-model .mw-prediction .mw-reading strong:last-child {color:var(--action);font-weight:600}
+.mw-prediction {overflow-wrap:anywhere}
+.mw-model .pcb-results {min-width:0}
+@media(max-width:740px) {
+  .mw-local {padding:7px}
+  .mw-local>.mw-row {padding:6px}
+  .mw-local .mw-branch {grid-template-columns:minmax(0,1fr) minmax(95px,1.2fr) 23px minmax(0,1fr);padding:11px 3px;font-size:13px}
+  .mw-local .mw-symbol span,.mw-local .mw-pole span {font-size:11px}
+  .mw-pole:first-child {padding-right:5px}
+  .mw-local .mw-branch>svg {width:23px}
+}

@@ -189,3 +189,40 @@ test "layer transitions preserve each contact in physical order" {
   assert_eq(runs.map(r => r.length()), [2, 1, 1, 1])
   assert_eq(runs.flatten(), steps)
 }
+
+///|
+test "one selected branch edits the source model and leaves its baseline and observations independent" {
+  let c = physical_study("public/examples/rc-step.kicad_pcb", "R1", "C1", 1)
+  let result = solved(c)
+  assert_eq(desk_tau(result), "100 ns")
+  let branches = pa(pg(result, "rows"))
+  let r = branches.filter(row => ps(pg(row, "land"), "reference") == "R1")[0]
+  let cap = branches.filter(row => ps(pg(row, "land"), "reference") == "C1")[0]
+  assert_false(branch_symbol(r) == branch_symbol(cap))
+  assert_false(branch_terminal(r) == branch_terminal(cap))
+  let key = ps(pg(r, "land"), "offset")
+  let desk = {
+    ..pcb_initial(),
+    loaded: true,
+    catalog: c.report,
+    circuit: c,
+    desk: BoardDesk::new("circuit"),
+  }
+  let (active, _) = desk_update(
+    desk,
+    Field("desk-branch", key),
+    pcb_test_emit(),
+  )
+  assert_eq(active.desk.branch, key)
+  let (edited, _) = desk_update(
+    active,
+    Field("node-value-" + key, "2K"),
+    pcb_test_emit(),
+  )
+  let record = edited.circuit.node_record().unwrap()
+  assert_eq(desk_tau(pg(record, "before")), "100 ns")
+  assert_eq(desk_tau(pg(record, "after")), "200 ns")
+  let (reset, _) = desk_update(edited, Action("reset-node"), pcb_test_emit())
+  assert_eq(desk_tau(solved(reset.circuit)), "100 ns")
+  assert_eq(predicted_dc(@json.null), "Unknown voltage")
+}

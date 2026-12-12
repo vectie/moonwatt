@@ -213,5 +213,7 @@ test "single layer backdrop shares the net drawing frame and adds no selectable 
   )
   assert_true(top.contains("A1 1"))
   assert_true(all.length() > top.length())
-  assert_false(all.contains("data-pcb-offset") || download.contains("mw-context"))
+  assert_false(
+    all.contains("data-pcb-offset") || download.contains("mw-context"),
+  )
 }

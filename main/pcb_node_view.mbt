@@ -70,17 +70,28 @@ fn node_branch(
 }
 
 ///|
-fn node_view(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
-  let c = m.circuit
-  guard c.node_record() is Some(item) else { return span("") }
-  let result = pg(item, "after")
-  let before = pg(item, "before")
+fn branch_currents(result : Json) -> Map[String, Double] {
   let currents : Map[String, Double] = Map([])
   for branch in pa(pg(result, "currents")) {
     if branch is { "id": String(id), "amps": Number(amps, ..), .. } {
       currents[id] = amps
     }
   }
+  currents
+}
+
+///|
+fn node_view(
+  emit : @rabbita.Emit[PcbMsg],
+  m : PcbInspector,
+  record~ : Json? = None,
+) -> Html {
+  let c = m.circuit
+  guard (if record is Some(_) { record } else { c.node_record() }) is Some(item) else {
+    return span("")
+  }
+  let result = pg(item, "after")
+  let before = pg(item, "before")
   let omitted = pa(pg(result, "omitted"))
   let rows = pa(pg(result, "rows"))
   let state = ps(result, "state")
@@ -151,10 +162,15 @@ fn node_view(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
     } else {
       span("")
     },
-    div(
-      class="pcb-branches",
-      rows.map(row => node_branch(emit, row, currents, m.busy)),
-    ),
+    if record is Some(_) && ps(item, "solver") == "copper-dc/1" {
+      span("")
+    } else {
+      let currents = branch_currents(result)
+      div(
+        class="pcb-branches",
+        rows.map(row => node_branch(emit, row, currents, m.busy)),
+      )
+    },
     rc_view(emit, c, pg(result, "rc")),
     if ps(item, "solver") == "copper-dc/1" {
       observation_view(emit, c, item)

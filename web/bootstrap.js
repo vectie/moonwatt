@@ -7,6 +7,7 @@ import './pcb-inspector.js';
 import './pcb-inspector.css';
 import './board-views.css';
 import './board-library.css';
+import './board-schematic.css';
 import { bindBoardViews } from './board-views.js';
 
 let theme;
