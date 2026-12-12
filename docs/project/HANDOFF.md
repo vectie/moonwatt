@@ -227,3 +227,13 @@
 - A DC comparison holds the drive constant. Resistances typed before a
   removal are inactive. A v2 envelope can contain either version of the
   calculation. Preserve the old high-impedance baseline for legacy trials.
+
+## Simulation coverage review · 12 December 2026
+
+- [After v3](../MOONWATT_SIMULATION_REVIEW.md) records the unmodified
+  catalog at `ef0e23b`. The solver sees 108 of 173 intended ELF resistors.
+  All 65 skipped rows have an explicit 1% suffix. An empty solver issue list
+  cannot detect omissions made before the solve.
+- Use R29/R32 at NetR29_2 to distinguish missing model inputs from a
+  floating node. Preserve raw values and DNP state. The PRX100 missing
+  values and S3 missing internal pins require different evidence.

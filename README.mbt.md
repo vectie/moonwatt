@@ -70,6 +70,11 @@ photo links stay in the editable ledger. Revision comparison shows the
 terminals affected by a changed copper event. Try the [three-land example](docs/examples/three-land-branch.kicad_pcb)
 to see how a network can split while the selected pair stays connected.
 
+The [simulation coverage review](docs/MOONWATT_SIMULATION_REVIEW.md)
+documents a current limitation. The ELF lab omits 65 resistors whose
+values include a tolerance suffix. The R29/R32 example shows how to
+check which parts actually entered a calculation.
+
 ## Included workflows
 
 - **Your boards:** PRX100-D Artix-7 and the user's dual USB-C S3-N16R8
