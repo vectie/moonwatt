@@ -59,10 +59,16 @@ extern "js" fn desk_route() -> String =
 
 ///|
 extern "js" fn desk_start(
-  on_back : (String) -> Unit,
+  on_back : (String, String) -> Unit,
   ready : () -> Unit,
 ) -> Unit =
-  #| (back,ready) => { window.addEventListener("popstate",()=>back(new URLSearchParams(location.search).get("view") || "library")); setTimeout(ready,0); }
+  #| (back,ready) => {
+  #|   window.addEventListener("popstate",()=>{
+  #|     const query=new URLSearchParams(location.search);
+  #|     back(query.get("view") || "library",query.get("source") || "");
+  #|   });
+  #|   setTimeout(ready,0);
+  #| }
 
 ///|
 extern "js" fn desk_source_route() -> String =
@@ -97,13 +103,14 @@ fn PcbInspector::desk_parts(m : PcbInspector) -> Array[Json] {
 
 ///|
 fn PcbInspector::desk_pin_rows(m : PcbInspector) -> Array[Json] {
-  if m.loaded &&
-    m.circuit.columns() is [col, ..] &&
-    ps(col, "reference") == m.reference {
-    pa(pg(col, "pins"))
-  } else {
-    []
+  if m.loaded {
+    for col in m.circuit.columns() {
+      if ps(col, "reference") == m.reference {
+        return pa(pg(col, "pins"))
+      }
+    }
   }
+  []
 }
 
 ///|
@@ -247,7 +254,7 @@ fn desk_read(
   let next = {
     ..selected,
     desk: { ..selected.desk, pending: false, },
-    study: { ..Study::new(), start: offset, },
+    study: { ..Study::new(), start: offset, finish: bound.study.finish, },
   }
   pcb_action(next, "analyze", emit)
 }
@@ -366,6 +373,12 @@ fn desk_step(
     Action("desk-model") => (m, pcb_jump("node-study"))
     Action("desk-init") => m.desk_open(desk_source_route(), emit)
     Field("desk-history", s) => m.move_view(s, false, emit)
+    Field("desk-previous", source) =>
+      if source == d.family {
+        m.move_view(desk_route(), false, emit)
+      } else {
+        m.move_view("library", false, emit)
+      }
     Field("desk-page", s) => m.move_view(s, true, emit)
     Field("desk-review", tab) => {
       let (next, cmd) = m.move_view("investigations", true, emit)
@@ -426,7 +439,8 @@ fn desk_step(
     Action("desk-in") => show({ ..d, zoom: d.zoom + 1, })
     Action("desk-out") => show({ ..d, zoom: d.zoom - 1, })
     Field("desk-part", s) => {
-      if m.has_catalog() && s.split(":").to_array() is [part, pin] {
+      if s.split(":").to_array() is [part, pin] &&
+        (m.has_catalog() || !m.desk_parts().any(c => ps(c, "reference") == s)) {
         return m.desk_select(part.to_owned(), pin.to_owned(), "", emit)
       }
       m.desk_select(s, "", "", emit)
@@ -458,6 +472,20 @@ fn desk_step(
         }
         "loaded" => desk_after_load(m, reply, emit)
         "neighborhood" if d.pending => desk_read(m, reply, emit)
+        "neighborhood" if d.page == "investigations" && m.tab == "circuit" => {
+          let (next, cmd) = m.receive_circuit(reply)
+          if next.circuit.pin() is Some(_) &&
+            pg(reply, "request") == m.circuit_request() &&
+            pcb_digest(pg(reply, "report")) == pcb_digest(m.catalog) &&
+            m.loaded {
+            return next.move_view("circuit", true, emit)
+          }
+          (next, cmd)
+        }
+        "neighborhood" if d.page == "circuit" => {
+          let (next, _) = m.receive_circuit(reply)
+          (next, @rabbita.none)
+        }
         "select-pad" if d.page != "investigations" =>
           desk_update(m, Field("desk-node", ps(reply, "offset")), emit)
         _ => pcb_reply(m, reply, emit)

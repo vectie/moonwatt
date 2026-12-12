@@ -226,3 +226,48 @@ test "one selected branch edits the source model and leaves its baseline and obs
   assert_eq(desk_tau(solved(reset.circuit)), "100 ns")
   assert_eq(predicted_dc(@json.null), "Unknown voltage")
 }
+
+///|
+test "reopening a model on the right-hand component follows the verified land only" {
+  let file = "public/examples/rc-step.kicad_pcb"
+  let w = fixture_workspace(file)
+  let columns = w.circuit(["R1", "C1"])
+  let right = pa(pg(pg(columns, "result"), "columns"))[1]
+  let land = pa(pg(right, "pins"))[0]
+  let offset = pn(land, "offset").to_int()
+  let probe = offset.to_string()
+  let c = { ..CircuitStudy::new(), left: "R1", right: "C1", report: columns, }.switch_probe(
+    probe,
+  )
+  let start = {
+    ..pcb_initial(),
+    loaded: true,
+    reference: "R1",
+    catalog: columns,
+    desk: BoardDesk::new("investigations"),
+    tab: "circuit",
+    circuit: c,
+  }
+  let reply : Json = {
+    "command": "neighborhood",
+    "request": start.circuit_request(),
+    "report": w.circuit(["R1", "C1"], probe=offset),
+  }
+  let (restored, _) = desk_update(
+    start,
+    Reply(reply.stringify()),
+    pcb_test_emit(),
+  )
+  assert_eq(restored.desk.page, "circuit")
+  assert_eq(restored.desk_title(), "C1:1")
+  assert_eq(restored.desk_pin_rows().length(), 2)
+  assert_eq(restored.study.start, probe)
+  assert_eq(restored.net, "TAP")
+  let (different, _) = desk_update(
+    restored,
+    Field("desk-previous", "s3"),
+    pcb_test_emit(),
+  )
+  assert_eq(different.desk.page, "library")
+  assert_eq(different.circuit.probe, probe)
+}

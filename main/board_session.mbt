@@ -107,13 +107,34 @@ fn PcbInspector::move_view(
   if !tool && page != "library" && !m.busy && !m.has_board() {
     return ({ ..next, desk: BoardDesk::new("library"), }, @rabbita.none)
   }
-  if d.page == "investigations" &&
+  if (d.page == "investigations" || d.page == "library") &&
     m.loaded &&
     !m.busy &&
     !tool &&
     page != "library" {
-    // Case review can activate a different study. Rebind by the saved
-    // physical offset, never just a printed name or reference.
+    // Reopening a copper case can change the starting land without a
+    // saved model. Re-resolve the exact offset and keep the selected end.
+    if m.tab == "copper" && m.study.start != "" && m.study.start != d.offset {
+      let start = m.desk_terminal(m.study.start)
+      if start != @json.null {
+        let (pending, cmd) = next.desk_select(
+          ps(start, "reference"),
+          ps(start, "pin"),
+          m.study.start,
+          emit,
+        )
+        return (
+          {
+            ..pending,
+            layer: m.layer,
+            study: { ..pending.study, finish: m.study.finish, },
+          },
+          cmd,
+        )
+      }
+    }
+    // A case may probe the second column. The verified source land is
+    // authoritative even when its printed pin name occurs more than once.
     if m.circuit.pin() is Some(pad) &&
       m.circuit.probe != "" &&
       (
@@ -123,13 +144,18 @@ fn PcbInspector::move_view(
       ) {
       let changed = {
         ..next,
-        reference: m.circuit.left,
+        reference: ps(pg(pad, "land"), "reference"),
         net: ps(pad, "net"),
         report: @json.null,
         overview: "",
         copper_svg: "",
         schematic: @json.null,
-        desk: { ..next.desk, pin: ps(pad, "pin"), offset: m.circuit.probe, },
+        desk: {
+          ..next.desk,
+          pin: ps(pad, "pin"),
+          offset: m.circuit.probe,
+          branch: "",
+        },
         study: { ..Study::new(), start: m.circuit.probe, },
       }
       if changed.net != "" {

@@ -232,7 +232,12 @@ fn desk_search(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
   } else {
     for c in m.desk_parts() {
       let id = ps(c, "reference")
-      if id.to_upper().contains(q) || ps(c, "value").to_upper().contains(q) {
+      if q.split(":").to_array() is [part, n] &&
+        part.to_owned() == id.to_upper() &&
+        n != "" {
+        add_part(id, ps(c, "value"), n.to_owned())
+      } else if id.to_upper().contains(q) ||
+        ps(c, "value").to_upper().contains(q) {
         add_part(id, ps(c, "value"), "")
       }
     }

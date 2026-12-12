@@ -292,9 +292,20 @@ fn mount_pcb_inspector(page~ : String = "") -> Unit {
           @commands.custom_cmd(scheduler => {
             pcb_listen(reply => scheduler.add(emit(Reply(reply))))
             if page != "" {
-              desk_start(v => scheduler.add(emit(Field("desk-history", v))), () => {
-                scheduler.add(emit(Action("desk-init")))
-              })
+              desk_start(
+                (v, source) => {
+                  scheduler.add(
+                    emit(
+                      if source == "" {
+                        Field("desk-history", v)
+                      } else {
+                        Field("desk-previous", source)
+                      },
+                    ),
+                  )
+                },
+                () => scheduler.add(emit(Action("desk-init"))),
+              )
             }
           }),
         )
