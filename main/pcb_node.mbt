@@ -16,16 +16,34 @@ fn CircuitStudy::set(
   key : String,
   value : String,
 ) -> CircuitStudy {
-  let settings = c.settings.copy()
-  if c.parent != "" {
-    settings["node-parent"] = c.parent
+  if c.settings.get(key) == Some(value) {
+    return c
   }
+  let settings = c.settings.copy()
   if settings.contains("node-observe-match") &&
     !["node-explanation", "node-prediction", "node-observe-match"].contains(key) &&
     settings.get(key) != Some(value) {
     settings["node-observe-match"] = ""
   }
   settings[key] = value
+  c.edited(settings)
+}
+
+///|
+/// All edit paths, including reset and clearing an observation, preserve
+/// lineage without changing the historical settings in a stored draft.
+fn CircuitStudy::edited(
+  c : CircuitStudy,
+  settings : Map[String, String],
+) -> CircuitStudy {
+  let origin = if c.parent != "" {
+    c.parent
+  } else {
+    c.settings.get("node-parent").unwrap_or("")
+  }
+  if origin != "" {
+    settings["node-parent"] = origin
+  }
   { ..c, settings, parent: "", }
 }
 

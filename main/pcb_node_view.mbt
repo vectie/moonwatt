@@ -2,7 +2,7 @@
 fn node_branch(
   emit : @rabbita.Emit[PcbMsg],
   row : Json,
-  currents : Array[Json],
+  currents : Map[String, Double],
   busy : Bool,
 ) -> Html {
   let land = pg(row, "land")
@@ -45,8 +45,7 @@ fn node_branch(
         } else {
           span("")
         },
-        if currents.filter(i => ps(i, "id") == key)
-          is [{ "amps": Number(amps, ..), .. }] {
+        if currents.get(key) is Some(amps) {
           p("Into near pad · \{(amps*1.0e9).round()/1000} µA")
         } else {
           span("")
@@ -76,6 +75,12 @@ fn node_view(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
   guard c.node_record() is Some(item) else { return span("") }
   let result = pg(item, "after")
   let before = pg(item, "before")
+  let currents : Map[String, Double] = Map([])
+  for branch in pa(pg(result, "currents")) {
+    if branch is { "id": String(id), "amps": Number(amps, ..), .. } {
+      currents[id] = amps
+    }
+  }
   let omitted = pa(pg(result, "omitted"))
   let rows = pa(pg(result, "rows"))
   let state = ps(result, "state")
@@ -148,7 +153,7 @@ fn node_view(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
     },
     div(
       class="pcb-branches",
-      rows.map(row => node_branch(emit, row, pa(pg(result, "currents")), m.busy)),
+      rows.map(row => node_branch(emit, row, currents, m.busy)),
     ),
     rc_view(emit, c, pg(result, "rc")),
     if ps(item, "solver") == "copper-dc/1" {
@@ -251,7 +256,7 @@ fn node_scope_view(
     class="pcb-source-card",
     [
       strong(
-        "\{nodes.length()} modeled islands · \{rows.length()} passive positions · \{pa(pg(result,"omitted")).length()} omissions",
+        "Modeled islands \{nodes.length()} · Passive positions \{rows.length()} · Omissions \{pa(pg(result,"omitted")).length()}",
       ),
       ..nodes.mapi((i, n) => {
         let volts = match pg(n, "volts") {
@@ -270,7 +275,7 @@ fn node_scope_view(
           ""
         }
         p(
-          "\{role} · island \{ps(n,"id")} · \{ps(n,"net")} · \{ps(n,"count")} lands · \{volts}\{drive}",
+          "\{role} · island \{ps(n,"id")} · \{ps(n,"net")} · Lands \{ps(n,"count")} · \{volts}\{drive}",
         )
       }),
       if state == "no branches" {

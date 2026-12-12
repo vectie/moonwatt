@@ -50,8 +50,17 @@ fn CircuitStudy::stash(
 ///|
 fn CircuitStudy::switch_probe(c : CircuitStudy, probe : String) -> CircuitStudy {
   let drafts = c.stash()
-  let (settings, parent) = drafts.get(probe).unwrap_or((Map([]), ""))
-  { ..c, probe, drafts, settings, parent, }.set("node-mode", "copper")
+  let (settings, parent) = drafts
+    .get(probe)
+    .unwrap_or((Map([("node-mode", "copper")]), ""))
+  let next = { ..c, probe, drafts, settings, parent, }
+  // Returning to a saved draft is navigation. Only the explicit conversion
+  // on the active legacy probe changes the model or creates a child.
+  if probe == c.probe && settings.get("node-mode") != Some("copper") {
+    next.set("node-mode", "copper")
+  } else {
+    next
+  }
 }
 
 ///|

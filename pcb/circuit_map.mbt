@@ -5,6 +5,7 @@ priv struct IslandMap {
   status : Map[String, String]
   by_pad : Map[Int32, Array[PadGroup]]
   terminals : Map[Int32, Json]
+  mut inventory : CircuitInventory?
 }
 
 ///|
@@ -17,7 +18,7 @@ priv struct PadGroup {
 
 ///|
 fn IslandMap::new() -> IslandMap {
-  { status: Map([]), by_pad: Map([]), terminals: Map([]), }
+  { status: Map([]), by_pad: Map([]), terminals: Map([]), inventory: None, }
 }
 
 ///|
@@ -172,9 +173,11 @@ fn NetWorkspace::scope(
           "land": land,
           "from": g.id,
           "to": @json.null,
-          "reason": self.islands.status
-          .get(other)
-          .unwrap_or("unassigned or ambiguous"),
+          "reason": match self.islands.status.get(other) {
+            Some("connected" | "disconnected") => "ambiguous pad membership"
+            Some(state) => state
+            None => "unassigned or ambiguous"
+          },
         })
         continue
       }

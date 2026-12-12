@@ -164,6 +164,13 @@ test "explicit continuation retains both original RC trials, binds the child and
     "request": pending.circuit_request(),
   })
   assert_eq(model.experiment_records().length(), 2)
+  let c = model.circuit
+  let returned = c.switch_probe("42").switch_probe(c.probe)
+  assert_eq(returned.view(), c.view())
+  assert_eq(returned.parent, pcb_hash(trial.stringify()))
+  let converted = returned.switch_probe(c.probe)
+  assert_eq(converted.settings.get("node-mode"), Some("copper"))
+  assert_eq(converted.settings.get("node-parent"), Some(returned.parent))
   let changed = pcb_field(model, "node-explanation", "a different explanation").keep_node()
   let output = pj(changed.make_record().stringify())
   assert_true(output is { "inherited": 2, "experiments": [_, _, _], .. })

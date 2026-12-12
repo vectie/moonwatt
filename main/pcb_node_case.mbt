@@ -77,7 +77,10 @@ fn node_summary(item : Json) -> String {
   }
   let nodes = pa(pg(after, "nodes"))
   if !nodes.is_empty() {
-    pieces.push(nodes.map(n => ps(n, "net")).join(" → "))
+    pieces.push(
+      "Islands · " +
+      nodes.map(n => ps(n, "net") + " #" + ps(n, "id")).join(", "),
+    )
   }
   if pg(after, "rc") is { "dt": Number(dt, ..), "window": Number(w, ..), .. } {
     pieces.push("RC · \{w}τ · Δt \{time_label(dt)}")

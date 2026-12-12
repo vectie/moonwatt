@@ -49,6 +49,35 @@ fn Copper::terminal(
 }
 
 ///|
+priv struct CircuitInventory {
+  footprints : Map[String, Array[Node]]
+  counts : Map[String, Int32]
+}
+
+///|
+/// Index only when the local circuit view is used. Counts control folding
+/// in the inspector and never participate in determining connectivity.
+fn NetWorkspace::inventory(
+  self : NetWorkspace,
+) -> CircuitInventory raise InvestigationError {
+  if self.islands.inventory is Some(saved) {
+    return saved
+  }
+  let index : CircuitInventory = { footprints: Map([]), counts: Map([]), }
+  let board = self.copper.board
+  for fp in board.footprints {
+    index.footprints.get_or_init(refdes(fp), () => []).push(fp)
+    for pin in fp.fields("pad") {
+      if board.net_name(pin) is Some(net) {
+        index.counts[net] = index.counts.get(net).unwrap_or(0) + 1
+      }
+    }
+  }
+  self.islands.inventory = Some(index)
+  index
+}
+
+///|
 /// Explore each pin independently. A component boundary is never a
 /// conductive edge. Large nets and high pin counts expand by physical span.
 pub fn Copper::neighborhood(
@@ -76,17 +105,10 @@ pub fn NetWorkspace::circuit(
   guard !references.is_empty() && references.length() <= 2 else {
     raise Invalid("Choose one or two component references.")
   }
-  let counts : Map[String, Int32] = Map([])
-  for fp in c.board.footprints {
-    for pin in fp.fields("pad") {
-      if c.board.net_name(pin) is Some(net) {
-        counts[net] = counts.get(net).unwrap_or(0) + 1
-      }
-    }
-  }
+  let inventory = self.inventory()
   let columns : Array[Json] = []
   for reference in references {
-    guard c.board.footprints.filter(fp => refdes(fp) == reference) is [fp] else {
+    guard inventory.footprints.get(reference) is Some([fp]) else {
       raise Invalid(
         "Choose a unique component reference. Check \{reference} in this design.",
       )
@@ -95,7 +117,7 @@ pub fn NetWorkspace::circuit(
     let rows : Array[Json] = []
     for pin in pads {
       let net = c.board.net_name(pin).unwrap_or("")
-      let size = counts.get(net).unwrap_or(0)
+      let size = inventory.counts.get(net).unwrap_or(0)
       let folded = (size > 12 || pads.length() > 8) &&
         !expanded.contains(pin.span.start)
       let groups : Array[Json] = []
@@ -123,7 +145,7 @@ pub fn NetWorkspace::circuit(
         }
       }
       rows.push({
-        "land": c.terminal(fp, pin),
+        "land": self.land(pin.span.start),
         "pin": pin.word(1),
         "net": net,
         "declared": size,

@@ -101,7 +101,7 @@ fn pcb_action(
     "reopen-circuit" =>
       model.reopen_circuit(pg(model.journal.record, "circuit"), emit)
     "reset-node" if !model.busy => {
-      let c = { ..model.circuit, settings: Map([("node-mode", "copper")]), }
+      let c = model.circuit.edited(Map([("node-mode", "copper")]))
       { ..model, circuit: c, }.circuit_action("neighborhood", -1, emit)
     }
     "clear-observation" => {
@@ -111,10 +111,7 @@ fn pcb_action(
           fields[k] = v
         }
       }
-      (
-        { ..model, circuit: { ..model.circuit, settings: fields, }, },
-        @rabbita.none,
-      )
+      ({ ..model, circuit: model.circuit.edited(fields), }, @rabbita.none)
     }
     "node-ground" => (pcb_field(model, "node-drive", "0"), @rabbita.none)
     "node-supply" => (pcb_field(model, "node-drive", "3.3"), @rabbita.none)
