@@ -1,10 +1,10 @@
 # MoonWatt product review · 12 December 2026
 
-**Latest review.** [After workspace v3](MOONWATT_SIMULATION_REVIEW.md)
-compares the actual ELF assembly ledger, modeled copper and the branches
-that entered the solver. It includes a reproducible divider example.
-[Workspace v3](BOARD_WORKSPACE_V3.md) records the shipped results of the
-[previous review](BOARD_WORKSPACE_NEXT.md).
+**Latest review.** [What circuit did we actually solve?](MOONWATT_MODEL_SCOPE_REVIEW.md)
+follows P4 pin 33 through two real ELF resistors and compares the 3D lab
+with the local model. It includes three portable examples and a proposed
+sequence. [Workspace v4](BOARD_WORKSPACE_V4.md) records the shipped changes
+from the [simulation review](MOONWATT_SIMULATION_REVIEW.md).
 
 **Current results.** Both P26:6 to P18:E1 paths are now traceable. See the
 [follow-up plan and acceptance results](BOARD_WORKSPACE_V2.md) and the

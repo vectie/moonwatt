@@ -253,3 +253,17 @@
   drawing on the same graph without clearing the trial. Compare browser
   latency separately from serialization time. The v4 payload reduction
   did not produce a measurable improvement in the paired browser run.
+
+## Model scope review · 12 December 2026
+
+- [After v4](../MOONWATT_MODEL_SCOPE_REVIEW.md) records the current
+  one-island boundary. R37:1 appears floating while R37:2 reads 3.3 V.
+  R36 is on the next island. Keep the selected physical land distinct
+  from the electrical node when extending the model.
+- The shared and split TAP fixtures differ by one supply segment. V4
+  permits opposite far-pad voltages in both. A copper-bound solve must
+  distinguish those cases. Preserve independent boundaries in v4 replay.
+- Loading and rerunning a case does not import its trials into the current
+  export. A different probe clears draft settings. Keep the original case
+  when continuing a study. Measure cold base drawing and repeated island
+  data separately from the warm route.

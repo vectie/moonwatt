@@ -78,6 +78,11 @@ Change a branch, explain the result and reopen it on the same source.
 Without a private board, choose **Open 100 ns RC example** or replay
 the [two recorded trials](docs/examples/rc-step.case.json).
 
+[What circuit did we actually solve?](docs/MOONWATT_MODEL_SCOPE_REVIEW.md)
+explains why two views can give different answers for the same ELF land.
+Try the [two-resistor chain](docs/examples/two-hop.kicad_pcb) to see where
+the local calculation stops.
+
 ## Included workflows
 
 - **Your boards:** PRX100-D Artix-7 and the user's dual USB-C S3-N16R8
