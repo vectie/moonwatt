@@ -54,6 +54,7 @@ fn ObjectIndex::new(board : Board, regions : Array[Region]) -> ObjectIndex {
   for (zone, _) in board.copper {
     if zone.tag() == "zone" {
       for fill in zone.fields("filled_polygon") {
+        record(fill, Some(zone), 0)
         if index.regions.get(fill.span.start) is Some(ids) {
           index.regions.get_or_init(zone.span.start, () => []).append(ids)
         }
@@ -145,7 +146,9 @@ pub fn Copper::locate(
       position = Some({ x: (b.left + b.right) / 2, y: (b.top + b.bottom) / 2, })
     }
     marks.push(position)
-    let reference = if n.tag() == "footprint" {
+    let reference = if n.tag() == "filled_polygon" {
+      ""
+    } else if n.tag() == "footprint" {
       refdes(n)
     } else {
       obj.parent.map(refdes).unwrap_or("")

@@ -23,6 +23,30 @@ fn pcb_action(
       @rabbita.none,
     )
   }
+  if action == "restore-study" {
+    return (
+      { ..model, study: { ..model.study, load: "open", resistance: "", }, },
+      @rabbita.none,
+    )
+  }
+  if action == "signal" {
+    let pads = pa(pg(pg(model.component, "result"), "pads"))
+    guard pads.filter(p => ps(p, "net") != "VCC_3V3") is [pad] else {
+      return (model, @rabbita.none)
+    }
+    let next = pcb_field(model, "net", ps(pad, "net"))
+    return pcb_action(
+      {
+        ..next,
+        study: { ..next.study, start: ps(pg(pad, "evidence"), "start_utf16"), },
+        layer: "All",
+        query: "",
+        schematic_origin: "source",
+      },
+      "analyze",
+      emit,
+    )
+  }
   if action == "return-finding" {
     let mut review = model.review
     if !review.matches().contains(model.finding) {
@@ -215,7 +239,19 @@ fn pcb_action(
         { "command": "file", "kind": "photo", "input": "pcb-photo-file" }
       "project-file" =>
         { "command": "file", "kind": "project", "input": "pcb-project-file" }
-      "analyze" => { "command": "net", "net": model.net, "layer": model.layer }
+      "experiment" => { "command": "experiment", "change": model.study.change }
+      "analyze" =>
+        {
+          "command": "net",
+          "net": model.net,
+          "layer": model.layer,
+          "start": @string.parse_int(model.study.start) catch {
+            _ => -1
+          },
+          "finish": @string.parse_int(model.study.finish) catch {
+            _ => -1
+          },
+        }
       "audit" => { "command": "audit" }
       "fabrication-file" =>
         {

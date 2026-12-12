@@ -59,11 +59,12 @@ pub fn Copper::audit(Self, progress? : (String, Int32, Int32) -> Unit) -> @json.
 pub fn Copper::catalog(Self) -> @json.Json raise InvestigationError
 pub fn Copper::continuity(Self, String) -> @json.Json raise InvestigationError
 pub fn Copper::coverage(Self) -> @json.Json
-pub fn Copper::inspect(Self, String, String) -> @json.Json raise InvestigationError
+pub fn Copper::inspect(Self, String, String, start? : Int32, finish? : Int32) -> @json.Json raise InvestigationError
 pub fn Copper::locate(Self, String, Array[@json.Json], draw? : Bool) -> @json.Json raise InvestigationError
 pub fn Copper::new(Board) -> Self raise InvestigationError
 pub fn Copper::review_index(Self, @json.Json) -> @json.Json raise InvestigationError
 pub fn Copper::schematic(Self, String) -> @json.Json raise InvestigationError
+pub fn Copper::uart_experiment(Self, String) -> @json.Json raise InvestigationError
 pub fn Copper::view_svg(Self, String, String) -> String raise InvestigationError
 
 // Type aliases

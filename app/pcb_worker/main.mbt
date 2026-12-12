@@ -93,15 +93,33 @@ fn run(request : String, bytes : Bytes, pixels : Bytes) -> Json raise {
         "layer": field(req, "layer"),
       }
     }
+    "experiment" => {
+      guard session.copper is Some(copper) else {
+        fail("Load the UART excerpt first")
+      }
+      {
+        "command": "experiment",
+        "report": copper.uart_experiment(text(req, "change")),
+      }
+    }
     "net" => {
       let copper = session.copper.unwrap_or_else(() => {
         fail("Import a PCB design first")
       })
       let name = text(req, "net")
       let layer = text(req, "layer")
-      let result = copper.inspect(name, layer)
+      let start = match req {
+        { "start": Number(n, ..), .. } => n.to_int()
+        _ => -1
+      }
+      let finish = match req {
+        { "finish": Number(n, ..), .. } => n.to_int()
+        _ => -1
+      }
+      let result = copper.inspect(name, layer, start~, finish~)
       {
         "command": "net",
+        "route": field(result, "route"),
         "layer": layer,
         "report": field(result, "report"),
         "svg": field(result, "svg"),

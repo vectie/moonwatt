@@ -144,6 +144,7 @@ fn pcb_locate(
 fn pcb_located(
   model : PcbInspector,
   reply : Json,
+  emit : @rabbita.Emit[PcbMsg],
 ) -> (PcbInspector, @rabbita.Cmd) {
   let focus = pg(reply, "selection")
   if !model.loaded || pcb_digest(focus) != pcb_digest(model.catalog) {
@@ -156,6 +157,12 @@ fn pcb_located(
   let result = pg(component, "result")
   let next = {
     ..model,
+    study: if ps(pg(model.component, "result"), "reference") ==
+      ps(result, "reference") {
+      model.study
+    } else {
+      { ..model.study, resistance: "", load: "open", }
+    },
     focus,
     component,
     tab: "copper",
@@ -181,10 +188,22 @@ fn pcb_located(
   } else {
     related.get(0).unwrap_or(-1)
   }
-  (
-    { ..selected, finding, reference: ps(result, "reference"), },
-    pcb_jump("pcb-focus"),
-  )
+  let chosen = {
+    ..selected,
+    finding,
+    reference: ps(result, "reference"),
+    lab_pin: "",
+  }
+  if model.lab_pin != "" &&
+    ps(first, "pin") == model.lab_pin &&
+    ps(first, "net") == model.net {
+    return pcb_action(
+      pcb_field(chosen, "start", ps(pg(first, "evidence"), "start_utf16")),
+      "analyze",
+      emit,
+    )
+  }
+  (chosen, pcb_jump("pcb-focus"))
 }
 
 ///|

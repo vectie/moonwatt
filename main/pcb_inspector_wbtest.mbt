@@ -211,7 +211,7 @@ test "matching findings keep their exact row across a pick and a filtered return
       },
     },
   }
-  let (picked, _) = pcb_located(m, reply)
+  let (picked, _) = pcb_located(m, reply, pcb_test_emit())
   assert_eq(picked.finding, 1)
   let (back, _) = pcb_update(picked, Action("return-finding"), pcb_test_emit())
   assert_eq(back.review.query, "p18")

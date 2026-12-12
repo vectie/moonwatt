@@ -99,25 +99,26 @@ fn Copper::schematic_from(
   let used : Map[String, Bool] = Map([])
   let nets : Array[Json] = []
   for island in array_property(result, "islands") {
-    let members = array_property(island, "pads")
+    let members = array_property(island, "pad_owners")
     let ids = []
     for item in members {
-      guard item is String(id) else { continue }
-      ids.push(id)
-      if used.contains(id) {
-        continue
+      guard item is String(key) else { continue }
+      let offset = @string.parse_int(key) catch {
+        _ => raise Invalid("Missing physical land")
       }
-      used[id] = true
-      let pieces = id.split(":").to_array()
-      let reference = pieces[0].to_owned()
-      let pin = pieces[pieces.length() - 1].to_owned()
-      let fp = self.board.footprints
-        .iter()
-        .filter(fp => refdes(fp) == reference)
-        .next()
-      let declared_value = fp.map(value).unwrap_or("")
+      let obj = self.objects.by_offset[offset]
+      guard obj.parent is Some(fp) else { continue }
+      let reference = refdes(fp)
+      let pin = obj.node.word(1)
+      let label = node_label(reference, pin)
+      let id = "\{label}@\{key}/\{nets.length()}"
+      ids.push(id)
+      used[label] = true
+      let declared_value = value(fp)
       nodes.push({
         "id": id,
+        "offset": offset,
+        "evidence": obj.node.span.json(),
         "reference": reference,
         "pin": pin,
         "value": if declared_value.is_empty() {
@@ -138,7 +139,12 @@ fn Copper::schematic_from(
     "kind": "schematic",
     "nodes": nodes,
     "nets": nets,
-    "netlist": netlist_text(nodes, nets),
+    "netlist": if used.length() != nodes.length() ||
+      nodes.any(n => string_field(n, "pin") == "") {
+      ""
+    } else {
+      netlist_text(nodes, nets)
+    },
     "continuity_status": field_json(result, "status"),
     "svg": schematic_svg(nodes, nets, "\{name} · geometric connectivity"),
     "scope": "reconstructed external connectivity; not the original vendor schematic",
@@ -151,11 +157,15 @@ pub fn Copper::inspect(
   self : Copper,
   name : String,
   layer : String,
+  start~ : Int32 = -1,
+  finish~ : Int32 = -1,
 ) -> Json raise InvestigationError {
   let report = self.continuity(name)
+  let schematic = self.schematic_from(name, report)
   {
     "report": report,
     "svg": self.view_svg(name, layer),
-    "schematic": self.schematic_from(name, report),
+    "schematic": schematic,
+    "route": self.walk(report, schematic, start, finish),
   }
 }

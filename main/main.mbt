@@ -90,6 +90,23 @@ fn restore() -> Model {
       restored = select_device(restored, route_value("device"))
     }
   }
+  if restored.board == "elf" &&
+    restored.page == "explore" &&
+    route_value("land") != "" {
+    let target = pcb_lab_entry(route_value("land"), route_value("pin"))
+    if target.lab_pin != "" {
+      return {
+        ..restored,
+        hardware_id: target.reference,
+        hardware_net: if target.lab_pin == "*" {
+          ""
+        } else {
+          target.net
+        },
+        notice: "ELF lab catalog. Source evidence stays in the inspector.",
+      }
+    }
+  }
   restored
 }
 

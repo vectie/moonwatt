@@ -81,11 +81,12 @@ fn pcb_reply(
           _ => ""
         }
       }
-      (
+      pcb_after_load(
         {
           ..model,
           busy: false,
           loaded: true,
+          study: Study::new(),
           focus: @json.null,
           finding: -1,
           excerpt: "",
@@ -102,6 +103,31 @@ fn pcb_reply(
           audit: "{}",
           photo_report: "{}",
           notice: "Design imported. Choose a net and Analyze copper. Photograph/project data is retained; source hash checks prevent mixing boards.",
+        },
+        emit,
+      )
+    }
+    "experiment" => {
+      let report = pg(reply, "report")
+      let valid = pcb_digest(report) == pcb_digest(model.catalog) &&
+        ps(pg(report, "result"), "change") == model.study.change
+      (
+        {
+          ..model,
+          busy: false,
+          study: {
+            ..model.study,
+            experiment: if valid {
+              report
+            } else {
+              @json.null
+            },
+          },
+          notice: if valid {
+            "Experiment complete. The original PCB is unchanged."
+          } else {
+            "Experiment changed. Run again."
+          },
         },
         @rabbita.none,
       )
@@ -124,6 +150,7 @@ fn pcb_reply(
           busy: false,
           error: "",
           report: pg(reply, "report"),
+          study: model.study.with_route(pg(reply, "route")),
           copper_svg: ps(reply, "svg"),
           schematic: pg(reply, "schematic"),
           notice: "Copper analysis completed. Contact witnesses and source spans are available below.",
@@ -132,18 +159,19 @@ fn pcb_reply(
       )
     }
     "component" =>
-      (
+      pcb_after_component(
         {
           ..model,
           busy: false,
           error: "",
           component: pg(reply, "component"),
+          study: { ..model.study, resistance: "", load: "open", },
           excerpt: "",
           notice: "Component pad records are ready. Select a source line for original evidence.",
         },
-        @rabbita.none,
+        emit,
       )
-    "located" => pcb_located(model, reply)
+    "located" => pcb_located(model, reply, emit)
     "select-pad" =>
       pcb_locate(
         model,

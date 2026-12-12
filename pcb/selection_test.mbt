@@ -7,6 +7,18 @@ test "a logical terminal with two lands resolves by digest and exact physical re
     #|  (pad "E1" smd rect (at 2 0) (size 1 1) (layers "F.Cu") (net "GND") (uuid b))))
   let board = @pcb.Board::parse(source, path="two-lands")
   let copper = @pcb.Copper::new(board)
+  let diagram = copper.inspect("GND", "All")
+  assert_true(
+    diagram
+    is {
+      "schematic": {
+        "result": { "netlist": "", "nodes": [_, _], "nets": [_, _], .. },
+        ..
+      },
+      "route": { "reason": String(_), .. },
+      ..
+    },
+  )
   let hash = get(get(copper.coverage(), "source"), "sha256")
   guard hash is String(digest) else { fail("missing digest") }
   let result = get(

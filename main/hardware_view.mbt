@@ -205,6 +205,10 @@ fn component_details(
   c : @lab.HardwareComponent,
 ) -> Html {
   let enabled = @lab.hardware_enabled(c.id, model.hardware_edits)
+  let source_link = model.page != "kit" &&
+    model.page != "devices" &&
+    @lab.elf_components().any(part => part.id == c.id) &&
+    !c.id.has_prefix("CORE.")
   let editable = ["resistor", "capacitor"].contains(c.kind)
   let branch = model.hardware_report.branches.filter(b => b.id == c.id).get(0)
   div(class="component-details", [
@@ -344,7 +348,18 @@ fn component_details(
               })
               .map(p => {
                 tr([
-                  td(p.number),
+                  td(
+                    if source_link && p.net != "" {
+                      a(
+                        class="net-button",
+                        href=pcb_link(c.id, p.number),
+                        title="Inspect \{c.id}:\{p.number} in board source",
+                        "\{p.number} ↗",
+                      )
+                    } else {
+                      span(p.number)
+                    },
+                  ),
                   td([
                     button(
                       class=if p.net == model.hardware_net {

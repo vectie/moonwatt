@@ -54,7 +54,7 @@ fn pcb_schematic_view(
         emit,
         "download-netlist",
         "Export reconstructed netlist",
-        disabled=svg.is_empty(),
+        disabled=svg.is_empty() || (!from_photo && ps(source, "netlist") == ""),
       ),
     ]),
     if from_photo {
@@ -78,10 +78,30 @@ fn pcb_schematic_view(
         ]),
       ])
     } else if !svg.is_empty() {
-      p(
-        class="muted",
-        "Each bus represents a geometric island. Equal source labels on separate islands remain disconnected here.",
-      )
+      div([
+        p(
+          class="muted",
+          "Each bus represents a geometric island. Equal source labels on separate islands remain disconnected here.",
+        ),
+        if ps(source, "netlist") == "" {
+          p(
+            "Netlist unavailable for repeated or unnamed physical terminals. Inspect the individual lands below.",
+          )
+        } else {
+          span("")
+        },
+        div(
+          class="pcb-row",
+          pa(pg(source, "nodes")).map(n => {
+            pcb_button(
+              emit,
+              "pick:\{ps(n,"offset")}",
+              "\{ps(n,"reference")}:\{ps(n,"pin")} · line \{ps(pg(n,"evidence"),"line")}",
+              disabled=model.busy,
+            )
+          }),
+        ),
+      ])
     } else {
       span("")
     },

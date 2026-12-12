@@ -253,6 +253,7 @@ fn pcb_source_panel(emit : @rabbita.Emit[PcbMsg], model : PcbInspector) -> Html 
           disabled=model.busy || !model.loaded,
         ),
         pcb_component(emit, model),
+        pcb_pullup(emit, model),
       ],
     ),
   ])
@@ -308,6 +309,7 @@ fn pcb_copper_view(emit : @rabbita.Emit[PcbMsg], model : PcbInspector) -> Html {
             pcb_button(emit, "download-report", "Export analysis"),
             pcb_button(emit, "download-svg", "Export copper SVG"),
           ]),
+          pcb_route_view(emit, model),
           table([
             thead([tr([th("Island"), th("Pads"), th("Regions")])]),
             tbody(
@@ -480,7 +482,7 @@ fn mount_pcb_inspector() -> Unit {
     let (model, emit) = @rabbita.create_state_with_init(
       init=fn(emit) {
         (
-          pcb_initial(),
+          pcb_lab_entry(route_value("land"), route_value("pin")),
           @commands.custom_cmd(scheduler => {
             pcb_listen(reply => scheduler.add(emit(Reply(reply))))
           }),

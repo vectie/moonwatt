@@ -312,6 +312,18 @@ fn pcb_focus_view(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
     } else {
       span("")
     },
+    if known_elf(pcb_digest(m.catalog)) &&
+      m.objects().get(0) is Some(o) &&
+      !ps(o, "reference").is_empty() {
+      a(
+        class="button",
+        attrs=attrs([("target", "_blank"), ("rel", "noopener")]),
+        href="/#workspace=circuits&page=explore&board=elf&land=\{pcb_encode(ps(o,"reference"))}&pin=\{pcb_encode(ps(o,"pin"))}",
+        "Open in 3D lab ↗",
+      )
+    } else {
+      span("")
+    },
     pcb_button(emit, "clear-focus", "Clear selection", disabled=m.busy),
   ])
 }

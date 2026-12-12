@@ -50,6 +50,17 @@ test "geometric continuity APIs" {
   assert_true(copper.continuity("N") is Object(_))
   assert_true(copper.audit() is Object(_))
   assert_true(copper.inspect("N", "F.Cu") is Object(_))
+  assert_true(
+    copper.inspect("N", "All") is { "route": { "steps": [_, _, _], .. }, .. },
+  )
+  assert_true(
+    try {
+      ignore(copper.uart_experiment("via"))
+      false
+    } catch {
+      @pcb.Invalid(_) => true
+    },
+  )
   assert_true(copper.schematic("N") is Object(_))
   assert_true(copper.view_svg("N", "F.Cu").contains("data-pcb-reference"))
   guard copper.coverage() is { "source": { "sha256": String(digest), .. }, .. } else {

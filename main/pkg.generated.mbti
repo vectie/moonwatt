@@ -30,6 +30,9 @@ type R2Status
 #derive(Eq)
 type Review
 
+#derive(Eq)
+type Study
+
 // Type aliases
 
 // Traits

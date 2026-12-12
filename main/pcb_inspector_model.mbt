@@ -46,6 +46,8 @@ struct PcbInspector {
   pick_layer : String
   excerpt : String
   review : Review
+  study : Study
+  lab_pin : String
 }
 
 ///|
@@ -96,6 +98,8 @@ fn pcb_initial() -> PcbInspector {
     pick_layer: "",
     excerpt: "",
     review: Review::new(@json.null),
+    study: Study::new(),
+    lab_pin: "",
   }
 }
 
@@ -154,10 +158,38 @@ fn pcb_field(
 ) -> PcbInspector {
   match key {
     "tab" => { ..model, tab: value, }
+    "resistance" => { ..model, study: { ..model.study, resistance: value, }, }
+    "load" => { ..model, study: { ..model.study, load: value, }, }
+    "change" =>
+      {
+        ..model,
+        study: {
+          ..model.study,
+          change: value,
+          experiment: @json.null,
+          prediction: "",
+        },
+      }
+    "prediction" =>
+      {
+        ..model,
+        study: { ..model.study, prediction: value, experiment: @json.null, },
+      }
+    "start" =>
+      { ..model, study: { ..model.study, start: value, route: @json.null, }, }
+    "finish" =>
+      { ..model, study: { ..model.study, finish: value, route: @json.null, }, }
     "net" =>
       {
         ..model,
         net: value,
+        study: {
+          ..model.study,
+          route: @json.null,
+          start: "",
+          finish: "",
+          experiment: @json.null,
+        },
         report: @json.null,
         copper_svg: "",
         schematic: @json.null,
