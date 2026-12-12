@@ -61,6 +61,16 @@ fn pcb_action(
     "explore-component" | "circuit-back" | "compare-pullups" | "neighborhood" =>
       model.circuit_action(action, -1, emit)
     "resume" if !model.busy => model.resume_record(emit)
+    "keep-dc" => (model.keep_dc(), @rabbita.none)
+    "clear-trials" if !model.busy =>
+      (
+        {
+          ..model,
+          journal: { ..model.journal, history: [], },
+          notice: "Kept trials cleared. Current experiments still export.",
+        },
+        @rabbita.none,
+      )
     "annotate" if !model.busy => (model.annotate(), @rabbita.none)
     "save-research" if !model.busy => (model.record_part(), @rabbita.none)
     "undo-removal" => (model.undo_candidate_removal(), @rabbita.none)

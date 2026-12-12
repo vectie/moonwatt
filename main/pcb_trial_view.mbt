@@ -3,12 +3,15 @@ fn trial_summary(item : Json) -> String {
   let t = pg(item, "trial")
   if ps(t, "kind") == "pullup" {
     let after = pg(item, "after")
-    let r = if ps(t, "resistance") == "" {
+    let before = pg(item, "before")
+    let r = if ps(t, "load").has_prefix("removed") {
+      "removed"
+    } else if ps(t, "resistance") == "" {
       ps(t, "original")
     } else {
       ps(t, "resistance")
     }
-    "\{ps(t,"reference")} · \{r} · \{ps(t,"load")} → \{ps(after,"voltage")} · \{ps(after,"current")}"
+    "\{ps(t,"reference")} · \{ps(t,"original")} → \{r} · \{ps(t,"load")} · \{ps(before,"voltage")}, \{ps(before,"current")} → \{ps(after,"voltage")}, \{ps(after,"current")}"
   } else {
     let edit = pg(pg(item, "edit"), "removed")
     let line = if edit == @json.null {
@@ -16,7 +19,17 @@ fn trial_summary(item : Json) -> String {
     } else {
       "L" + ps(edit, "line")
     }
-    "\{ps(t,"net")} · \{ps(t,"change")} · \{line} · predicted \{ps(t,"prediction")} · \{ps(item,"before")} → \{ps(item,"after")}"
+    let pair = pg(item, "pair")
+    let scope = if ps(item, "scored") == "pair" { "pair" } else { "whole net" }
+    let summary = "\{ps(t,"net")} · \{ps(t,"change")} · \{line} · predicted \{scope} \{ps(t,"prediction")}"
+    let whole = "whole net \{ps(item,"before")} → \{ps(item,"after")}"
+    if pair == @json.null {
+      "\{summary} · \{whole}"
+    } else {
+      let ends = pa(pg(pair, "ends")).map(land_title).join(" ↔ ")
+      let lost = pa(pg(pair, "no_longer_reached")).length()
+      "\{summary} · \{ends} · pair \{ps(pair,"after")} · \{lost} no longer reached · \{whole}"
+    }
   }
 }
 
@@ -45,7 +58,14 @@ fn pcb_experiment_history(
       },
       ..histories.mapi((i, e) => {
         div(class="pcb-source-card", [
-          strong(trial_summary(e)),
+          strong(
+            if ps(e, "question") == "" {
+              "Legacy experiment"
+            } else {
+              ps(e, "question")
+            },
+          ),
+          p(trial_summary(e)),
           p("\{ps(e,"solver")} · \{ps(e,"boundary")}"),
           pcb_button(
             emit,

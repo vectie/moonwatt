@@ -19,6 +19,9 @@ test "case v2 reruns a real isolated DC solve and reports a changed result" {
     component: part,
     study: { ..Study::new(), resistance: "4K7", load: "low", },
   }
+  let kept = app.keep_dc().keep_dc()
+  assert_eq(kept.experiment_records().length(), 1)
+  assert_eq(pcb_field(kept, "load", "open").experiment_records().length(), 2)
   let record = pj(app.make_record().stringify())
   guard record
     is {
@@ -135,7 +138,12 @@ test "a chosen track is serialized without embedding a copy and stale replies ar
       "change": "segment",
       "offset": 44,
       "before": "connected",
-      "after": "connected",
+      "after": "disconnected",
+      "pair": {
+        "after": "connected",
+        "before": "connected",
+        "no_longer_reached": [{ "offset": 55 }],
+      },
       "edit": { "removed": { "start_utf16": 44 } },
       "copy": {
         "source": { "sha256": pcb_hash("copy") },
@@ -158,7 +166,72 @@ test "a chosen track is serialized without embedding a copy and stale replies ar
   )
   let (late, _) = pcb_study_reply(m, reply)
   assert_true(late.study.experiment == @json.null)
-  assert_true(pcb_field(done, "finish", "45").experiment_records().is_empty())
+  assert_true(late.journal.history.is_empty())
+  assert_true(pcb_field(done, "finish", "45").active_experiments().is_empty())
+  assert_eq(pcb_field(done, "finish", "45").experiment_records().length(), 1)
+  let first = pcb_field(chosen, "prediction", "disconnected")
+  let wrong : Json = {
+    "command": "experiment",
+    "trial": first.copper_trial(),
+    "report": report,
+    "case": 0,
+  }
+  let (failed, _) = pcb_study_reply(first, wrong)
+  let (corrected, _) = pcb_study_reply(
+    pcb_field(failed, "prediction", "connected"),
+    reply,
+  )
+  let exported = pj(corrected.make_record().stringify())
+  guard exported
+    is {
+      "experiments": [
+        {
+          "trial": { "prediction": "disconnected", .. },
+          "solver": "saved-copper/3",
+          "scored": "pair",
+          ..
+        },
+        {
+          "trial": { "prediction": "connected", .. },
+          "after": "disconnected",
+          "pair": { "after": "connected", .. },
+          ..
+        },
+      ],
+      ..
+    } else {
+    fail("Two distinct predictions should survive export")
+  }
+  let reopened = m.open_record(exported)
+  let second : Json = { "trial": trial, "report": report, "case": 1 }
+  assert_true(
+    reopened.receive_trial(wrong).journal.rerun is { "same": true, .. },
+  )
+  assert_true(
+    reopened.receive_trial(second).journal.rerun is { "same": true, .. },
+  )
+  let other = {
+    ..reopened,
+    catalog: { "source": { "sha256": pcb_hash("different") } },
+  }
+  assert_true(other.receive_trial(wrong).journal.rerun == @json.null)
+  guard trial is Object(fields) && record is Object(old_case) else {
+    fail("record")
+  }
+  let legacy = fields.copy()
+  legacy.remove("scope")
+  let unscoped = Json::object(legacy)
+  let historical = copper_record(unscoped, report)
+  assert_true(
+    historical is { "solver": "saved-copper/2", .. } &&
+    pg(historical, "pair") == @json.null,
+  )
+  old_case["experiments"] = [historical]
+  let legacy_reply : Json = { "trial": unscoped, "report": report, "case": 0 }
+  assert_true(
+    m.open_record(Json::object(old_case)).receive_trial(legacy_reply).journal.rerun
+    is { "same": true, .. },
+  )
   let switched = pcb_field(done, "net", "GND")
   assert_eq(switched.study.prediction, "")
   assert_eq(switched.study.target, "")

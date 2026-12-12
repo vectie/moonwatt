@@ -8,8 +8,28 @@ fn pcb_handoff_view(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
       let trials = m.experiment_records()
       div(
         [
-          p("Current experiments for export · " + trials.length().to_string()),
-          ..trials.map(item => p(trial_summary(item))),
+          h3("Experiments for export · \{trials.length()}"),
+          p(
+            "This session keeps the last 12 distinct predictions and saved DC comparisons for this design. Current results are also included. Export before changing boards or closing this tab.",
+          ),
+          ..trials.mapi((i, item) => {
+            div(class="pcb-entry", [
+              div([
+                strong("#\{i+1} · \{ps(item,"question")}"),
+                p(trial_summary(item)),
+              ]),
+            ])
+          }),
+          if !j.history.is_empty() {
+            pcb_button(
+              emit,
+              "clear-trials",
+              "Clear history · keep current results",
+              disabled=m.busy,
+            )
+          } else {
+            span("")
+          },
         ],
       )
     } else {

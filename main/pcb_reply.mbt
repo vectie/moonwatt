@@ -96,6 +96,11 @@ fn pcb_reply(
           raw_panel: "",
           journal: {
             ..model.journal,
+            history: if pcb_digest(catalog) == pcb_digest(model.catalog) {
+              model.journal.history
+            } else {
+              []
+            },
             note: "",
             alternative: "",
             rerun: @json.null,

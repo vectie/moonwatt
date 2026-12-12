@@ -45,7 +45,7 @@ fn dc_outcome(s : Study, value : String) -> Json? {
 ///|
 fn copper_record(trial : Json, report : Json) -> Json {
   let result = pg(report, "result")
-  {
+  let item : Json = {
     "solver": "saved-copper/2",
     "trial": trial,
     "boundary": "Saved fills and all copper layers. No zone refill or device internals.",
@@ -54,6 +54,17 @@ fn copper_record(trial : Json, report : Json) -> Json {
     "after": ps(result, "after"),
     "copy_sha256": pcb_digest(pg(result, "copy")),
   }
+  if trial is { "scope": "pair", .. } && item is Object(fields) {
+    fields["solver"] = "saved-copper/3"
+    fields["pair"] = pg(result, "pair")
+    fields["question"] = Json::string(copper_question(ps(trial, "change")))
+    fields["scored"] = if ps(trial, "change") == "bridge" {
+      "whole"
+    } else {
+      "pair"
+    }
+  }
+  item
 }
 
 ///|
@@ -84,6 +95,7 @@ fn dc_record(part : Json, study : Study, legacy~ : Bool = false) -> Json? {
     fields["baseline_load"] = Json::string(load)
     let delta = pn(after, "milliamps") - pn(before, "milliamps")
     return Some({
+      "question": "How do node voltage and resistor current change with the same load?",
       "solver": "moonwatt-linear-dc/2",
       "trial": trial,
       "boundary": "Ideal 3.3 V rail. Original and edited resistor under the same load. No other loads or module internals.",
@@ -102,7 +114,44 @@ fn dc_record(part : Json, study : Study, legacy~ : Bool = false) -> Json? {
 }
 
 ///|
-fn PcbInspector::experiment_records(m : PcbInspector) -> Array[Json] {
+fn copper_question(change : String) -> String {
+  if change == "bridge" {
+    "What will happen to the whole TX net?"
+  } else {
+    "Will these two lands still connect in the edited copy?"
+  }
+}
+
+///|
+fn Journal::remember(j : Journal, item : Json) -> Journal {
+  if j.history.contains(item) {
+    return j
+  }
+  let history = j.history.copy()
+  if history.length() >= 12 {
+    ignore(history.remove(0))
+  }
+  history.push(item)
+  { ..j, history, }
+}
+
+///|
+fn PcbInspector::keep_dc(m : PcbInspector) -> PcbInspector {
+  guard m.loaded &&
+    !m.busy &&
+    pcb_digest(m.catalog) == pcb_digest(m.component) &&
+    dc_record(pg(m.component, "result"), m.study) is Some(item) else {
+    return m
+  }
+  {
+    ..m,
+    journal: m.journal.remember(item),
+    notice: "DC comparison kept. Export the case to save this session.",
+  }
+}
+
+///|
+fn PcbInspector::active_experiments(m : PcbInspector) -> Array[Json] {
   let entries = []
   if m.loaded &&
     m.study.experiment != @json.null &&
@@ -115,6 +164,15 @@ fn PcbInspector::experiment_records(m : PcbInspector) -> Array[Json] {
     entries.push(dc)
   }
   entries
+}
+
+///|
+fn PcbInspector::experiment_records(m : PcbInspector) -> Array[Json] {
+  if !m.loaded {
+    return []
+  }
+  let saved = m.journal.history
+  saved + m.active_experiments().filter(e => !saved.contains(e))
 }
 
 ///|

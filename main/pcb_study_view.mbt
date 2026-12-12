@@ -52,6 +52,11 @@ fn pcb_pullup(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
         ),
         p("\{change} · \{ps(after,"voltage")} · \{ps(after,"current")}"),
         strong("Current change · \{measured(Some(pn(item,"delta_ma")),"mA")}"),
+        if m.journal.history.contains(item) {
+          p("Kept in Compare & reopen")
+        } else {
+          pcb_button(emit, "keep-dc", "Keep comparison", disabled=m.busy)
+        },
       ])
     } else {
       p("Enter a positive resistance such as 4K7.")
@@ -169,13 +174,7 @@ fn pcb_route_view(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
             "Another branch may still provide a path. Check both selected lands and the rest of the net.",
           )
         },
-        p(
-          if s.change == "bridge" {
-            "What will happen to the whole TX net?"
-          } else {
-            "Will these two lands still connect in the edited copy?"
-          },
-        ),
+        p(copper_question(s.change)),
         div(class="pcb-row", [
           pcb_select(emit, "change", "Change", s.change, changes),
           if s.change == "bridge" {

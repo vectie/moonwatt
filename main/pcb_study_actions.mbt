@@ -67,13 +67,19 @@ fn pcb_study_reply(
   match ps(reply, "command") {
     "experiment" => {
       let report = pg(reply, "report")
-      let valid = pcb_digest(report) == pcb_digest(model.catalog) &&
+      let valid = model.loaded &&
+        pcb_digest(report) == pcb_digest(model.catalog) &&
         pg(reply, "trial") == model.copper_trial() &&
         ps(pg(report, "result"), "net") == model.net
       (
         {
           ..model,
           busy: false,
+          journal: if valid {
+            model.journal.remember(copper_record(model.copper_trial(), report))
+          } else {
+            model.journal
+          },
           study: {
             ..model.study,
             experiment: if valid {
@@ -83,7 +89,7 @@ fn pcb_study_reply(
             },
           },
           notice: if valid {
-            "Experiment complete. The original PCB is unchanged."
+            "Trial kept in Compare & reopen. The original PCB is unchanged."
           } else {
             "Experiment changed. Run again."
           },

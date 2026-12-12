@@ -1,6 +1,7 @@
 ///|
 #derive(Eq)
 struct Journal {
+  history : Array[Json]
   rerun : Json
   report_hash : String
   report_name : String
@@ -14,6 +15,7 @@ struct Journal {
 ///|
 fn Journal::new() -> Journal {
   {
+    history: [],
     rerun: @json.null,
     report_hash: "",
     report_name: "",
