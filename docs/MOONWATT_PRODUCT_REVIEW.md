@@ -1,10 +1,10 @@
 # MoonWatt product review · 12 December 2026
 
-**Current recommendation.** Start with [two ground paths that MoonWatt cannot
-yet show](#after-the-seven-phases). The [seven-phase results](BOARD_WORKSPACE_PLAN.md)
-and [operator guide](BOARD_WORKSPACE.md) describe what shipped. The original
-proposal below explains why. The follow-up records new observations and
-proposals against `e69b408`. Fabrication and hardware authority are unchanged.
+**Current results.** Both P26:6 to P18:E1 paths are now traceable. See the
+[follow-up plan and acceptance results](BOARD_WORKSPACE_V2.md) and the
+[operator guide](BOARD_WORKSPACE.md). This review preserves the original
+proposal and the observations after the [first seven phases](BOARD_WORKSPACE_PLAN.md).
+Fabrication and hardware authority are unchanged.
 
 ## The outcome
 
@@ -164,7 +164,7 @@ does not demonstrate that outcome.
 
 ## After the seven phases
 
-**Next acceptance case.** On the full ELF carrier, select P26 pin 6. Trace
+**Baseline at `e69b408`.** On the full ELF carrier, select P26 pin 6. Trace
 ground to each P18 shell land labeled E1. Keep the two destinations distinct
 when inspecting a photograph, explaining a DRC finding and reopening the case.
 A reviewer should be able to point to each contact that supports the answer
@@ -172,8 +172,8 @@ and identify what remains unknown.
 
 The previous checks established that P18 selection and the short UART route
 worked separately. Testing the two E1 lands on GND and in a synthetic photo
-ledger exposed two gaps on 12 December 2026. The changes proposed below
-have **not** shipped.
+ledger exposed two gaps on 12 December 2026. The following observations and
+proposals describe that baseline. [See what changed](BOARD_WORKSPACE_V2.md#results).
 
 ### 1. Trace large nets independently of report length
 

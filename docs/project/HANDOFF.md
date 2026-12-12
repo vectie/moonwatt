@@ -194,3 +194,18 @@
   marks by reference and pin. Two different pixel marks with the same pair
   fail before registration. Use a synthetic ledger to test this independently
   of photograph quality. Do not rename the physical contacts.
+
+## Workspace v2 · 12 December 2026
+
+- The [v2 results](../BOARD_WORKSPACE_V2.md#results) supersede the two gaps
+  above. Keep the contact graph independent of the serialized report. An
+  actual joining contact has a witness. A union-find parent can skip it.
+- A net and layer alone cannot identify a pending analysis. Switch between
+  the two E1 destinations mid-request to test this. A picked span and its
+  related finding have different scope. Keep the original selection and
+  traced net through a case reload, even for paired findings.
+- Preserve explicit mark IDs before editing legacy labels. Recheck the
+  image, side and source before binding. A parts candidate can be removed
+  locally without modifying any position or supplier record.
+- The production check uses the worker and browser together. Render full
+  experiment reports only when requested, especially on plane nets.

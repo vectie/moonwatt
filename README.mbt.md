@@ -58,9 +58,11 @@ The **Manufacturing review** tab imports the native
 Altium comparisons, BOM specifications, stackup and checked fabrication outputs.
 The current package has unresolved release issues and is not ready to order.
 
-The [MoonWatt product review](docs/MOONWATT_PRODUCT_REVIEW.md#after-the-seven-phases)
-records the remaining gaps after the first seven phases. Its next test
-traces P26 pin 6 to two distinct P18 ground lands with the same pin label.
+The [workspace plan and results](docs/BOARD_WORKSPACE_V2.md) follow the
+[product review](docs/MOONWATT_PRODUCT_REVIEW.md#after-the-seven-phases).
+On the tested ELF carrier, trace P26 pin 6 to either P18:E1 land by source
+line. With just the bundled UART excerpt, choose a track to cut in a copy,
+predict the result, then export and rerun the experiment on the same design.
 
 ## Included workflows
 

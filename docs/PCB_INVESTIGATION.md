@@ -94,11 +94,15 @@ metal/silkscreen regions; it does not invent identities or hidden wires.
 3. Reserve at least one separate **Independent check datum**. Reusing a fitting
    feature is rejected. Fitting/check residuals must meet `max_check_error_mm`;
    a rejected fit reports individual residuals.
-4. Choose **Identified pad**, enter reference, physical pin and observed value,
-   then mark the centre. This confirms your identity claim. Optional candidates
-   are unreviewed aids. Pixel-coordinate forms provide a keyboard alternative.
-   Inspect mode never adds records.
-5. Record two pad IDs, an evidence note and a connection basis:
+4. Use **Unknown feature** to mark something without a name. After registration,
+   reconstruct and inspect the candidates. Dashed rings on the photograph
+   approximate local error in pixels. Check the numeric estimate in mm.
+   **Identified pad** accepts a manual reference, pin and observed value.
+   Mark a new centre or apply that label to an existing mark. Pixel coordinates
+   provide a keyboard alternative. Inspect mode never adds records.
+5. Select **From mark** and **To mark**, an evidence note and a connection
+   basis. Each new mark has an independent ID within this image and side.
+   A repeated terminal label cannot act as a unique trace endpoint.
 
 | Basis | Behavior |
 | --- | --- |
@@ -109,8 +113,10 @@ metal/silkscreen regions; it does not invent identities or hidden wires.
 
 6. Press **Reconstruct schematic**. Inspect errors, source matches, accepted links
    and unresolved pins. Export SVG, reconstructed `.net` connectivity and editable
-   JSON evidence. Generic external-pin symbols do not represent recovered vendor
-   library symbols or component internals.
+   JSON evidence. Unknown or repeated terminal labels disable logical netlist
+   export. Keep the ledger for those physical marks. Generic external-pin
+   symbols describe the available terminals. Vendor library symbols and
+   component internals remain unknown.
 
 The **Edit evidence…** ledger permits editing/deleting datums, pads, paths,
 tolerances and notes. Metadata autosaves locally by exact image hash and side.

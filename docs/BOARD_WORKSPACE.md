@@ -20,12 +20,19 @@ design to investigate other nets and possible contacts.
 2. **Trace path** walks a breadth-first chain of actual geometric contacts.
    A step records a polygon contact point or a plated barrel. Pick a
    different destination for a branch. The full-stack route and the layer
-   filter on the main drawing have different scopes. Absence of a retained
-   path cannot establish a physical open. Check coverage and the witness limit.
+   filter on the main drawing have different scopes. Search uses each real
+   contact that joined two sets, plus a bounded set of shortcuts. The export
+   samples up to 1,000 contacts independently. The route includes all of its
+   own witnesses. This is one path in the saved geometry. Check omissions
+   and uncertainty before interpreting a missing route.
 3. In **Schematic**, choose a source line to return to that exact land.
    Repeated physical terminals stay separate. A repeated or unnamed terminal
    disables the logical netlist export to avoid joining distinct lands.
-4. Predict the result of a cut, a removed via or a TX/RX bridge. The worker
+4. In **Change** choose a track or via and use **Experiment target** to pick
+   a specific source line along the path. The result covers the whole named
+   net. A redundant path can survive removal. Each via is one edit even
+   when its barrel occurs on multiple layers. The P26 lesson also offers a
+   TX/RX bridge. Predict the result, then run **Test prediction**. The worker
    edits a temporary source copy and rebuilds its geometry. Only original
    spans are selectable in the active design. The actual module ends at the
    socket for purposes of this investigation. Hidden routing is unknown.
@@ -38,12 +45,24 @@ Compare high impedance, an ideal low sink, removal and a substitute such as
 boundaries. Reset the experiment to discard the edit. No simulated choice
 alters the BOM, copper, lab lesson or real device.
 
+For a larger test, import the full derived ELF board and analyze GND.
+Choose P26:6 and each P18:E1 by source line in turn. The two lands at
+L34408 and L34418 in the [tested revision](BOARD_WORKSPACE_V2.md) have
+different paths. **Schematic** shows the selected path first on large nets.
+Expand the pin diagram to see all terminals.
+
 ## Review a manufacturing package
 
 Use the [local export workflow](ELF_JLCPCB_REPLICA.md). Import the derived
 KiCad file and its manufacturing review JSON. The original conversion is
 a separate source, even when the pad observations agree.
 
+- Choose **Group errors by physical feature** on the matching board. Select
+  a hole, zone or mask polygon. Rows retain their numbers. Individual checks
+  include ambiguous or unsupported groups. Choose **All findings** to
+  clear the feature and see warnings. The pink overlay represents a filled
+  source polygon. Unsupported graphics stay explicit. Final mask exposure
+  still needs independent review.
 - Under **Manufacturing review**, choose a severity and rule, filter by
   report text, reference, net or UUID, then choose **Locate**. Every original
   row remains available, including warnings. Numbered markers frame both
@@ -61,6 +80,24 @@ a separate source, even when the pad observations agree.
   package and orientation. Notes remain local to the session until case export.
   A mismatched report stays readable in isolation.
 
+### Reuse parts research
+
+Select **Research** beside a fitted candidate. Enter a candidate order code
+and the supporting evidence. Add electrical limits, package details, a
+model description, examples and alternate sources as available. These are
+reference notes. No downloaded model or code runs. **Save candidate research**
+stores an unverified record in this browser. Use **Export parts library**
+and **Merge library** to move the records to another local installation.
+To correct an entry, expand it in **Parts research**, remove the candidate
+and save the corrected evidence. You can undo the most recent removal in
+the current session. Changes leave the original assembly report intact.
+
+An exact match requires the value, library footprint, specification, stock
+code and symbol to agree. A missing value, footprint or specification limits
+reuse to the original report and reference. Check pin 1, rotation, pad fit
+and purchase identity at the individual position. Check **Resolve missing
+specifications** for requests such as identifying U15 from its marking.
+
 ## Reconstruct a photograph
 
 Choose the photographed side before importing its image. Each side has its own
@@ -69,11 +106,18 @@ on its original side and image. Switching back requires reconstruction so
 the current PCB is checked again. An image alone cannot establish hidden
 contacts or inner routing. Follow the [registration procedure](PCB_INVESTIGATION.md).
 
+Use **Unknown feature** when the marking is unreadable. Reconstruct to view
+the local estimate in millimetres and the approximate error ring on the
+image. Select trace endpoints by mark ID. Two marks can have the same label.
+Keep the editable ledger when a repeated or missing label blocks logical
+netlist export.
+
 The candidates panel searches all nearby footprints on the relevant side,
 including through-hole contacts. Its search radius is the larger of the
 estimated registration error and 0.25 mm. An overlapping alternative, identity
-conflict or different source hash prevents a unique match. The candidate
-buttons inspect the source only. A closer view or a nearby independent check
+conflict or different source hash prevents a unique match. The line button
+inspects a candidate. **Confirm** attaches one supported identification to
+the mark. Reconstruct again to check it. A closer view or an independent check
 can distinguish alternatives. Set a pad's "hidden" field to true in the
 ledger for an obscured landmark. Measurement notes and hypotheses never
 create electrical edges. A visible path remains a manual claim. A source
@@ -85,7 +129,9 @@ connection requires the correct board and geometric island.
 Single terminals are compared by side, footprint, value, assignment, position,
 shape, size, angle and copper layers. Repeated terminals are listed with
 both sets of spans. Compare stackup text hashes and layer order separately.
-A different hash never receives the prior review automatically.
+A different hash never receives the prior review automatically. Select a
+terminal difference to compare coordinates, dimensions, angles and layers
+side by side. The baseline line button returns to that specific source land.
 
 Select all Gerber and drill files as one set, excluding job files and ZIPs.
 Leave the first set empty for a direct comparison with the loaded ELF PCB.
@@ -110,6 +156,14 @@ activating them. The case lists missing or changed bytes individually.
 A local file hash establishes byte identity only. It cannot verify a supplier,
 the physical assembly, the accuracy of someone's note or a release decision.
 
+**Current experiments for export** lists the active calculation before
+download. For a copper edit run **Test prediction** first. For the resistor
+leave the component and its valid settings selected. A v2 case includes
+the selected edit or DC boundary conditions, versioned solver and expected
+outcome. **Rerun experiment** computes on the matching source, independent
+of **Reopen selection**. Inspect any difference between saved and fresh
+results. Legacy v1 cases retain selection replay with no recorded experiment.
+
 ## Reproduce the checks
 
 Run from MoonWatt. Supply only authorized local inputs. The last command
@@ -128,13 +182,15 @@ the native cmd/pcb executable.
 ~~~text
 pcb review-index BOARD REVIEW.json
 pcb locate BOARD SHA256 UUID [UUID]
-pcb inspect BOARD NET All
+pcb inspect BOARD NET All [START_UTF16 END_UTF16]
 pcb experiment BOARD segment|via|bridge
+pcb experiment BOARD segment|via NET OFFSET_UTF16
 pcb revision BOARD OTHER_BOARD
 pcb artwork BOARD CAM_DIRECTORY
 pcb compare-plots FIRST_DIRECTORY SECOND_DIRECTORY
 pcb console-artwork CONSOLE.pcb.json CAM_DIRECTORY
 ~~~
 
-See the [phase plan and results](BOARD_WORKSPACE_PLAN.md) and the
-[original product review](MOONWATT_PRODUCT_REVIEW.md).
+See the [first seven phases](BOARD_WORKSPACE_PLAN.md), the
+[product review](MOONWATT_PRODUCT_REVIEW.md) and the
+[follow-up acceptance results](BOARD_WORKSPACE_V2.md).
