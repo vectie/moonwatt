@@ -6,6 +6,7 @@ pub struct Copper {
   priv issues : Array[GeometryIssue]
   priv layers : Array[String]
   priv cells : Map[String, Array[Int32]]
+  priv objects : ObjectIndex
 }
 
 ///|
@@ -379,5 +380,12 @@ pub fn Copper::new(board : Board) -> Copper raise InvestigationError {
       }
     }
   }
-  { board, regions, issues, layers, cells, }
+  {
+    board,
+    regions,
+    issues,
+    layers,
+    cells,
+    objects: ObjectIndex::new(board, regions),
+  }
 }

@@ -62,7 +62,7 @@ fn pcb_mm(nm : String) -> String {
 
 ///|
 fn pcb_component(emit : @rabbita.Emit[PcbMsg], model : PcbInspector) -> Html {
-  let result = pg(pj(model.component), "result")
+  let result = pg(model.component, "result")
   if ps(result, "kind") == "evidence" {
     return div([
       h3("Original source evidence"),
@@ -95,7 +95,7 @@ fn pcb_component(emit : @rabbita.Emit[PcbMsg], model : PcbInspector) -> Html {
                     ps(pad, "net")
                   },
                 ),
-                if ps(pad, "number") == model.pin {
+                if model.objects().any(o => pg(o, "evidence") == evidence) {
                   badge("selected")
                 } else {
                   span("")
@@ -105,7 +105,7 @@ fn pcb_component(emit : @rabbita.Emit[PcbMsg], model : PcbInspector) -> Html {
               td(
                 pcb_button(
                   emit,
-                  "evidence:\{ps(evidence,"start_utf16")}:\{ps(evidence,"end_utf16_exclusive")}",
+                  "pick:\{ps(evidence,"start_utf16")}",
                   "Line \{ps(evidence,"line")}",
                   disabled=model.busy,
                 ),
@@ -127,7 +127,7 @@ fn pcb_component(emit : @rabbita.Emit[PcbMsg], model : PcbInspector) -> Html {
     },
     details([
       summary("All extracted source fields"),
-      pre(class="pcb-json", model.component),
+      pre(class="pcb-json", model.component.stringify()),
     ]),
   ])
 }
@@ -152,8 +152,8 @@ fn pcb_svg(value : String, zoom : String, fit~ : Bool = true) -> Html {
 
 ///|
 fn pcb_source_panel(emit : @rabbita.Emit[PcbMsg], model : PcbInspector) -> Html {
-  let catalog = pg(pj(model.catalog), "result")
-  let source = pg(pj(model.catalog), "source")
+  let catalog = pg(model.catalog, "result")
+  let source = pg(model.catalog, "source")
   let nets = pa(pg(catalog, "nets"))
   let filtered = nets.filter(n => {
     match n {
@@ -179,7 +179,7 @@ fn pcb_source_panel(emit : @rabbita.Emit[PcbMsg], model : PcbInspector) -> Html 
       class="muted",
       "The excerpt demonstrates the two UART routes. Import the full ELF design for whole-board context and short checks.",
     ),
-    if model.catalog != "{}" {
+    if model.catalog != @json.null {
       div(class="pcb-source-card", [
         span(class="eyebrow", "CURRENT SOURCE"),
         p(ps(source, "path")),
@@ -238,7 +238,7 @@ fn pcb_source_panel(emit : @rabbita.Emit[PcbMsg], model : PcbInspector) -> Html 
       disabled=model.busy || !model.loaded,
     ),
     details(
-      attrs=if model.component != "{}" {
+      attrs=if model.component != @json.null {
         attrs([("open", "")])
       } else {
         @html.Attrs::build()
@@ -260,11 +260,16 @@ fn pcb_source_panel(emit : @rabbita.Emit[PcbMsg], model : PcbInspector) -> Html 
 
 ///|
 fn pcb_copper_view(emit : @rabbita.Emit[PcbMsg], model : PcbInspector) -> Html {
-  let result = pg(pj(model.report), "result")
+  let result = pg(model.report, "result")
   let status = ps(result, "status")
   div(class="pcb-copper-layout", [
     pcb_source_panel(emit, model),
     section(class="pcb-analysis", [
+      if model.focus != @json.null {
+        pcb_focus_view(emit, model)
+      } else {
+        span("")
+      },
       div(class="pcb-toolbar", [
         div([
           h2(if model.net.is_empty() { "Copper continuity" } else { model.net }),
@@ -324,7 +329,7 @@ fn pcb_copper_view(emit : @rabbita.Emit[PcbMsg], model : PcbInspector) -> Html {
           ]),
           details([
             summary("Contact witnesses, shorts and uncertainty"),
-            pre(class="pcb-json", model.report),
+            pre(class="pcb-json", model.report.stringify()),
           ]),
         ])
       } else {

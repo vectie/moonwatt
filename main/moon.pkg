@@ -1,5 +1,6 @@
 import {
   "vectie/moonwatt" @lab,
+  "vectie/moonwatt/pcb" @investigation,
   "moonbit-community/rabbita",
   "moonbit-community/rabbita/html",
   "moonbit-community/rabbita/svg",

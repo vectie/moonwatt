@@ -13,17 +13,12 @@ fn pcb_fabrication_view(
   emit : @rabbita.Emit[PcbMsg],
   model : PcbInspector,
 ) -> Html {
-  let report = pj(model.fabrication)
+  let report = model.fabrication
   let assembly = pg(report, "assembly")
   let comparison = pg(report, "comparison")
   let primitive = pg(comparison, "primitive_comparison")
   let source = pg(report, "source")
-  let loaded = ps(pg(pj(model.catalog), "source"), "sha256")
-  let parts = pa(pg(assembly, "parts")).filter(p => {
-    ps(p, "reference").contains(model.fabrication_query) ||
-    ps(p, "value").contains(model.fabrication_query) ||
-    ps(p, "specification").contains(model.fabrication_query)
-  })
+  let loaded = if model.loaded { pcb_digest(model.catalog) } else { "" }
   div(class="pcb-results", [
     section(class="pcb-analysis", [
       h2("ELF carrier manufacturing review"),
@@ -55,7 +50,7 @@ fn pcb_fabrication_view(
         ),
       ]),
     ]),
-    if model.fabrication == "{}" {
+    if model.fabrication == @json.null {
       pcb_empty(
         "Open a manufacturing review", "The copper connectivity report alone does not establish fabrication readiness. Import the native manufacturing review to inspect the additional evidence.",
       )
@@ -95,6 +90,8 @@ fn pcb_fabrication_view(
             ),
           ]),
         ]),
+        pcb_findings(emit, model),
+        pcb_inventory(emit, model, assembly),
         section(class="pcb-analysis pcb-results", [
           h3("Original design comparison"),
           p(
@@ -152,60 +149,9 @@ fn pcb_fabrication_view(
             "DRC: \{ps(pg(report,"drc"),"reported_errors")} reported errors. Zero unconnected items would not waive these errors.",
           ),
           details([
-            summary("DRC categories and evidence"),
-            pre(class="pcb-json", pg(report, "drc").stringify(indent=2)),
-          ]),
-          details([
             summary("Gerber/drill checks and artifact hashes"),
             pre(class="pcb-json", pg(report, "cam").stringify(indent=2)),
             pre(class="pcb-json", pg(report, "artifacts").stringify(indent=2)),
-          ]),
-        ]),
-        section(class="pcb-analysis pcb-results", [
-          h3("Assembly inventory"),
-          p(
-            "\{ps(assembly,"assemble")} assembly positions · \{ps(assembly,"dnp")} DNP · \{ps(assembly,"mechanical")} mechanical footprints · \{ps(assembly,"missing_schematic")} missing schematic matches.",
-          ),
-          pcb_input(
-            emit,
-            "fabrication_query",
-            "Filter assembly inventory",
-            model.fabrication_query,
-          ),
-          p(
-            "Showing the first \{parts.length().min(100)} of \{parts.length()} matches. CSV exports contain the complete inventory.",
-          ),
-          div(class="pcb-component-pads", [
-            table([
-              thead([
-                tr([
-                  th("Reference"),
-                  th("Value / source specification"),
-                  th("Populate"),
-                  th("Purchasing"),
-                ]),
-              ]),
-              tbody(
-                parts[:parts.length().min(100)].map(part => {
-                  tr([
-                    td(ps(part, "reference")),
-                    td([
-                      strong(ps(part, "value")),
-                      p(ps(part, "specification")),
-                      p(class="muted", ps(part, "footprint")),
-                    ]),
-                    td(ps(part, "populate")),
-                    td(
-                      if ps(part, "mpn").is_empty() {
-                        ps(part, "procurement_status")
-                      } else {
-                        ps(part, "mpn")
-                      },
-                    ),
-                  ])
-                }),
-              ),
-            ]),
           ]),
         ]),
       ])

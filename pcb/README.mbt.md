@@ -52,6 +52,24 @@ test "geometric continuity APIs" {
   assert_true(copper.inspect("N", "F.Cu") is Object(_))
   assert_true(copper.schematic("N") is Object(_))
   assert_true(copper.view_svg("N", "F.Cu").contains("data-pcb-reference"))
+  guard copper.coverage() is { "source": { "sha256": String(digest), .. }, .. } else {
+    fail("source")
+  }
+  let focus = copper.locate(digest, [{ "uuid": "absent" }])
+  assert_true(
+    focus is { "result": { "objects": [{ "resolved": false, .. }], .. }, .. },
+  )
+  let report : Json = {
+    "source": { "sha256": digest },
+    "drc": { "violations": [] },
+    "assembly": { "parts": [] },
+  }
+  assert_true(
+    copper.review_index(report) is { "result": { "unresolved": 0, .. }, .. },
+  )
+  assert_true(
+    @pcb.research_groups([{ "populate": "DNP" }]) is { "placements": 0, .. },
+  )
 }
 ```
 

@@ -9,6 +9,8 @@ fn usage() -> String {
     #|  pcb continuity BOARD.kicad_pcb NET_NAME
     #|  pcb catalog BOARD.kicad_pcb
     #|  pcb coverage BOARD.kicad_pcb
+    #|  pcb review-index BOARD.kicad_pcb REVIEW.json
+    #|  pcb locate BOARD.kicad_pcb SHA256 UUID [UUID]
     #|  pcb audit BOARD.kicad_pcb
     #|  pcb schematic BOARD.kicad_pcb NET_NAME
     #|  pcb inspect BOARD.kicad_pcb NET_NAME LAYER_OR_All
@@ -133,6 +135,17 @@ fn run(args : Array[String]) -> Json raise {
     return @investigation.photo_report(manifest, bytes, image_path=args[2])
   }
   let board = @investigation.Board::parse(read_text(args[2]), path=args[2])
+  if command == "review-index" && args.length() == 4 {
+    return @investigation.Copper::new(board).review_index(
+      @json.parse(read_text(args[3])),
+    )
+  }
+  if command == "locate" && args.length() >= 5 {
+    return @investigation.Copper::new(board).locate(
+      args[3],
+      args[4:].map(id => { "uuid": id }),
+    )
+  }
   if command == "summary" && args.length() == 3 {
     return board.summary()
   }

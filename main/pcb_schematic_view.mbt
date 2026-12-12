@@ -5,7 +5,7 @@ fn pcb_schematic_view(
 ) -> Html {
   let photo = pj(model.photo_report)
   let from_photo = model.schematic_origin == "photo"
-  let source = pg(pj(model.schematic), "result")
+  let source = pg(model.schematic, "result")
   let svg = if from_photo { ps(photo, "svg") } else { ps(source, "svg") }
   section(class="pcb-analysis", [
     div(class="pcb-toolbar", [

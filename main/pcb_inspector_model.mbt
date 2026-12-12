@@ -6,15 +6,15 @@ struct PcbInspector {
   loaded : Bool
   error : String
   notice : String
-  catalog : String
-  coverage : String
+  catalog : Json
+  coverage : Json
   net : String
   layer : String
   query : String
-  report : String
+  report : Json
   copper_svg : String
-  schematic : String
-  component : String
+  schematic : Json
+  component : Json
   reference : String
   photo_url : String
   photo_width : Int32
@@ -39,8 +39,13 @@ struct PcbInspector {
   show_candidates : Bool
   schematic_origin : String
   audit : String
-  fabrication : String
+  fabrication : Json
   fabrication_query : String
+  focus : Json
+  finding : Int32
+  pick_layer : String
+  excerpt : String
+  review : Review
 }
 
 ///|
@@ -51,15 +56,15 @@ fn pcb_initial() -> PcbInspector {
     loaded: false,
     error: "",
     notice: "Open your local KiCad design. Files stay on this device; analysis runs in a worker.",
-    catalog: "{}",
-    coverage: "{}",
+    catalog: @json.null,
+    coverage: @json.null,
     net: "UART6--UART9--TX",
     layer: "All",
     query: "",
-    report: "{}",
+    report: @json.null,
     copper_svg: "",
-    schematic: "{}",
-    component: "{}",
+    schematic: @json.null,
+    component: @json.null,
     reference: "P26",
     photo_url: "",
     photo_width: 0,
@@ -84,8 +89,13 @@ fn pcb_initial() -> PcbInspector {
     show_candidates: false,
     schematic_origin: "source",
     audit: "{}",
-    fabrication: "{}",
+    fabrication: @json.null,
     fabrication_query: "",
+    focus: @json.null,
+    finding: -1,
+    pick_layer: "",
+    excerpt: "",
+    review: Review::new(@json.null),
   }
 }
 
@@ -145,10 +155,26 @@ fn pcb_field(
   match key {
     "tab" => { ..model, tab: value, }
     "net" =>
-      { ..model, net: value, report: "{}", copper_svg: "", schematic: "{}", }
+      {
+        ..model,
+        net: value,
+        report: @json.null,
+        copper_svg: "",
+        schematic: @json.null,
+      }
     "layer" => { ..model, layer: value, copper_svg: "", }
     "query" => { ..model, query: value, }
-    "fabrication_query" => { ..model, fabrication_query: value, }
+    "fabrication_query" =>
+      {
+        ..model,
+        fabrication_query: value,
+        review: { ..model.review, part_page: 0, },
+      }
+    "inventory" =>
+      { ..model, review: { ..model.review, inventory: value, part_page: 0, }, }
+    "rule" => { ..model, review: { ..model.review, rule: value, page: 0, }, }
+    "drc_query" =>
+      { ..model, review: { ..model.review, query: value, page: 0, }, }
     "reference" => { ..model, reference: value, }
     "project" => { ..model, project: value, photo_report: "{}", }
     "photo_side" => {

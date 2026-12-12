@@ -43,15 +43,6 @@ pub fn Copper::view_svg(
       }
       continue
     }
-    let d = StringBuilder()
-    for contour in [r.polygon] + r.holes {
-      for i in 0..<contour.length() {
-        d.write_string(
-          "\{if i==0 {"M"} else {"L"}} \{contour[i].x} \{contour[i].y} ",
-        )
-      }
-      d.write_string("Z ")
-    }
     let color = if r.layer == "F.Cu" {
       "#ffb35c"
     } else if r.layer == "B.Cu" {
@@ -59,9 +50,7 @@ pub fn Copper::view_svg(
     } else {
       "#d8a5ff"
     }
-    selected.write_string(
-      "<path d=\"\{d.to_string()}\" fill=\"\{color}\" fill-rule=\"evenodd\" data-pcb-reference=\"\{xml(r.reference)}\" data-pcb-pin=\"\{xml(r.pin)}\"><title>\{xml(r.reference)}:\{xml(r.pin)} · \{xml(r.layer)} · source line \{r.span.line}</title></path>",
-    )
+    selected.write_string(r.path(color))
     if !r.reference.is_empty() && !seen.contains(r.owner) {
       seen[r.owner] = true
       labels.write_string(

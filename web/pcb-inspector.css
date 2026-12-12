@@ -1,4 +1,14 @@
 .pcb-inspector { max-width: 1800px; margin: auto; }
+.pcb-detail { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(230px,1fr); gap:14px; align-items:start; }
+.pcb-entry { display:flex; align-items:start; justify-content:space-between; gap:12px; padding:14px 4px; border-top:1px solid var(--line); overflow-wrap:anywhere; }
+.pcb-entry.current { border-left:4px solid #c18036; padding-left:12px; }
+.pcb-entry .button { flex:none; }
+.pcb-inspector [data-pcb-offset] { cursor:pointer; }
+.pcb-inspector [data-pcb-offset]:hover { fill:#fff; }
+.pcb-inspector .pcb-row .pcb-field { flex:1 1 200px; }
+#pcb-focus { margin-bottom:18px; }
+@media(max-width:1050px){ .pcb-detail{grid-template-columns:minmax(0,1fr)} }
+@media(max-width:600px){ .pcb-entry{flex-direction:column} }
 .pcb-inspector main { padding:20px 32px 32px; }
 .pcb-inspector .brand { text-decoration:none; color:var(--ink); }
 .pcb-inspector .app-header { display:flex; justify-content:space-between; gap:18px; }

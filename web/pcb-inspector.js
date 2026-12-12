@@ -72,8 +72,10 @@ window.moonwattPcbDownload = (name,content,type) => {
 };
 window.moonwattPcbListen = callback => {
   document.addEventListener('click', event => {
+    const row=event.target.closest('[id^="finding-"]');
+    if(row) window.pcbReturnRow={id:row.id,top:row.getBoundingClientRect().top};
     const pad=event.target.closest('[data-pcb-reference]');
-    if(pad?.dataset.pcbReference){callback(JSON.stringify({command:'select-pad',reference:pad.dataset.pcbReference,pin:pad.dataset.pcbPin}));return;}
+    if(pad?.dataset.pcbOffset){callback(JSON.stringify({command:'select-pad',offset:Number(pad.dataset.pcbOffset),layer:pad.dataset.pcbLayer}));return;}
     const surface=event.target.closest('#pcb-photo-stage svg');
     if (!surface) return;
     const point = new DOMPoint(event.clientX,event.clientY).matrixTransform(surface.getScreenCTM().inverse());

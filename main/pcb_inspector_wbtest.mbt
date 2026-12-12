@@ -7,7 +7,7 @@ fn pcb_test_emit() -> @rabbita.Emit[PcbMsg] {
 test "manufacturing imports cannot replace retained evidence with an unqualified ready claim" {
   let model = {
     ..pcb_initial(),
-    fabrication: "{\"retained\":true}",
+    fabrication: { "retained": true },
     busy: true,
   }
   let response : Json = {
@@ -35,7 +35,7 @@ test "manufacturing imports cannot replace retained evidence with an unqualified
 test "manufacturing review retains its source identity independently of the current board" {
   let model = {
     ..pcb_initial(),
-    catalog: "{\"source\":{\"sha256\":\"different\"}}",
+    catalog: { "source": { "sha256": "different" } },
   }
   let report : Json = {
     "schema": "moonwatt.fabrication-review.v1",
@@ -55,7 +55,7 @@ test "manufacturing review retains its source identity independently of the curr
     Reply(response.stringify()),
     pcb_test_emit(),
   )
-  assert_eq(next.fabrication, report.stringify())
+  assert_eq(next.fabrication, report)
   assert_eq(next.catalog, model.catalog)
   assert_eq(next.tab, "fabrication")
 }
@@ -170,4 +170,56 @@ test "worker reset keeps editable evidence while requiring the source to be reim
   assert_false(next.loaded)
   assert_false(next.busy)
   assert_eq(next.project, model.project)
+}
+
+///|
+test "matching findings keep their exact row across a pick and a filtered return" {
+  let source : Json = { "sha256": "same" }
+  let report : Json = {
+    "source": source,
+    "drc": {
+      "violations": [
+        {
+          "type": "annular",
+          "severity": "error",
+          "items": [{ "uuid": "first", "description": "P18 E1 GND" }],
+        },
+        {
+          "type": "annular",
+          "severity": "error",
+          "items": [{ "uuid": "second", "description": "P18 E1 GND" }],
+        },
+      ],
+    },
+  }
+  let m = {
+    ..pcb_initial(),
+    loaded: true,
+    catalog: { "source": source },
+    fabrication: report,
+    review: Review::new(report),
+  }
+  let m = pcb_field(m, "drc_query", "p18")
+  assert_eq(m.review.matches(), [0, 1])
+  let reply : Json = {
+    "command": "located",
+    "finding": -1,
+    "selection": {
+      "source": source,
+      "result": {
+        "objects": [{ "uuid": "second", "unique_uuid": true, "net": "GND" }],
+      },
+    },
+  }
+  let (picked, _) = pcb_located(m, reply)
+  assert_eq(picked.finding, 1)
+  let (back, _) = pcb_update(picked, Action("return-finding"), pcb_test_emit())
+  assert_eq(back.review.query, "p18")
+  let (stale, _) = pcb_update(
+    { ..back, catalog: @json.null, },
+    Action("finding:0"),
+    pcb_test_emit(),
+  )
+  assert_false(stale.busy)
+  assert_true(stale.related().is_empty())
 }

@@ -27,6 +27,9 @@ type R2Sim
 #derive(Eq, @debug.Debug)
 type R2Status
 
+#derive(Eq)
+type Review
+
 // Type aliases
 
 // Traits

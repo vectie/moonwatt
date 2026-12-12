@@ -65,6 +65,34 @@ fn run(request : String, bytes : Bytes, pixels : Bytes) -> Json raise {
         "project": project(),
       }
     }
+    "locate" => {
+      guard session.copper is Some(copper) && session.board is Some(board) else {
+        fail("Import a PCB first")
+      }
+      guard field(req, "items") is Array(items) else {
+        fail("Selection missing")
+      }
+      let focus = copper.locate(text(req, "digest"), items)
+      let mut component = Json::empty_object()
+      if focus is { "result": { "objects": Array(objects), .. }, .. } {
+        for row in objects {
+          if row is { "reference": String(name), "page": Number(page, ..), .. } &&
+            !name.is_empty() {
+            component = board.component(name, offset=page.to_int(), limit=100) catch {
+              _ => Json::empty_object()
+            }
+            break
+          }
+        }
+      }
+      {
+        "command": "located",
+        "selection": focus,
+        "component": component,
+        "finding": field(req, "finding"),
+        "layer": field(req, "layer"),
+      }
+    }
     "net" => {
       let copper = session.copper.unwrap_or_else(() => {
         fail("Import a PCB design first")
