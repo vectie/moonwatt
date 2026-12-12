@@ -37,11 +37,7 @@ fn pcb_action(
           model.circuit.settings.get("node-mode") == Some("copper") {
           return (model, pcb_jump("node-study"))
         }
-        let c = {
-          ..model.circuit,
-          probe,
-          settings: Map([("node-mode", "copper")]),
-        }
+        let c = model.circuit.switch_probe(probe)
         { ..model, circuit: c, }.circuit_action("neighborhood", -1, emit)
       }
       "lab-edit" if !model.busy => (model.apply_lab_edit(index), @rabbita.none)
@@ -87,6 +83,17 @@ fn pcb_action(
     return (model, @rabbita.none)
   }
   match action {
+    "continue-case" if !model.busy && model.can_replay() =>
+      (model.continue_case(), @rabbita.none)
+    "session-only" =>
+      (
+        {
+          ..model,
+          journal: { ..model.journal, continuing: false, },
+          notice: "Current session only. The original file stays unchanged.",
+        },
+        @rabbita.none,
+      )
     "keep-node" => (model.keep_node(), @rabbita.none)
     "reopen-circuit" =>
       model.reopen_circuit(pg(model.journal.record, "circuit"), emit)

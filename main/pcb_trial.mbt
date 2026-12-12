@@ -181,7 +181,45 @@ fn PcbInspector::experiment_records(m : PcbInspector) -> Array[Json] {
     return []
   }
   let saved = m.journal.history
-  saved + m.active_experiments().filter(e => !saved.contains(e))
+  let prior = m.inherited()
+  let current = saved + m.active_experiments().filter(e => !saved.contains(e))
+  prior + current.filter(e => !prior.contains(e))
+}
+
+///|
+fn PcbInspector::inherited(m : PcbInspector) -> Array[Json] {
+  if m.journal.continuing && m.can_replay() {
+    m.journal.trials()
+  } else {
+    []
+  }
+}
+
+///|
+fn PcbInspector::with_origin(
+  m : PcbInspector,
+  c : CircuitStudy,
+) -> CircuitStudy {
+  for item in m.inherited() {
+    let trial = pg(item, "trial")
+    if pg(trial, "view") == c.view() {
+      return { ..c, parent: pcb_hash(trial.stringify()), }
+    }
+  }
+  c
+}
+
+///|
+fn PcbInspector::continue_case(m : PcbInspector) -> PcbInspector {
+  if !m.can_replay() || m.journal.trials().is_empty() {
+    return m
+  }
+  let next = { ..m, journal: { ..m.journal, continuing: true, }, }
+  {
+    ..next,
+    circuit: next.with_origin(next.circuit),
+    notice: "Historical trials included. Inspect a saved model, change it and keep the new trial.",
+  }
 }
 
 ///|

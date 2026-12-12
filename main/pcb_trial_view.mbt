@@ -42,6 +42,20 @@ fn trial_summary(item : Json) -> String {
 }
 
 ///|
+fn trial_parent(trials : Array[Json], item : Json) -> Html {
+  let id = ps(pg(pg(pg(item, "trial"), "view"), "settings"), "node-parent")
+  if id == "" {
+    return span("")
+  }
+  for i, t in trials {
+    if pcb_hash(pg(t, "trial").stringify()) == id {
+      return p("Edited from experiment #\{i+1}")
+    }
+  }
+  p("Parent trial in another case · " + id)
+}
+
+///|
 fn pcb_experiment_history(
   emit : @rabbita.Emit[PcbMsg],
   m : PcbInspector,
@@ -73,6 +87,12 @@ fn pcb_experiment_history(
               ps(e, "question")
             },
           ),
+          if i.to_double() < pn(m.journal.record, "inherited") {
+            p("Inherited trial · rerun to verify")
+          } else {
+            span("")
+          },
+          trial_parent(histories, e),
           p(trial_summary(e)),
           if ps(pg(e, "trial"), "kind") == "island" {
             pcb_button(

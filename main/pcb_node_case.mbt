@@ -44,6 +44,7 @@ fn PcbInspector::reopen_circuit(
       @rabbita.none,
     )
   }
+  let c = m.with_origin({ ..c, drafts: m.circuit.stash(), })
   { ..m, circuit: c, }.circuit_action("neighborhood", -1, emit)
 }
 
@@ -71,6 +72,13 @@ fn node_summary(item : Json) -> String {
   let pieces = [
     ps(pg(item, "before"), "reading") + " → " + ps(after, "reading"),
   ]
+  if ps(fields, "node-drive") != "" {
+    pieces.push("Probe fixed at " + ps(fields, "node-drive") + " V")
+  }
+  let nodes = pa(pg(after, "nodes"))
+  if !nodes.is_empty() {
+    pieces.push(nodes.map(n => ps(n, "net")).join(" → "))
+  }
   if pg(after, "rc") is { "dt": Number(dt, ..), "window": Number(w, ..), .. } {
     pieces.push("RC · \{w}τ · Δt \{time_label(dt)}")
   }

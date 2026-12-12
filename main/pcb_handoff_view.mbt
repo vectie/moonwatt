@@ -9,13 +9,36 @@ fn pcb_handoff_view(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
       div(
         [
           h3("Experiments for export · \{trials.length()}"),
+          if m.inherited().is_empty() {
+            p(
+              "Session only · imported experiments stay in the original case unless you choose Continue from this case.",
+            )
+          } else {
+            p(
+              "Continuing · all " +
+              m.inherited().length().to_string() +
+              " historical trials plus distinct session results. Rerun a trial to check it against the current inputs.",
+            )
+          },
           p(
-            "This session keeps the last 12 distinct predictions and saved DC comparisons for this design. Current results are also included. Export before changing boards or closing this tab.",
+            "Keep up to 12 recent session trials plus current results. Export before switching boards or closing this tab.",
           ),
+          if j.history.length() >= 12 {
+            strong(
+              "12 session trials kept. Export before keeping another to preserve the oldest trial.",
+            )
+          } else {
+            span("")
+          },
           ..trials.mapi((i, item) => {
             div(class="pcb-entry", [
               div([
                 strong("#\{i+1} · \{ps(item,"question")}"),
+                if i < m.inherited().length() {
+                  p("Historical · retained from source case")
+                } else {
+                  trial_parent(trials, item)
+                },
                 p(trial_summary(item)),
               ]),
             ])
@@ -83,6 +106,26 @@ fn pcb_handoff_view(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
             "Reopen local circuit",
             disabled=m.busy || !m.can_replay(),
           )
+        } else {
+          span("")
+        },
+        if !j.trials().is_empty() {
+          if j.continuing && m.can_replay() {
+            pcb_button(
+              emit,
+              "session-only",
+              "Export session only",
+              disabled=m.busy,
+            )
+          } else {
+            pcb_button(
+              emit,
+              "continue-case",
+              "Continue from this case",
+              disabled=m.busy || !m.can_replay(),
+              primary=true,
+            )
+          }
         } else {
           span("")
         },

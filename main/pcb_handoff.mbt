@@ -1,6 +1,7 @@
 ///|
 #derive(Eq)
 struct Journal {
+  continuing : Bool
   history : Array[Json]
   rerun : Json
   report_hash : String
@@ -15,6 +16,7 @@ struct Journal {
 ///|
 fn Journal::new() -> Journal {
   {
+    continuing: false,
     history: [],
     rerun: @json.null,
     report_hash: "",
@@ -144,6 +146,12 @@ fn PcbInspector::make_record(m : PcbInspector) -> Json {
   {
     "schema": "moonwatt.case.v2",
     "experiments": m.experiment_records(),
+    "inherited": m.inherited().length(),
+    "continued_from": if m.inherited().is_empty() {
+      ""
+    } else {
+      pcb_hash(m.journal.record.stringify())
+    },
     "circuit": if !m.circuit.columns().is_empty() &&
       pcb_digest(m.circuit.report) == sha {
       m.circuit.view()
@@ -207,7 +215,13 @@ fn PcbInspector::open_record(m : PcbInspector, record : Json) -> PcbInspector {
     ..m,
     busy: false,
     error: "",
-    journal: { ..m.journal, record, verified: Map([]), rerun: @json.null, },
+    journal: {
+      ..m.journal,
+      record,
+      continuing: false,
+      verified: Map([]),
+      rerun: @json.null,
+    },
     notice: "Historical case opened. Import the same inputs to replay. No evidence was rebound.",
   }
 }

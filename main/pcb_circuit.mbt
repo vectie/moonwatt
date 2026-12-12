@@ -6,6 +6,8 @@ struct CircuitStudy {
   expanded : Array[Int32]
   report : Json
   back : Array[(String, String)]
+  drafts : Map[String, (Map[String, String], String)]
+  parent : String
   probe : String
   settings : Map[String, String]
 }
@@ -18,6 +20,8 @@ fn CircuitStudy::new() -> CircuitStudy {
     expanded: [],
     report: @json.null,
     back: [],
+    drafts: Map([]),
+    parent: "",
     probe: "",
     settings: Map([]),
   }
@@ -29,7 +33,25 @@ fn CircuitStudy::change(
   left : String,
   right : String,
 ) -> CircuitStudy {
-  { ..CircuitStudy::new(), left, right, back: c.back, }
+  { ..CircuitStudy::new(), left, right, back: c.back, drafts: c.stash(), }
+}
+
+///|
+fn CircuitStudy::stash(
+  c : CircuitStudy,
+) -> Map[String, (Map[String, String], String)] {
+  let drafts = c.drafts.copy()
+  if c.probe != "" {
+    drafts[c.probe] = (c.settings, c.parent)
+  }
+  drafts
+}
+
+///|
+fn CircuitStudy::switch_probe(c : CircuitStudy, probe : String) -> CircuitStudy {
+  let drafts = c.stash()
+  let (settings, parent) = drafts.get(probe).unwrap_or((Map([]), ""))
+  { ..c, probe, drafts, settings, parent, }.set("node-mode", "copper")
 }
 
 ///|

@@ -17,8 +17,11 @@ fn CircuitStudy::set(
   value : String,
 ) -> CircuitStudy {
   let settings = c.settings.copy()
+  if c.parent != "" {
+    settings["node-parent"] = c.parent
+  }
   settings[key] = value
-  { ..c, settings, }
+  { ..c, settings, parent: "", }
 }
 
 ///|

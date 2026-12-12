@@ -120,3 +120,79 @@ test "copper calculations preserve divider, cut, RC and historical independent t
     assert_true(r.journal.rerun is { "same": true, .. })
   }
 }
+
+///|
+test "switching probes remembers drafts on this board and explicit reset starts clean" {
+  let c = physical_study("docs/examples/two-hop.kicad_pcb", "R602", "R601", 0)
+    .set("node-prediction", "high")
+    .set("node-drive", "2")
+  let other = ps(pa(pg(c.columns()[0], "pins"))[1], "offset")
+  let b = c.switch_probe(other)
+  assert_eq(b.settings.get("node-drive"), None)
+  let a = b.set("node-drive", "1").switch_probe(c.probe)
+  assert_eq(a.settings, c.settings)
+  assert_eq(
+    a.change("R602", "").switch_probe(other).settings.get("node-drive"),
+    Some("1"),
+  )
+  let (reset, _) = pcb_action(
+    { ..pcb_initial(), loaded: true, circuit: a, },
+    "reset-node",
+    pcb_test_emit(),
+  )
+  assert_eq(reset.circuit.settings.length(), 1)
+  assert_eq(
+    reset.circuit.switch_probe(other).switch_probe(c.probe).settings.get(
+      "node-drive",
+    ),
+    None,
+  )
+}
+
+///|
+test "explicit continuation retains both original RC trials, binds the child and replays all three" {
+  let record = pj(@fs.read_file_to_string("docs/examples/rc-step.case.json"))
+  let c = physical_study("public/examples/rc-step.kicad_pcb", "R1", "C1", 1)
+  let initial = { ..pcb_initial(), loaded: true, catalog: c.report, }
+  let m = initial.open_record(record)
+  assert_eq(m.experiment_records().length(), 0)
+  let saved = m.continue_case()
+  let trial = pg(saved.journal.trials()[0], "trial")
+  let (pending, _) = saved.reopen_circuit(pg(trial, "view"), pcb_test_emit())
+  let (model, _) = pending.receive_circuit({
+    "report": c.report,
+    "request": pending.circuit_request(),
+  })
+  assert_eq(model.experiment_records().length(), 2)
+  let changed = pcb_field(model, "node-explanation", "a different explanation").keep_node()
+  let output = pj(changed.make_record().stringify())
+  assert_true(output is { "inherited": 2, "experiments": [_, _, _], .. })
+  let clean = initial.open_record(output)
+  assert_eq(
+    ps(
+      pg(pg(pg(clean.journal.trials()[2], "trial"), "view"), "settings"),
+      "node-parent",
+    ),
+    pcb_hash(trial.stringify()),
+  )
+  for i, item in clean.journal.trials() {
+    let r = clean.receive_trial({
+      "trial": pg(item, "trial"),
+      "case": i,
+      "report": c.report,
+    })
+    assert_true(r.journal.rerun is { "same": true, .. })
+  }
+  let mut j = saved.journal
+  for i in 0..<15 {
+    j = j.remember({ "trial": i })
+  }
+  assert_eq({ ..saved, journal: j, }.experiment_records().length(), 14)
+  assert_eq({ ..saved, catalog: @json.null, }.inherited().length(), 0)
+  assert_eq(
+    { ..saved, journal: { ..saved.journal, continuing: false, }, }
+    .experiment_records()
+    .length(),
+    0,
+  )
+}
