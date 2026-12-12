@@ -1,8 +1,8 @@
-# ELF photo correction — 26 November 2026
+# ELF photo correction · 26 November 2026
 
 Superseded on 27 November by the [source-derived carrier rebuild](ELF_HARDWARE_REBUILD.md).
 The comparisons below describe the earlier photo-only iteration. The
-current carrier uses the actual PCB design; the module and antenna remain
+current carrier uses the actual PCB design, while the module and antenna remain
 separate reconstructions.
 
 Compared directly with the user's `~/Downloads/board.jpg`. The original
@@ -20,12 +20,12 @@ generic green ELF model did not represent the photographed hardware.
 
 The photo defines visible layout and proportions. It does not qualify exact
 dimensions, hidden circuitry, socket protocols, or physical pin orientation.
-P26 electrical functions still come from the verified V1.2 schematic; users
+P26 electrical functions still come from the verified V1.2 schematic. Users
 must locate the actual PCB pin-1 marker for physical wiring. The antenna panel
 is distinct from the unbuilt automatic half-duplex servo interface lesson.
 
 The private source photo was inspected locally and is not included in the
 hosted application. The rendered replacement is procedural geometry.
 
-Browser verification: corrected board inspected in top and isometric views;
-ELF-specific anatomical controls present; no captured console errors.
+Browser verification: corrected board inspected in top and isometric views, with
+ELF-specific anatomical controls present and no captured console errors.

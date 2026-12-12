@@ -31,14 +31,14 @@ manufactured board.
 | Footprint zones/keepout declarations | 15 |
 | Custom pads | 5 |
 
-The previous 2,101-pad count covered **numbered** pads; the new total additionally
+The previous 2,101-pad count covered **numbered** pads, while the new total additionally
 includes 20 unnumbered records. These are different counting scopes, not a new
 board revision. Unassigned/mechanical pad records must not be treated as
 confirmed disconnected SOM contacts.
 
 P26 is the source footprint `ELF 2 V1.0:HEADER2*20_2.54_SPZ`, value
 `Header 20X2_2.54SPZ`, UUID `a1f7405b-3b35-4333-82bd-07d6ea2a7498`.
-The V1.0 library identifier is stored within the V1.2 board; it does not identify
+The V1.0 library identifier is stored within the V1.2 board. It does not identify
 a different input board revision. Its source origin is
 `(121.001105, 70.9906)` mm, rotation 0°, on F.Cu. Its 40 declared net assignments
 were checked against the existing `web/elf-placements.json` extract and agree.
@@ -72,7 +72,7 @@ unsupported geometry in this input. GND has 5,495 regions, VCC_5V 325 and VCC_3V
 
 These results come from overlap and plated-barrel transitions, not net labels.
 Verification copies demonstrate that removing one TX segment or via produces
-`disconnected` with labels unchanged; adding a TX-to-RX copper bridge produces
+`disconnected` with labels unchanged, and adding a TX-to-RX copper bridge produces
 `short_detected`. Originals remain unchanged. This is saved-CAD topology, not a
 fresh refill, KiCad DRC result or measurement of assembled hardware.
 
@@ -87,10 +87,10 @@ moon run scripts/verify-elf-continuity.mbtx /path/to/elf.kicad_pcb
 The ignored `_build/pcb-investigations/elf` bundle contains `summary.json`,
 `P26.json`, `P26-8-net.json`, `P26-10-net.json`, `P26-8-copper.svg` and
 `P26-10-copper.svg`. JSON includes the exact source spans and raw declarations.
-These full-board derivatives are kept locally rather than added to this public
+These full-board derivatives stay local and are not added to this public
 repository. The new parser does not change the educational catalog or declare
 the missing SOM design recovered. The complete audit is
-`whole-board-continuity.json`; mutated verification copies also remain local.
+`whole-board-continuity.json`, and mutated verification copies also remain local.
 
 ## Actual ELF photograph and reconstruction
 
@@ -101,7 +101,7 @@ The original photograph stays outside Git.
 Four manually located M1/M2/M3/M4 screw/hole centres fit the image to **CAD pad
 centres**. M16 and M17 are withheld checks. Reviewing M17's visible hole centre
 corrected an initial marking that failed the unchanged 0.8 mm threshold. Final
-check errors are **0.6522 mm** (M16) and **0.5579 mm** (M17); fitting residuals are
+check errors are **0.6522 mm** (M16) and **0.5579 mm** (M17), and fitting residuals are
 below 1e-12 mm. This checks sampled image registration against source coordinates,
 not an independently surveyed board or manufacturing dimensions.
 

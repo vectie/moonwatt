@@ -1,7 +1,7 @@
 # Reference crawl and implementation mapping
 
 Observed in the in-app browser on **25 November 2026**. The originally typed
-`robotics-lab-app-vercel.app` did not load; the user corrected the address to
+`robotics-lab-app-vercel.app` did not load, so the user corrected the address to
 [robotics-lab-app.vercel.app](https://robotics-lab-app.vercel.app/).
 
 ## Robotics Lab
@@ -52,14 +52,14 @@ The source's comparison sometimes disagrees with its short catalog labels
 (for example NEO height). MoonWatt uses the observed comparison value and
 labels all figures as dated reference data, not independently verified
 manufacturer specifications. Prices are dated values from the source app,
-not current quotations; unpublished prices remain missing.
+not current quotations, and unpublished prices remain missing.
 
 ## Recovered ELF context
 
 The relevant conversation is **“搜集 VR 机器人遥操作方案”**. Its UART-interface
 turns established ELF 2 V1.2 P26 physical pins 1/6/8/10 as 3.3 V/GND/TX/RX,
 using the user's schematic sheets 2 and 11. This was the intended earlier
-discussion; the Zynq discussion is unrelated.
+discussion. The Zynq discussion is unrelated.
 
 The recorded interface uses SN74LVC1G126DBVR, SN74LVC1G125DBVR,
 MMBT3906LT1G, four 10 kΩ resistors, one 20 kΩ resistor, and two 100 nF
@@ -71,7 +71,7 @@ Provenance: `ELF2-V1.2-schematic.pdf`, SHA-256
 `239865fa02826af7e584fecbea22e529cfb9498febd01e7bf52ad827e9de022b`,
 and the prior `CIRCUIT_WIRING.json`. Reference interface:
 [Feetech STS3215-C018 datasheet](https://akizukidenshi.com/goodsaffix/STS3215-C018.pdf).
-The copied SVGs are the user's earlier generated wiring artifacts; private
+The copied SVGs are the user's earlier generated wiring artifacts. Private
 network/device records and the full schematic were not copied into the site.
 
 MoonRobo's [neck control runbook](https://github.com/vectie/moonrobo/blob/main/docs/E1_NECK_CONTROL.md)

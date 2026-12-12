@@ -18,7 +18,7 @@ npm run dev
 
 The local inspector is at `http://127.0.0.1:5186/?inspect=pcb`. Development and
 production builds both compile the worker. The bundled ELF UART excerpt contains
-two components and two routes; it is explicitly incomplete. Import the original
+two components and two routes, so it is explicitly incomplete. Import the original
 `elf.kicad_pcb` for the complete board and cross-net context. Complete vendor CAD
 and original photographs remain outside the repository.
 
@@ -27,7 +27,7 @@ and original photographs remain outside the repository.
 1. Choose a `.kicad_pcb` and press **Import local design**. Check the filename,
    hash, component count and omitted-geometry count.
 2. Filter/select a net, choose a display layer, then **Analyze copper**. Layer
-   selection filters the picture; continuity uses the complete copper stack.
+   selection filters the picture, while continuity uses the complete copper stack.
 3. Inspect islands, short contacts, witnesses and uncertainty below the picture.
    Click a pad to open its component. Its table shows board coordinates in mm,
    declared nets and source lines. Select a line for original text. Large
@@ -35,7 +35,7 @@ and original photographs remain outside the repository.
 4. Use **Audit all nets** for the whole-board table. Progress appears above the
    workspace. Individual reports and the complete audit export as JSON.
 5. In **Schematic**, choose **Selected copper net** and export its SVG or
-   reconstructed netlist. Each bus represents a geometric island; equal labels
+   reconstructed netlist. Each bus represents a geometric island, and equal labels
    on separate islands do not create a connection.
 
 The view draws copper pad shapes, drill voids, segments, vias, custom primitives
@@ -52,18 +52,18 @@ and saved zone fills. File SHA-256 and source locations identify the evidence.
 
 The engine uses a spatial index, conservative contour intersection and union-find.
 Labels select the investigation but never create edges. Layers join only through
-modeled plated through-holes or via barrels. NPTH holes do not bridge layers;
+modeled plated through-holes or via barrels. NPTH holes do not bridge layers, and
 drilled voids are removed from planar copper. Blind-via intervals use copper-stack
 order, not numeric layer IDs.
 
 Only **stored filled polygons** count as zone copper. Boundaries and keepouts do
 not. Doubled serialization bridges linking polygon holes are excluded from
-conductive boundaries. Custom pad pieces require actual overlap; repeated pad
+conductive boundaries. Custom pad pieces require actual overlap. Repeated pad
 numbers alone do not join them. Component internals, including zero-ohm resistors
 and SOM circuitry, are not treated as bare-board copper.
 
 Source decimal coordinates preserve exact integer nanometres. Curves use a
-nominal 0.0005 mm chord budget; arc strokes inset for centerline approximation
+nominal 0.0005 mm chord budget. Arc strokes inset for centerline approximation
 and drill contours expand conservatively. Possible contacts within the reported
 envelope, normally up to 0.002002 mm, remain uncertain unless another proven path
 already joins those regions. This is computational resolution, not manufacturing
@@ -83,17 +83,17 @@ power. Stored fills may be stale and a manufactured board may differ.
 ## Reconstruct from a photograph
 
 This is a working **evidence-assisted** workflow. Feature detection proposes
-metal/silkscreen regions; it does not invent identities or hidden wires.
+metal/silkscreen regions, and it does not invent identities or hidden wires.
 
 1. Import the matching design first when available. In **Photo reconstruction**
    select the side before importing its PNG/JPEG. Raw encoded pixels are used,
    normalize EXIF orientation before annotation if necessary.
 2. Choose **Fitting datum**, enter board X/Y in mm and mark the feature. Use at
    least four spread-out points. Use actual **pad/hole centres**, not footprint
-   origins; the component inspector provides these coordinates.
+   origins. The component inspector provides these coordinates.
 3. Reserve at least one separate **Independent check datum**. Reusing a fitting
-   feature is rejected. Fitting/check residuals must meet `max_check_error_mm`;
-   a rejected fit reports individual residuals.
+   feature is rejected. Fitting/check residuals must meet `max_check_error_mm`.
+   A rejected fit reports individual residuals.
 4. Use **Unknown feature** to mark something without a name. After registration,
    reconstruct and inspect the candidates. Dashed rings on the photograph
    approximate local error in pixels. Check the numeric estimate in mm.
@@ -137,16 +137,16 @@ for competing candidates and case replay.
 A normalized planar homography handles perspective and backside reflection.
 Lens distortion, raised-component parallax and unsampled/extrapolated regions
 remain unqualified. Local error estimates combine pixel perturbation, declared
-datum uncertainty and residuals; they are not certified bounds. Neighboring source
+datum uncertainty and residuals. They are not certified bounds. Neighboring source
 pads within that uncertainty make matching ambiguous. Hidden layers, BGA escapes
 and obscured contacts stay unresolved unless independent evidence establishes
 them. See the [actual ELF photo check](ELF_SOURCE_INVESTIGATION.md).
 
 ## CLI and reusable MoonBit APIs
 
-`pcb/` is pure MoonBit. `cmd/pcb` is its native adapter; the browser worker uses
-the same engine. The sibling REA project informed bounded, evidence-based queries;
-no REA runtime was imported.
+`pcb/` is pure MoonBit. `cmd/pcb` is its native adapter, and the browser worker uses
+the same engine. The sibling REA project informed bounded, evidence-based queries,
+and no REA runtime was imported.
 
 ```console
 moon build cmd/pcb --target native
@@ -157,7 +157,7 @@ moon run cmd/pcb --target native -- inspect /path/to/board.kicad_pcb UART6--UART
 moon run cmd/pcb --target native -- reconstruct /path/to/photo.jpg /path/to/project.json /path/to/board.kicad_pcb
 ```
 
-`Board` retains declarations; its legacy `net`/`net_svg` queries do not run the
+`Board` retains declarations, and its legacy `net`/`net_svg` queries do not run the
 solver. `Copper` exposes `continuity`, `audit`, `inspect`, `schematic`, `view_svg`,
 `coverage` and `catalog`. Photo APIs provide identity, feature candidates,
 registration and ledger reconstruction. See [tested API examples](../pcb/README.mbt.md).
@@ -166,7 +166,7 @@ KiCad 6–10 syntax through `20260206` includes older numeric codes and newer ne
 names. Code/name conflicts fail. Source identity retains BOM/CRLF. Evidence uses
 zero-based half-open **UTF-16 offsets** and one-based line/column, not byte offsets.
 Compare hashes before reusing spans. Evidence chunks are limited to 16,384 units
-and cannot split surrogate pairs. Declaration queries paginate (maximum 100);
+and cannot split surrogate pairs. Declaration queries paginate (maximum 100), and
 source trees disclose 256-node/2,048-unit atom display budgets.
 
 Reproduce the private-input checks:
@@ -180,8 +180,8 @@ moon run scripts/check-elf-photo.mbtx /path/to/elf.kicad_pcb /path/to/board-and-
 
 Reports and deliberately mutated copies stay in ignored `_build/pcb-investigations/elf`.
 Originals are never changed. Verification removes a real segment/via with labels
-unchanged and adds a cross-net bridge, testing opens/shorts rather than agreement
-between labels.
+unchanged and adds a cross-net bridge, testing opens and shorts instead of
+label agreement.
 
 Semantics were checked against [KiCad's format documentation](https://dev-docs.kicad.org/en/file-formats/sexpr-intro/),
 the [KiCad 10 parser](https://github.com/KiCad/kicad-source-mirror/blob/10.0/pcbnew/pcb_io/kicad_sexpr/pcb_io_kicad_sexpr_parser.cpp),

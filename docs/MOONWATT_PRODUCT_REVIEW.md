@@ -156,7 +156,7 @@ an explanation without pretending the processor is running.
 
 The [ELF manufacturing hold](ELF_JLCPCB_REPLICA.md) stays in effect. The
 two-layer [console carrier exporter](PCB_FABRICATION.md) has a different
-geometry contract. Use it as a second case for the workflow rather than
+geometry contract. Use it as a second case for the workflow instead of
 assuming a four-layer import or a console simulation qualifies it.
 
 ## How to judge the change

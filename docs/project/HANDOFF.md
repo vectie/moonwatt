@@ -8,15 +8,15 @@
   cleans the three known outline fragments, independently compares originals,
   extracts all schematic parameters, plots CAM, checks drills/placements and
   packages a local engineering review. KiCad is explicitly the external plotting
-  and DRC tool; MoonBit owns extraction/comparison/packaging/UI. It does not order.
+  and DRC tool, while MoonBit owns extraction/comparison/packaging/UI. It does not order.
 - Direct Altium CFB parsing is in `pcb/altium_*`. Header-excluded schematic
-  OwnerIndex differs from the record array index by one; binary records still
+  OwnerIndex differs from the record array index by one, and binary records still
   occupy indices. Decode parameter values independently: a legacy byte in one
   field must not corrupt another field's `%UTF8%Name`/`%UTF8%Text` override.
 - All 468 component transforms, 7,028 tracks, 1,534 vias and 2,073 original pad
   anchors/drills match. 43 component-owned vias become footprint pads. NPTH pad
-  labels can disappear; custom pad/slot/mask/fill contours still need validation.
-- Original stack sum is 0.6237224 mm, including mask; imported rounding yields
+  labels can disappear. Custom pad/slot/mask/fill contours still need validation.
+- Original stack sum is 0.6237224 mm, including mask, and imported rounding yields
   0.6234 mm. Do not substitute 1.6 mm or invent a matching JLC stackup code.
 - All 437 assembly positions have schematic parameters, plus 14 DNP and 17
   mechanical footprints. Internal stock codes are not manufacturer part numbers.
@@ -25,7 +25,7 @@
 - Actual CAM has eleven Gerbers, 1,663 PTH hits (20 slots) and 20 NPTH hits, all
   matching the derived board within export rounding. Full unfiltered placement
   export has 468 checked rows. These are structural checks, not full DFM.
-- Latest screening has 259 reported errors; repeated fresh imports produced
+- Latest screening has 259 reported errors. Repeated fresh imports produced
   257–259 entries, differing in zero-length-track crossing candidates and UUIDs.
   Retain each run's report/hashes. Do not suppress all thermal, hole,
   annular or mask findings to claim success. The zero-length-track crossing
@@ -46,7 +46,7 @@
   `git@github.com:vectie/moonwatt.git`. The existing `80ca469` history is retained.
   The former folder was untracked in MoonRobo, with no parent path history.
 - The complete directory was moved, including ignored dependencies, build
-  outputs and hosting configuration. A full local archive was taken first;
+  outputs and hosting configuration. A full local archive was taken first, and
   the moved tree matched the extracted snapshot byte-for-byte before the
   relocation-related documentation and export-path changes.
 - Run MoonBit and npm commands from this repository, using its `moon.work`.
@@ -61,51 +61,51 @@
 - Relocation checks passed: 48 JS-target tests, production build including
   ELF/ECB source checks, isolated export, and HTTP loading of the built page,
   JavaScript entry and ELF GLB. The pre-existing main package interface is
-  unchanged; MoonRobo's tracked working changes match the pre-move snapshot.
+  unchanged, and MoonRobo's tracked working changes match the pre-move snapshot.
 
 ## Initial PCB reader · 1 December 2026 · bf3b085
 
-- `pcb/` is a pure MoonBit evidence layer; `cmd/pcb` is its native read-only CLI.
+- `pcb/` is a pure MoonBit evidence layer, and `cmd/pcb` is its native read-only CLI.
   It is separate from the browser simulator and adds no hardware transport.
   `docs/PCB_INVESTIGATION.md` defines its scope and remaining gaps.
 - The existing ELF conversion uses KiCad 10 net names, whereas older board files
   use numeric net codes. Do not read the first `net` argument as a name for every
-  version. Resolve code/name conflicts explicitly; absent nets stay unknown.
+  version. Resolve code/name conflicts explicitly, and keep absent nets unknown.
 - KiCad footprint-local positions rotate in the board's Y-down frame. Do not
   mirror back-side coordinates a second time. Pad angles are already board-frame
-  angles. Raw decimal coordinates use integer nanometres; arbitrary rotations
+  angles. Raw decimal coordinates use integer nanometres. Arbitrary rotations
   round once, and that rounding is not manufacturing accuracy.
 - Source offsets are UTF-16 units, not bytes. Preserve BOM/CRLF for source hashes.
-  Appending isolated surrogate code units through StringBuilder corrupted emoji;
+  Appending isolated surrogate code units through StringBuilder corrupted emoji, so
   the parser now appends complete quoted-string runs. Evidence chunks reject
   surrogate-splitting boundaries.
 - MoonBit Option ToJson uses array encoding. Explicit nullable conversion is
-  required for the report's JSON null/scalar fields; do not serialize Option
+  required for the report's JSON null/scalar fields. Do not serialize Option
   directly into these contracts.
 - Source queries preserve arcs, zones/fills, custom fields and evidence spans,
   but do not solve physical copper continuity. Net SVGs intentionally draw only
   supported segments/vias/anchors and line outlines and disclose omissions.
 - ELF has 2,121 total pad records: 2,101 numbered plus 20 unnumbered. Earlier
   reports counted numbered pads only. The 40 P26 net assignments still match the
-  existing CAD catalog. All investigation outputs remain in ignored `_build`;
-  do not commit vendor source or full-board derivatives without license review.
+  existing CAD catalog. All investigation outputs remain in ignored `_build`.
+  Do not commit vendor source or full-board derivatives without license review.
 - Photo registration uses manually supplied datums and independent checks. It
   does not decode image pixels, identify components or infer verified nets.
-  Actual photo calibration remains unperformed; synthetic tests are not a real
+  Actual photo calibration remains unperformed, and synthetic tests are not a real
   board measurement.
 - macOS Quick Look generated a cropped square thumbnail for a rectangular SVG.
-  The SVG itself rendered correctly in Chrome headless; inspect an actual SVG
+  The SVG itself rendered correctly in Chrome headless. Inspect an actual SVG
   render instead of treating Quick Look cropping as source-geometry evidence.
 - Validation: complete JS suite, native investigation suite, production build,
   original ELF source replay, P26 compatibility check, OS hash comparison and
-  rendered source SVG inspection. Photo transforms have synthetic coverage;
+  rendered source SVG inspection. Photo transforms have synthetic coverage, and
   there is no independently surveyed real-photo accuracy result.
 
 ## Copper solver and in-app reconstruction · 1 December 2026
 
-- Current entry: `/?inspect=pcb`, linked from the lab. `main/pcb_*` renders it;
+- Current entry: `/?inspect=pcb`, linked from the lab. `main/pcb_*` renders it, and
   `app/pcb_worker` invokes the shared `pcb/` engine. `web/pcb-inspector.js` is
-  browser I/O only. `predev` must build both main and worker; production Vite
+  browser I/O only. `predev` must build both main and worker, and production Vite
   bundles the worker via its static `new URL(...)` reference.
 - Unlike the initial reader, `Copper` now solves conservative copper topology,
   draws real pad/void/fill geometry and constructs external-pin schematics.
@@ -121,9 +121,9 @@
   of every polygon edge. Near-contact candidates on regions already connected
   by another proven path do not make topology indeterminate. Unresolved contacts
   and record-overflow/resource limits must never become a pass or a definite open.
-- Full ELF: 15,819 copper regions; zero omissions; all 412 named nets connected
+- Full ELF: 15,819 copper regions, zero omissions, and all 412 named nets connected
   in saved source geometry, with no detected cross-net contacts. Deliberate
-  copies lose continuity when a real UART segment or via is removed; a TX–RX
+  copies lose continuity when a real UART segment or via is removed, and a TX–RX
   geometric bridge produces a short. Original source remains unchanged.
 - A real assembled-ELF photo was registered using four source-identified mounting
   centres and two withheld checks. Use **pad centres**, not footprint origins.
@@ -134,23 +134,23 @@
   source-backed geometric links and separately displayed hypotheses. Hashes and
   unique coordinate matches prevent mixing source/photo cases. Hypotheses never
   enter the accepted netlist. Hidden SOM/occluded wiring remains unresolved.
-- Browser RGBA decoding is a platform API; candidate extraction and reconstruction
+- Browser RGBA decoding is a platform API, while candidate extraction and reconstruction
   remain MoonBit. Candidate metal/silkscreen regions are not identified parts.
-  Evidence metadata autosaves by image hash; reimporting bytes is required after
+  Evidence metadata autosaves by image hash, and reimporting bytes is required after
   reload/worker cancellation. Changing source invalidates the result and never
   silently changes the photo project's bound hash.
-- Rabbita file inputs must use `input_type=@html.File`; a `type=file` custom
+- Rabbita file inputs must use `input_type=@html.File`. A `type=file` custom
   attribute is overwritten by the builder's default Text input. Raw SVG insertion
   uses only our XML-escaped generated content, never an uploaded SVG. Keep that
   boundary and its escaping tests when changing rendering.
-- The small public ELF UART excerpt is explicitly scoped; it cannot establish
+- The small public ELF UART excerpt is explicitly scoped, so it cannot establish
   whole-board clearance/short absence. Complete CAD, photos, reports and mutation
   copies stay outside Git or in ignored `_build`. No hardware transport was added.
-- Validation: 96 JS-target tests and 43 native PCB tests passed; production build
+- Validation: 96 JS-target tests and 43 native PCB tests passed, and the production build
   bundles the worker. Packaged-browser testing imported the full original ELF,
   audited all 412 nets, inspected P26 source spans, reconstructed the real photo
   case and downloaded the audit, schematic SVG and netlist. Reload restores the
-  exact-photo evidence ledger; missing source fails clearly and reimport recovers.
+  exact-photo evidence ledger. Missing source fails clearly and reimport recovers.
   Light/dark layouts and the console error log were checked. The browser viewport
   override returned a 1280 px document despite requesting 390 px, so narrow-screen
   CSS was reviewed but a real mobile viewport was not visually verified.
