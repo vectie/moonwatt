@@ -123,7 +123,7 @@ test "case v2 reruns a real isolated DC solve and reports a changed result" {
     .replace_all(old="moonwatt.case.v2", new="moonwatt.case.v1"),
   )
   let restored = clean.open_record(legacy)
-  assert_true(restored.can_replay() && restored.journal.trials().is_empty())
+  assert_true(restored.can_replay() && restored.journal.trials.is_empty())
 }
 
 ///|

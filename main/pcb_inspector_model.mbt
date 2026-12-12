@@ -12,6 +12,7 @@ struct PcbInspector {
   layer : String
   query : String
   report : Json
+  overview : String
   copper_svg : String
   schematic : Json
   component : Json
@@ -79,6 +80,7 @@ fn pcb_initial() -> PcbInspector {
     layer: "All",
     query: "",
     report: @json.null,
+    overview: "",
     copper_svg: "",
     schematic: @json.null,
     component: @json.null,
@@ -236,10 +238,11 @@ fn pcb_field(
         raw_panel: "",
         study: { ..model.study.clear_route(), start: "", finish: "", },
         report: @json.null,
+        overview: "",
         copper_svg: "",
         schematic: @json.null,
       }
-    "layer" => { ..model, layer: value, copper_svg: "", }
+    "layer" => { ..model, layer: value, overview: "", copper_svg: "", }
     "query" => { ..model, query: value, }
     "fabrication_query" =>
       {

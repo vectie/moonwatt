@@ -7,6 +7,7 @@ struct Journal {
   report_hash : String
   report_name : String
   record : Json
+  trials : Array[Json]
   verified : Map[String, String]
   notes : Array[Json]
   note : String
@@ -22,6 +23,7 @@ fn Journal::new() -> Journal {
     report_hash: "",
     report_name: "",
     record: @json.null,
+    trials: [],
     verified: Map([]),
     notes: [],
     note: "",
@@ -143,9 +145,11 @@ fn PcbInspector::make_record(m : PcbInspector) -> Json {
       "sha256": pcb_hash(m.report.stringify()),
     })
   }
+  let (experiments, baselines) = pack_trials(m.experiment_records())
   {
     "schema": "moonwatt.case.v2",
-    "experiments": m.experiment_records(),
+    "experiments": experiments,
+    "baselines": baselines,
     "inherited": m.inherited().length(),
     "continued_from": if m.inherited().is_empty() {
       ""
@@ -211,12 +215,21 @@ fn PcbInspector::open_record(m : PcbInspector, record : Json) -> PcbInspector {
       error: "Expected an engineering review case with a source digest.",
     }
   }
+  guard unpack_trials(record) is Some(trials) else {
+    return {
+      ..m,
+      busy: false,
+      error: "Missing or changed model baseline. Reopen the original case.",
+    }
+  }
   {
     ..m,
     busy: false,
     error: "",
+    raw_panel: "",
     journal: {
       ..m.journal,
+      trials,
       record,
       continuing: false,
       verified: Map([]),
@@ -282,6 +295,7 @@ fn PcbInspector::resume_record(
       finish: ps(record, "finish"),
     },
     report: @json.null,
+    overview: "",
     copper_svg: "",
     schematic: @json.null,
     review: {

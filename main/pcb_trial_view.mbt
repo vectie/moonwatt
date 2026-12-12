@@ -60,7 +60,7 @@ fn pcb_experiment_history(
   emit : @rabbita.Emit[PcbMsg],
   m : PcbInspector,
 ) -> Html {
-  let histories = m.journal.trials()
+  let histories = m.journal.trials
   let run = m.journal.rerun
   div(
     id="pcb-rerun",
@@ -111,10 +111,13 @@ fn pcb_experiment_history(
             "Rerun experiment #\{i+1}",
             disabled=m.busy || !m.can_replay(),
           ),
-          details([
-            summary("Saved settings and expected result"),
-            pre(class="pcb-json", e.stringify(indent=2)),
-          ]),
+          pcb_raw_fields(
+            emit,
+            m,
+            "raw-saved-\{i}",
+            "Saved settings and expected result",
+            e,
+          ),
           if m.can_replay() &&
             run != @json.null &&
             pn(run, "index").to_int() == i {
@@ -128,10 +131,13 @@ fn pcb_experiment_history(
                 },
               ),
               p(trial_summary(fresh)),
-              details([
-                summary("Fresh calculation"),
-                pre(class="pcb-json", fresh.stringify(indent=2)),
-              ]),
+              pcb_raw_fields(
+                emit,
+                m,
+                "raw-fresh-\{i}",
+                "Fresh calculation",
+                fresh,
+              ),
             ])
           } else {
             span("")

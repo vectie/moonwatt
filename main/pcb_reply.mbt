@@ -5,6 +5,7 @@ fn pcb_reply(
   emit : @rabbita.Emit[PcbMsg],
 ) -> (PcbInspector, @rabbita.Cmd) {
   match ps(reply, "command") {
+    "drawing" => model.receive_drawing(reply)
     "neighborhood" => model.receive_circuit(reply)
     "region" => {
       let region = if model.region_request() == pg(reply, "request") {
@@ -49,6 +50,7 @@ fn pcb_reply(
           finding: -1,
           excerpt: "",
           component: @json.null,
+          overview: "",
           copper_svg: "",
           report: @json.null,
           schematic: @json.null,
@@ -125,6 +127,7 @@ fn pcb_reply(
           net: name,
           error: "",
           report: @json.null,
+          overview: "",
           copper_svg: "",
           schematic: @json.null,
           component: @json.null,

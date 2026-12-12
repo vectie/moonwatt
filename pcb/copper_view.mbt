@@ -6,6 +6,18 @@ pub fn Copper::view_svg(
   name : String,
   layer : String,
 ) -> String raise InvestigationError {
+  self.copper_drawing(name, layer, false)
+}
+
+///|
+/// The overview uses exact pad anchors with enlarged selection markers.
+/// Full export retains every saved polygon, drill void and original label.
+fn Copper::copper_drawing(
+  self : Copper,
+  name : String,
+  layer : String,
+  overview : Bool,
+) -> String raise InvestigationError {
   if !self.board.all_nets().contains(name) {
     raise Invalid("Unknown net")
   }
@@ -33,6 +45,10 @@ pub fn Copper::view_svg(
     if layer != "All" && r.layer != layer {
       continue
     }
+    if overview &&
+      (r.net != Some(name) || r.kind != "pad" || seen.contains(r.owner)) {
+      continue
+    }
     if r.net != Some(name) {
       if r.kind == "pad" && !seen.contains(r.owner) {
         seen[r.owner] = true
@@ -50,6 +66,17 @@ pub fn Copper::view_svg(
     } else {
       "#d8a5ff"
     }
+    if overview {
+      guard self.objects.by_offset.get(r.span.start) is Some(obj) &&
+        obj.anchor() is Some(p) else {
+        continue
+      }
+      seen[r.owner] = true
+      selected.write_string(
+        "<circle cx=\"\{p.x}\" cy=\"\{p.y}\" r=\"0.56\" fill=\"\{color}\" data-pcb-offset=\"\{r.span.start}\" data-pcb-layer=\"\{xml(r.layer)}\"><title>\{xml(r.reference)}:\{xml(r.pin)} · L\{r.span.line}</title></circle>",
+      )
+      continue
+    }
     selected.write_string(r.path(color))
     if !r.reference.is_empty() && !seen.contains(r.owner) {
       seen[r.owner] = true
@@ -60,5 +87,6 @@ pub fn Copper::view_svg(
   }
   let w = bounds.right - bounds.left + 6.0
   let h = bounds.bottom - bounds.top + 6.0
-  "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"\{bounds.left-3.0} \{bounds.top-3.0} \{w} \{h}\" role=\"img\" aria-label=\"\{xml(name)} copper on \{xml(layer)}\"><desc>Source SHA-256 \{self.board.sha256}; conservative saved-copper geometry, not a measurement of manufactured hardware.</desc><rect x=\"\{bounds.left-3.0}\" y=\"\{bounds.top-3.0}\" width=\"\{w}\" height=\"\{h}\" fill=\"#10241e\"/>\{background.to_string()}\{selected.to_string()}<g font-family=\"ui-monospace,monospace\">\{labels.to_string()}</g></svg>"
+  let title = if overview { "land centers" } else { "copper" }
+  "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"\{bounds.left-3.0} \{bounds.top-3.0} \{w} \{h}\" role=\"img\" aria-label=\"\{xml(name)} \{title} on \{xml(layer)}\"><desc>Source SHA-256 \{self.board.sha256}; conservative saved-copper geometry, not a measurement of manufactured hardware.</desc><rect x=\"\{bounds.left-3.0}\" y=\"\{bounds.top-3.0}\" width=\"\{w}\" height=\"\{h}\" fill=\"#10241e\"/>\{background.to_string()}\{selected.to_string()}<g font-family=\"ui-monospace,monospace\">\{labels.to_string()}</g></svg>"
 }

@@ -90,7 +90,7 @@ fn PcbInspector::net_request(m : PcbInspector, context~ : Bool = false) -> Json 
     "retain_report": m.report != @json.null &&
     m.schematic != @json.null &&
     pcb_digest(m.catalog) == pcb_digest(m.report),
-    "retain_drawing": m.copper_svg != "",
+    "retain_drawing": m.copper_svg != "" || m.overview != "",
     "net": m.net,
     "layer": m.layer,
     "start": @string.parse_int(m.study.start) catch {

@@ -22,4 +22,5 @@ options(
 
 import {
   "moonbitlang/x/fs",
+  "moonbitlang/core/env",
 } for "wbtest"

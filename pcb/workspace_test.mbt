@@ -123,7 +123,14 @@ test "a compact large-net walk keeps exact land evidence and restores drawing on
     ")",
   )
   let w = c.workspace()
+  let overview = w.select("N", "All", defer_route=true, defer_board=true)
+  guard overview is { "svg": Null, "overview": String(svg), .. } else {
+    fail("expected a deferred copper drawing")
+  }
+  assert_true(svg.contains("data-pcb-offset") && svg.contains("F.Cu"))
   let small = w.select("N", "All", defer_route=true)
+  assert_eq(get(small, "svg"), Json::string(c.view_svg("N", "All")))
+  assert_eq(get(small, "route"), get(overview, "route"))
   let full = w.select("N", "All", retain_report=true, retain_drawing=true)
   guard small is { "route": { "svg": "", "steps": [_, _, _], .. }, .. } &&
     full is { "scans": 1, "route": { "svg": String(svg), .. }, .. } &&

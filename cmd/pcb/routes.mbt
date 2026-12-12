@@ -18,8 +18,31 @@ fn route_profile(
     expected[finish] = route
   }
   let w = copper.workspace()
-  let cold = w.select(net, "All", start~, finish=left, defer_route=true)
+  let cold = w.select(
+    net,
+    "All",
+    start~,
+    finish=left,
+    defer_route=true,
+    defer_board=true,
+  )
   let large = cold is { "schematic": { "result": { "svg": "", .. }, .. }, .. }
+  if large {
+    guard cold is { "svg": Null, "overview": String(map), .. } &&
+      map.contains("data-pcb-offset") &&
+      w.select(
+        net,
+        "All",
+        start~,
+        finish=left,
+        retain_report=true,
+        defer_route=true,
+      )
+      is { "svg": String(drawing), "scans": 1, .. } &&
+      drawing == copper.view_svg(net, "All") else {
+      fail("Missing land overview or altered full drawing")
+    }
+  }
   let witnesses : Map[Int32, Json] = Map([])
   for finish in [left, right] {
     guard expected[finish] is Object(fields) else {

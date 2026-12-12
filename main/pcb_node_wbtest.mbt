@@ -1,27 +1,10 @@
 ///|
 fn divider_study(cut : Bool) -> CircuitStudy raise {
-  let source =
-    #|(kicad_pcb (version 20260206) (layers (0 "F.Cu" signal) (2 "B.Cu" signal))
-    #|(footprint "R" (at 0 0) (property "Reference" "R501") (property "Value" "10K_1%")
-    #| (pad "1" smd rect (at -2 0) (size 1 1) (layers "F.Cu") (net "VCC_3V3"))
-    #| (pad "2" smd rect (at 0 0) (size 1 1) (layers "F.Cu") (net "TAP")))
-    #|(footprint "R" (at 4 0) (property "Reference" "R502") (property "Value" "20K_1%")
-    #| (pad "1" smd rect (at 0 0) (size 1 1) (layers "F.Cu") (net "TAP"))
-    #| (pad "2" smd rect (at 2 0) (size 1 1) (layers "F.Cu") (net "GND")))
-    #|(footprint "Test" (at 2 0) (property "Reference" "TP7") (property "Value" "Probe")
-    #| (pad "1" smd rect (at 0 0) (size 1 1) (layers "F.Cu") (net "TAP")))
-    #|(segment (start 0 0) (end 2 0) (layer "F.Cu") (width 0.2) (net "TAP"))
-    #|(segment (start 2 0) (end 4 0) (layer "F.Cu") (width 0.2) (net "TAP"))
-    #|)
-  let board = @investigation.Board::parse(
-    if cut {
-      source.replace_all(old="(end 4 0)", new="(end 3 0)")
-    } else {
-      source
-    },
-    path="fixture",
+  let file = if cut { "tap-cut" } else { "tap" }
+  let report = fixture_workspace("docs/examples/" + file + ".kicad_pcb").circuit(
+    ["R501", "R502"],
+    compact=false,
   )
-  let report = @investigation.Copper::new(board).neighborhood(["R501", "R502"])
   let c = { ..CircuitStudy::new(), left: "R501", right: "R502", report, }
   let pin = pa(pg(c.columns()[0], "pins"))[1]
   { ..c, probe: ps(pin, "offset"), }
@@ -89,14 +72,14 @@ test "model history restores editable assumptions and compares a fresh source ca
     record,
   )
   assert_true(clean.can_replay())
-  assert_eq(clean.journal.trials().length(), 2)
+  assert_eq(clean.journal.trials.length(), 2)
   let restored = CircuitStudy::restore(pg(record, "circuit")).unwrap()
   assert_eq(restored.probe, c.probe)
   assert_eq(restored.expanded, [231])
   assert_eq(restored.right, "R502")
   assert_true(restored.report == @json.null)
   assert_true(restored.settings == draft.settings)
-  for i, saved in clean.journal.trials() {
+  for i, saved in clean.journal.trials {
     let reply : Json = {
       "trial": pg(saved, "trial"),
       "case": i,
@@ -108,7 +91,7 @@ test "model history restores editable assumptions and compares a fresh source ca
     assert_false(mismatch.can_replay())
     assert_true(mismatch.receive_trial(reply).journal.rerun == @json.null)
   }
-  let summary = trial_summary(clean.journal.trials()[1])
+  let summary = trial_summary(clean.journal.trials[1])
   assert_true(
     summary.contains("Only the ground") &&
     summary.contains("expect zero") &&
@@ -117,7 +100,7 @@ test "model history restores editable assumptions and compares a fresh source ca
   let changed = clean.open_record(
     pj(record.stringify().replace_all(old="island-dc/1", new="retired")),
   )
-  let trial = pg(clean.journal.trials()[0], "trial")
+  let trial = pg(clean.journal.trials[0], "trial")
   assert_true(
     changed.receive_trial({ "trial": trial, "case": 0, "report": c.report }).journal.rerun
     is { "same": false, .. },

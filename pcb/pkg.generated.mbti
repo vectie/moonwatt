@@ -88,7 +88,7 @@ pub struct NetWorkspace {
 pub fn NetWorkspace::circuit(Self, Array[String], expanded? : Array[Int32], probe? : Int32, traverse? : Array[Int32], compact? : Bool) -> @json.Json raise InvestigationError
 pub fn NetWorkspace::diagram(Self, String) -> @json.Json raise InvestigationError
 pub fn NetWorkspace::experiment(Self, String, String, Int32, Int32, Int32) -> @json.Json raise InvestigationError
-pub fn NetWorkspace::select(Self, String, String, start? : Int32, finish? : Int32, retain_report? : Bool, retain_drawing? : Bool, defer_large? : Bool, defer_route? : Bool) -> @json.Json raise InvestigationError
+pub fn NetWorkspace::select(Self, String, String, start? : Int32, finish? : Int32, retain_report? : Bool, retain_drawing? : Bool, defer_large? : Bool, defer_route? : Bool, defer_board? : Bool) -> @json.Json raise InvestigationError
 
 // Type aliases
 

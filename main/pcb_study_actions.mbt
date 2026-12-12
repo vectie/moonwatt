@@ -150,6 +150,13 @@ fn pcb_study_reply(
           } else {
             model.study.with_route(pg(reply, "route"))
           },
+          overview: if pg(reply, "overview") != @json.null {
+            ps(reply, "overview")
+          } else if pg(reply, "svg") != @json.null {
+            ""
+          } else {
+            model.overview
+          },
           copper_svg: if pg(reply, "svg") == @json.null {
             model.copper_svg
           } else {
@@ -167,4 +174,52 @@ fn pcb_study_reply(
     }
     _ => (model, @rabbita.none)
   }
+}
+
+///|
+fn PcbInspector::drawing_request(m : PcbInspector, download : Bool) -> Json {
+  {
+    "command": "drawing",
+    "net": m.net,
+    "digest": pcb_digest(m.catalog),
+    "layer": m.layer,
+    "download": download,
+  }
+}
+
+///|
+fn PcbInspector::receive_drawing(
+  m : PcbInspector,
+  reply : Json,
+) -> (PcbInspector, @rabbita.Cmd) {
+  let request = pg(reply, "request")
+  let download = request is { "download": true, .. }
+  let svg = ps(reply, "svg")
+  guard m.loaded && request == m.drawing_request(download) && svg != "" else {
+    return (
+      {
+        ..m,
+        busy: false,
+        notice: "Board or layer changed. Request the current drawing again.",
+      },
+      @rabbita.none,
+    )
+  }
+  if download {
+    pcb_download("moonwatt-copper.svg", svg, "image/svg+xml")
+    return (
+      { ..m, busy: false, notice: "Full copper SVG exported.", },
+      @rabbita.none,
+    )
+  }
+  (
+    {
+      ..m,
+      busy: false,
+      overview: "",
+      copper_svg: svg,
+      notice: "Full copper polygons and fills shown.",
+    },
+    @rabbita.none,
+  )
 }

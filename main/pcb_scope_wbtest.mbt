@@ -111,7 +111,7 @@ test "copper calculations preserve divider, cut, RC and historical independent t
   let m = { ..pcb_initial(), loaded: true, catalog: c.report, }.open_record(
     record,
   )
-  for i, item in m.journal.trials() {
+  for i, item in m.journal.trials {
     let r = m.receive_trial({
       "trial": pg(item, "trial"),
       "case": i,
@@ -157,7 +157,7 @@ test "explicit continuation retains both original RC trials, binds the child and
   let m = initial.open_record(record)
   assert_eq(m.experiment_records().length(), 0)
   let saved = m.continue_case()
-  let trial = pg(saved.journal.trials()[0], "trial")
+  let trial = pg(saved.journal.trials[0], "trial")
   let (pending, _) = saved.reopen_circuit(pg(trial, "view"), pcb_test_emit())
   let (model, _) = pending.receive_circuit({
     "report": c.report,
@@ -170,12 +170,12 @@ test "explicit continuation retains both original RC trials, binds the child and
   let clean = initial.open_record(output)
   assert_eq(
     ps(
-      pg(pg(pg(clean.journal.trials()[2], "trial"), "view"), "settings"),
+      pg(pg(pg(clean.journal.trials[2], "trial"), "view"), "settings"),
       "node-parent",
     ),
     pcb_hash(trial.stringify()),
   )
-  for i, item in clean.journal.trials() {
+  for i, item in clean.journal.trials {
     let r = clean.receive_trial({
       "trial": pg(item, "trial"),
       "case": i,
@@ -245,8 +245,59 @@ test "manual observations need a reference and matching conditions and never sta
   )
   let reply = clean.receive_trial({
     "report": c.report,
-    "trial": pg(clean.journal.trials()[0], "trial"),
+    "trial": pg(clean.journal.trials[0], "trial"),
     "case": 0,
   })
   assert_true(reply.journal.rerun is { "same": true, .. })
+}
+
+///|
+test "case export shares immutable baselines and rejects a missing or edited baseline" {
+  let c = physical_study("docs/examples/tap.kicad_pcb", "R501", "R502", 1)
+  let m = { ..pcb_initial(), circuit: c, catalog: c.report, loaded: true, }.keep_node()
+  let changed = { ..m, circuit: c.set("node-drive", "1"), }.keep_node()
+  let entries = changed.experiment_records()
+  let record = pj(changed.make_record().stringify(indent=2))
+  guard record is { "baselines": Object(table), "experiments": [a, b], .. } else {
+    fail("expected two trials")
+  }
+  assert_eq(table.length(), 1)
+  assert_eq(pg(a, "before"), pg(a, "after"))
+  assert_eq(pg(a, "before"), pg(b, "before"))
+  assert_eq(pcb_initial().open_record(record).journal.trials, entries)
+  let id = ps(pg(a, "before"), "baseline_sha256")
+  table[id] = { "state": "changed" }
+  assert_true(pcb_initial().open_record(record).error != "")
+  table.clear()
+  assert_true(pcb_initial().open_record(record).error != "")
+  assert_eq(changed.experiment_records(), entries)
+}
+
+///|
+test "full copper drawing retains path and selection and ignores late replies" {
+  let c = physical_study("docs/examples/tap.kicad_pcb", "R501", "R502", 1)
+  let m = {
+    ..pcb_initial(),
+    loaded: true,
+    catalog: c.report,
+    net: "TAP",
+    layer: "All",
+    overview: "pads",
+    study: { ..Study::new(), start: "42", finish: "55", },
+  }
+  let reply : Json = { "request": m.drawing_request(false), "svg": "full" }
+  let (next, _) = m.receive_drawing(reply)
+  assert_eq(next.copper_svg, "full")
+  assert_eq(next.overview, "")
+  assert_true(next.study == m.study)
+  for
+    stale in [
+      { ..m, net: "GND", },
+      { ..m, layer: "F.Cu", },
+      { ..m, catalog: @json.null, },
+    ] {
+    let (ignored, _) = stale.receive_drawing(reply)
+    assert_eq(ignored.copper_svg, "")
+    assert_eq(ignored.overview, "pads")
+  }
 }

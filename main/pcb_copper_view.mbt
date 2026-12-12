@@ -162,7 +162,30 @@ fn pcb_copper_view(emit : @rabbita.Emit[PcbMsg], model : PcbInspector) -> Html {
       } else {
         span("")
       },
-      if model.copper_svg.is_empty() {
+      if !model.overview.is_empty() {
+        div(class="pcb-results", [
+          div(class="pcb-row", [
+            strong("Land overview · enlarged centers"),
+            pcb_button(
+              emit,
+              "draw-full",
+              "Draw full copper",
+              disabled=model.busy,
+            ),
+          ]),
+          p(
+            "Pick a marker for source evidence. The full drawing and SVG export include tracks, holes and saved fills.",
+          ),
+          pcb_svg(model.overview, model.zoom),
+        ])
+      } else if model.copper_svg.is_empty() && status != "" {
+        pcb_button(
+          emit,
+          "draw-full",
+          "Draw selected layer",
+          disabled=model.busy,
+        )
+      } else if model.copper_svg.is_empty() {
         pcb_empty(
           "Inspect real copper", "Import a design, select a net and analyze. Equal net labels never create a conductive edge.",
         )
@@ -183,7 +206,12 @@ fn pcb_copper_view(emit : @rabbita.Emit[PcbMsg], model : PcbInspector) -> Html {
           ),
           div(class="pcb-row", [
             pcb_button(emit, "download-report", "Export analysis"),
-            pcb_button(emit, "download-svg", "Export copper SVG"),
+            pcb_button(
+              emit,
+              "download-svg",
+              "Export copper SVG",
+              disabled=model.busy,
+            ),
           ]),
           table([
             thead([tr([th("Island"), th("Pads"), th("Regions")])]),

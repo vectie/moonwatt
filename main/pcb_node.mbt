@@ -116,6 +116,15 @@ fn node_solve(
   }
   let nodes = pa(pg(scope, "nodes"))
   let links = pa(pg(scope, "links"))
+  let destinations : Map[String, Int32] = Map([])
+  let expanded : Map[String, Bool] = Map([])
+  for n in nodes {
+    expanded[ps(n, "id")] = true
+  }
+  for link in links {
+    let id = ps(link, "to")
+    destinations[id] = destinations.get(id).unwrap_or(0) + 1
+  }
   fn name(id : String) -> String {
     if id == root {
       "probe"
@@ -213,7 +222,7 @@ fn node_solve(
       })
       if kind == "capacitor" {
         "Open at DC"
-      } else if b.trim() == "" && !nodes.any(n => ps(n, "id") == dest) {
+      } else if b.trim() == "" && !expanded.contains(dest) {
         "No local drive"
       } else {
         "Included"
@@ -315,12 +324,9 @@ fn node_solve(
         for k in ["from", "to", "number", "next"] {
           fields[k] = pg(link, k)
         }
-        fields["expanded"] = Json::boolean(
-          nodes.any(n => ps(n, "id") == ps(link, "to")),
-        )
+        fields["expanded"] = Json::boolean(expanded.contains(ps(link, "to")))
         fields["shared"] = Json::boolean(
-          ps(link, "to") != "" &&
-          links.filter(other => pg(other, "to") == pg(link, "to")).length() > 1,
+          ps(link, "to") != "" && destinations[ps(link, "to")] > 1,
         )
       }
     }
@@ -399,7 +405,16 @@ fn CircuitStudy::node_record(c : CircuitStudy) -> Json? {
     Json::object(copy)
   }
   let after = node_solve(selected, c.settings, physical=scope)
-  let before = if c.settings.is_empty() {
+  let before = if c.settings
+    .keys()
+    .all(k => {
+      k == "node-mode" ||
+      k == "node-parent" ||
+      k == "node-explanation" ||
+      k == "node-prediction" ||
+      k.has_prefix("node-observe-") ||
+      k.has_prefix("node-expand-")
+    }) {
     after
   } else {
     node_solve(selected, Map([]), physical=scope)

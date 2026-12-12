@@ -251,6 +251,17 @@ fn run(request : String, bytes : Bytes, pixels : Bytes) -> Json raise {
       }
       { "command": "neighborhood", "request": req, "report": read_circuit(req) }
     }
+    "drawing" => {
+      guard session.copper is Some(copper) &&
+        session.source_hash == text(req, "digest") else {
+        fail("Open the same design to draw copper.")
+      }
+      {
+        "command": "drawing",
+        "request": req,
+        "svg": copper.view_svg(text(req, "net"), text(req, "layer")),
+      }
+    }
     "diagram" => {
       guard session.workspace is Some(w) else { fail("Import a PCB first") }
       let net = text(req, "net")
@@ -277,6 +288,7 @@ fn run(request : String, bytes : Bytes, pixels : Bytes) -> Json raise {
         finish~,
         retain_report=req is { "retain_report": true, .. },
         retain_drawing=req is { "retain_drawing": true, .. },
+        defer_board=true,
         defer_route=!(req is { "context": true, .. }),
       )
       {
@@ -287,6 +299,10 @@ fn run(request : String, bytes : Bytes, pixels : Bytes) -> Json raise {
         "route": field(result, "route"),
         "report": field(result, "report"),
         "svg": field(result, "svg"),
+        "overview": match result {
+          { "overview": value, .. } => value
+          _ => @json.null
+        },
         "schematic": field(result, "schematic"),
       }
     }

@@ -109,7 +109,7 @@ fn pcb_handoff_view(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
         } else {
           span("")
         },
-        if !j.trials().is_empty() {
+        if !j.trials.is_empty() {
           if j.continuing && m.can_replay() {
             pcb_button(
               emit,
@@ -172,10 +172,10 @@ fn pcb_handoff_view(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
             ),
           ]),
         ]),
-        details([
-          summary("Assumptions, unresolved items and historical decisions"),
-          pre(class="pcb-json", r.stringify(indent=2)),
-        ]),
+        pcb_raw_fields(
+          emit, m, "raw-case", "Assumptions, unresolved items and historical decisions",
+          r,
+        ),
       ])
     } else {
       span("")

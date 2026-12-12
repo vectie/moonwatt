@@ -56,7 +56,7 @@ fn pcb_action(
       "branch-left" | "branch-right" | "expand-net" =>
         model.circuit_action(op.to_owned(), index, emit)
       "restore-island" if index >= 0 &&
-        model.journal.trials().get(index) is Some(e) =>
+        model.journal.trials.get(index) is Some(e) =>
         model.reopen_circuit(pg(pg(e, "trial"), "view"), emit)
       "rerun" => model.rerun_trial(index, emit)
       "research" =>
@@ -77,6 +77,9 @@ fn pcb_action(
         (model.identify_mark(index, op == "confirm-mark"), @rabbita.none)
       _ => pcb_review_action(model, op, index, emit)
     }
+  }
+  if action == "download-svg" && model.copper_svg == "" {
+    return pcb_worker_action(model, "export-full", emit)
   }
   if action.has_prefix("download-") {
     pcb_export(model, action)
@@ -143,7 +146,7 @@ fn pcb_action(
       )
       (model, @rabbita.none)
     }
-    "raw-component" | "raw-report" | "raw-experiment" => {
+    _ if action.has_prefix("raw-") => {
       let raw_panel = if model.raw_panel == action { "" } else { action }
       ({ ..model, raw_panel, }, @rabbita.none)
     }
@@ -225,6 +228,8 @@ fn pcb_worker_action(
           "trial": model.copper_trial(),
           "case": "",
         }
+      "draw-full" | "export-full" =>
+        model.drawing_request(action == "export-full")
       "analyze" => model.net_request()
       "route-context" => model.net_request(context=true)
       "region" => model.region_request()

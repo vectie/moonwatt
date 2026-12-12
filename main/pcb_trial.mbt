@@ -189,7 +189,7 @@ fn PcbInspector::experiment_records(m : PcbInspector) -> Array[Json] {
 ///|
 fn PcbInspector::inherited(m : PcbInspector) -> Array[Json] {
   if m.journal.continuing && m.can_replay() {
-    m.journal.trials()
+    m.journal.trials
   } else {
     []
   }
@@ -211,7 +211,7 @@ fn PcbInspector::with_origin(
 
 ///|
 fn PcbInspector::continue_case(m : PcbInspector) -> PcbInspector {
-  if !m.can_replay() || m.journal.trials().is_empty() {
+  if !m.can_replay() || m.journal.trials.is_empty() {
     return m
   }
   let next = { ..m, journal: { ..m.journal, continuing: true, }, }
@@ -219,15 +219,6 @@ fn PcbInspector::continue_case(m : PcbInspector) -> PcbInspector {
     ..next,
     circuit: next.with_origin(next.circuit),
     notice: "Historical trials included. Inspect a saved model, change it and keep the new trial.",
-  }
-}
-
-///|
-fn Journal::trials(j : Journal) -> Array[Json] {
-  if ps(j.record, "schema") == "moonwatt.case.v2" {
-    pa(pg(j.record, "experiments"))
-  } else {
-    []
   }
 }
 
@@ -240,7 +231,7 @@ fn PcbInspector::rerun_trial(
   guard !m.busy &&
     m.can_replay() &&
     index >= 0 &&
-    m.journal.trials().get(index) is Some(item) else {
+    m.journal.trials.get(index) is Some(item) else {
     return (
       {
         ..m,
@@ -280,7 +271,7 @@ fn PcbInspector::receive_trial(m : PcbInspector, reply : Json) -> PcbInspector {
   }
   guard m.can_replay() &&
     index >= 0 &&
-    m.journal.trials().get(index) is Some(saved) &&
+    m.journal.trials.get(index) is Some(saved) &&
     pg(saved, "trial") == trial &&
     pcb_digest(report) == pcb_digest(m.catalog) else {
     return invalid

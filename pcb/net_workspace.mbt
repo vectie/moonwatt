@@ -67,6 +67,7 @@ pub fn NetWorkspace::select(
   retain_drawing~ : Bool = false,
   defer_large~ : Bool = true,
   defer_route~ : Bool = false,
+  defer_board~ : Bool = false,
 ) -> Json raise InvestigationError {
   let p = self.ready(net)
   let deferred = p.sketch is { "result": { "svg": "", .. }, .. }
@@ -84,7 +85,8 @@ pub fn NetWorkspace::select(
   } else {
     self.diagram(net)
   }
-  {
+  let overview = defer_board && deferred && !retain_drawing
+  let response : Json = {
     "source_sha256": self.copper.board.sha256,
     "scans": self.scans,
     "report": if retain_report {
@@ -93,13 +95,19 @@ pub fn NetWorkspace::select(
       p.report
     },
     "schematic": sketch,
-    "svg": if retain_drawing {
+    "svg": if retain_drawing || overview {
       @json.null
     } else {
       self.copper.view_svg(net, layer)
     },
     "route": route,
   }
+  if overview && response is Object(fields) {
+    fields["overview"] = Json::string(
+      self.copper.copper_drawing(net, layer, true),
+    )
+  }
+  response
 }
 
 ///|
