@@ -66,6 +66,7 @@ fn kit_view(emit : @rabbita.Emit[Msg], model : Model) -> Html {
             ),
             a(
               class="small-button",
+              escape=true,
               href="/ecb-wiring.csv",
               download="ecb-wiring.csv",
               "Download pin map",
@@ -138,11 +139,13 @@ fn kit_view(emit : @rabbita.Emit[Msg], model : Model) -> Html {
               "This is SuperPixelElectronics’ PixelCard design, distinct from the Forlinx ELF. The source reports HDMI instability/failures and untested interfaces. Connectivity does not establish signal integrity, power sequencing or CPU/peripheral operation.",
             ),
             a(
+              escape=true,
               href="https://github.com/vectie/ecb/tree/69064b647bad5d2a34caebd172718c8dbe3fe998/RK3588",
               target=Blank,
               "Source design & test notes",
             ),
             a(
+              escape=true,
               href="/licenses/ecb-rk3588.txt",
               target=Blank,
               "CC BY-NC-SA 4.0 hardware license",

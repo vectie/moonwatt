@@ -317,13 +317,39 @@ fn pcb_focus_view(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
       !ps(o, "reference").is_empty() {
       a(
         class="button",
-        attrs=attrs([("target", "_blank"), ("rel", "noopener")]),
+        target=Blank,
+        rel="noopener",
+        escape=true,
         href="/#workspace=circuits&page=explore&board=elf&land=\{pcb_encode(ps(o,"reference"))}&pin=\{pcb_encode(ps(o,"pin"))}",
         "Open in 3D lab ↗",
       )
     } else {
       span("")
     },
+    details([
+      summary("Record a finding or part alternative"),
+      pcb_input(
+        emit,
+        "alternative",
+        "Candidate manufacturer / MPN, if any",
+        m.journal.alternative,
+      ),
+      pcb_input(
+        emit,
+        "review_note",
+        "Source, footprint, orientation or follow-up",
+        m.journal.note,
+      ),
+      p(
+        "Applies only to this exact selection. Purchasing and fabrication remain on hold.",
+      ),
+      pcb_button(
+        emit,
+        "annotate",
+        "Save review note",
+        disabled=m.busy || m.journal.note.trim().is_empty(),
+      ),
+    ]),
     pcb_button(emit, "clear-focus", "Clear selection", disabled=m.busy),
   ])
 }

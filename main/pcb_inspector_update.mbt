@@ -5,6 +5,15 @@ fn pcb_update(
   emit : @rabbita.Emit[PcbMsg],
 ) -> (PcbInspector, @rabbita.Cmd) {
   match msg {
+    Field("net", value) =>
+      (
+        pcb_field(
+          { ..model, focus: @json.null, excerpt: "", finding: -1, lab_pin: "", },
+          "net",
+          value,
+        ),
+        @rabbita.none,
+      )
     Field(key, value) => (pcb_field(model, key, value), @rabbita.none)
     Reply(raw) => pcb_reply(model, pj(raw), emit)
     Action(action) => pcb_action(model, action, emit)
@@ -17,10 +26,37 @@ fn pcb_action(
   action : String,
   emit : @rabbita.Emit[PcbMsg],
 ) -> (PcbInspector, @rabbita.Cmd) {
+  if !model.busy && action == "resume" {
+    return model.resume_record(emit)
+  }
+  if !model.busy && action == "annotate" {
+    return (model.annotate(), @rabbita.none)
+  }
   if action == "clear-focus" {
     return (
       { ..model, focus: @json.null, finding: -1, excerpt: "", },
       @rabbita.none,
+    )
+  }
+  if !model.busy &&
+    (action == "lab-tx" || action == "lab-pullup") &&
+    known_elf(pcb_digest(model.catalog)) {
+    let target = if action == "lab-tx" {
+      pcb_lab_entry("P26", "8")
+    } else {
+      pcb_lab_entry("R81", "2")
+    }
+    let next = pcb_field(model, "net", target.net)
+    return pcb_action(
+      {
+        ..next,
+        lab_pin: target.lab_pin,
+        reference: target.reference,
+        layer: "All",
+        query: "",
+      },
+      "component",
+      emit,
     )
   }
   if action == "restore-study" {
@@ -35,15 +71,22 @@ fn pcb_action(
       return (model, @rabbita.none)
     }
     let next = pcb_field(model, "net", ps(pad, "net"))
-    return pcb_action(
+    return pcb_locate(
       {
         ..next,
-        study: { ..next.study, start: ps(pg(pad, "evidence"), "start_utf16"), },
+        study: {
+          ..next.study,
+          start: ps(pg(pad, "evidence"), "start_utf16"),
+          finish: "",
+        },
+        follow_after_pick: true,
         layer: "All",
         query: "",
         schematic_origin: "source",
       },
-      "analyze",
+      [{ "offset": pg(pg(pad, "evidence"), "start_utf16") }],
+      -1,
+      "",
       emit,
     )
   }
@@ -113,8 +156,19 @@ fn pcb_action(
       "follow" =>
         if model.objects().get(index) is Some(obj) {
           let next = pcb_field(model, "net", ps(obj, "net"))
+          let start = if ps(obj, "kind") == "pad" {
+            ps(pg(obj, "evidence"), "start_utf16")
+          } else {
+            ""
+          }
           return pcb_action(
-            { ..next, query: "", layer: "All", schematic_origin: "source", },
+            {
+              ..next,
+              query: "",
+              layer: "All",
+              schematic_origin: "source",
+              study: { ..next.study, start, finish: "", },
+            },
             "analyze",
             emit,
           )
@@ -243,6 +297,12 @@ fn pcb_action(
   } else {
     match action {
       "demo" => { "command": "demo" }
+      "handoff" =>
+        { "command": "file", "kind": "handoff", "input": "pcb-handoff" }
+      "verify" => { "command": "verify" }
+      "plots" => { "command": "plots" }
+      "revision" =>
+        { "command": "file", "kind": "revision", "input": "pcb-revision-file" }
       "board-file" =>
         { "command": "file", "kind": "board", "input": "pcb-design-file" }
       "photo-file" =>

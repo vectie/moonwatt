@@ -352,6 +352,7 @@ fn component_details(
                     if source_link && p.net != "" {
                       a(
                         class="net-button",
+                        escape=true,
                         href=pcb_link(c.id, p.number),
                         title="Inspect \{c.id}:\{p.number} in board source",
                         "\{p.number} ↗",

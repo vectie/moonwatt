@@ -5,6 +5,35 @@ fn pcb_reply(
   emit : @rabbita.Emit[PcbMsg],
 ) -> (PcbInspector, @rabbita.Cmd) {
   match ps(reply, "command") {
+    "handoff" => (model.open_record(pg(reply, "project")), @rabbita.none)
+    "digest" => {
+      let files = model.journal.verified.copy()
+      files[ps(reply, "sha256")] = ps(reply, "name")
+      (
+        { ..model, journal: { ..model.journal, verified: files, }, },
+        @rabbita.none,
+      )
+    }
+    "verified" =>
+      (
+        {
+          ..model,
+          busy: false,
+          notice: "File digests checked. This does not load the files as an active design.",
+        },
+        @rabbita.none,
+      )
+    "comparison" =>
+      (
+        {
+          ..model,
+          comparison: pg(reply, "report"),
+          busy: false,
+          error: "",
+          notice: "Comparison recorded. Source files and review decisions are unchanged.",
+        },
+        pcb_jump("pcb-delta"),
+      )
     "fabrication" => {
       let report = pg(reply, "report")
       if ps(report, "schema") != "moonwatt.fabrication-review.v1" ||
@@ -30,6 +59,11 @@ fn pcb_reply(
           busy: false,
           error: "",
           fabrication: report,
+          journal: {
+            ..model.journal,
+            report_hash: ps(reply, "sha256"),
+            report_name: ps(reply, "name"),
+          },
           review: Review::new(report),
           finding: -1,
           fabrication_query: "",
@@ -60,6 +94,8 @@ fn pcb_reply(
           ..model,
           busy: false,
           error: ps(reply, "message"),
+          follow_after_pick: false,
+          lab_pin: "",
           notice: "Step stopped. Previous successful results and editable evidence are retained.",
           loaded: if pg(reply, "reset") == Json::boolean(true) {
             false
@@ -86,6 +122,7 @@ fn pcb_reply(
           ..model,
           busy: false,
           loaded: true,
+          follow_after_pick: false,
           study: Study::new(),
           focus: @json.null,
           finding: -1,
@@ -165,6 +202,8 @@ fn pcb_reply(
           busy: false,
           error: "",
           component: pg(reply, "component"),
+          finding: -1,
+          focus: @json.null,
           study: { ..model.study, resistance: "", load: "open", },
           excerpt: "",
           notice: "Component pad records are ready. Select a source line for original evidence.",

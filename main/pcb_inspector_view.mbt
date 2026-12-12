@@ -63,12 +63,6 @@ fn pcb_mm(nm : String) -> String {
 ///|
 fn pcb_component(emit : @rabbita.Emit[PcbMsg], model : PcbInspector) -> Html {
   let result = pg(model.component, "result")
-  if ps(result, "kind") == "evidence" {
-    return div([
-      h3("Original source evidence"),
-      pre(class="pcb-json", ps(result, "text")),
-    ])
-  }
   if ps(result, "kind") != "component" {
     return span("")
   }
@@ -198,6 +192,18 @@ fn pcb_source_panel(emit : @rabbita.Emit[PcbMsg], model : PcbInspector) -> Html 
       span("")
     },
     pcb_input(emit, "query", "Filter nets", model.query),
+    if model.loaded && known_elf(pcb_digest(model.catalog)) {
+      div(class="pcb-row", [
+        pcb_button(emit, "lab-tx", "Trace P26:8", disabled=model.busy),
+        if pa(pg(catalog, "components")).any(p => ps(p, "reference") == "R81") {
+          pcb_button(emit, "lab-pullup", "Explain R81", disabled=model.busy)
+        } else {
+          span("")
+        },
+      ])
+    } else {
+      span("")
+    },
     label(class="pcb-field", [
       span("Net"),
       select(
@@ -386,9 +392,14 @@ fn render_pcb_inspector(
   model : PcbInspector,
 ) -> Html {
   div(class="app-shell pcb-inspector", [
-    a(class="skip-link", href="#workspace", "Skip to board workspace"),
+    a(
+      class="skip-link",
+      escape=true,
+      href="#workspace",
+      "Skip to board workspace",
+    ),
     header(class="app-header", [
-      a(class="brand", href="/", [
+      a(class="brand", escape=true, href="/", [
         span(class="brand-symbol", [icon("circuit")]),
         span("MoonWatt"),
         span(class="byline", "REAL BOARD INSPECTOR"),
@@ -402,7 +413,7 @@ fn render_pcb_inspector(
           attrs=attrs([("data-action", "theme"), ("aria-label", "Toggle theme")]),
           [icon("sun")],
         ),
-        a(class="button", href="/", "Return to lab"),
+        a(class="button", escape=true, href="/", "Return to lab"),
       ]),
     ]),
     div(class="page-heading", [
@@ -423,6 +434,7 @@ fn render_pcb_inspector(
         ("photo", "Photo reconstruction"),
         ("schematic", "Schematic"),
         ("fabrication", "Manufacturing review"),
+        ("compare", "Compare & reopen"),
       ].map(pair => {
         button(
           type_="button",
@@ -470,6 +482,7 @@ fn render_pcb_inspector(
         "photo" => pcb_photo_view(emit, model)
         "schematic" => pcb_schematic_view(emit, model)
         "fabrication" => pcb_fabrication_view(emit, model)
+        "compare" => pcb_compare_view(emit, model)
         _ => pcb_copper_view(emit, model)
       },
     ),

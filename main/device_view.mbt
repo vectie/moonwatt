@@ -132,12 +132,14 @@ fn device_view(emit : @rabbita.Emit[Msg], model : Model) -> Html {
         div(class="hardware-actions", [
           a(
             class="small-button",
+            escape=true,
             href="/\{model.device_board}-netlist.csv",
             download="\{model.device_board}-netlist.csv",
             "Download pin/net map",
           ),
           a(
             class="small-button",
+            escape=true,
             href="/connected-boards-evidence.txt",
             target=Blank,
             "Sources & fidelity",

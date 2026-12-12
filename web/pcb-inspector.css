@@ -1,4 +1,15 @@
 .pcb-inspector { max-width: 1800px; margin: auto; }
+.pcb-inspector :is(.pcb-sidebar,.pcb-results,.pcb-source-card,.pcb-field) { grid-template-columns:minmax(0,1fr); }
+.pcb-inspector :is(.pcb-sidebar,.pcb-results,.pcb-row,.pcb-detail,.pcb-entry,.pcb-toolbar)>* { min-width:0; overflow-wrap:anywhere; }
+.pcb-inspector :is(.pcb-field,.pcb-slot) :is(input,select) { min-width:0; max-width:100%; }
+.pcb-inspector .pcb-sidebar .button { white-space:normal; }
+.pcb-inspector .pcb-sidebar details>div { display:grid; grid-template-columns:minmax(0,1fr); gap:8px; }
+.pcb-inspector .pcb-component-pads { max-width:100%; }
+.pcb-inspector #pcb-focus { scroll-margin-top:94px; }
+.pcb-inspector .pcb-entry { scroll-margin-top:72px; }
+.pcb-inspector .pcb-detail .pcb-results { margin-top:0; }
+.pcb-inspector .pcb-source-card code { white-space:normal; }
+.pcb-inspector .pcb-list { min-width:0; }
 .pcb-detail { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(230px,1fr); gap:14px; align-items:start; }
 .pcb-entry { display:flex; align-items:start; justify-content:space-between; gap:12px; padding:14px 4px; border-top:1px solid var(--line); overflow-wrap:anywhere; }
 .pcb-entry.current { border-left:4px solid #c18036; padding-left:12px; }

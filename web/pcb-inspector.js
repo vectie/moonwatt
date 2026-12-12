@@ -36,6 +36,35 @@ window.moonwattPcbRequest = async (raw, callback) => {
       pending.clear();worker?.terminate();worker=undefined;
       callback(JSON.stringify({command:'error',reset:true,message:'Analysis cancelled. Reimport the board and photograph; your evidence ledger is retained.'}));return;
     }
+    if (request.command==='verify') {
+      const files=Array.from(document.getElementById('pcb-verify')?.files || []);
+      if(!files.length)throw new Error('Choose local files to check.');
+      for(const file of files){
+        if(file.size>64*1024*1024)throw new Error('A file exceeds 64 MiB.');
+        const bytes=new Uint8Array(await file.arrayBuffer());
+        if (epoch!==generation)return;
+        const result=await new Promise(resolve=>send({command:'digest',name:file.name},resolve,bytes));
+        callback(result);
+        if(JSON.parse(result).command==='error') return;
+      }
+      callback(JSON.stringify({command:'verified'}));return;
+    }
+    if (request.command === 'plots') {
+      let total=0;
+      const files=async id=>{
+        const rows=[];
+        for (const file of document.getElementById(id)?.files || []) {
+          total+=file.size;
+          if (total>64*1024*1024) throw new Error('Combined CAM input exceeds 64 MiB.');
+          rows.push({name:file.name,text:new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer())});
+        }
+        return rows;
+      };
+      const baseline=await files('pcb-cam-baseline');
+      const candidate=await files('pcb-cam-candidate');
+      if (epoch===generation) send({command:'plots',baseline,candidate},callback);
+      return;
+    }
     if (request.command === 'file') {
       const file = document.getElementById(request.input)?.files?.[0];
       if (!file) throw new Error('Choose a file first.');
@@ -62,10 +91,10 @@ window.moonwattPcbRequest = async (raw, callback) => {
           } else URL.revokeObjectURL(candidateUrl);
           callback(JSON.stringify(data));
         }, bytes,pixels);
-      } else if (request.kind === 'project' || request.kind === 'fabrication') {
+      } else if (request.kind === 'project' || request.kind === 'handoff') {
         const value=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
-        callback(JSON.stringify(request.kind==='fabrication'?{command:'fabrication',report:value}:{command:'project',project:value}));
-      } else send({command:'load',name:file.name},callback,bytes);
+        callback(JSON.stringify({command:request.kind,project:value}));
+      } else send({command:request.kind==='board'?'load':request.kind,name:file.name},callback,bytes);
     } else if (request.command === 'demo') {
       const response=await fetch('/examples/elf-uart.kicad_pcb');
       if(!response.ok)throw new Error('ELF excerpt could not be loaded. Import your local design instead.');
@@ -83,7 +112,7 @@ window.moonwattPcbListen = callback => {
   document.addEventListener('click', event => {
     const row=event.target.closest('[id^="finding-"]');
     if(row) window.pcbReturnRow={id:row.id,top:row.getBoundingClientRect().top};
-    const pad=event.target.closest('[data-pcb-reference]');
+    const pad=event.target.closest('[data-pcb-offset]');
     if(pad?.dataset.pcbOffset){callback(JSON.stringify({command:'select-pad',offset:Number(pad.dataset.pcbOffset),layer:pad.dataset.pcbLayer}));return;}
     const surface=event.target.closest('#pcb-photo-stage svg');
     if (!surface) return;

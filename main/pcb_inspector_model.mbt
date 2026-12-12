@@ -44,6 +44,8 @@ struct PcbInspector {
   schematic_origin : String
   audit : String
   fabrication : Json
+  comparison : Json
+  journal : Journal
   fabrication_query : String
   focus : Json
   finding : Int32
@@ -52,6 +54,7 @@ struct PcbInspector {
   review : Review
   study : Study
   lab_pin : String
+  follow_after_pick : Bool
 }
 
 ///|
@@ -100,6 +103,8 @@ fn pcb_initial() -> PcbInspector {
     schematic_origin: "source",
     audit: "{}",
     fabrication: @json.null,
+    comparison: @json.null,
+    journal: Journal::new(),
     fabrication_query: "",
     focus: @json.null,
     finding: -1,
@@ -108,6 +113,7 @@ fn pcb_initial() -> PcbInspector {
     review: Review::new(@json.null),
     study: Study::new(),
     lab_pin: "",
+    follow_after_pick: false,
   }
 }
 
@@ -165,6 +171,9 @@ fn pcb_field(
   value : String,
 ) -> PcbInspector {
   match key {
+    "review_note" => { ..model, journal: { ..model.journal, note: value, }, }
+    "alternative" =>
+      { ..model, journal: { ..model.journal, alternative: value, }, }
     "tab" => { ..model, tab: value, }
     "resistance" => { ..model, study: { ..model.study, resistance: value, }, }
     "load" => { ..model, study: { ..model.study, load: value, }, }
@@ -215,7 +224,7 @@ fn pcb_field(
     "rule" => { ..model, review: { ..model.review, rule: value, page: 0, }, }
     "drc_query" =>
       { ..model, review: { ..model.review, query: value, page: 0, }, }
-    "reference" => { ..model, reference: value, }
+    "reference" => { ..model, reference: value, lab_pin: "", }
     "project" => { ..model, project: value, photo_report: "{}", }
     "photo_side" => model.switch_side(value)
     "photo_ref" => { ..model, photo_ref: value, }

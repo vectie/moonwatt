@@ -1,6 +1,18 @@
 ///|
 fn pcb_export(model : PcbInspector, action : String) -> Unit {
   match action {
+    "download-handoff" =>
+      pcb_download(
+        "moonwatt-case.json",
+        model.make_record().stringify(indent=2),
+        "application/json",
+      )
+    "download-comparison" =>
+      pcb_download(
+        "moonwatt-comparison.json",
+        model.comparison.stringify(),
+        "application/json",
+      )
     "download-fabrication" =>
       pcb_download(
         "moonwatt-manufacturing-review.json",

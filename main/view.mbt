@@ -96,14 +96,14 @@ fn metric(name : String, value : String) -> Html {
 fn render(emit : @rabbita.Emit[Msg], model : Model) -> Html {
   let circuits = model.workspace == "circuits"
   div(class="app-shell", [
-    a(class="skip-link", href="#workspace", "Skip to workspace"),
+    a(class="skip-link", escape=true, href="#workspace", "Skip to workspace"),
     header(class="app-header", [
       button(class="brand", on_click=emit(Workspace("circuits")), [
         span(class="brand-symbol", [icon("circuit")]),
         span("MoonWatt"),
         span(class="byline", "by MoonRobo"),
       ]),
-      a(class="button", href="/?console=r2", "T1 console"),
+      a(class="button", escape=true, href="/?console=r2", "T1 console"),
       nav(
         class="workspace-switch",
         attrs=attrs([("aria-label", "Workspace")]),
@@ -162,7 +162,7 @@ fn render(emit : @rabbita.Emit[Msg], model : Model) -> Html {
       },
     ]),
     nav(class="page-tabs", attrs=attrs([("aria-label", "Lab views")]), [
-      a(class="page-tab", href=pcb_lab_link(model), "Inspect PCB"),
+      a(class="page-tab", escape=true, href=pcb_lab_link(model), "Inspect PCB"),
       if circuits {
         action(
           emit,
@@ -781,6 +781,7 @@ fn steps(emit : @rabbita.Emit[Msg], model : Model) -> Html {
       elf_details()
     } else if model.mission == 13 {
       a(
+        escape=true,
         href="/t1-console-r0.txt",
         target=Blank,
         "Open board design and pin assignments",
@@ -805,8 +806,14 @@ fn elf_details() -> Html {
     p(
       "Carrier geometry and pin/net assignments come from ELF 2 V1.2.PcbDoc in folder 05. The core module and antenna accessory use individual constructed 3D objects. There is no board-photo surface. Their unavailable internal netlists and device behavior models are identified in the inspector.",
     ),
-    a(href="/elf-hardware-sources.txt", target=Blank, "Read model provenance"),
     a(
+      escape=true,
+      href="/elf-hardware-sources.txt",
+      target=Blank,
+      "Read model provenance",
+    ),
+    a(
+      escape=true,
       href="https://www.forlinx.com/activity/FET3588-C_FET3588J-C_Product_spec.pdf",
       target=Blank,
       "Forlinx module mechanical reference",
@@ -829,8 +836,18 @@ fn elf_details() -> Html {
     p(
       "Header routing verified from ELF 2 V1.2 schematic sheets 2 and 11. Interface assembly and electrical bring-up remain untested. This educational model does not send servo commands.",
     ),
-    a(href="/elf-interface.svg", target=Blank, "Open saved interface diagram"),
-    a(href="/elf-wiring.svg", target=Blank, "Open saved system wiring"),
+    a(
+      escape=true,
+      href="/elf-interface.svg",
+      target=Blank,
+      "Open saved interface diagram",
+    ),
+    a(
+      escape=true,
+      href="/elf-wiring.svg",
+      target=Blank,
+      "Open saved system wiring",
+    ),
   ])
 }
 
@@ -849,7 +866,12 @@ fn code_panel(model : Model) -> Html {
           "J1 connects the stick through the 1 kΩ supply and return resistors. J2 carries the three switch/ground pairs. The OLED plugs into the Feather.",
         )
       } else {
-        a(href="/t1-console-r0.txt", target=Blank, "Open R0 board study")
+        a(
+          escape=true,
+          href="/t1-console-r0.txt",
+          target=Blank,
+          "Open R0 board study",
+        )
       },
     ])
   }

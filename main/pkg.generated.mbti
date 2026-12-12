@@ -11,6 +11,9 @@ import {
 // Errors
 
 // Types and methods
+#derive(Eq)
+type Journal
+
 #derive(Eq, @json.FromJson, @json.ToJson)
 type Model
 

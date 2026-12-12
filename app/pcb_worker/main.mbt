@@ -43,6 +43,22 @@ fn text(value : Json, key : String) -> String raise {
 fn run(request : String, bytes : Bytes, pixels : Bytes) -> Json raise {
   let req = @json.parse(request)
   match text(req, "command") {
+    "digest" =>
+      {
+        "command": "digest",
+        "name": text(req, "name"),
+        "sha256": @crypto.bytes_to_hex_string(@crypto.sha256(bytes)),
+      }
+    "fabrication" => {
+      let raw = @utf8.decode(bytes, ignore_bom=false)
+      let report = @json.parse(raw)
+      {
+        "command": "fabrication",
+        "name": text(req, "name"),
+        "sha256": @crypto.bytes_to_hex_string(@crypto.sha256(bytes)),
+        "report": report,
+      }
+    }
     "load" => {
       let source = @utf8.decode(bytes, ignore_bom=false)
       let board = @investigation.Board::parse(source, path=text(req, "name"))
@@ -55,6 +71,36 @@ fn run(request : String, bytes : Bytes, pixels : Bytes) -> Json raise {
         "command": "loaded",
         "catalog": copper.catalog(),
         "coverage": copper.coverage(),
+      }
+    }
+    "revision" => {
+      guard session.board is Some(board) else {
+        fail("Import the baseline PCB first")
+      }
+      let other = @investigation.Board::parse(
+        @utf8.decode(bytes, ignore_bom=false),
+        path=text(req, "name"),
+      )
+      { "command": "comparison", "report": board.compare_revision(other) }
+    }
+    "plots" => {
+      let baseline = plot_files(field(req, "baseline"))
+      let candidate = plot_files(field(req, "candidate"))
+      if baseline.is_empty() {
+        guard session.board is Some(board) else {
+          fail("Import a KiCad PCB or select two CAM sets")
+        }
+        { "command": "comparison", "report": board.artwork(candidate) }
+      } else {
+        {
+          "command": "comparison",
+          "report": {
+            "result": {
+              "kind": "plots",
+              "comparison": @investigation.compare_plots(baseline, candidate),
+            },
+          },
+        }
       }
     }
     "locate" => {
@@ -211,6 +257,12 @@ fn run(request : String, bytes : Bytes, pixels : Bytes) -> Json raise {
     }
     _ => fail("Unknown investigation command")
   }
+}
+
+///|
+fn plot_files(value : Json) -> Array[(String, String)] raise {
+  guard value is Array(items) else { fail("Expected CAM files") }
+  items.map(item => (text(item, "name"), text(item, "text")))
 }
 
 ///|

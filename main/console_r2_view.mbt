@@ -174,7 +174,7 @@ fn render_r2(emit : @rabbita.Emit[String], model : R2Sim) -> @rabbita.Html {
       on_input=value => emit(value),
     ),
     section(class="r2-heading", [
-      a(class="r2-home", href="/", "MoonWatt"),
+      a(class="r2-home", escape=true, href="/", "MoonWatt"),
       h1("T1 handheld console"),
       p("Simulate the supported-arm input session"),
     ]),

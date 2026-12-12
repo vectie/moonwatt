@@ -28,24 +28,28 @@ fn elf_wiring_view(emit : @rabbita.Emit[Msg], model : Model) -> Html {
       div(class="hardware-actions", [
         a(
           class="small-button",
+          escape=true,
           href="/elf-module-boundary.csv",
           download="elf-module-boundary.csv",
           "Module pin map",
         ),
         a(
           class="small-button",
+          escape=true,
           href="/elf-carrier-bom.csv",
           download="elf-carrier-bom.csv",
           "Carrier parts",
         ),
         a(
           class="small-button",
+          escape=true,
           href="/elf-carrier-netlist.csv",
           download="elf-carrier-netlist.csv",
           "Carrier netlist",
         ),
         a(
           class="small-button",
+          escape=true,
           href="/elf-wiring-audit.txt",
           target=Blank,
           "Evidence & gaps",
@@ -202,6 +206,7 @@ fn robot_board_proposal(emit : @rabbita.Emit[Msg], model : Model) -> Html {
         }),
         a(
           class="small-button",
+          escape=true,
           href="/robot-board-proposal.txt",
           target=Blank,
           "Interface specification",

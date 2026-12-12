@@ -124,7 +124,17 @@ fn pcb_locate(
   }
   let req : Json = {
     "command": "locate",
-    "items": items,
+    "items": if finding >= 0 {
+      Json::array(
+        items.map(item => {
+          "uuid": ps(item, "uuid"),
+          "description": ps(item, "description"),
+          "pos": pg(item, "pos"),
+        }),
+      )
+    } else {
+      Json::array(items)
+    },
     "digest": pcb_digest(model.catalog),
     "finding": finding,
     "layer": layer,
@@ -190,9 +200,13 @@ fn pcb_located(
   }
   let chosen = {
     ..selected,
+    follow_after_pick: false,
     finding,
     reference: ps(result, "reference"),
     lab_pin: "",
+  }
+  if model.follow_after_pick && model.net == net && net != "" {
+    return pcb_action(chosen, "analyze", emit)
   }
   if model.lab_pin != "" &&
     ps(first, "pin") == model.lab_pin &&
