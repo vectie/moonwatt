@@ -4,6 +4,25 @@ fn land_title(node : Json) -> String {
 }
 
 ///|
+fn contact_xy(contact : Json) -> String {
+  match pg(contact, "witness_mm") {
+    [Number(x, ..), Number(y, ..)] =>
+      "≈ (\{(x*1000).round()/1000}, \{(y*1000).round()/1000}) mm"
+    _ => "Position unavailable"
+  }
+}
+
+///|
+fn contact_name(region : Json) -> String {
+  let label = if ps(region, "reference") == "" {
+    ps(region, "kind")
+  } else {
+    "\{ps(region,"reference")}:\{ps(region,"pin")}"
+  }
+  "\{label} · \{ps(region,"net")} · \{ps(region,"layer")} · L\{ps(pg(region,"evidence"),"line")}"
+}
+
+///|
 fn pcb_pair_result(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
   let res = pg(m.study.experiment, "result")
   let pair = pg(res, "pair")
@@ -13,6 +32,9 @@ fn pcb_pair_result(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
   let lost = pa(pg(pair, "no_longer_reached"))
   let route = pg(res, "route")
   let copy = pg(pg(res, "copy"), "result")
+  let shorts = pa(pg(copy, "shorts"))
+  let unsupported = pa(pg(copy, "unsupported")).length()
+  let ambiguous = pa(pg(copy, "ambiguous_contacts")).length()
   div(class="pcb-results", [
     div(class="pcb-status \{whole}", [
       strong(
@@ -26,7 +48,7 @@ fn pcb_pair_result(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
       ),
       p("Selected pair · \{ps(pair,"before")} → \{after}"),
       p(
-        "Whole net · \{ps(res,"before")} → \{whole} · \{ps(copy,"island_count")} islands",
+        "Whole net · \{ps(res,"before")} → \{whole} · Islands \{ps(copy,"island_count")}",
       ),
       if whole == "short_detected" {
         strong(
@@ -38,6 +60,30 @@ fn pcb_pair_result(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
         )
       },
     ]),
+    if shorts.is_empty() {
+      span("")
+    } else {
+      div(
+        class="pcb-source-card",
+        [
+          strong("Cross-net contacts in the edited copy · up to 100"),
+          ..shorts.map(contact => {
+            p(
+              "\{contact_name(pg(contact,"a"))} ↔ \{contact_name(pg(contact,"b"))} · \{contact_xy(contact)}",
+            )
+          }),
+        ],
+      )
+    },
+    if unsupported > 0 ||
+      ambiguous > 0 ||
+      pg(copy, "near_records_overflow") == Json::boolean(true) {
+      p(
+        "Check the copy evidence · \{unsupported} unsupported items · \{ambiguous} unresolved contacts shown. A missing path may depend on this geometry.",
+      )
+    } else {
+      span("")
+    },
     if !lost.is_empty() {
       div([
         h3(

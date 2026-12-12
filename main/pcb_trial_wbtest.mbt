@@ -1,4 +1,21 @@
 ///|
+test "the last twelve distinct trials retain a repeated prediction and precise raw witnesses" {
+  let mut j = Journal::new()
+  for i in 0..<12 {
+    j = j.remember({ "trial": i })
+  }
+  j = j.remember({ "trial": 0 }).remember({ "trial": 12 })
+  assert_eq(j.history.length(), 12)
+  assert_eq(pn(j.history[0], "trial"), 2.0)
+  assert_eq(pn(j.history[10], "trial"), 0.0)
+  let contact : Json = { "witness_mm": [106.2882521743, 69.8206] }
+  assert_eq(contact_xy(contact), "≈ (106.288, 69.821) mm")
+  assert_true(
+    contact is { "witness_mm": [Number(x, ..), _], .. } && x == 106.2882521743,
+  )
+}
+
+///|
 test "case v2 reruns a real isolated DC solve and reports a changed result" {
   let sha = pcb_hash("fixture")
   let source : Json = { "sha256": sha }
@@ -58,6 +75,8 @@ test "case v2 reruns a real isolated DC solve and reports a changed result" {
     } &&
     (v - 3.3).abs() < 0.000001,
   )
+  assert_eq(ps(pg(removed, "trial"), "resistance"), "")
+  assert_true(trial_summary(removed).contains("removed · high impedance"))
   let clean = { ..pcb_initial(), catalog: app.catalog, loaded: true, }.open_record(
     record,
   )

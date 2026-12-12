@@ -17,12 +17,16 @@ fn pcb_pullup(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
     p(
       "Ideal 3.3 V rail and one resistor. Omits all other loads, transistors, module internals and firmware.",
     ),
-    pcb_input(
-      emit,
-      "resistance",
-      "Substitute Ω · blank uses \{value}",
-      s.resistance,
-    ),
+    if s.load.has_prefix("removed") {
+      span("")
+    } else {
+      pcb_input(
+        emit,
+        "resistance",
+        "Substitute Ω · blank uses \{value}",
+        s.resistance,
+      )
+    },
     pcb_select(emit, "load", "Input and resistor", s.load, [
       ("open", "High impedance"),
       ("low", "Ideal low sink"),
@@ -146,7 +150,7 @@ fn pcb_route_view(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
                     } else if ps(contact, "basis") == "plated_barrel" {
                       "Layer transition through a shared plated barrel"
                     } else {
-                      "Copper overlaps at \{pg(contact,"witness_mm").stringify()} mm"
+                      "Copper overlaps at \{contact_xy(contact)}"
                     },
                   ),
                 ]),

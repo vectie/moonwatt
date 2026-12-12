@@ -26,7 +26,15 @@ async fn verify_tx(board : String) -> Unit {
         "result": { "status": "connected", "selected_regions": 26, .. },
         ..
       },
-      "route": { "steps": Array(steps), .. },
+      "route": {
+        "steps": Array(steps),
+        "endpoints": {
+          "start": Number(start, ..),
+          "end": Number(finish, ..),
+          ..
+        },
+        ..
+      },
       ..
     } else {
     fail("TX did not resolve")
@@ -65,12 +73,15 @@ async fn verify_tx(board : String) -> Unit {
       kind,
       "UART6--UART9--TX",
       offset.to_string(),
+      start.to_int().to_string(),
+      finish.to_int().to_string(),
     ])
     assert_true(
       changed
       is {
         "result": {
           "after": "disconnected",
+          "pair": { "after": "disconnected", .. },
           "edit": { "removed": { "start_utf16": Number(n, ..), .. }, .. },
           ..
         },
@@ -79,6 +90,27 @@ async fn verify_tx(board : String) -> Unit {
       n.to_int() == offset,
     )
   }
+  let bridge = run_check([
+    "experiment",
+    board,
+    "bridge",
+    "UART6--UART9--TX",
+    "-1",
+    start.to_int().to_string(),
+    finish.to_int().to_string(),
+  ])
+  assert_true(
+    bridge
+    is {
+      "result": {
+        "pair": { "after": "connected", .. },
+        "after": "short_detected",
+        "copy": { "result": { "shorts": [_, ..], .. }, .. },
+        ..
+      },
+      ..
+    },
+  )
   for
     (change, expected) in [
       ("segment", "disconnected"),
@@ -295,6 +327,44 @@ async fn verify_review(root : String) -> Unit {
   for pin in ["P1:68", "Q8:2", "R81:2"] {
     assert_true(pads.contains(Json::string(pin)))
   }
+  let gates = run_check(["neighborhood", board, "Q8", "Q9"])
+  guard gates
+    is {
+      "result": {
+        "columns": [
+          {
+            "reference": "Q8",
+            "pins": [{ "pin": "1", "net": "VCC_3V3", "folded": true, .. }, ..],
+            ..
+          },
+          {
+            "reference": "Q9",
+            "pins": [
+              {
+                "pin": "1",
+                "net": "NetC71_2",
+                "groups": [{ "neighbors": Array(others), .. }],
+                ..
+              },
+              ..,
+            ],
+            ..
+          },
+        ],
+        ..
+      },
+      ..
+    } else {
+    fail("Q8/Q9 branches")
+  }
+  for component in ["R84", "C71"] {
+    assert_true(
+      others.any(p => {
+        p is { "reference": String(r), "pin": "2", .. } && r == component
+      }),
+    )
+  }
+  println("Local circuits · Q9:1 reaches R84:2 and C71:2. Q8:1 is on VCC_3V3.")
   let artwork = run_check(["artwork", board, root + "/cam"])
   guard artwork
     is {
@@ -333,6 +403,69 @@ async fn main {
     )
   }
   @shell.Cmd("moon", ["build", "cmd/pcb", "--target", "native"]).run()
+  let branch = run_check([
+    "experiment", "docs/examples/three-land-branch.kicad_pcb", "segment", "SENSE",
+    "368", "145", "219",
+  ])
+  assert_true(
+    branch
+    is {
+      "result": {
+        "after": "disconnected",
+        "pair": {
+          "after": "connected",
+          "no_longer_reached": [{ "reference": "J1", "pin": "3", .. }],
+          ..
+        },
+        ..
+      },
+      ..
+    },
+  )
+  let exported = @json.parse(
+    @fs.read_file_to_string("docs/examples/three-land-branch.case.json"),
+  )
+  guard branch
+    is {
+      "source": { "sha256": String(sha), .. },
+      "result": {
+        "pair": pair,
+        "copy": { "source": { "sha256": String(copy), .. }, .. },
+        ..
+      },
+      ..
+    } &&
+    exported
+    is {
+      "source": { "sha256": String(saved), .. },
+      "experiments": Array(trials),
+      ..
+    } &&
+    saved == sha &&
+    trials
+    is [
+      { "trial": { "prediction": "disconnected", .. }, .. },
+      { "trial": { "prediction": "connected", .. }, .. },
+    ] else {
+    fail("Browser case identity or predictions changed")
+  }
+  for item in trials {
+    assert_true(
+      item
+      is {
+        "scored": "pair",
+        "pair": result,
+        "after": "disconnected",
+        "copy_sha256": String(digest),
+        ..
+      } &&
+      result == pair &&
+      digest == copy,
+    )
+  }
+  println(
+    "SENSE · Both browser trials match native. J1:1 and J1:2 stay connected. J1:3 leaves the island.",
+  )
   verify_tx("public/examples/elf-uart.kicad_pcb")
   if args.length() > 1 {
     verify_review(args[1])

@@ -11,7 +11,12 @@ fn trial_summary(item : Json) -> String {
     } else {
       ps(t, "resistance")
     }
-    "\{ps(t,"reference")} · \{ps(t,"original")} → \{r} · \{ps(t,"load")} · \{ps(before,"voltage")}, \{ps(before,"current")} → \{ps(after,"voltage")}, \{ps(after,"current")}"
+    let drive = if ["low", "removed-low"].contains(ps(t, "load")) {
+      "ideal low sink"
+    } else {
+      "high impedance"
+    }
+    "\{ps(t,"reference")} · \{ps(t,"original")} → \{r} · \{drive} · \{ps(before,"voltage")}, \{ps(before,"current")} → \{ps(after,"voltage")}, \{ps(after,"current")}"
   } else {
     let edit = pg(pg(item, "edit"), "removed")
     let line = if edit == @json.null {

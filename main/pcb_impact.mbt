@@ -56,7 +56,13 @@ fn pcb_impact(
     )
   }
   div(class="pcb-source-card", [
-    h3("Circuit impact · \{rows.length()} affected groups"),
+    h3(
+      if rows.length() == 1 {
+        "Circuit impact · 1 affected group"
+      } else {
+        "Circuit impact · \{rows.length()} affected groups"
+      },
+    ),
     pcb_select(
       emit,
       "impact_index",

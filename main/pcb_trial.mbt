@@ -75,6 +75,12 @@ fn dc_record(part : Json, study : Study, legacy~ : Bool = false) -> Json? {
     "open"
   }
   let baseline = { ..Study::new(), load, }
+  // A removed resistor has no substitute value. Keep the draft in the editor.
+  let study = if !legacy && study.load.has_prefix("removed") {
+    { ..study, resistance: "", }
+  } else {
+    study
+  }
   let value = ps(part, "value")
   guard pullup_signal(part) is Some(signal) &&
     dc_outcome(study, value) is Some(after) &&
@@ -124,10 +130,7 @@ fn copper_question(change : String) -> String {
 
 ///|
 fn Journal::remember(j : Journal, item : Json) -> Journal {
-  if j.history.contains(item) {
-    return j
-  }
-  let history = j.history.copy()
+  let history = j.history.filter(previous => previous != item)
   if history.length() >= 12 {
     ignore(history.remove(0))
   }

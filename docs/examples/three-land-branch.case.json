@@ -1,0 +1,208 @@
+{
+  "schema": "moonwatt.case.v2",
+  "experiments": [
+    {
+      "solver": "saved-copper/3",
+      "trial": {
+        "kind": "copper",
+        "scope": "pair",
+        "net": "SENSE",
+        "change": "segment",
+        "offset": "368",
+        "prediction": "disconnected",
+        "start": "145",
+        "finish": "219"
+      },
+      "boundary": "Saved fills and all copper layers. No zone refill or device internals.",
+      "edit": {
+        "removed": {
+          "start_utf16": 368,
+          "end_utf16_exclusive": 440,
+          "line": 6,
+          "column_utf16": 1
+        }
+      },
+      "before": "connected",
+      "after": "disconnected",
+      "copy_sha256": "9342d33369445418f4c372a51eb45a449a352a4fa19848c39af8f9e845f21089",
+      "pair": {
+        "before": "connected",
+        "after": "connected",
+        "ends": [
+          {
+            "id": "J1:1@145/0",
+            "offset": 145,
+            "evidence": {
+              "start_utf16": 145,
+              "end_utf16_exclusive": 217,
+              "line": 3,
+              "column_utf16": 2
+            },
+            "reference": "J1",
+            "pin": "1",
+            "value": "Example",
+            "basis": "source_component_identity"
+          },
+          {
+            "id": "J1:2@219/0",
+            "offset": 219,
+            "evidence": {
+              "start_utf16": 219,
+              "end_utf16_exclusive": 291,
+              "line": 4,
+              "column_utf16": 2
+            },
+            "reference": "J1",
+            "pin": "2",
+            "value": "Example",
+            "basis": "source_component_identity"
+          }
+        ],
+        "no_longer_reached": [
+          {
+            "id": "J1:3@293/0",
+            "offset": 293,
+            "evidence": {
+              "start_utf16": 293,
+              "end_utf16_exclusive": 366,
+              "line": 5,
+              "column_utf16": 2
+            },
+            "reference": "J1",
+            "pin": "3",
+            "value": "Example",
+            "basis": "source_component_identity"
+          }
+        ],
+        "reached": 2,
+        "previously_reached": 3
+      },
+      "question": "Will these two lands still connect in the edited copy?",
+      "scored": "pair"
+    },
+    {
+      "solver": "saved-copper/3",
+      "trial": {
+        "kind": "copper",
+        "scope": "pair",
+        "net": "SENSE",
+        "change": "segment",
+        "offset": "368",
+        "prediction": "connected",
+        "start": "145",
+        "finish": "219"
+      },
+      "boundary": "Saved fills and all copper layers. No zone refill or device internals.",
+      "edit": {
+        "removed": {
+          "start_utf16": 368,
+          "end_utf16_exclusive": 440,
+          "line": 6,
+          "column_utf16": 1
+        }
+      },
+      "before": "connected",
+      "after": "disconnected",
+      "copy_sha256": "9342d33369445418f4c372a51eb45a449a352a4fa19848c39af8f9e845f21089",
+      "pair": {
+        "before": "connected",
+        "after": "connected",
+        "ends": [
+          {
+            "id": "J1:1@145/0",
+            "offset": 145,
+            "evidence": {
+              "start_utf16": 145,
+              "end_utf16_exclusive": 217,
+              "line": 3,
+              "column_utf16": 2
+            },
+            "reference": "J1",
+            "pin": "1",
+            "value": "Example",
+            "basis": "source_component_identity"
+          },
+          {
+            "id": "J1:2@219/0",
+            "offset": 219,
+            "evidence": {
+              "start_utf16": 219,
+              "end_utf16_exclusive": 291,
+              "line": 4,
+              "column_utf16": 2
+            },
+            "reference": "J1",
+            "pin": "2",
+            "value": "Example",
+            "basis": "source_component_identity"
+          }
+        ],
+        "no_longer_reached": [
+          {
+            "id": "J1:3@293/0",
+            "offset": 293,
+            "evidence": {
+              "start_utf16": 293,
+              "end_utf16_exclusive": 366,
+              "line": 5,
+              "column_utf16": 2
+            },
+            "reference": "J1",
+            "pin": "3",
+            "value": "Example",
+            "basis": "source_component_identity"
+          }
+        ],
+        "reached": 2,
+        "previously_reached": 3
+      },
+      "question": "Will these two lands still connect in the edited copy?",
+      "scored": "pair"
+    }
+  ],
+  "release_ready": false,
+  "source": {
+    "path": "three-land-branch.kicad_pcb",
+    "sha256": "fd64923194b9f30f4f86a62f0bf24cc4cb0fedb156bbadedb3ff3d2d0a929aa3",
+    "format": "kicad_pcb",
+    "version": "20260206",
+    "generator": "",
+    "generator_version": "",
+    "scope": "this supplied design file; import fidelity and as-built hardware unverified",
+    "span_units": "UTF-16 code units, 0-based half-open offsets; 1-based line/column"
+  },
+  "inputs": [
+    {
+      "path": "three-land-branch.kicad_pcb",
+      "sha256": "fd64923194b9f30f4f86a62f0bf24cc4cb0fedb156bbadedb3ff3d2d0a929aa3",
+      "role": "active design"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "moonwatt-copper-report.json",
+      "sha256": "39dd903d3858c958cfc0d082aa4b2d6ebe6cf7f77291b16bee9e24c4ace9e599"
+    }
+  ],
+  "engine": "MoonWatt 0.1.0 · case v2",
+  "toolchain": null,
+  "manufacturing_sha256": "",
+  "net": "SENSE",
+  "layer": "All",
+  "selection": [],
+  "focus_kind": "selection",
+  "finding": -1,
+  "start": "145",
+  "finish": "219",
+  "rule": "errors",
+  "filter": "",
+  "assumptions": [
+    "Saved copper only. No zone refill.",
+    "Manual observations and isolated experiments require independent verification."
+  ],
+  "blockers": null,
+  "notes": [],
+  "recheck": [
+    "Recompute selected continuity and confirm all inputs"
+  ]
+}

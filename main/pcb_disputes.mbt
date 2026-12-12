@@ -33,7 +33,13 @@ fn pcb_disputes(
   div(
     class="pcb-results",
     [
-      h3("Review before export · \{rows.length()} disputed paths excluded"),
+      h3(
+        if rows.length() == 1 {
+          "Review before export · 1 disputed path excluded"
+        } else {
+          "Review before export · \{rows.length()} disputed paths excluded"
+        },
+      ),
       p(
         "These observations remain in the photo ledger. Check the endpoints and source before interpreting a discrepancy as a board change.",
       ),
