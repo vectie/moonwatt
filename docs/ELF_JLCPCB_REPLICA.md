@@ -1,6 +1,6 @@
 # ELF carrier manufacturing investigation
 
-Status on 1 December 2026: **engineering review only; not released for ordering**.
+Status on 1 December 2026: **engineering review only, not released for ordering**.
 The workflow generates actual Gerber X2 files, Excellon drills and placement
 tables. Generating those files does not resolve the source and purchasing gaps
 listed below. The complete replica has not been qualified for fabrication.
@@ -34,22 +34,22 @@ This creates `_build/elf-replica/`:
 | `import-report.json`, logs | KiCad layer mapping, limitations and command results |
 
 Existing CAM directories and ZIPs are retained with numbered previous-run names.
-The archive includes the hashed artifacts listed in its review; CAM files are
+The archive includes the hashed artifacts listed in its review. CAM files are
 flattened to their original basenames so the Gerber job references remain valid.
 The ZIP container is tested after creation. Complete vendor design derivatives
-stay local in ignored `_build`; the repository contains the engine, workflow,
+stay local in ignored `_build`, while the repository contains the engine, workflow,
 tests, UI and this findings record.
 
 The verification script checks every local artifact and corresponding ZIP entry
 against the manifest, then changes drill diameters and removes a placement row
-in separate negative-test copies. Both corruptions must fail their checks; the
+in separate negative-test copies. Both corruptions must fail their checks, and the
 original generated files must retain their hashes afterward.
 
 The report viewer preserves its source hash separately from the currently
 imported PCB and warns about a mismatch. Load the generated
 `elf-carrier-review.kicad_pcb` for matching geometry inspection. Importing a report
-does not attest that its referenced artifact bytes are present or unchanged;
-use the local manifest and check workflow for that verification.
+does not attest that its referenced artifact bytes are present or unchanged.
+Use the local manifest and check workflow for that verification.
 
 ## Independent original-file comparison
 
@@ -75,20 +75,20 @@ import translation rounding. It is a computational comparison tolerance, not
 fabrication accuracy. The earlier 1,491-via count covers standalone KiCad vias:
 43 original component-owned vias become footprint through-hole pads. Those
 positions, dimensions, drills and nets were checked explicitly. NPTH pin labels
-may be dropped by the importer; identity checks account for that only on NPTH
+may be dropped by the importer. Identity checks account for that only on NPTH
 holes with matching geometry. Round versus slot drills are compared separately.
 
 KiCad removes the library-prefix portion before `/` in the original DT1 pattern
-`SMB/DO-214AA_D`; this name normalization is recorded by the comparison rather
-than treated as a physical footprint discrepancy. The derived outline removes
+`SMB/DO-214AA_D`. The comparison records this name normalization instead of
+flagging a physical footprint discrepancy. The derived outline removes
 only the three previously identified sub-micrometre outline fragments. Electrical
 copper is preserved. These checks do not validate every pad contour, shape-based
 region, mask opening, paste primitive or imported rule.
 
 ## Stackup recovered from the original
 
-The unusual thickness is present in the original Altium stack; it is not merely
-a KiCad display default:
+The unusual thickness comes from the original Altium stack, not a KiCad display
+default:
 
 | Layer | Thickness, mm | Material / nominal relative permittivity |
 | --- | ---: | --- |
@@ -119,20 +119,20 @@ as IC model strings and some connector/inductor identifiers.
 The schematics use internal Forlinx stock codes and `规格型号` fields, not a
 completed supplier BOM. No purchasing MPN is promoted solely from a stock code
 or display value. The current ledger therefore has **437 positions whose final
-manufacturer/order code and supplier matching are not verified**; this does not
+manufacturer/order code and supplier matching are not verified**. This does not
 mean all their electrical specifications are unknown.
 
 Concrete unresolved examples include:
 
 - P1–P4: `SOCKET_100PIN_0.4MM_F`, with functional display values such as
   `3576_LEFT_DOWN`. No exact socket manufacturer/order code is supplied. The
-  module specification says 4 × 100 contacts, 0.4 mm pitch, 1.5 mm mating height;
-  pitch and contact count alone do not select a mating connector.
+  module specification says 4 × 100 contacts, 0.4 mm pitch, 1.5 mm mating height.
+  Pitch and contact count alone do not select a mating connector.
 - P8: a Foxconn USB 3.0 connector without an exact order code in the recovered
-  specification; its shell/peg geometry must match the existing footprint.
+  specification, and its shell/peg geometry must match the existing footprint.
 - P22: a generic stacked USB-A receptacle specification without an exact variant.
 - U5: `CP2102N-A02-G` and a QFN28 footprint need a complete order code/package
-  match; purchasing a similarly named variant is insufficient.
+  match. Purchasing a similarly named variant is insufficient.
 
 The review CSV preserves all values and population decisions. It deliberately
 does not supply invented LCSC numbers. `placement-review.csv` uses
@@ -146,11 +146,11 @@ an assembly qualification task.
 The latest screening run reports **259 errors**: four annular-width issues, 98 hole
 clearance issues, three track-crossing reports, 148 starved thermal reports and six
 solder-mask bridge reports. No exclusion suppresses them. These are reported
-entries under the saved screening configuration; KiCad can cap categories.
+entries under the saved screening configuration, and KiCad can cap categories.
 Warnings, including unavailable footprint libraries, remain in the full report.
 Repeated fresh imports produced 257–259 reported errors, differing in the
 zero-length-track crossing candidates. Fresh imports also assign different
-UUIDs. The package records each run's actual report and hashes; the counts are
+UUIDs. The package records each run's actual report and hashes. The counts are
 not treated as a stable physical-defect count or a manufacturing acceptance test.
 
 Examples are retained with source UUIDs and positions:
@@ -163,16 +163,16 @@ Examples are retained with source UUIDs and positions:
   reviewed against a selected fabrication process, not disabled to obtain a pass.
 - Many thermal reports concern saved Altium fill geometry with one apparent
   spoke against KiCad's two-spoke expectation. Refill changes and their topology
-  have not been qualified; the exports retain saved copper.
+  have not been qualified, so the exports retain saved copper.
 - DT9 has bottom solder-mask openings shared across different nets. This needs
   package drawing and mask-web review.
 - One crossing report concerns a zero-length 0.10922 mm track at
   `(115.013505,132.261510)` and a distant DSI track. Its geometric interpretation
-  needs a documented disposition rather than an automatic deletion or exclusion.
+  needs a documented disposition, not an automatic deletion or exclusion.
 - M5–M8 are tooling holes outside the 120 × 75 mm carrier profile. Their intended
   panel rails and the importer's unmapped Mechanical 46 have not been validated.
-  The Gerber job's 120.05 × 75.05 mm size includes the 0.05 mm profile stroke;
-  profile centreline dimensions and panel treatment need explicit CAM review.
+  The Gerber job's 120.05 × 75.05 mm size includes the 0.05 mm profile stroke.
+  Profile centreline dimensions and panel treatment need explicit CAM review.
 
 The generated Gerbers are checked for four copper layers, both masks, both
 legends, both paste layers, profile, metric 4.6 coordinates and file termination.
@@ -187,7 +187,7 @@ CFB parsing, original comparisons, assembly inventory, CSV generation/checking,
 CAM structural/drill checks, UI and orchestration are MoonBit. **KiCad CLI is the
 external importer, DRC engine and manufacturing plotter.** It is not presented
 as a MoonBit Gerber exporter. The run used the existing cached official KiCad
-10.0.8 distribution; no Altium executable or imported CAD kernel was added.
+10.0.8 distribution, and no Altium executable or imported CAD kernel was added.
 
 - [KiCad 10 CLI](https://docs.kicad.org/10.0/en/cli/cli.html)
 - [JLCPCB fabrication outputs](https://jlcpcb.com/help/article/how-to-generate-gerber-and-drill-files-in-kicad-6)

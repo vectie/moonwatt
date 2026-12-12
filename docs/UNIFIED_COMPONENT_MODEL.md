@@ -11,7 +11,7 @@ pad coordinates and original net names. `web/elf-core-parts.json` describes
 reconstructed SOM meshes. `scripts/generate-hardware.mbtx` generates
 `hardware_data.mbt` from these inputs, preventing renderer/editor identity
 drift. CORE identities are approximate visual reconstructions; unavailable
-SOM pins and values are explicitly absent rather than invented.
+SOM pins and values stay explicitly absent and are never invented.
 
 The inspector supports selection from the model or catalog, component
 focus, presence changes, resistor/capacitor value edits, pin/net inspection,
@@ -33,10 +33,10 @@ in [Local circuit](BOARD_WORKSPACE.md#calculate-at-a-physical-land).
 
 Supply net and voltage are explicit boundary conditions relative to GND.
 The inspector accepts 0–24 V and rejects invalid input. Changing a supply
-pauses playback and marks readings stale until the next solve/step; the
+pauses playback and marks readings stale until the next solve/step. The
 previous capacitor state remains available for discharge experiments.
 Topology/value changes clear old analysis. Reset analysis clears capacitor
-history. Voltages, branch currents and resistor dissipation are reported;
+history. Voltages, branch currents and resistor dissipation are reported, while
 floating networks remain unknown. Contradictory sources and wire/jumper
 chains connecting different source voltages fail analysis.
 
@@ -54,5 +54,5 @@ memory, regulators, USB, RF or other semiconductors. Those devices expose
 known connectivity only, and their pin currents/outputs are unmodeled.
 The application does not boot the SoC, execute its firmware or emulate
 the complete board. Teaching missions use their existing behavioral
-models and graph checks; essential ELF component removal blocks lesson
+models and graph checks. Essential ELF component removal blocks lesson
 Run. Nothing in this application communicates with physical hardware.

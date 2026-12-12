@@ -10,7 +10,7 @@ The local checkout is `~/Workspace/moonwatt`, separate from MoonRobo.
 The starting mission is the **ELF 2 V1.2 neck interface** from the earlier
 “搜集 VR 机器人遥操作方案” conversation. It uses the verified P26 physical
 pins and the previously saved interface diagrams. This is an educational
-browser application; it has no robot transport or physical execution endpoint.
+browser application with no robot transport or physical execution endpoint.
 
 ## Run
 
@@ -93,12 +93,12 @@ and continue a saved case with its original trials intact.
 - **Your boards:** PRX100-D Artix-7 and the user's dual USB-C S3-N16R8
   photo board, each with its own mesh components, catalog, pins, edits,
   jumpers and isolated source graph. PRX100 has 936 schematic identities
-  and 3,424 pins; the S3 model has 35 reconstructed objects and 44 header
+  and 3,424 pins. The S3 model has 35 reconstructed objects and 44 header
   contacts. Virtual switch/counter and RGB lessons remain browser-only.
 - [Connected-board sources and fidelity](public/connected-boards-evidence.txt)
   distinguishes original PRX100 schematic connectivity from reconstructed
   placement and unresolved S3 internal wiring. ECB is a separate reference.
-- Eight reference boards plus the ELF P26 study; original procedural 3D models,
+- Eight reference boards plus the ELF P26 study, with original procedural 3D models,
   six camera presets, orbit, zoom, exploded views, and part selection.
 - Eleven reference circuit missions, one ELF mission, and free build.
 - The [Vectie T1 handheld console workbench](http://127.0.0.1:5186/#workspace=circuits&page=workbench&mission=13)
@@ -115,7 +115,7 @@ and continue a saved case with its original trials intact.
 - ELF wiring atlas: all 400 module-boundary contacts, source net tracing,
   downloadable carrier parts/netlist and a separately labeled functional
   inference overlay. The FET3588-C internal schematic/BOM/netlist is absent
-  from the fully inventoried supplied archive; unknowns remain explicit.
+  from the fully inventoried supplied archive, so unknowns remain explicit.
 - A modular robot-board proposal with shared compute/sensor/supervisor modules
   and distinct E1 and T1 motor-interface/power profiles. See the downloadable
   [interface proposal](public/robot-board-proposal.txt) and
@@ -139,9 +139,9 @@ test "ELF study has separate motor and logic nets" {
 
 ## Fidelity and limits
 
-This reimplements the references' learning workflows in MoonRobo's design;
-it does not copy their source code, music, or meshes. Models represent part
-groups; ELF's carrier and the separate ECB kit use supplied CAD, with
+This reimplements the references' learning workflows in MoonRobo's design.
+It does not copy their source code, music, or meshes. Models represent part
+groups. ELF's carrier and the separate ECB kit use supplied CAD, with
 reconstructed bodies where source geometry is unavailable. SOM internal
 wiring and the future robot-board proposal are not fabrication drawings. Robot movement
 is an animation, not a validated dynamics engine or a benchmark. Missing
@@ -151,13 +151,13 @@ Circuit Run executes a predefined behavioral lesson model. The displayed
 Arduino/MicroPython examples are reference firmware, not programs compiled
 or executed by this application. Free build checks the netlist but does not
 execute arbitrary firmware. The checker detects explicit-net shorts, output
-conflicts, obvious overvoltage and motor/logic mixing; it does not establish
+conflicts, obvious overvoltage, and motor/logic mixing. It does not establish
 analog behavior, loading, timing, thermal limits, or physical build readiness.
 
 Reload restores wiring and progress while leaving Run stopped. No serial,
 WebUSB, SSH, Bluetooth, motor writes, or stored physical targets are exposed.
-The ELF automatic-direction interface remains a study of the recorded design;
-its physical assembly and electrical bring-up were not verified by this task.
+The ELF automatic-direction interface remains a study of the recorded design.
+Its physical assembly and electrical bring-up were not verified by this task.
 
 See [reference crawl and feature mapping](docs/REFERENCE_AUDIT.md),
 [design decisions](docs/DESIGN.md), [ELF photo comparison](docs/ELF_PHOTO_COMPARISON.md),

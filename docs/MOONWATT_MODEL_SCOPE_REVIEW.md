@@ -7,7 +7,7 @@ describe the v4 baseline. See the [v5 implementation and measurements](BOARD_WOR
 and [current workflow](BOARD_WORKSPACE.md#follow-through-a-resistor) for
 the resulting changes.
 
-**First improvement to ship** — let a learner start at a connector, see
+**First improvement to ship.** Let a learner start at a connector, see
 where the calculation stops and follow one more passive component to a
 known source. Assign each ideal voltage to a physical copper island. Show
 the exact path and the assumptions behind any change in the answer.

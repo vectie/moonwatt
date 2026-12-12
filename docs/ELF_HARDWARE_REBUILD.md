@@ -1,6 +1,6 @@
-# ELF source rebuild — 27 November 2026
+# ELF source rebuild · 27 November 2026
 
-The carrier now uses the supplied Altium design rather than approximate
+The carrier now uses the supplied Altium design instead of approximate
 boxes positioned by eye. Source files were copied read-only from the
 cluster Mac through the cluster. The raw copy remains outside this project
 at `/Users/kq/moonsuite/inputs/elf2-hardware-20261127/`.
@@ -11,7 +11,7 @@ at `/Users/kq/moonsuite/inputs/elf2-hardware-20261127/`.
   `8350edae0c39a67b1477fef7e15093886ea1147981d9b459d585572d30be2608`.
 - Carrier outline: 120 × 75 mm, corner radius 3 mm. Engineering bounds
   X 88.501105–208.501105, Y 67.5036–142.5036 mm.
-- 468 footprints, including mechanical/fiducial footprints; 378 carry
+- 468 footprints, including mechanical and fiducial footprints, of which 378 carry
   embedded STEP bodies. Original front/back placements, rotation, pad
   geometry, outer copper tracks/vias and silkscreen are retained.
 - The importer did not map Mechanical 46. Three redundant outline
@@ -28,7 +28,7 @@ The earlier photograph plane has been removed. All 93 visible packages now
 have independent mesh geometry, including ceramic bodies, metal terminals,
 inductors, QFN pads and the RK3588 lid. Package positions, heights and
 underside connectors are reconstructed from `board.jpg` and remain
-approximate. `CORE.*` names identify these reconstructed objects; they are
+approximate. `CORE.*` names identify these reconstructed objects. They are
 not verified SOM designators. No SOM BOM or internal netlist was supplied.
 The antenna panel, SMA connectors, antennas and cables are also mesh
 reconstructions from the photo, with approximate dimensions and cable paths.
@@ -48,7 +48,7 @@ reconstructions from the photo, with approximate dimensions and cable paths.
    coordinates remain unchanged: 109,731 primitives become 1,378.
 6. `gltf-transform meshopt MERGED.glb public/models/elf-carrier.glb
    --level medium --quantize-position 16` produces an 8,514,168-byte asset.
-   Compression introduces bounded position quantization per mesh; this is
+   Compression introduces bounded position quantization per mesh. This is
    a visual model, not a fabrication export.
 7. `moon run scripts/verify-elf.mbtx` checks the asset, named CAD nodes,
    footprint population, P26/P28 pad counts, P26 pad orientation and the
