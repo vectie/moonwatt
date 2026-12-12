@@ -182,6 +182,28 @@ async fn verify_branch(
   } else {
     assert_true(neighbors.any(n => n is { "reference": "TP7", "pin": "1", .. }))
   }
+  if bottom == "C1" {
+    let record = @json.parse(
+      @fs.read_file_to_string("docs/examples/rc-step.case.json"),
+    )
+    guard data is { "source": { "sha256": String(sha), .. }, .. } &&
+      record
+      is {
+        "source": { "sha256": String(saved), .. },
+        "experiments": [
+          {
+            "after": { "rc": { "at_tau": Number(v, ..), "steps": 500, .. }, .. },
+            ..
+          },
+          { "after": { "state": "floating", .. }, .. },
+        ],
+        ..
+      } &&
+      saved == sha &&
+      (v - 2.079953).abs() < 0.000001 else {
+      fail("RC browser example changed identity or lost a result")
+    }
+  }
   println("\{top}:2 · \{neighbors.length()} neighboring lands · \{board}")
 }
 

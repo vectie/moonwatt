@@ -123,3 +123,25 @@ test "model history restores editable assumptions and compares a fresh source ca
     is { "same": false, .. },
   )
 }
+
+///|
+test "unknown values, unpopulated positions and uncertain copper give different explanations" {
+  let c = divider_study(false)
+  let pin = c.pin().unwrap()
+  let raw = pin.stringify()
+  let missing = pj(raw.replace_all(old="10K_1%", new="Value unresolved"))
+  assert_true(
+    node_solve(missing, Map([])) is { "state": "incomplete", "volts": Null, .. },
+  )
+  let corrected = node_solve(missing, Map([("node-value-" + c.probe, "20K")]))
+  assert_true(corrected is { "state": "solved", "volts": 1.65, .. })
+  let absent = pj(raw.replace_all(old="10K_1%", new="0R_DNP"))
+  assert_true(
+    node_solve(absent, Map([]))
+    is { "volts": 0, "rows": [{ "dnp": true, .. }, _], .. },
+  )
+  for status in ["short", "indeterminate", "not evaluated"] {
+    let uncertain = pj(raw.replace_all(old="connected", new=status))
+    assert_true(node_solve(uncertain, Map([])) is { "state": "unresolved", .. })
+  }
+}

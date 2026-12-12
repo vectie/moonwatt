@@ -32,7 +32,12 @@ fn pcb_action(
     }
     return match op {
       "probe" if !model.busy => {
-        let c = { ..model.circuit, probe: raw.to_owned(), settings: Map([]), }
+        let probe = raw.to_owned()
+        let c = if model.circuit.probe == probe {
+          model.circuit
+        } else {
+          { ..model.circuit, probe, settings: Map([]), }
+        }
         ({ ..model, circuit: c, }, pcb_jump("node-study"))
       }
       "toggle-node" if !model.busy => {
@@ -81,9 +86,11 @@ fn pcb_action(
         { ..model, circuit: { ..model.circuit, settings: Map([]), }, },
         @rabbita.none,
       )
-    "open-divider" => model.circuit_action(action, -1, emit)
-    "explore-component" | "circuit-back" | "compare-pullups" | "neighborhood" =>
-      model.circuit_action(action, -1, emit)
+    "open-divider"
+    | "explore-component"
+    | "circuit-back"
+    | "compare-pullups"
+    | "neighborhood" => model.circuit_action(action, -1, emit)
     "resume" if !model.busy => model.resume_record(emit)
     "keep-dc" => (model.keep_dc(), @rabbita.none)
     "clear-trials" if !model.busy =>

@@ -109,7 +109,9 @@ pub fn passive_spec(raw : String, kind : String) -> PassiveSpec {
     }
     _ => return excluded("Unrecognized marking")
   }
-  if kind == "resistor" && body.has_suffix("m") {
+  if kind == "resistor" &&
+    body.has_suffix("m") &&
+    !body.to_lower().has_suffix("ohm") {
     return excluded("Ambiguous unit · use mΩ or MΩ")
   }
   guard si_nominal(body, kind == "capacitor") is Some(n) &&

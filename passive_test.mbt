@@ -5,6 +5,9 @@ test "nominal units consume the full marking and keep tolerance" {
       ("1K_1%", 1000.0),
       ("44.2K_1%", 44200.0),
       ("2.2Ω_1%", 2.2),
+      ("2.2ohm_1%", 2.2),
+      ("1mohm_1%", 0.001),
+      ("1Mohm_1%", 1000000.0),
       ("2.2M_1%", 2200000.0),
     ] {
     let p = @moonwatt.passive_spec(input, "resistor")
