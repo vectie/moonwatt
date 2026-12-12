@@ -72,7 +72,7 @@ fn pcb_route_view(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
     h3("Walk a contact path"),
     p(
       class="muted",
-      "Follows one chain of geometric contacts across all layers. Choose another land to inspect a branch.",
+      "One geometric path across the copper stack. This does not predict how current divides.",
     ),
     if choices.length() > 1 {
       div(class="pcb-row", [
@@ -98,6 +98,12 @@ fn pcb_route_view(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
       )
     } else {
       div(class="pcb-results", [
+        strong(
+          "\{choices.filter(p => p.0 == s.start).map(p => p.1).join("")} → \{choices.filter(p => p.0 == s.finish).map(p => p.1).join("")}",
+        ),
+        p(
+          "\{pa(pg(s.route,"reachable")).length()} of \{nodes.length()} lands reachable from this start · independent of the exported contact sample",
+        ),
         pcb_svg(ps(s.route, "svg"), "100"),
         p(
           "① Start · ② Destination · amber front · blue back · violet inner · \{steps.length()} witnessed regions",

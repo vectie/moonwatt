@@ -301,7 +301,7 @@ pub fn photo_reconstruct(
         "Trace basis must be manual_visible_trace, source_copper or hypothesis",
       )
     }
-    join(parents, a, b)
+    ignore(join(parents, a, b))
     accepted.push({
       "from": from,
       "to": to,

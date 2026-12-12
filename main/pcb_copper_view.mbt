@@ -146,6 +146,11 @@ fn pcb_copper_view(emit : @rabbita.Emit[PcbMsg], model : PcbInspector) -> Html {
           ("400", "400%"),
         ]),
       ]),
+      if !status.is_empty() {
+        pcb_route_view(emit, model)
+      } else {
+        span("")
+      },
       if model.copper_svg.is_empty() {
         pcb_empty(
           "Inspect real copper", "Import a design, select a net and analyze. Equal net labels never create a conductive edge.",
@@ -169,7 +174,6 @@ fn pcb_copper_view(emit : @rabbita.Emit[PcbMsg], model : PcbInspector) -> Html {
             pcb_button(emit, "download-report", "Export analysis"),
             pcb_button(emit, "download-svg", "Export copper SVG"),
           ]),
-          pcb_route_view(emit, model),
           table([
             thead([tr([th("Island"), th("Pads"), th("Regions")])]),
             tbody(

@@ -34,6 +34,16 @@ fn pcb_schematic_view(
       pcb_empty(
         "No schematic yet", "Analyze a source net, or calibrate a photograph and reconstruct its recorded connection evidence.",
       )
+    } else if !from_photo && pa(pg(source, "nodes")).length() > 50 {
+      div([
+        pcb_route_view(emit, model),
+        details([
+          summary(
+            "Full external-pin diagram · \{pa(pg(source,"nodes")).length()} rows",
+          ),
+          pcb_svg(svg, model.zoom, fit=false),
+        ]),
+      ])
     } else {
       pcb_svg(svg, model.zoom, fit=false)
     },

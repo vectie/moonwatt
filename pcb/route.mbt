@@ -1,15 +1,55 @@
 ///|
-/// BFS over retained contact witnesses. Neither pad numbers nor net names
-/// supply edges. A missing witness cannot prove an open circuit.
+priv struct Contact {
+  a : Int32
+  b : Int32
+  witness : Point?
+}
+
+///|
+fn Contact::describe(self : Contact, regions : Array[Region]) -> Json {
+  let a = regions[self.a]
+  {
+    "a": region_json(a, self.a),
+    "b": region_json(regions[self.b], self.b),
+    "basis": if self.witness is None {
+      "plated_barrel"
+    } else {
+      "copper_geometry_overlap"
+    },
+    "witness_mm": nullable(self.witness.map(p => [p.x, p.y])),
+    "barrel_id": a.barrel,
+  }
+}
+
+///|
+priv struct ContactGraph {
+  links : Map[Int32, Array[Contact]]
+}
+
+///|
+fn ContactGraph::new() -> ContactGraph {
+  { links: Map([]), }
+}
+
+///|
+fn ContactGraph::add(self : ContactGraph, edge : Contact) -> Unit {
+  self.links.get_or_init(edge.a, () => []).push(edge)
+  self.links.get_or_init(edge.b, () => []).push(edge)
+}
+
+///|
+/// Multi-source BFS. A land may have several disjoint fragments. Seed all
+/// starting fragments but never join fragments via a shared pad label.
 fn Copper::walk(
   self : Copper,
-  analysis : Json,
+  graph : ContactGraph,
   diagram : Json,
   start : Int32,
   finish : Int32,
 ) -> Json raise InvestigationError {
-  let result = property(analysis, "result")
-  let nodes = array_property(property(diagram, "result"), "nodes")
+  guard diagram is { "result": { "nodes": Array(nodes), .. }, .. } else {
+    raise Invalid("Missing modeled lands")
+  }
   let candidates = nodes.map(n => number_property(n, "offset").to_int())
   if candidates.length() < 2 {
     return { "reason": "Need two modeled lands." }
@@ -24,66 +64,68 @@ fn Copper::walk(
     return { "reason": "Choose two different lands on this net." }
   }
   let endpoints : Json = { "start": first, "end": last }
-  let graph : Map[Int32, Array[(Int32, Json)]] = Map([])
-  for edge in array_property(result, "edges") {
-    let a = number_property(property(edge, "a"), "id").to_int()
-    let b = number_property(property(edge, "b"), "id").to_int()
-    graph.get_or_init(a, () => []).push((b, edge))
-    graph.get_or_init(b, () => []).push((a, edge))
-  }
   let queue = self.objects.regions.get(first).unwrap_or([]).copy()
-  let parent : Map[Int32, (Int32, Json)] = Map([])
+  let parent : Map[Int32, (Int32, Contact?)] = Map([])
   for id in queue {
-    parent[id] = (-1, @json.null)
+    parent[id] = (-1, None)
   }
   let mut cursor = 0
+  let mut end_id = -1
+  let reached : Map[Int32, Bool] = Map([])
   while cursor < queue.length() {
     let current = queue[cursor]
     cursor += 1
-    if self.regions[current].span.start == last {
-      let steps : Array[Json] = []
-      let marks : Array[Point?] = []
-      let colors : Map[Int32, String] = Map([])
-      let mut i = current
-      while i >= 0 {
-        let (prev, edge) = parent[i]
-        let r = self.regions[i]
-        steps.push({ "region": region_json(r, i), "contact": edge })
-        colors[i] = if r.layer == "F.Cu" {
-          "#ffc166"
-        } else if r.layer == "B.Cu" {
-          "#67deff"
-        } else {
-          "#d8a5ff"
-        }
-        if prev < 0 || i == current {
-          marks.push(self.objects.by_offset[r.span.start].anchor())
-        }
-        i = prev
-      }
-      steps.rev_in_place()
-      marks.rev_in_place()
-      return {
-        "endpoints": endpoints,
-        "steps": steps,
-        "svg": self.detail_svg(marks, colors, frame_path=true),
-      }
+    let offset = self.regions[current].span.start
+    reached[offset] = true
+    if end_id < 0 && offset == last {
+      end_id = current
     }
-    for (other, edge) in graph.get(current).unwrap_or([]) {
+    for edge in graph.links.get(current).unwrap_or([]) {
+      let other = if edge.a == current { edge.b } else { edge.a }
       if !parent.contains(other) {
-        parent[other] = (current, edge)
+        parent[other] = (current, Some(edge))
         queue.push(other)
       }
     }
   }
+  let reachable = candidates.filter(n => reached.contains(n))
+  if end_id < 0 {
+    return {
+      "endpoints": endpoints,
+      "reachable": reachable,
+      "reason": "No witnessed path. Check disconnected islands or omitted geometry.",
+    }
+  }
+  let steps : Array[Json] = []
+  let marks : Array[Point?] = []
+  let colors : Map[Int32, String] = Map([])
+  let mut i = end_id
+  while i >= 0 {
+    let (prev, edge) = parent[i]
+    let r = self.regions[i]
+    steps.push({
+      "region": region_json(r, i),
+      "contact": edge.map(e => e.describe(self.regions)).unwrap_or(@json.null),
+    })
+    colors[i] = if r.layer == "F.Cu" {
+      "#ffc166"
+    } else if r.layer == "B.Cu" {
+      "#67deff"
+    } else {
+      "#d8a5ff"
+    }
+    if prev < 0 || i == end_id {
+      marks.push(self.objects.by_offset[r.span.start].anchor())
+    }
+    i = prev
+  }
+  steps.rev_in_place()
+  marks.rev_in_place()
   {
     "endpoints": endpoints,
-    "reason": if property(result, "edge_records_truncated") ==
-      Json::boolean(true) {
-      "Contact report limit reached. No path in retained witnesses."
-    } else {
-      "No witnessed path. Check disconnected islands or omitted geometry."
-    },
+    "reachable": reachable,
+    "steps": steps,
+    "svg": self.detail_svg(marks, colors, frame_path=true),
   }
 }
 

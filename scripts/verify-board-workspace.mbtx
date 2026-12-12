@@ -11,7 +11,7 @@ import {
 ///|
 async fn run_check(args : Array[String]) -> Json {
   let output = @shell.Cmd("_build/native/debug/build/cmd/pcb/pcb.exe", args).output(
-    max_output_bytes=16 * 1024 * 1024,
+    max_output_bytes=32 * 1024 * 1024,
   )
   output.check()
   @json.parse(output.stdout())
@@ -142,6 +142,56 @@ async fn verify_review(root : String) -> Unit {
     }
   }
   assert_true(positions.length() == 2 && positions[0] != positions[1])
+  for position in positions {
+    let target = position.to_int()
+    let ground = run_check([
+      "inspect",
+      board,
+      "GND",
+      "All",
+      "563451",
+      target.to_string(),
+    ])
+    guard ground
+      is {
+        "report": {
+          "result": { "edge_records_truncated": true, "island_count": 1, .. },
+          ..
+        },
+        "route": { "reachable": Array(reached), "steps": Array(path), .. },
+        ..
+      } else {
+      fail("Missing ground walk")
+    }
+    assert_eq(reached.length(), 508)
+    assert_true(
+      path[0] is { "region": { "reference": "P26", "pin": "6", .. }, .. },
+    )
+    assert_true(
+      path[path.length() - 1]
+      is {
+        "region": {
+          "reference": "P18",
+          "pin": "E1",
+          "evidence": { "start_utf16": Number(n, ..), .. },
+          ..
+        },
+        ..
+      } &&
+      n.to_int() == target,
+    )
+    for i, step in path {
+      if i > 0 {
+        assert_true(
+          step is { "contact": { "basis": "plated_barrel", .. }, .. } ||
+          step is { "contact": { "witness_mm": [_, _], .. }, .. },
+        )
+      }
+    }
+    println(
+      "P26:6 → E1 at \{target} · \{path.length()} regions, 508 reachable lands",
+    )
+  }
   println(
     "P18 · distinct E1 lands. All 514 DRC error items, 468 assembly records and 132 research groups accounted for.",
   )

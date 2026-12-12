@@ -9,12 +9,13 @@ fn root(parents : Array[Int32], i : Int32) -> Int32 {
 }
 
 ///|
-fn join(parents : Array[Int32], a : Int32, b : Int32) -> Unit {
+fn join(parents : Array[Int32], a : Int32, b : Int32) -> Bool {
   let a = root(parents, a)
   let b = root(parents, b)
   if a != b {
     parents[b] = a
   }
+  a != b
 }
 
 ///|
@@ -110,6 +111,16 @@ pub fn Copper::continuity(
   self : Copper,
   name : String,
 ) -> Json raise InvestigationError {
+  self.scan_contacts(name, None)
+}
+
+///|
+fn Copper::scan_contacts(
+  self : Copper,
+  name : String,
+  paths : ContactGraph?,
+  report_limit~ : Int32 = 1000,
+) -> Json raise InvestigationError {
   if !self.board.all_nets().contains(name) {
     raise Invalid("Unknown named net: \{name}")
   }
@@ -136,6 +147,7 @@ pub fn Copper::continuity(
   let work = Work::{ operations: 0, }
   let tested : Map[(Int32, Int32), Bool] = Map([])
   let edges : Array[Json] = []
+  let mut contacts = 0
   let ambiguous : Array[(Int32, Int32, Json)] = []
   let mut near_overflow = false
   let shorts : Array[Json] = []
@@ -174,29 +186,28 @@ pub fn Copper::continuity(
         contact(a, b, work)
       }
       if witness is Some(w) {
-        join(parents, i, j)
+        let joining = join(parents, i, j)
+        let link : Contact = {
+          a: i,
+          b: j,
+          witness: if vertical {
+            None
+          } else {
+            Some(w)
+          },
+        }
+        // Keep each real joining edge, plus bounded shortcuts. A compressed
+        // union-find parent is not necessarily a physical neighbor.
+        if paths is Some(g) && (joining || contacts < 1000) {
+          g.add(link)
+        }
+        contacts += 1
         if !active.contains(j) {
           active[j] = true
           queue.push(j)
         }
-        if edges.length() < 1000 {
-          edges.push({
-            "a": region_json(a, i),
-            "b": region_json(b, j),
-            "basis": if vertical {
-              "plated_barrel"
-            } else {
-              "copper_geometry_overlap"
-            },
-            "witness_mm": nullable(
-              if vertical {
-                None
-              } else {
-                Some([w.x, w.y])
-              },
-            ),
-            "barrel_id": a.barrel,
-          })
+        if edges.length() < report_limit {
+          edges.push(link.describe(regions))
         }
         if a.net is Some(an) &&
           b.net is Some(bn) &&
@@ -292,7 +303,8 @@ pub fn Copper::continuity(
     "tested_pairs": tested.length(),
     "geometry_comparisons": work.operations,
     "edges": edges,
-    "edge_records_truncated": edges.length() >= 1000,
+    "edge_records_truncated": contacts > edges.length(),
+    "contact_count": contacts,
     "shorts": shorts,
     "ambiguous_contacts": unresolved_near,
     "near_pairs_already_connected": ambiguous.length() -

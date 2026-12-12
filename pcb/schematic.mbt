@@ -164,12 +164,13 @@ pub fn Copper::inspect(
   start~ : Int32 = -1,
   finish~ : Int32 = -1,
 ) -> Json raise InvestigationError {
-  let report = self.continuity(name)
+  let paths = ContactGraph::new()
+  let report = self.scan_contacts(name, Some(paths))
   let schematic = self.schematic_from(name, report)
   {
     "report": report,
     "svg": self.view_svg(name, layer),
     "schematic": schematic,
-    "route": self.walk(report, schematic, start, finish),
+    "route": self.walk(paths, schematic, start, finish),
   }
 }

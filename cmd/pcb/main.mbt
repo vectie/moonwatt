@@ -14,7 +14,7 @@ fn usage() -> String {
     #|  pcb experiment BOARD.kicad_pcb segment|via|bridge
     #|  pcb audit BOARD.kicad_pcb
     #|  pcb schematic BOARD.kicad_pcb NET_NAME
-    #|  pcb inspect BOARD.kicad_pcb NET_NAME LAYER_OR_All
+    #|  pcb inspect BOARD.kicad_pcb NET_NAME LAYER_OR_All [START_UTF16 END_UTF16]
     #|  pcb svg BOARD.kicad_pcb NET_NAME
     #|  pcb evidence BOARD.kicad_pcb START_UTF16 END_UTF16
     #|  pcb photo IMAGE MANIFEST.json
@@ -193,8 +193,15 @@ fn run(args : Array[String]) -> Json raise {
   if command == "schematic" && args.length() == 4 {
     return @investigation.Copper::new(board).schematic(args[3])
   }
-  if command == "inspect" && args.length() == 5 {
-    return @investigation.Copper::new(board).inspect(args[3], args[4])
+  if command == "inspect" && (args.length() == 5 || args.length() == 7) {
+    let start = if args.length() == 7 { integer(args[5]) } else { -1 }
+    let finish = if args.length() == 7 { integer(args[6]) } else { -1 }
+    return @investigation.Copper::new(board).inspect(
+      args[3],
+      args[4],
+      start~,
+      finish~,
+    )
   }
   if command == "continuity" && args.length() == 4 {
     return @investigation.Copper::new(board).continuity(args[3])
