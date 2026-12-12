@@ -5,6 +5,26 @@ fn pcb_reply(
   emit : @rabbita.Emit[PcbMsg],
 ) -> (PcbInspector, @rabbita.Cmd) {
   match ps(reply, "command") {
+    "region" => {
+      let region = if model.region_request() == pg(reply, "request") {
+        pg(reply, "drawings")
+      } else {
+        @json.null
+      }
+      (
+        {
+          ..model,
+          region,
+          busy: false,
+          notice: if region == @json.null {
+            "Event changed. Inspect the current change again."
+          } else {
+            "Both drawings use the same board coordinates."
+          },
+        },
+        @rabbita.none,
+      )
+    }
     "replay" => (model.receive_trial(reply), pcb_jump("pcb-rerun"))
     "parts" => (model.merge_library(pg(reply, "data")), @rabbita.none)
     "features"
@@ -87,6 +107,7 @@ fn pcb_reply(
           layer: "All",
           query: "",
           catalog,
+          region: @json.null,
           coverage: pg(reply, "coverage"),
           net: name,
           error: "",

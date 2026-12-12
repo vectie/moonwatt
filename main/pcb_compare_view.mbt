@@ -80,6 +80,7 @@ fn pcb_delta(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
     code(source),
     if ps(result, "kind") == "revision" {
       div(class="pcb-results", [
+        pcb_impact(emit, m, linked),
         p(
           "\{ps(result,"unchanged_single_lands")} single lands agree · \{ps(result,"ambiguous_terminals")} repeated terminals · \{pa(pg(result,"differences")).length()} records to review.",
         ),

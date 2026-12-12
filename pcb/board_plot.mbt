@@ -101,6 +101,7 @@ fn Plot::pad(
 fn Board::project_artwork(
   self : Board,
   drill_resolution~ : Bool = false,
+  track~ : Bool = false,
 ) -> Plot raise InvestigationError {
   let plot = Plot::new()
   let roles : Map[String, String] = Map([])
@@ -128,6 +129,9 @@ fn Board::project_artwork(
   )
   for fp in self.footprints {
     for p in fp.fields("pad") {
+      if track {
+        plot.origin = Some((self.net_name(p).unwrap_or(""), p))
+      }
       plot.pad(fp, p, layers, roles)
     }
   }
@@ -135,6 +139,10 @@ fn Board::project_artwork(
     if fp is Some(_) {
       plot.gap("Footprint-local copper graphic")
       continue
+    }
+    let net = if track { self.net_name(n).unwrap_or("") } else { "" }
+    if track {
+      plot.origin = Some((net, n))
     }
     match n.tag() {
       "segment" | "arc" =>
@@ -154,6 +162,9 @@ fn Board::project_artwork(
           plot.gap("No saved fill")
         }
         for fill in fills {
+          if track {
+            plot.origin = Some((net, fill))
+          }
           if roles.get(fill.value("layer")) is Some(role) {
             plot.add(role, contour_key(points_of(fill).map(cam_xy)))
           } else {
@@ -164,6 +175,7 @@ fn Board::project_artwork(
       _ => plot.gap("Additional source copper graphics")
     }
   }
+  plot.origin = None
   for n in self.root.children {
     if n.value("layer") != "Edge.Cuts" {
       continue
@@ -177,7 +189,10 @@ fn Board::project_artwork(
   fn drill_grid(p : Point) -> Point {
     { x: (p.x * 1000).round() / 1000, y: (p.y * 1000).round() / 1000, }
   }
-  for h in self.expected_drills() {
+  for
+    h in self.expected_drills(
+      origins=if track { Some(plot.origins) } else { None },
+    ) {
     plot.drill(
       if drill_resolution {
         {

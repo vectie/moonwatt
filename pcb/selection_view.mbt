@@ -22,6 +22,9 @@ fn Copper::detail_svg(
   marks : Array[Point?],
   colors : Map[Int32, String],
   frame_path~ : Bool = false,
+  markers~ : Bool = true,
+  context_fills~ : Bool = false,
+  visible_layers~ : Array[String] = [],
   masks~ : Array[Array[Point]] = [],
 ) -> String {
   let points = marks.filter_map(p => p)
@@ -55,7 +58,8 @@ fn Copper::detail_svg(
   for i, r in self.regions {
     if colors.contains(i) ||
       !overlaps(window, r.bounds, 0) ||
-      r.kind == "filled_polygon" ||
+      (!visible_layers.is_empty() && !visible_layers.contains(r.layer)) ||
+      (r.kind == "filled_polygon" && !context_fills) ||
       r.polygon.length() > budget {
       continue
     }
@@ -76,6 +80,9 @@ fn Copper::detail_svg(
   }
   let u = w / 100.0
   for i, p in marks {
+    if !markers {
+      break
+    }
     guard p is Some(p) else { continue }
     let color = if i == 0 { "#ffc166" } else { "#67deff" }
     let dx = if i == 0 { -7.0 * u } else { 7.0 * u }

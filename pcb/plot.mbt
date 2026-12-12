@@ -2,6 +2,8 @@
 /// A bag of signed manufacturing primitives per X2 function. No exposure
 /// boolean is assumed. Preserve sequence separately for overlapping artwork.
 priv struct Plot {
+  mut origin : (String, Node)?
+  origins : Map[(String, String), Array[(String, Node)]]
   layers : Map[String, Map[String, Int32]]
   gaps : Map[String, Int32]
   order : Map[String, String]
@@ -10,7 +12,14 @@ priv struct Plot {
 
 ///|
 fn Plot::new() -> Plot {
-  { layers: Map([]), gaps: Map([]), order: Map([]), files: [], }
+  {
+    origin: None,
+    origins: Map([]),
+    layers: Map([]),
+    gaps: Map([]),
+    order: Map([]),
+    files: [],
+  }
 }
 
 ///|
@@ -20,6 +29,9 @@ fn Plot::gap(self : Plot, reason : String) -> Unit {
 
 ///|
 fn Plot::add(self : Plot, layer : String, event : String) -> Unit {
+  if self.origin is Some(origin) {
+    self.origins.get_or_init((layer, event), () => []).push(origin)
+  }
   let bag = self.layers.get_or_init(layer, () => Map([]))
   bag[event] = bag.get(event).unwrap_or(0) + 1
 }
@@ -251,11 +263,17 @@ fn Plot::gerber(self : Plot, text : String) -> String raise InvestigationError {
 
 ///|
 fn Plot::drill(self : Plot, h : DrillHit) -> Unit {
+  let (layer, event) = h.key()
+  self.add(layer, event)
+}
+
+///|
+fn DrillHit::key(h : DrillHit) -> (String, String) {
   let function = if h.plated { "Plated" } else { "NonPlated" }
   let a = xy_key(h.a.x, h.a.y)
   let b = xy_key(h.b.x, h.b.y)
   let d = nm_key(h.diameter)
-  self.add(
+  (
     function,
     if a == b {
       "hole \{d} \{a}"

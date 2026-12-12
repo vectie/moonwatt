@@ -49,6 +49,18 @@ pub fn Board::compare_revision(
   self : Board,
   other : Board,
 ) -> Json raise InvestigationError {
+  Copper::new(self).compare_copper(Copper::new(other))
+}
+
+///|
+/// Compare two independently prepared revisions including the consequences
+/// of changed projected copper and drill events for modeled terminal pairs.
+pub fn Copper::compare_copper(
+  base : Copper,
+  candidate : Copper,
+) -> Json raise InvestigationError {
+  let self = base.board
+  let other = candidate.board
   let a = self.land_groups()
   let b = other.land_groups()
   let keys : Map[String, Bool] = Map([])
@@ -85,6 +97,8 @@ pub fn Board::compare_revision(
       "after": new_rows,
     })
   }
+  let old = self.project_artwork(track=true)
+  let next = other.project_artwork(track=true)
   self.envelope({
     "kind": "revision",
     "candidate": other.source(),
@@ -94,11 +108,12 @@ pub fn Board::compare_revision(
     "differences": differences,
     "layer_order": [copper_layers(self), copper_layers(other)],
     "stackup_text_sha256": [self.stack_signature(), other.stack_signature()],
-    "comparison": plot_delta(self.project_artwork(), other.project_artwork()),
+    "comparison": plot_delta(old, next),
+    "impact": revision_impact(base, candidate, old, next),
     "recheck": [
       "Continuity and DRC", "Photo registration and identities", "BOM and placements",
       "Plotted layers, drills and saved fills",
     ],
-    "scope": "Compare observed terminal geometry and projected artwork only. No evidence transfer. Unmapped graphics and missing stackups remain open.",
+    "scope": "Terminal observations, projected artwork and affected source nets. Unsupported graphics, changed layer stacks and ambiguous owners need wider review. No evidence transfer.",
   })
 }

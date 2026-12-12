@@ -3,6 +3,7 @@ priv struct Session {
   mut board : @investigation.Board?
   mut copper : @investigation.Copper?
   mut workspace : @investigation.NetWorkspace?
+  mut candidate : (@investigation.Copper, String)?
   photos : Map[String, (Bytes, String)]
   mut source_hash : String
 }
@@ -12,6 +13,7 @@ let session : Session = {
   board: None,
   copper: None,
   workspace: None,
+  candidate: None,
   photos: Map([]),
   source_hash: "",
 }
@@ -70,6 +72,7 @@ fn run(request : String, bytes : Bytes, pixels : Bytes) -> Json raise {
       session.board = Some(board)
       session.copper = Some(copper)
       session.workspace = Some(copper.workspace())
+      session.candidate = None
       session.source_hash = text(field(copper.coverage(), "source"), "sha256")
       {
         "command": "loaded",
@@ -78,14 +81,34 @@ fn run(request : String, bytes : Bytes, pixels : Bytes) -> Json raise {
       }
     }
     "revision" => {
-      guard session.board is Some(board) else {
+      guard session.copper is Some(copper) else {
         fail("Import the baseline PCB first")
       }
       let other = @investigation.Board::parse(
         @utf8.decode(bytes, ignore_bom=false),
         path=text(req, "name"),
       )
-      { "command": "comparison", "report": board.compare_revision(other) }
+      let candidate = @investigation.Copper::new(other)
+      let report = copper.compare_copper(candidate)
+      session.candidate = Some(
+        (candidate, text(field(field(report, "result"), "candidate"), "sha256")),
+      )
+      { "command": "comparison", "report": report }
+    }
+    "region" => {
+      guard session.copper is Some(base) &&
+        session.candidate is Some((other, sha)) &&
+        sha == text(req, "candidate") &&
+        session.source_hash == text(req, "baseline") else {
+        fail("Compare these boards again to inspect the region.")
+      }
+      let i = @string.parse_int(text(req, "offset"))
+      let drawings = if text(req, "side") == "before" {
+        base.revision_region(other, i)
+      } else {
+        other.revision_region(base, i)
+      }
+      { "command": "region", "request": req, "drawings": drawings }
     }
     "plots" => {
       let baseline = plot_files(field(req, "baseline"))

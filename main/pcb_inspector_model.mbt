@@ -46,6 +46,9 @@ struct PcbInspector {
   fabrication : Json
   comparison : Json
   delta_index : String
+  impact_index : String
+  event_index : String
+  region : Json
   journal : Journal
   library : PartLibrary
   fabrication_query : String
@@ -108,6 +111,9 @@ fn pcb_initial() -> PcbInspector {
     fabrication: @json.null,
     comparison: @json.null,
     delta_index: "0",
+    impact_index: "0",
+    event_index: "0",
+    region: @json.null,
     journal: Journal::new(),
     library: PartLibrary::new(),
     fabrication_query: "",
@@ -187,6 +193,9 @@ fn pcb_field(
       { ..model, journal: { ..model.journal, alternative: value, }, }
     "tab" => { ..model, tab: value, }
     "delta_index" => { ..model, delta_index: value, }
+    "impact_index" =>
+      { ..model, impact_index: value, event_index: "0", region: @json.null, }
+    "event_index" => { ..model, event_index: value, region: @json.null, }
     "resistance" => { ..model, study: { ..model.study, resistance: value, }, }
     "load" => { ..model, study: { ..model.study, load: value, }, }
     "change" => { ..model, study: model.study.select_change(value), }

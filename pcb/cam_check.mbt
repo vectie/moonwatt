@@ -98,12 +98,18 @@ fn read_drill(
 ///|
 fn Board::expected_drills(
   self : Board,
+  origins~ : Map[(String, String), Array[(String, Node)]]? = None,
 ) -> Array[DrillHit] raise InvestigationError {
   let hits = []
   for via in self.root.fields("via") {
     let p = node_point(via.required("at"))
     let a = { x: p.x, y: -p.y, }
     hits.push({ a, b: a, diameter: decimal(via, "drill", 0.0), plated: true, })
+    if origins is Some(m) {
+      m
+      .get_or_init(hits[hits.length() - 1].key(), () => [])
+      .push((self.net_name(via).unwrap_or(""), via))
+    }
   }
   for fp in self.footprints {
     for pad in fp.fields("pad") {
@@ -131,6 +137,11 @@ fn Board::expected_drills(
         diameter: w.min(h),
         plated: pad.word(2) != "np_thru_hole",
       })
+      if origins is Some(m) {
+        m
+        .get_or_init(hits[hits.length() - 1].key(), () => [])
+        .push((self.net_name(pad).unwrap_or(""), pad))
+      }
     }
   }
   // Multiple pad numbers can share a single physical hole. Deduplicate exact
