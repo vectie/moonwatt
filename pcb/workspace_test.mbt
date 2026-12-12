@@ -194,3 +194,24 @@ test "circuit workspace indexes shared membership once and retains independent s
     left != right,
   )
 }
+
+///|
+test "single layer backdrop shares the net drawing frame and adds no selectable or export contacts" {
+  let c = copper_fixture(
+    (
+      #|(gr_line (start -8 -2) (end 10 -2) (layer "Edge.Cuts"))
+      #|(gr_arc (start 10 -2) (mid 11 -1) (end 10 0) (layer "Edge.Cuts"))
+      #|(segment (start 0 0) (end 5 0) (width 0.2) (layer "F.Cu") (net "N"))
+      #|(segment (start 0 1) (end 5 1) (width 0.2) (layer "B.Cu") (net "B"))
+    ),
+  )
+  let top = c.backdrop("F.Cu")
+  let all = c.backdrop("All")
+  let download = c.view_svg("N", "All")
+  assert_true(
+    top.contains("viewBox=\"-11 ") && download.contains("viewBox=\"-11 "),
+  )
+  assert_true(top.contains("A1 1"))
+  assert_true(all.length() > top.length())
+  assert_false(all.contains("data-pcb-offset") || download.contains("mw-context"))
+}

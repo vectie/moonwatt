@@ -13,7 +13,7 @@ export function bindBoardViews(loadScene) {
     if (scale > 0) drawing.style.setProperty('--net-label', 13 / scale + 'px');
   });
   const refresh = () => {
-    const svg = app.querySelector('.mw-traces .pcb-diagram svg');
+    const svg = app.querySelector('.mw-traces .pcb-diagram svg:not(.mw-context)');
     if (svg !== drawing) {
       labels.disconnect();
       drawing = svg;
@@ -105,13 +105,13 @@ export function bindBoardViews(loadScene) {
   }
   for (const type of ['pointerover','focusin']) {
     app.addEventListener(type, e => {
-      const row = e.target.closest('.mw-steps details');
+      const row = e.target.closest('.mw-steps details[data-region]');
       if (row) highlight(row);
     });
   }
   for (const type of ['pointerout','focusout']) {
     app.addEventListener(type, e => {
-      if (e.target.closest('.mw-steps details')) highlight(null);
+      if (e.target.closest('.mw-steps details[data-region]')) highlight(null);
     });
   }
 }

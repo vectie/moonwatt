@@ -150,7 +150,12 @@ fn pcb_raw_fields(
 }
 
 ///|
-fn pcb_svg(value : String, zoom : String, fit~ : Bool = true) -> Html {
+fn pcb_svg(
+  value : String,
+  zoom : String,
+  fit~ : Bool = true,
+  background~ : String = "",
+) -> Html {
   // Only our XML-escaped generated diagrams reach this sink, never uploaded SVG.
   div(class="pcb-diagram-scroll", [
     div(
@@ -160,7 +165,7 @@ fn pcb_svg(value : String, zoom : String, fit~ : Bool = true) -> Html {
         "pcb-diagram"
       },
       attrs=attrs([("style", "width:\{zoom}%;min-width:100%;")]).inner_html(
-        value,
+        background + value,
       ),
       "",
     ),

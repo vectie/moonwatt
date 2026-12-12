@@ -68,6 +68,18 @@ test "one verified ELF land and the current model draft follow view navigation" 
   for mode in ["copper", "circuit", "board"] {
     let (next, _) = desk_update(page, Field("desk-history", mode), emit)
     assert_eq(next.desk.page, mode)
+    let next = if next.busy {
+      let req = next.background_request()
+      let bg : Json = {
+        "command": "backdrop",
+        "request": req,
+        "svg": "quiet board",
+      }
+      desk_update(next, Reply(bg.stringify()), emit).0
+    } else {
+      next
+    }
+    assert_eq(next.desk.backdrop, "quiet board")
     assert_true(next.circuit == saved.circuit)
     assert_eq(next.desk_steps(), 19)
     assert_eq(next.desk_title(), "P26:8")
@@ -165,4 +177,15 @@ test "P26 layout follows actual numbering regardless of catalog order and flips 
   let (back, _) = desk_update(desk, Action("desk-flip"), pcb_test_emit())
   assert_eq(back.desk.camera, "bottom")
   assert_eq(back.desk.side, "back")
+}
+
+///|
+test "layer transitions preserve each contact in physical order" {
+  let steps : Array[Json] = ["F.Cu", "F.Cu", "In1.Cu", "B.Cu", "F.Cu"].map(layer => {
+    let step : Json = { "region": { "layer": layer } }
+    step
+  })
+  let runs = layer_runs(steps)
+  assert_eq(runs.map(r => r.length()), [2, 1, 1, 1])
+  assert_eq(runs.flatten(), steps)
 }

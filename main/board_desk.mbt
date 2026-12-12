@@ -7,6 +7,8 @@ struct BoardDesk {
   family : String
   collapsed : Bool
   isolated : Bool
+  backdrop : String
+  drawn_layer : String
   side : String
   branch : String
   pin : String
@@ -31,6 +33,8 @@ fn BoardDesk::new(page : String) -> BoardDesk {
     family: "",
     collapsed: false,
     isolated: false,
+    backdrop: "",
+    drawn_layer: "",
     side: "front",
     branch: "",
     pin: "8",
@@ -310,7 +314,36 @@ fn desk_after_load(
 }
 
 ///|
+fn PcbInspector::background_request(m : PcbInspector) -> Json {
+  { "command": "backdrop", "digest": pcb_digest(m.catalog), "layer": m.layer }
+}
+
+///|
+/// Request context once per layer, only while looking at copper. Reuse it
+/// across changes of net and destination and keep it out of case exports.
 fn desk_update(
+  m : PcbInspector,
+  msg : PcbMsg,
+  emit : @rabbita.Emit[PcbMsg],
+) -> (PcbInspector, @rabbita.Cmd) {
+  let (next, cmd) = desk_step(m, msg, emit)
+  if next.desk.page == "copper" &&
+    next.loaded &&
+    !next.busy &&
+    next.error == "" &&
+    !next.desk.isolated &&
+    next.desk.drawn_layer != next.layer &&
+    (next.copper_svg != "" || next.overview != "") {
+    return (
+      { ..next, busy: true, },
+      pcb_effect(next.background_request(), emit),
+    )
+  }
+  (next, cmd)
+}
+
+///|
+fn desk_step(
   m : PcbInspector,
   msg : PcbMsg,
   emit : @rabbita.Emit[PcbMsg],
@@ -409,6 +442,20 @@ fn desk_update(
     Reply(raw) => {
       let reply = pj(raw)
       match ps(reply, "command") {
+        "backdrop" => {
+          let ready = { ..m, busy: false, }
+          if m.loaded && pg(reply, "request") == m.background_request() {
+            (
+              {
+                ..ready,
+                desk: { ..d, drawn_layer: m.layer, backdrop: ps(reply, "svg"), },
+              },
+              @rabbita.none,
+            )
+          } else {
+            (ready, @rabbita.none)
+          }
+        }
         "loaded" => desk_after_load(m, reply, emit)
         "neighborhood" if d.pending => desk_read(m, reply, emit)
         "select-pad" if d.page != "investigations" =>

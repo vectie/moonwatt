@@ -115,10 +115,16 @@
 .mw-steps p {margin:0 0 10px 28px;font-size:13px}
 .mw-traces .pcb-diagram-scroll {background-color:#081427;background-image:radial-gradient(#20385c .9px,transparent 1px);background-size:16px 16px;flex:1;min-height:0;border:none;border-radius:0;max-height:none}
 .mw-traces .pcb-diagram {position:relative;min-height:100%;display:grid;align-items:center}
-.mw-traces .pcb-diagram.pcb-fit {height:100%;display:block}
+.mw-traces .pcb-diagram.pcb-fit {height:100%;grid-template-rows:minmax(0,1fr)}
+.mw-traces .pcb-diagram svg {grid-area:1/1;min-width:0;min-height:0}
+.mw-context {pointer-events:none}
+.mw-solo .mw-context,.mw-traces svg circle[fill="#698c7c"] {display:none}
+.mw-traces.mw-elf svg,.mw-traces.mw-elf svg g text {transform:rotate(180deg)}
+.mw-traces.mw-back svg,.mw-traces.mw-back svg g text {transform:scaleY(-1)}
+.mw-traces.mw-elf.mw-back svg,.mw-traces.mw-elf.mw-back svg g text {transform:scaleX(-1)}
+.mw-traces .pcb-diagram svg g text {transform-origin:center;transform-box:fill-box}
 .mw-traces .pcb-fit svg {height:100%;max-height:none}
 .mw-traces .pcb-diagram svg>rect:first-of-type {fill:transparent}
-.mw-traces .pcb-diagram svg circle[fill="#698c7c"] {fill:#6281a1;r:.17px}
 .mw-traces .pcb-diagram svg g text {font-size:var(--net-label,.85px);stroke:#081427;stroke-width:.2em;pointer-events:none}
 .mw-traces .pcb-diagram svg path:not([data-pcb-reference]) {pointer-events:none}
 .mw-traces .pcb-diagram svg path[data-pcb-reference] {pointer-events:bounding-box}
@@ -245,3 +251,11 @@
 }
 
 .mw-marker.mw-focus {box-shadow:0 0 0 14vmin transparent,0 0 0 140vmax #e6ecf538}
+
+.mw-steps .mw-run>summary {grid-template-columns:minmax(58px,1fr) auto 14px;padding:13px 4px}
+.mw-steps .mw-run>summary:after {content:"+"}
+.mw-steps .mw-run[open]>summary:after {content:"−"}
+.mw-steps .mw-run>summary strong {font-weight:500}
+.mw-layerbar {flex-wrap:wrap}
+.mw-traces .mw-endpoints {flex-wrap:wrap}
+.mw-traces .mw-endpoints button {padding-inline:0}

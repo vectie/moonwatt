@@ -27,16 +27,7 @@ fn Copper::copper_drawing(
   if self.regions.is_empty() {
     return "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 200\" role=\"img\" aria-label=\"No modeled copper\"><text x=\"20\" y=\"80\" fill=\"#ffffff\" font-size=\"18\">No modeled copper. Inspect geometry coverage.</text></svg>"
   }
-  let bounds = Bounds::{
-    left: 1.0e15,
-    right: -1.0e15,
-    top: 1.0e15,
-    bottom: -1.0e15,
-  }
-  for r in self.regions {
-    bounds.add(r.bounds.left, r.bounds.top)
-    bounds.add(r.bounds.right, r.bounds.bottom)
-  }
+  let (bounds, _) = self.drawing_frame()
   let background = StringBuilder()
   let selected = StringBuilder()
   let labels = StringBuilder()

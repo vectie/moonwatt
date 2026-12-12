@@ -66,6 +66,7 @@ pub struct Copper {
   // private fields
 }
 pub fn Copper::audit(Self, progress? : (String, Int32, Int32) -> Unit) -> @json.Json raise InvestigationError
+pub fn Copper::backdrop(Self, String) -> String raise InvestigationError
 pub fn Copper::catalog(Self) -> @json.Json raise InvestigationError
 pub fn Copper::compare_copper(Self, Self) -> @json.Json raise InvestigationError
 pub fn Copper::continuity(Self, String) -> @json.Json raise InvestigationError
