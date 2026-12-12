@@ -250,3 +250,42 @@ test "schematic reconstruction preserves disconnected source islands" {
   assert_eq(array(get(result, "nets")).length(), 2)
   assert_true(get(result, "continuity_status") is String("disconnected"))
 }
+
+///|
+test "nearby competing references stay ambiguous and measurement notes make no edges" {
+  let body =
+    #|(footprint "F" (at 20 30) (layer "F.Cu") (property "Reference" "J1") (pad "1" smd rect (at 0 0) (size 0.1 0.1) (layers "F.Cu") (net "N")))
+    #|(footprint "F" (at 20.2 30) (layer "F.Cu") (property "Reference" "J3") (pad "2" smd rect (at 0 0) (size 0.1 0.1) (layers "F.Cu") (net "N")))
+  let copper = copper_fixture(body)
+  guard reconstruction_fixture() is Object(fields) else { fail("fixture") }
+  fields["source_sha256"] = get(get(copper.coverage(), "source"), "sha256")
+  fields["traces"] = [
+    {
+      "from": "J1:1",
+      "to": "J2:1",
+      "basis": "measurement_note",
+      "note": "unverified reading",
+    },
+  ]
+  let report = @pcb.photo_reconstruct(
+    Json::object(fields),
+    png_header(),
+    image_path="fixture",
+    source=Some(copper),
+  )
+  assert_true(
+    report
+    is {
+      "nodes": [
+        {
+          "source_match": { "status": "ambiguous", "candidates": [_, _], .. },
+          ..
+        },
+        ..,
+      ],
+      "measurement_notes": [_],
+      "accepted_connections": [],
+      ..
+    },
+  )
+}

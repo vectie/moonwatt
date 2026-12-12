@@ -59,6 +59,18 @@ fn pcb_photo_view(emit : @rabbita.Emit[PcbMsg], model : PcbInspector) -> Html {
   div(class="pcb-copper-layout", [
     aside(class="pcb-sidebar", [
       h2("Photo evidence"),
+      pcb_select(emit, "photo_side", "Photographed side", model.side, [
+        ("front", "Front"),
+        ("back", "Back"),
+      ]),
+      p(
+        class="muted",
+        if model.other.hash == "" {
+          "Import each side separately."
+        } else {
+          "Opposite side saved in this session. Switch sides to review its independent calibration."
+        },
+      ),
       label(class="pcb-field", [
         span("PNG or JPEG photo"),
         input(
@@ -83,10 +95,6 @@ fn pcb_photo_view(emit : @rabbita.Emit[PcbMsg], model : PcbInspector) -> Html {
           "Show feature candidates"
         },
       ),
-      pcb_select(emit, "photo_side", "Photographed side", ps(project, "side"), [
-        ("front", "Front"),
-        ("back", "Back"),
-      ]),
       p(
         class="muted",
         "Original encoded pixel orientation is used. Green fit datums, amber independent checks, blue identified pads. Faint amber candidates are unreviewed.",
@@ -110,7 +118,7 @@ fn pcb_photo_view(emit : @rabbita.Emit[PcbMsg], model : PcbInspector) -> Html {
         ])
       } else if model.mode == "pad" {
         div([
-          pcb_input(emit, "reference", "Component reference", model.reference),
+          pcb_input(emit, "photo_ref", "Component reference", model.photo_ref),
           pcb_input(emit, "pin", "Physical pin number", model.pin),
           pcb_input(emit, "value", "Observed part/value", model.value),
           p(
@@ -150,6 +158,7 @@ fn pcb_photo_view(emit : @rabbita.Emit[PcbMsg], model : PcbInspector) -> Html {
         ("source_copper", "Matched source copper path"),
         ("manual_visible_trace", "Manually inspected visible trace"),
         ("hypothesis", "Unverified hypothesis"),
+        ("measurement_note", "Measurement note · excluded from netlist"),
       ]),
       pcb_input(emit, "note", "Evidence note", model.note),
       div(class="pcb-row", [

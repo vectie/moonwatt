@@ -35,7 +35,7 @@ fn pcb_point(model : PcbInspector, message : Json) -> PcbInspector {
     }
   }
   let (key, record) : (String, Json) = if model.mode == "pad" {
-    if model.reference.is_empty() || model.pin.is_empty() {
+    if model.photo_ref.is_empty() || model.pin.is_empty() {
       return {
         ..model,
         error: "Enter a reference and pin number before marking a pad.",
@@ -44,7 +44,7 @@ fn pcb_point(model : PcbInspector, message : Json) -> PcbInspector {
     (
       "pads",
       {
-        "reference": model.reference,
+        "reference": model.photo_ref,
         "pin": model.pin,
         "value": model.value,
         "pixel_x": x,

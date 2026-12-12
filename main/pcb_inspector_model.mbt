@@ -17,6 +17,10 @@ struct PcbInspector {
   component : Json
   reference : String
   photo_url : String
+  side : String
+  image_hash : String
+  photo_ref : String
+  other : PhotoSlot
   photo_width : Int32
   photo_height : Int32
   candidates : String
@@ -69,6 +73,10 @@ fn pcb_initial() -> PcbInspector {
     component: @json.null,
     reference: "P26",
     photo_url: "",
+    side: "front",
+    image_hash: "",
+    photo_ref: "",
+    other: PhotoSlot::empty(),
     photo_width: 0,
     photo_height: 0,
     candidates: "{}",
@@ -209,15 +217,8 @@ fn pcb_field(
       { ..model, review: { ..model.review, query: value, page: 0, }, }
     "reference" => { ..model, reference: value, }
     "project" => { ..model, project: value, photo_report: "{}", }
-    "photo_side" => {
-      guard pj(model.project) is Object(fields) else { return model }
-      fields["side"] = Json::string(value)
-      {
-        ..model,
-        project: Json::object(fields).stringify(indent=2),
-        photo_report: "{}",
-      }
-    }
+    "photo_side" => model.switch_side(value)
+    "photo_ref" => { ..model, photo_ref: value, }
     "mode" => { ..model, mode: value, }
     "pin" => { ..model, pin: value, }
     "value" => { ..model, value, }

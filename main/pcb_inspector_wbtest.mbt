@@ -4,6 +4,26 @@ fn pcb_test_emit() -> @rabbita.Emit[PcbMsg] {
 }
 
 ///|
+test "photo side switch restores its own image, ledger and unfinished trace" {
+  let front = {
+    ..pcb_initial(),
+    photo_url: "blob:f",
+    image_hash: "front",
+    project: "front ledger",
+    trace_points: "[1]",
+  }
+  let back = front.switch_side("back")
+  assert_eq(back.project, "{}")
+  assert_eq(back.photo_url, "")
+  let restored = { ..back, project: "back ledger", image_hash: "back", }.switch_side(
+    "front",
+  )
+  assert_true(restored.current_photo() == front.current_photo())
+  assert_eq(restored.other.project, "back ledger")
+  assert_eq(restored.photo_report, "{}")
+}
+
+///|
 test "manufacturing imports cannot replace retained evidence with an unqualified ready claim" {
   let model = {
     ..pcb_initial(),

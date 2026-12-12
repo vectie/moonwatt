@@ -157,9 +157,19 @@ fn pcb_action(
       return (model, @rabbita.none)
     }
     let hash = ps(pg(model.catalog, "source"), "sha256")
-    if hash.is_empty() {
+    if hash.is_empty() || !model.loaded {
       return (
         { ..model, error: "Import the matching source design first.", },
+        @rabbita.none,
+      )
+    }
+    let prior = ps(pj(model.project), "source_sha256")
+    if prior != "" && prior != hash {
+      return (
+        {
+          ..model,
+          error: "This ledger belongs to a different source. Keep it as historical evidence and start a separate case.",
+        },
         @rabbita.none,
       )
     }
@@ -236,7 +246,12 @@ fn pcb_action(
       "board-file" =>
         { "command": "file", "kind": "board", "input": "pcb-design-file" }
       "photo-file" =>
-        { "command": "file", "kind": "photo", "input": "pcb-photo-file" }
+        {
+          "command": "file",
+          "kind": "photo",
+          "input": "pcb-photo-file",
+          "side": model.side,
+        }
       "project-file" =>
         { "command": "file", "kind": "project", "input": "pcb-project-file" }
       "experiment" => { "command": "experiment", "change": model.study.change }
@@ -277,7 +292,7 @@ fn pcb_action(
               @rabbita.none,
             )
         }
-        { "command": "reconstruct", "project": project }
+        { "command": "reconstruct", "project": project, "side": model.side }
       }
       _ => return (model, @rabbita.none)
     }

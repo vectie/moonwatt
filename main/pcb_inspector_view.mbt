@@ -490,7 +490,10 @@ fn mount_pcb_inspector() -> Unit {
       },
       update=fn(model, msg, emit) {
         let (next, command) = pcb_update(model, msg, emit)
-        if next.project != model.project {
+        if next.project != model.project &&
+          next.image_hash != "" &&
+          ps(pj(next.project), "image_sha256") == next.image_hash &&
+          ps(pj(next.project), "side") == next.side {
           pcb_case_save(next.project)
         }
         (next, command)

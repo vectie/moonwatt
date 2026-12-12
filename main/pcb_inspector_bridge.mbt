@@ -20,11 +20,11 @@ extern "js" fn pcb_inspector_requested() -> Bool =
 
 ///|
 extern "js" fn pcb_case_save(value : String) -> Unit =
-  #| value => { try { const p=JSON.parse(value);if(p.image_sha256)localStorage.setItem('moonwatt.pcb.case.'+p.image_sha256,value); } catch {} }
+  #| value => { try { const p=JSON.parse(value);if(p.image_sha256)localStorage.setItem('moonwatt.pcb.case.'+p.side+'.'+p.image_sha256,value); } catch {} }
 
 ///|
-extern "js" fn pcb_case_read(hash : String) -> String =
-  #| hash => {try{return localStorage.getItem('moonwatt.pcb.case.'+hash)||'';}catch{return '';}}
+extern "js" fn pcb_case_read(hash : String, side : String) -> String =
+  #| (hash,side) => {try{const k='moonwatt.pcb.case.';return localStorage.getItem(k+side+'.'+hash)||localStorage.getItem(k+hash)||'';}catch{return '';}}
 
 ///|
 fn pcb_effect(request : Json, emit : @rabbita.Emit[PcbMsg]) -> @rabbita.Cmd {

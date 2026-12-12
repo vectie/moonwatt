@@ -2,8 +2,7 @@
 priv struct Session {
   mut board : @investigation.Board?
   mut copper : @investigation.Copper?
-  mut image : Bytes
-  mut image_path : String
+  photos : Map[String, (Bytes, String)]
   mut source_hash : String
 }
 
@@ -11,26 +10,20 @@ priv struct Session {
 let session : Session = {
   board: None,
   copper: None,
-  image: b"",
-  image_path: "",
+  photos: Map([]),
   source_hash: "",
 }
 
 ///|
-fn project() -> Json raise {
+fn project(side : String, identity : Json) -> Json raise {
   guard @investigation.photo_project() is Object(fields) else {
     fail("project schema")
   }
   if !session.source_hash.is_empty() {
     fields["source_sha256"] = Json::string(session.source_hash)
   }
-  if !session.image.is_empty() {
-    let identity = @investigation.photo_identity(
-      session.image,
-      path=session.image_path,
-    )
-    fields["image_sha256"] = field(identity, "sha256")
-  }
+  fields["side"] = Json::string(side)
+  fields["image_sha256"] = field(identity, "sha256")
   Json::object(fields)
 }
 
@@ -62,7 +55,6 @@ fn run(request : String, bytes : Bytes, pixels : Bytes) -> Json raise {
         "command": "loaded",
         "catalog": copper.catalog(),
         "coverage": copper.coverage(),
-        "project": project(),
       }
     }
     "locate" => {
@@ -176,26 +168,30 @@ fn run(request : String, bytes : Bytes, pixels : Bytes) -> Json raise {
         w.to_int(),
         h.to_int(),
       )
-      session.image = bytes
-      session.image_path = text(req, "name")
+      let side = text(req, "side")
+      session.photos[side] = (bytes, text(req, "name"))
       {
         "command": "photo",
         "width": w,
         "height": h,
         "candidates": candidates,
-        "project": project(),
+        "project": project(side, identity),
       }
     }
     "reconstruct" => {
-      if session.image.is_empty() {
+      let side = text(req, "side")
+      if side != text(field(req, "project"), "side") {
+        fail("Switch to the photographed side before importing this ledger")
+      }
+      guard session.photos.get(side) is Some((image, path)) else {
         fail("Import the corresponding photo first")
       }
       {
         "command": "reconstructed",
         "report": @investigation.photo_reconstruct(
           field(req, "project"),
-          session.image,
-          image_path=session.image_path,
+          image,
+          image_path=path,
           source=session.copper,
         ),
       }

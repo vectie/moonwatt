@@ -22,6 +22,9 @@ type PcbInspector
 type PcbMsg
 
 #derive(Eq)
+type PhotoSlot
+
+#derive(Eq)
 type R2Sim
 
 #derive(Eq, @debug.Debug)

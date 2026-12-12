@@ -41,9 +41,6 @@ fn Copper::match_photo_pad(
 ) -> Json raise InvestigationError {
   let matches : Array[Json] = []
   for fp in self.board.footprints {
-    if refdes(fp) != reference {
-      continue
-    }
     for p in fp.fields("pad") {
       if p.word(2) == "smd" &&
         fp.value("layer") != (if side == "front" { "F.Cu" } else { "B.Cu" }) {
@@ -54,7 +51,7 @@ fn Copper::match_photo_pad(
       if residual <= tolerance {
         matches.push({
           "owner": p.span.start.to_string(),
-          "reference": reference,
+          "reference": refdes(fp),
           "pin": p.word(1),
           "net": nullable(self.board.net_name(p)),
           "distance_mm": residual,
@@ -63,12 +60,27 @@ fn Copper::match_photo_pad(
       }
     }
   }
-  if matches.length() == 1 && property(matches[0], "pin") == Json::string(pin) {
-    matches[0]
+  if matches is [Object(m)] &&
+    m.get("pin") == Some(Json::string(pin)) &&
+    m.get("reference") == Some(Json::string(reference)) {
+    m["status"] = Json::string("one matching source anchor")
+    m["radius_mm"] = Json::number(tolerance)
+    m["next"] = Json::string(
+      "Verify the visible marking. Check a copper path separately before claiming a connection.",
+    )
+    Json::object(m)
   } else {
     {
+      "radius_mm": tolerance,
+      "next": if matches.is_empty() {
+        "Check the side and datum registration against a nearby known pad."
+      } else {
+        "Use a closer view and a nearby independent check to distinguish these anchors. Keep the link hypothetical."
+      },
       "status": if matches.is_empty() {
         "no_match"
+      } else if matches.length() == 1 {
+        "identity conflict"
       } else {
         "ambiguous"
       },
@@ -141,17 +153,34 @@ pub fn photo_reconstruct(
     let reference = text_property(p, "reference")
     let pin = text_property(p, "pin")
     let confirmation = bool_property(p, "identity_confirmed")
-    let match_result = match source {
-      Some(copper) =>
-        copper.match_photo_pad(
-          reference,
-          pin,
-          number_property(mapped[i], "board_x_mm"),
-          number_property(mapped[i], "board_y_mm"),
-          number_property(mapped[i], "estimated_error_mm").max(0.25),
-          text_property(project, "side"),
-        )
-      None => @json.null
+    let match_result : Json = if bool_property(p, "hidden") {
+      {
+        "status": "hidden",
+        "next": "Obtain an unobstructed view of this contact or separate source evidence.",
+      }
+    } else {
+      match source {
+        Some(copper) if project_fields.get("source_sha256") !=
+          Some(Json::string(copper.board.sha256)) =>
+          {
+            "status": "unbound",
+            "next": "Open the exact board bound to this photograph.",
+          }
+        Some(copper) =>
+          copper.match_photo_pad(
+            reference,
+            pin,
+            number_property(mapped[i], "board_x_mm"),
+            number_property(mapped[i], "board_y_mm"),
+            number_property(mapped[i], "estimated_error_mm").max(0.25),
+            text_property(project, "side"),
+          )
+        None =>
+          {
+            "status": "photo only",
+            "next": "Record a visible path or load the matching source. Inner layers remain unknown.",
+          }
+      }
     }
     matches[id] = match_result
     let value = match p {
@@ -176,6 +205,7 @@ pub fn photo_reconstruct(
   let parents = Array::makei(pads.length(), i => i)
   let accepted : Array[Json] = []
   let hypotheses : Array[Json] = []
+  let measurements : Array[Json] = []
   for trace in array_property(project, "traces") {
     let from = text_property(trace, "from")
     let to = text_property(trace, "to")
@@ -184,6 +214,10 @@ pub fn photo_reconstruct(
     }
     let basis = text_property(trace, "basis")
     let note = text_property(trace, "note")
+    if basis == "measurement_note" {
+      measurements.push(trace)
+      continue
+    }
     if basis == "hypothesis" {
       hypotheses.push({
         "name": "Hypothesis \{hypotheses.length()+1}",
@@ -193,7 +227,9 @@ pub fn photo_reconstruct(
       })
       continue
     }
-    if !bool_property(pads[a], "identity_confirmed") ||
+    if bool_property(pads[a], "hidden") ||
+      bool_property(pads[b], "hidden") ||
+      !bool_property(pads[a], "identity_confirmed") ||
       !bool_property(pads[b], "identity_confirmed") {
       raise Invalid(
         "Confirm both photo pad identities before accepting a connection",
@@ -330,6 +366,7 @@ pub fn photo_reconstruct(
     "nets": nets,
     "accepted_connections": accepted,
     "hypotheses": hypotheses,
+    "measurement_notes": measurements,
     "unconnected_pads": nets
     .filter(n => array_property(n, "members").length() == 1)
     .length(),

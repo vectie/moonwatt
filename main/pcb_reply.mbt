@@ -182,13 +182,21 @@ fn pcb_reply(
       )
     "photo" => {
       let project = pg(reply, "project")
-      let saved = pcb_case_read(ps(project, "image_sha256"))
+      let hash = ps(project, "image_sha256")
+      let raw = pcb_case_read(hash, model.side)
+      let saved = if ps(pj(raw), "side") == model.side &&
+        ps(pj(raw), "image_sha256") == hash {
+        raw
+      } else {
+        ""
+      }
       (
         {
           ..model,
           busy: false,
           error: "",
           photo_url: ps(reply, "url"),
+          image_hash: hash,
           photo_width: pn(reply, "width").to_int(),
           photo_height: pn(reply, "height").to_int(),
           candidates: pg(reply, "candidates").stringify(),

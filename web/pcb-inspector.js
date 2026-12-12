@@ -2,7 +2,7 @@
 let worker;
 let sequence = 0;
 const pending = new Map();
-let photoUrl;
+const photos = new Map();
 let generation = 0;
 function getWorker() {
   if (!worker) {
@@ -52,7 +52,16 @@ window.moonwattPcbRequest = async (raw, callback) => {
         const pixels = new Uint8Array(context.getImageData(0,0,image.width,image.height).data.buffer);
         const width=image.width, height=image.height; image.close();
         const candidateUrl = URL.createObjectURL(file);
-        send({command:'photo',name:file.name,width,height}, result => {const data=JSON.parse(result); if(data.command!=='error'){if(photoUrl)URL.revokeObjectURL(photoUrl);photoUrl=candidateUrl;data.url=photoUrl;}else URL.revokeObjectURL(candidateUrl); callback(JSON.stringify(data));}, bytes,pixels);
+        const side=request.side;
+        send({command:'photo',name:file.name,width,height,side},result=>{
+          const data=JSON.parse(result);
+          if(data.command==='photo'){
+            if(photos.has(side)) URL.revokeObjectURL(photos.get(side));
+            photos.set(side,candidateUrl);
+            data.url=candidateUrl;
+          } else URL.revokeObjectURL(candidateUrl);
+          callback(JSON.stringify(data));
+        }, bytes,pixels);
       } else if (request.kind === 'project' || request.kind === 'fabrication') {
         const value=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
         callback(JSON.stringify(request.kind==='fabrication'?{command:'fabrication',report:value}:{command:'project',project:value}));

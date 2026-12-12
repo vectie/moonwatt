@@ -71,6 +71,11 @@ fn pcb_schematic_view(
           metric("Unconnected pads", ps(photo, "unconnected_pads")),
         ]),
         p(class="muted", ps(photo, "scope")),
+        if model.photo_report != "{}" {
+          pcb_observations(emit, model, photo)
+        } else {
+          span("")
+        },
         pcb_button(emit, "download-project", "Export editable evidence"),
         details([
           summary("Registration, matched source pins and link evidence"),
