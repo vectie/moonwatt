@@ -58,9 +58,9 @@ The **Manufacturing review** tab imports the native
 Altium comparisons, BOM specifications, stackup and checked fabrication outputs.
 The current package has unresolved release issues and is not ready to order.
 
-The [MoonWatt product review](docs/MOONWATT_PRODUCT_REVIEW.md) proposes
-following a single physical pad across reports, copper, photos and lessons.
-It includes ELF examples and acceptance tests for future work.
+The [MoonWatt product review](docs/MOONWATT_PRODUCT_REVIEW.md#after-the-seven-phases)
+records the remaining gaps after the first seven phases. Its next test
+traces P26 pin 6 to two distinct P18 ground lands with the same pin label.
 
 ## Included workflows
 

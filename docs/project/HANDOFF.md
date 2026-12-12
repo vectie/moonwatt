@@ -182,3 +182,15 @@
 - KiCad's metric drill output can fall on the opposite side of a rounding
   tie. Preserve the exact event delta and the independent residual and
   tolerance counts. A different event is a review prompt, not a waiver.
+
+## Board workspace follow-up · 12 December 2026
+
+- [Post-refactor review](../MOONWATT_PRODUCT_REVIEW.md#after-the-seven-phases)
+  records open issues against `e69b408`. The full ELF GND island is connected,
+  but path search reads the first 1,000 report edges. Both P26:6 to P18:E1
+  walks hit the report limit. The default endpoint pair succeeds and would
+  miss this regression. Keep both E1 spans in the next route test.
+- The copper index distinguishes those lands. The photo ledger still keys
+  marks by reference and pin. Two different pixel marks with the same pair
+  fail before registration. Use a synthetic ledger to test this independently
+  of photograph quality. Do not rename the physical contacts.

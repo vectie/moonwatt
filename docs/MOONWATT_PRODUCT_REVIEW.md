@@ -1,10 +1,10 @@
 # MoonWatt product review · 12 December 2026
 
-**Original proposal and evidence from the ELF 2 V1.2 carrier.** This document
-preserves the pre-refactor findings and acceptance criteria. See the
-[implementation and regression results](BOARD_WORKSPACE_PLAN.md) and the
-[current workspace guide](BOARD_WORKSPACE.md). Fabrication and hardware
-authority are unchanged.
+**Current recommendation.** Start with [two ground paths that MoonWatt cannot
+yet show](#after-the-seven-phases). The [seven-phase results](BOARD_WORKSPACE_PLAN.md)
+and [operator guide](BOARD_WORKSPACE.md) describe what shipped. The original
+proposal below explains why. The follow-up records new observations and
+proposals against `e69b408`. Fabrication and hardware authority are unchanged.
 
 ## The outcome
 
@@ -18,7 +18,7 @@ revision. Examples include “Where does P26 pin 8 go?”, “Which of these two
 lands is flagged?” and “Does the new export change the answer?” A lesson can
 reuse that evidence. A simulated edit stays in a separate experiment.
 
-## Where people currently have to join the results
+## Before the refactor
 
 - [The educational catalog](UNIFIED_COMPONENT_MODEL.md) connects selectable
   meshes, edits, jumper wires and a bounded DC/RC solver. [The PCB inspector](PCB_INVESTIGATION.md)
@@ -161,3 +161,151 @@ can reproduce the conclusion from the recorded inputs. Preserve failed trials.
 The first target is zero wrong selections and zero repeated typing on the
 matched P18 and P26 paths. A new board catalog or richer rendering alone
 does not demonstrate that outcome.
+
+## After the seven phases
+
+**Next acceptance case.** On the full ELF carrier, select P26 pin 6. Trace
+ground to each P18 shell land labeled E1. Keep the two destinations distinct
+when inspecting a photograph, explaining a DRC finding and reopening the case.
+A reviewer should be able to point to each contact that supports the answer
+and identify what remains unknown.
+
+The previous checks established that P18 selection and the short UART route
+worked separately. Testing the two E1 lands on GND and in a synthetic photo
+ledger exposed two gaps on 12 December 2026. The changes proposed below
+have **not** shipped.
+
+### 1. Trace large nets independently of report length
+
+The native inspector found **one GND island, 5,495 regions and 508 physical
+lands** in the saved geometry. The default M1:0 to DT4:2 walk returned six
+regions. In the packaged browser the same net showed `connected` for both
+tests below.
+
+| From | To | Trace path |
+|---|---|---|
+| P26:6 · L26617 | P18:E1 · L34408 | Contact report limit reached |
+| P26:6 · L26617 | P18:E1 · L34418 | Contact report limit reached |
+
+[Continuity](../pcb/continuity.mbt) joins every proven contact but serializes
+at most 1,000 edges. [The path search](../pcb/route.mbt) builds its graph
+from that serialized sample. Only 173 distinct pad owners occur at either
+end of those edges. The other **335 of 508**, including both E1 lands, cannot
+appear in a walk between distinct lands. Even among the 173, a connecting
+edge may be absent. This is a limit on explanation. It says nothing about a
+physical open.
+
+Keep compact region IDs and the actual contact that joined each pair of
+previously separate sets in the worker. This gives a spanning forest with
+at most 5,494 joining contacts for this island. Union-find parent pointers
+alone cannot prove adjacent copper contact. Keep the bounded report for
+inspection and serialize detailed witnesses for the requested path on
+demand. Preserve a shorter existing path if available. Describe the result
+as one geometric path, with no claim about current distribution.
+
+**Accept when** both E1 routes terminate at their exact spans and every hop
+has a copper overlap or modeled barrel. Check reachability from P26:6 to
+the other 507 GND lands in one graph traversal. Keep the UART cut, missing
+via and bridge cases, plus a synthetic chain longer than 1,000 contacts.
+Changing the report limit must leave reachability unchanged. Show the
+selected path first. The current [schematic](../pcb/schematic.mbt) for GND
+is a 35,660-unit-tall SVG with 508 pin rows.
+
+### 2. Let a photo record what is visible before assigning a pin
+
+The [marking tool](../main/pcb_photo_model.mbt) requires a reference and pin.
+The [reconstructor](../pcb/photo_reconstruct.mbt) uses that pair as the
+observation ID. A negative test with two different pixel positions, both
+labeled P18:E1, failed with `Duplicate photo pad identity P18:E1` before
+registration. The labels were synthetic. No E1 visibility is claimed for
+the assembled photo.
+
+Give each mark its own ID within the image and side. Let the user mark
+an unknown feature, compare nearby candidates with the local uncertainty
+drawn on the photo, and attach a specific source span only when supported.
+Store the observed label separately. Trace endpoints should refer to mark
+IDs. Preserve existing unique-label projects on import.
+
+**Accept when** the two marks survive export and reload with identical
+labels, changing one leaves the other intact, and competing candidates
+remain unresolved. A fresh close-up or an independent check can improve the
+match. Never ask the user to invent pin numbers to make the data fit.
+
+### 3. Turn repeated reports into a small number of review tasks
+
+The [review index](../pcb/review.mbt) resolved all 514 error references.
+Use the resolved objects to organize work. The counts below describe this
+one saved report. They do not estimate the number of defects or fixes.
+
+| Raw evidence | First thing to show | Acceptance test |
+|---|---|---|
+| 98 hole-clearance rows | 16 distinct non-plated holes, with local copper by layer | One P18 hole at L34198 has 15 rows. Rows 26–29 reference the same via and hole. Keep all four reports reachable. |
+| 148 starved thermal rows | 55 distinct zones, then the affected pads | Every pad retains its original rule and finding. Separate zones with the same name stay distinct. |
+| Six mask-bridge rows | Two bottom mask polygons on DT9 and DT10 | Show the relevant mask opening alongside the affected pad or segment. Flag an unsupported contour explicitly. |
+
+Group within one source and report by rule and resolved physical object.
+Use the source primitive type to choose that object. Item order varies and
+report descriptions are localized. Keep all 259 errors and 477 warnings
+accessible. Grouping grants no waiver. For a revised export, show changed
+geometry at the affected location before asking someone to review it again.
+
+### 4. Make parts research reusable and surface conflicts first
+
+The largest ten of the 132 exact [inventory groups](../main/pcb_review_view.mbt)
+cover 187 of 437 fitted candidates. A linked candidate datasheet can save
+repeated research. Keep orientation, footprint fit and acceptance per
+position. Two 100 nF groups share the Forlinx 0402C footprint. One has 32
+X5R 25 V parts, the other has 14 X7R 16 V parts. Keep those specifications
+separate. A third group of seven shares the first group's stock code but
+uses a different library footprint. Compare the actual pads before reusing
+a footprint decision.
+
+Start the missing-specification queue with **P1–P4, P7 and U15**. U15 has
+value `SGM2588C`, symbol `SGM2588D`, a blank specification and no verified
+MPN. Show both fields and request a source BOM or legible marking before
+deciding the variant. A library symbol may serve several parts. P1–P4
+need mating evidence. A candidate on one position must never silently
+populate the others. Keep the [remaining release questions](ELF_JLCPCB_REPLICA.md)
+visible, including stackup, tooling and artwork equivalence.
+
+### 5. Reproduce an experiment as well as a selection
+
+The [UART exercise](../pcb/route.mbt) removes the middle matching track or
+via in file order. The [case format](../main/pcb_handoff.mbt) records
+selection and route endpoints. It omits the experiment edit, prediction,
+resistance and load. Another reviewer can return to a pad and still have
+to reconstruct the experiment by hand.
+
+Let the learner select a particular route step and predict its effect.
+Record the original span, edit, boundary conditions, solver version and
+expected outcome. Replay on a fresh isolated copy and show the computed
+difference. A changed source requires a fresh choice. A v1 case should
+still open with the experiment marked as unrecorded.
+
+**Accept when** a clean session can reproduce a cut on a chosen TX segment
+and an R81 substitution under a specified load. Include a redundant path
+where a cut leaves the endpoints connected. Check a second, non-ELF fixture
+without hard-coded net names. Have another person reproduce the result
+using the case and matching local inputs. Independent review remains open.
+
+### Reproduce the baseline
+
+Use the [local ELF export](ELF_JLCPCB_REPLICA.md). This review used PCB
+SHA-256 `88d1d355e00f98e0229e377a48d6b95bfea8fbecf3a297ea4e008cce1b5ca65d`
+and review `3d13579bd2c2956c701f3084abd41201ab88dd173adf6543899423d6031438f4`.
+Keep full inputs and results local.
+
+~~~sh
+moon build --target native cmd/pcb
+pcb=_build/native/debug/build/cmd/pcb/pcb.exe
+dir=_build/elf-replica
+"$pcb" inspect "$dir/elf-carrier-review.kicad_pcb" GND All > _build/ground-inspect.json
+"$pcb" review-index "$dir/elf-carrier-review.kicad_pcb" "$dir/manufacturing-review.json" > _build/elf-index.json
+~~~
+
+Count distinct pad owners in both endpoints of `report.result.edges` and
+compare with the offsets of `schematic.result.nodes`. In the app choose
+**GND → Analyze copper**, select the two ends above, then **Trace path**.
+For the review counts, join error item UUIDs to the index and verify hole
+types in the original declarations. For the photo test, use a disposable
+copy of a ledger with two distinct points, identical labels and no traces.
