@@ -204,6 +204,31 @@ fn run(request : String, bytes : Bytes, pixels : Bytes) -> Json raise {
         "case": field(req, "case"),
       }
     }
+    "neighborhood" => {
+      guard session.copper is Some(copper) &&
+        session.source_hash == text(req, "digest") else {
+        fail("Open the recorded PCB.")
+      }
+      let refs = [text(req, "left")]
+      if text(req, "right") != "" {
+        refs.push(text(req, "right"))
+      }
+      let expanded = match field(req, "expanded") {
+        Array(items) =>
+          items.filter_map(x => {
+            match x {
+              Number(n, ..) => Some(n.to_int())
+              _ => None
+            }
+          })
+        _ => []
+      }
+      {
+        "command": "neighborhood",
+        "request": req,
+        "report": copper.neighborhood(refs, expanded~),
+      }
+    }
     "diagram" => {
       guard session.workspace is Some(w) else { fail("Import a PCB first") }
       let net = text(req, "net")

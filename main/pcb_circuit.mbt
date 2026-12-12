@@ -1,0 +1,130 @@
+///|
+#derive(Eq)
+struct CircuitStudy {
+  left : String
+  right : String
+  expanded : Array[Int32]
+  report : Json
+  back : Array[(String, String)]
+}
+
+///|
+fn CircuitStudy::new() -> CircuitStudy {
+  { left: "", right: "", expanded: [], report: @json.null, back: [], }
+}
+
+///|
+fn CircuitStudy::change(
+  c : CircuitStudy,
+  left : String,
+  right : String,
+) -> CircuitStudy {
+  { ..c, left, right, report: @json.null, expanded: [], }
+}
+
+///|
+fn CircuitStudy::columns(c : CircuitStudy) -> Array[Json] {
+  pa(pg(pg(c.report, "result"), "columns"))
+}
+
+///|
+fn CircuitStudy::neighbor(c : CircuitStudy, id : Int32) -> String? {
+  for column in c.columns() {
+    for pin in pa(pg(column, "pins")) {
+      for group in pa(pg(pin, "groups")) {
+        for p in pa(pg(group, "neighbors")) {
+          if pn(p, "offset").to_int() == id {
+            return Some(ps(p, "reference"))
+          }
+        }
+      }
+    }
+  }
+  None
+}
+
+///|
+fn PcbInspector::circuit_request(m : PcbInspector) -> Json {
+  {
+    "command": "neighborhood",
+    "digest": pcb_digest(m.catalog),
+    "left": m.circuit.left.trim().to_owned(),
+    "right": m.circuit.right.trim().to_owned(),
+    "expanded": m.circuit.expanded,
+  }
+}
+
+///|
+fn PcbInspector::circuit_action(
+  m : PcbInspector,
+  action : String,
+  index : Int32,
+  emit : @rabbita.Emit[PcbMsg],
+) -> (PcbInspector, @rabbita.Cmd) {
+  guard m.loaded && !m.busy else { return (m, @rabbita.none) }
+  let c = m.circuit
+  let previous = c.back.copy()
+  if action != "circuit-back" &&
+    !c.columns().is_empty() &&
+    action != "expand-net" &&
+    action != "neighborhood" {
+    previous.push((c.left, c.right))
+  }
+  let next = match action {
+    "explore-component" =>
+      c.change(ps(pg(m.component, "result"), "reference"), "")
+    "compare-pullups" => c.change("R81", "R83")
+    "circuit-back" => {
+      guard previous.pop() is Some((l, r)) else { return (m, @rabbita.none) }
+      c.change(l, r)
+    }
+    "expand-net" => { ..c, expanded: c.expanded + [index], }
+    "branch-left" | "branch-right" => {
+      guard c.neighbor(index) is Some(name) else { return (m, @rabbita.none) }
+      if action == "branch-left" {
+        c.change(name, c.right)
+      } else {
+        c.change(c.left, name)
+      }
+    }
+    _ => c
+  }
+  let model = {
+    ..m,
+    tab: "circuit",
+    busy: true,
+    error: "",
+    circuit: { ..next, back: previous, },
+    notice: "Following each pad on its own copper island…",
+  }
+  (model, pcb_effect(model.circuit_request(), emit))
+}
+
+///|
+fn PcbInspector::receive_circuit(
+  m : PcbInspector,
+  reply : Json,
+) -> (PcbInspector, @rabbita.Cmd) {
+  let report = pg(reply, "report")
+  guard m.loaded &&
+    m.circuit_request() == pg(reply, "request") &&
+    pcb_digest(report) == pcb_digest(m.catalog) else {
+    return (
+      {
+        ..m,
+        busy: false,
+        notice: "Circuit selection changed. Read the new selection.",
+      },
+      @rabbita.none,
+    )
+  }
+  (
+    {
+      ..m,
+      busy: false,
+      circuit: { ..m.circuit, report, },
+      notice: "Local circuit ready. Select a neighbor to follow its other pins.",
+    },
+    pcb_jump("local-circuit"),
+  )
+}

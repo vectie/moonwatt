@@ -5,6 +5,7 @@ fn usage() -> String {
     #|  pcb summary BOARD.kicad_pcb
     #|  pcb search BOARD.kicad_pcb TERM [OFFSET LIMIT]
     #|  pcb component BOARD.kicad_pcb REFERENCE [OFFSET LIMIT]
+    #|  pcb neighborhood BOARD.kicad_pcb REFERENCE [SECOND_REFERENCE]
     #|  pcb net BOARD.kicad_pcb NET_NAME [OFFSET LIMIT]
     #|  pcb continuity BOARD.kicad_pcb NET_NAME
     #|  pcb catalog BOARD.kicad_pcb
@@ -161,6 +162,9 @@ fn run(args : Array[String]) -> Json raise {
     return @investigation.photo_report(manifest, bytes, image_path=args[2])
   }
   let board = @investigation.Board::parse(read_text(args[2]), path=args[2])
+  if command == "neighborhood" && (args.length() == 4 || args.length() == 5) {
+    return @investigation.Copper::new(board).neighborhood(args[3:].to_owned())
+  }
   if command == "route-profile" && args.length() == 7 {
     return route_profile(
       board,

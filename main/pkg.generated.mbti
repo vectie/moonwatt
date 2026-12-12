@@ -12,6 +12,9 @@ import {
 
 // Types and methods
 #derive(Eq)
+type CircuitStudy
+
+#derive(Eq)
 type Journal
 
 #derive(Eq, @json.FromJson, @json.ToJson)

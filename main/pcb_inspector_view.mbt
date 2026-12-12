@@ -212,6 +212,7 @@ fn render_pcb_inspector(
       attrs=attrs([("aria-label", "PCB inspection views")]),
       [
         ("copper", "Copper & continuity"),
+        ("circuit", "Local circuit"),
         ("photo", "Photo reconstruction"),
         ("schematic", "Schematic"),
         ("fabrication", "Manufacturing review"),
@@ -262,6 +263,7 @@ fn render_pcb_inspector(
       match model.tab {
         "photo" => pcb_photo_view(emit, model)
         "schematic" => pcb_schematic_view(emit, model)
+        "circuit" => pcb_circuit_view(emit, model)
         "fabrication" => pcb_fabrication_view(emit, model)
         "compare" => pcb_compare_view(emit, model)
         _ => pcb_copper_view(emit, model)

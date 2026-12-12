@@ -15,6 +15,7 @@ struct PcbInspector {
   copper_svg : String
   schematic : Json
   component : Json
+  circuit : CircuitStudy
   reference : String
   photo_url : String
   side : String
@@ -80,6 +81,7 @@ fn pcb_initial() -> PcbInspector {
     copper_svg: "",
     schematic: @json.null,
     component: @json.null,
+    circuit: CircuitStudy::new(),
     reference: "P26",
     photo_url: "",
     side: "front",
@@ -188,6 +190,10 @@ fn pcb_field(
     return { ..model, library: { ..model.library, draft, }, }
   }
   match key {
+    "circuit-left" =>
+      { ..model, circuit: model.circuit.change(value, model.circuit.right), }
+    "circuit-right" =>
+      { ..model, circuit: model.circuit.change(model.circuit.left, value), }
     "review_note" => { ..model, journal: { ..model.journal, note: value, }, }
     "alternative" =>
       { ..model, journal: { ..model.journal, alternative: value, }, }

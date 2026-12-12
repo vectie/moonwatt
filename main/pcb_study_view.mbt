@@ -29,11 +29,29 @@ fn pcb_pullup(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
       ("removed", "Remove · high impedance"),
       ("removed-low", "Remove · low sink"),
     ]),
-    if dc_outcome(s, value) is Some(outcome) {
+    if dc_record(part, s) is Some(item) {
+      let before = pg(item, "before")
+      let after = pg(item, "after")
+      let change = if s.load.has_prefix("removed") {
+        "Removed"
+      } else if s.resistance == "" {
+        value
+      } else {
+        s.resistance
+      }
       div([
-        strong(ps(outcome, "voltage")),
-        p("Resistor current · \{ps(outcome,"current")}"),
-        p("Export the current case to retain this load, resistance and result."),
+        strong(
+          if ps(pg(item, "trial"), "baseline_load") == "low" {
+            "Same ideal low sink"
+          } else {
+            "Same high impedance"
+          },
+        ),
+        p(
+          "Original \{value} · \{ps(before,"voltage")} · \{ps(before,"current")}",
+        ),
+        p("\{change} · \{ps(after,"voltage")} · \{ps(after,"current")}"),
+        strong("Current change · \{measured(Some(pn(item,"delta_ma")),"mA")}"),
       ])
     } else {
       p("Enter a positive resistance such as 4K7.")

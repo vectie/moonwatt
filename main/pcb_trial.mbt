@@ -57,11 +57,17 @@ fn copper_record(trial : Json, report : Json) -> Json {
 }
 
 ///|
-fn dc_record(part : Json, study : Study) -> Json? {
+fn dc_record(part : Json, study : Study, legacy~ : Bool = false) -> Json? {
+  let load = if !legacy && ["low", "removed-low"].contains(study.load) {
+    "low"
+  } else {
+    "open"
+  }
+  let baseline = { ..Study::new(), load, }
   let value = ps(part, "value")
   guard pullup_signal(part) is Some(signal) &&
     dc_outcome(study, value) is Some(after) &&
-    dc_outcome(Study::new(), value) is Some(before) else {
+    dc_outcome(baseline, value) is Some(before) else {
     return None
   }
   let trial : Json = {
@@ -73,6 +79,18 @@ fn dc_record(part : Json, study : Study) -> Json? {
     "signal": ps(signal, "net"),
     "load": study.load,
     "resistance": study.resistance,
+  }
+  if !legacy && trial is Object(fields) {
+    fields["baseline_load"] = Json::string(load)
+    let delta = pn(after, "milliamps") - pn(before, "milliamps")
+    return Some({
+      "solver": "moonwatt-linear-dc/2",
+      "trial": trial,
+      "boundary": "Ideal 3.3 V rail. Original and edited resistor under the same load. No other loads or module internals.",
+      "before": before,
+      "after": after,
+      "delta_ma": delta,
+    })
   }
   Some({
     "solver": "moonwatt-linear-dc/1",
@@ -178,7 +196,13 @@ fn PcbInspector::receive_trial(m : PcbInspector, reply : Json) -> PcbInspector {
         resistance: ps(trial, "resistance"),
         load: ps(trial, "load"),
       }
-      guard dc_record(result, s) is Some(value) && pg(value, "trial") == trial else {
+      guard dc_record(
+          result,
+          s,
+          legacy=pg(trial, "baseline_load") == @json.null,
+        )
+        is Some(value) &&
+        pg(value, "trial") == trial else {
         return invalid
       }
       value

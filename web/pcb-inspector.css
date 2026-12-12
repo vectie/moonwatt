@@ -10,6 +10,12 @@
 .pcb-inspector .pcb-detail .pcb-results { margin-top:0; }
 .pcb-inspector .pcb-source-card code { white-space:normal; }
 .pcb-inspector .pcb-list { min-width:0; }
+.pcb-branches { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr)); gap:20px; align-items:start; }
+.pcb-branches>* { min-width:0; }
+.pcb-links { border-left:2px solid var(--line,#dce4df); padding-left:12px; }
+.pcb-link { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:8px; }
+.pcb-link span { flex:1; font-size:13px; min-width:5em; }
+#local-circuit { scroll-margin-top:80px; }
 .pcb-detail { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(230px,1fr); gap:14px; align-items:start; }
 .pcb-entry { display:flex; align-items:start; justify-content:space-between; gap:12px; padding:14px 4px; border-top:1px solid var(--line); overflow-wrap:anywhere; }
 .pcb-entry.current { border-left:4px solid #c18036; padding-left:12px; }

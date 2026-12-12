@@ -31,6 +31,8 @@ fn pcb_action(
       _ => return (model, @rabbita.none)
     }
     return match op {
+      "branch-left" | "branch-right" | "expand-net" =>
+        model.circuit_action(op.to_owned(), index, emit)
       "rerun" => model.rerun_trial(index, emit)
       "research" =>
         (
@@ -56,6 +58,8 @@ fn pcb_action(
     return (model, @rabbita.none)
   }
   match action {
+    "explore-component" | "circuit-back" | "compare-pullups" | "neighborhood" =>
+      model.circuit_action(action, -1, emit)
     "resume" if !model.busy => model.resume_record(emit)
     "annotate" if !model.busy => (model.annotate(), @rabbita.none)
     "save-research" if !model.busy => (model.record_part(), @rabbita.none)

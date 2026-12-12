@@ -5,6 +5,7 @@ fn pcb_reply(
   emit : @rabbita.Emit[PcbMsg],
 ) -> (PcbInspector, @rabbita.Cmd) {
   match ps(reply, "command") {
+    "neighborhood" => model.receive_circuit(reply)
     "region" => {
       let region = if model.region_request() == pg(reply, "request") {
         pg(reply, "drawings")
@@ -107,6 +108,7 @@ fn pcb_reply(
           layer: "All",
           query: "",
           catalog,
+          circuit: CircuitStudy::new(),
           region: @json.null,
           coverage: pg(reply, "coverage"),
           net: name,

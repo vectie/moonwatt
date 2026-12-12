@@ -113,6 +113,16 @@ fn pcb_source_panel(emit : @rabbita.Emit[PcbMsg], model : PcbInspector) -> Html 
           disabled=model.busy || !model.loaded,
         ),
         pcb_component(emit, model),
+        if model.component != @json.null {
+          pcb_button(
+            emit,
+            "explore-component",
+            "Explore nearby circuit",
+            disabled=model.busy,
+          )
+        } else {
+          span("")
+        },
         pcb_pullup(emit, model),
       ],
     ),

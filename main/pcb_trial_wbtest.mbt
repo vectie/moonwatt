@@ -31,13 +31,59 @@ test "case v2 reruns a real isolated DC solve and reports a changed result" {
     fail("Missing DC trial")
   }
   assert_true((n - 3300.0 / 4700.0).abs() < 0.000001)
+  let item = pa(pg(record, "experiments"))[0]
+  assert_true(
+    item
+    is {
+      "before": { "volts": 0, .. },
+      "trial": { "baseline_load": "low", .. },
+      ..
+    },
+  )
+  assert_true((pn(pg(item, "before"), "milliamps") - 0.33).abs() < 0.000001)
+  assert_true((pn(item, "delta_ma") - 0.37213).abs() < 0.00001)
+  guard dc_record(pg(part, "result"), { ..app.study, load: "removed", })
+    is Some(removed) else {
+    fail("removal")
+  }
+  assert_true(
+    removed
+    is {
+      "before": { "volts": Number(v, ..), .. },
+      "after": { "volts": Null, "milliamps": 0, .. },
+      ..
+    } &&
+    (v - 3.3).abs() < 0.000001,
+  )
   let clean = { ..pcb_initial(), catalog: app.catalog, loaded: true, }.open_record(
     record,
   )
   let reply : Json = { "trial": trial, "report": part, "case": 0 }
   assert_true(clean.receive_trial(reply).journal.rerun is { "same": true, .. })
+  guard dc_record(pg(part, "result"), app.study, legacy=true) is Some(old) &&
+    pj(record.stringify()) is Object(old_case) else {
+    fail("legacy record")
+  }
+  assert_true(
+    old
+    is {
+      "solver": "moonwatt-linear-dc/1",
+      "before": { "milliamps": 0, .. },
+      ..
+    },
+  )
+  old_case["experiments"] = [old]
+  let old_reply : Json = {
+    "trial": pg(old, "trial"),
+    "report": part,
+    "case": 0,
+  }
+  assert_true(
+    clean.open_record(Json::object(old_case)).receive_trial(old_reply).journal.rerun
+    is { "same": true, .. },
+  )
   let tampered = pj(
-    record.stringify().replace_all(old="moonwatt-linear-dc/1", new="different"),
+    record.stringify().replace_all(old="moonwatt-linear-dc/2", new="different"),
   )
   assert_true(
     clean.open_record(tampered).receive_trial(reply).journal.rerun
