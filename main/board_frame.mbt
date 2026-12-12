@@ -1,0 +1,398 @@
+///|
+fn desk_icon(name : String) -> Html {
+  let path = match name {
+    "mark" =>
+      "M4 17l7-10M13 17l7-10M6 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0M13 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0M15 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0M22 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0"
+    "board" => "M12 2L3 7v10l9 5 9-5V7z M3 7l9 5 9-5M12 12v10"
+    "export" => "M12 3v12M7 10l5 5 5-5M4 15v5h16v-5"
+    "circuit" =>
+      "M4 6h5l3 6h8M4 18h5l3-6M6 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0M6 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0M22 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0"
+    "open" => "M3 18V5h7l2 3h8v3M3 19h16l3-8H6z"
+    "find" => "M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6"
+    "down" => "M6 9l6 6 6-6"
+    "fit" => "M3 9V4h6M15 4h6v5M21 15v5h-6M9 20H3v-5"
+    "in" => "M5 12h14M12 5v14"
+    "out" => "M5 12h14"
+    "chip" =>
+      "M5 5h14v14H5zM9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3M9 9h6v6H9z"
+    "arrow" => "M3 12h17M14 6l6 6-6 6"
+    "layers" | "copper" => "M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"
+    "local" => "M3 4h18v13H3zM12 17v4M7 21h10"
+    "menu" => "M3 6h18M3 12h18M3 18h18"
+    "close" => "M5 5l14 14M19 5L5 19"
+    _ => return icon(name)
+  }
+  span(class="mw-icon", attrs=attrs([("aria-hidden", "true")]), [
+    @svg.svg(view_box="0 0 24 24", [
+      @svg.path(d=path, stroke="currentColor", fill="none"),
+    ]),
+  ])
+}
+
+///|
+fn desk_btn(
+  emit : @rabbita.Emit[PcbMsg],
+  msg : PcbMsg,
+  title : String,
+  glyph : String,
+  active~ : Bool = false,
+  primary~ : Bool = false,
+  compact~ : Bool = false,
+  disabled~ : Bool = false,
+) -> Html {
+  let cls = "mw-btn" +
+    (if active { " is-on" } else { "" }) +
+    (if primary { " mw-primary" } else { "" }) +
+    (if compact { " mw-compact" } else { "" })
+  button(
+    type_="button",
+    class=cls,
+    title~,
+    disabled~,
+    attrs=attrs([("aria-label", title)]),
+    on_click=emit(msg),
+    [
+      if glyph != "" {
+        desk_icon(glyph)
+      } else {
+        span("")
+      },
+      if compact {
+        span("")
+      } else {
+        span(title)
+      },
+    ],
+  )
+}
+
+///|
+fn desk_link(url : String, title : String) -> Html {
+  a(
+    class="mw-btn",
+    escape=true,
+    href=url,
+    attrs=attrs([("target", "_blank"), ("rel", "noopener")]),
+    title,
+  )
+}
+
+///|
+fn PcbInspector::desk_board_name(m : PcbInspector) -> String {
+  if m.is_elf() {
+    "ELF 2 V1.2"
+  } else if !m.loaded {
+    "Board"
+  } else {
+    ps(pg(m.catalog, "source"), "path")
+  }
+}
+
+///|
+fn PcbInspector::desk_source(m : PcbInspector) -> String {
+  if !m.loaded {
+    return if m.busy { "Loading source…" } else { "No source loaded" }
+  }
+  if pcb_digest(m.catalog) ==
+    "9e1283e3a40fc0da8ac686c36f97d6ff98a2ba0d95132225645a78d9c8ebd5fb" {
+    return "ELF UART excerpt"
+  }
+  ps(pg(m.catalog, "source"), "path")
+}
+
+///|
+fn desk_header(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
+  let d = m.desk
+  header(class="mw-header", [
+    button(
+      class="mw-logo",
+      title="Workspace menu",
+      attrs=attrs([("aria-label", "Workspace menu")]),
+      on_click=emit(Field("desk-popup", "tools")),
+      [desk_icon("mark"), span("MoonWatt")],
+    ),
+    button(
+      class="mw-source",
+      on_click=emit(Field("desk-popup", "open")),
+      title=m.desk_board_name(),
+      [span(m.desk_board_name()), desk_icon("down")],
+    ),
+    nav(
+      class="mw-nav",
+      attrs=attrs([("aria-label", "Board views")]),
+      [
+        ..[("board", "3D Board"), ("copper", "Copper"), ("circuit", "Circuit")].map(pair => {
+            button(
+              class="mw-tab",
+              attrs=attrs([
+                (
+                  "aria-pressed",
+                  if d.page == pair.0 {
+                    "true"
+                  } else {
+                    "false"
+                  },
+                ),
+              ]),
+              on_click=emit(Field("desk-page", pair.0)),
+              [desk_icon(pair.0), span(pair.1)],
+            )
+          },
+        ),
+      ],
+    ),
+    div(class="mw-actions", [
+      desk_btn(
+        emit,
+        Field("desk-popup", "search"),
+        "Find a part or pin",
+        "find",
+      ),
+      desk_btn(emit, Field("desk-popup", "open"), "Open PCB", "open"),
+      desk_btn(
+        emit,
+        Field("desk-popup", "tools"),
+        "More tools",
+        "menu",
+        compact=true,
+      ),
+    ]),
+  ])
+}
+
+///|
+fn desk_search(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
+  let q = m.desk.search.trim().to_owned().to_upper()
+  let results : Array[Html] = []
+  fn add_part(id : String, value : String, pin : String) {
+    if results.length() >= 24 {
+      return
+    }
+    let name = if pin == "" { id } else { id + ":" + pin }
+    results.push(
+      button(
+        class="mw-result",
+        disabled=m.busy,
+        on_click=emit(Field("desk-part", name)),
+        [strong(name), span(value)],
+      ),
+    )
+  }
+  if m.is_elf() {
+    for c in @lab.elf_components() {
+      if c.id.to_upper().contains(q) || c.value.to_upper().contains(q) {
+        add_part(c.id, c.value, "")
+      }
+    }
+    if q != "" && results.length() < 24 {
+      for c in @lab.elf_components() {
+        if c.id.has_prefix("CORE.") {
+          continue
+        }
+        for p in c.pins {
+          if p.number != "" &&
+            (
+              (c.id + ":" + p.number).to_upper().has_prefix(q) ||
+              p.net.to_upper().contains(q) ||
+              desk_signal(p.net).to_upper().contains(q)
+            ) {
+            add_part(c.id, p.net, p.number)
+          }
+        }
+        if results.length() >= 24 {
+          break
+        }
+      }
+    }
+  } else {
+    for c in m.desk_parts() {
+      let id = ps(c, "reference")
+      if id.to_upper().contains(q) || ps(c, "value").to_upper().contains(q) {
+        add_part(id, ps(c, "value"), "")
+      }
+    }
+  }
+  div([
+    input(
+      id="mw-find",
+      placeholder="P26:8, R37, 10K…",
+      value=m.desk.search,
+      attrs=attrs([("aria-label", "Find a part or pin"), ("autofocus", "")]),
+      on_input=emit.map(s => Field("desk-find", s)),
+    ),
+    if !m.loaded {
+      p(
+        if m.busy {
+          "Reading the design…"
+        } else {
+          "Open a board to search its parts."
+        },
+      )
+    } else if results.is_empty() {
+      p("No matching part. Try a reference or a value.")
+    } else {
+      div(class="mw-matches", results)
+    },
+  ])
+}
+
+///|
+fn desk_popup(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
+  let popup = m.desk.popup
+  if popup == "" {
+    return span("")
+  }
+  let heading = match popup {
+    "tools" => "Workspace"
+    "open" => "Open PCB"
+    "search" => "Find a part or pin"
+    _ => "Source details"
+  }
+  div(class="mw-backdrop", [
+    button(
+      class="mw-dismiss",
+      attrs=attrs([("aria-label", "Dismiss"), ("tabindex", "-1")]),
+      on_click=emit(Field("desk-popup", "")),
+      "",
+    ),
+    section(
+      class="mw-dialog",
+      attrs=attrs([
+        ("role", "dialog"),
+        ("aria-modal", "true"),
+        ("aria-label", heading),
+      ]),
+      [
+        div(class="mw-row", [
+          h2(heading),
+          desk_btn(
+            emit,
+            Field("desk-popup", ""),
+            "Close",
+            "close",
+            compact=true,
+          ),
+        ]),
+        match popup {
+          "search" => desk_search(emit, m)
+          "open" =>
+            div(class="mw-open", [
+              label([
+                span("KiCad design (.kicad_pcb)"),
+                input(
+                  id="pcb-design-file",
+                  input_type=@html.File,
+                  accept=".kicad_pcb",
+                ),
+              ]),
+              pcb_button(
+                emit,
+                "board-file",
+                "Import local design",
+                primary=true,
+                disabled=m.busy,
+              ),
+              p(
+                "Files stay on this device. Export your case before changing boards.",
+              ),
+              pcb_button(emit, "demo", "Open ELF UART excerpt", disabled=m.busy),
+              pcb_button(
+                emit,
+                "demo-rc",
+                "Open 100 ns RC example",
+                disabled=m.busy,
+              ),
+            ])
+          "tools" =>
+            div(class="mw-open", [
+              button(class="mw-btn", attrs=attrs([("data-action", "theme")]), [
+                icon("sun"),
+                span("Toggle theme"),
+              ]),
+              pcb_button(
+                emit,
+                "download-handoff",
+                "Export current case",
+                disabled=m.busy || !m.loaded,
+              ),
+              desk_link("/?inspect=pcb", "PCB inspector & saved cases"),
+              desk_link("/?lab=1", "Lab · lessons and robots"),
+              desk_link("/?console=r2", "T1 console"),
+              p(
+                "Other tools open in a separate tab. Import the original files there to inspect the same source.",
+              ),
+            ])
+          _ =>
+            div(class="mw-open", [
+              strong(m.desk_source()),
+              code(pcb_digest(m.catalog)),
+              p(
+                if m.is_elf() {
+                  "The 3D catalog includes reconstructed parts. Copper and circuit results use only the loaded KiCad design."
+                } else {
+                  "The placement view shows source footprint origins. Component bodies and board outline are unavailable."
+                },
+              ),
+              if m.circuit.pin() is Some(pin) {
+                p("Selected land · L" + ps(pg(pin, "evidence"), "line"))
+              } else {
+                span("")
+              },
+              desk_btn(emit, Field("desk-popup", "open"), "Open PCB", "open"),
+            ])
+        },
+      ],
+    ),
+  ])
+}
+
+///|
+fn desk_view(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
+  let d = m.desk
+  div(class="mw-desk mw-" + d.page, [
+    a(class="skip-link", escape=true, href="#workspace", "Skip to workspace"),
+    desk_header(emit, m),
+    if m.error != "" {
+      div(class="mw-warning", attrs=attrs([("role", "alert")]), [
+        span(m.error),
+        desk_btn(emit, Field("desk-popup", "open"), "Open PCB", "open"),
+      ])
+    } else {
+      span(class="mw-spacer", "")
+    },
+    main_(id="workspace", class="mw-work", attrs=attrs([("tabindex", "-1")]), [
+      match d.page {
+        "copper" => desk_copper(emit, m)
+        "circuit" => desk_circuit(emit, m)
+        _ => desk_board(emit, m)
+      },
+    ]),
+    div(class="mw-foot", [
+      button(
+        class="mw-file",
+        title="Source details",
+        on_click=emit(Field("desk-popup", "source")),
+        [desk_icon("layers"), span(m.desk_source())],
+      ),
+      span(
+        class="mw-status",
+        attrs=attrs([("role", "status")]),
+        if m.busy {
+          "Reading board…"
+        } else if m.is_elf() {
+          "ELF carrier · CAD + reconstructed parts"
+        } else if m.loaded {
+          "Footprint locations only"
+        } else {
+          ""
+        },
+      ),
+      if m.busy {
+        pcb_button(emit, "cancel", "Cancel analysis")
+      } else {
+        span(class="mw-private", [desk_icon("local"), span("Local only")])
+      },
+    ]),
+    desk_popup(emit, m),
+  ])
+}

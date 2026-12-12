@@ -1,0 +1,225 @@
+/* Board workspace. Each route fills the available work area. */
+.mw-desk {
+  --paper:#fff; --plane:#edf2f9; --border:#d7dfea; --text:#0e1d37;
+  --hint:#53647b; --action:#124fdb; --hover:#e6edfd; --dots:#c8d3e4;
+  --probe:#ffc03d; --wire:#d68100;
+  height:100dvh; display:flex; flex-direction:column;
+  background:var(--paper); color:var(--text); font-size:14px; line-height:1.45;
+  font-variant-numeric:tabular-nums; isolation:isolate;
+}
+:root[data-theme=dark] .mw-desk {
+  --paper:#0c172b;--text:#f0f5ff;--hint:#b2c3df;--plane:#162846;--border:#334a6c;
+  --dots:#2a4265;--action:#2360ec;--hover:#253e66;--wire:#ffb334;
+  color-scheme:dark;
+}
+.mw-desk :is(button,select,a,input,summary):focus-visible {outline:3px solid #6794ff;outline-offset:2px}
+.mw-desk ::selection {background:#adc9ff;color:#071944}
+.mw-desk :is(h1,h2,h3,p) {margin:0;letter-spacing:normal;font-size:inherit;line-height:1.35}
+.mw-desk h1 {font-size:30px;letter-spacing:-.035em;font-weight:710}
+.mw-desk h2 {display:flex;align-items:center;gap:10px;font-size:19px;letter-spacing:-.022em}
+.mw-desk h3 {font-size:16px}
+.mw-desk p {color:var(--hint);line-height:1.55}
+.mw-desk code {font:500 13px/1.55 ui-monospace,SFMono-Regular,monospace;overflow-wrap:anywhere;color:inherit;background:none;padding:0}
+.mw-desk button:not(.button),.mw-desk .mw-btn {
+  background:transparent;border:1px solid transparent;color:inherit;text-decoration:none;
+  border-radius:7px;font-weight:550;min-width:0;
+}
+.mw-icon {display:inline-flex;width:20px;height:20px;flex:none;align-items:center;justify-content:center}
+.mw-icon svg {width:100%;height:100%;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mw-desk :is(.mw-btn,.mw-source,.mw-tab,.mw-logo,.mw-file,.mw-private) {
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:38px;padding:7px 12px;
+  white-space:nowrap
+}
+.mw-desk button:not(.button):enabled:hover,.mw-desk .mw-btn:hover,.mw-desk .mw-btn.is-on {background:var(--hover)}
+.mw-desk button.mw-primary,.mw-desk .mw-tab[aria-pressed=true] {background:var(--action);color:white}
+.mw-desk button.mw-primary:enabled:hover,.mw-desk .mw-tab[aria-pressed=true]:enabled:hover {background:#0b40c1}
+.mw-desk .mw-btn.mw-compact {padding:8px;min-width:38px}
+.mw-header,.mw-foot,.mw-row,.mw-controls,.mw-actions,.mw-nav,.mw-layerbar,.mw-reading,.mw-warning {
+  display:flex;align-items:center;gap:12px;min-width:0
+}
+.mw-header {height:68px;padding:0 22px;gap:20px;flex:none;border-bottom:1px solid var(--border);position:relative;z-index:2}
+.mw-header button.mw-logo {font-weight:750;letter-spacing:-.04em;font-size:22px;padding:0}
+.mw-logo .mw-icon {width:34px;height:34px;color:var(--action)}
+.mw-desk button.mw-source {border-color:var(--border);max-width:190px;gap:16px}
+.mw-source span:first-child,.mw-file span:last-child,.mw-result span {overflow:hidden;text-overflow:ellipsis}
+.mw-source .mw-icon {width:16px}
+.mw-actions,.mw-nav {gap:4px}
+.mw-nav {margin:auto}
+.mw-actions .mw-btn:nth-child(2) {border-color:var(--border)}
+.mw-row,.mw-foot {justify-content:space-between}
+.mw-foot {flex:none;min-height:40px;border-top:1px solid var(--border);padding:0 20px;color:var(--hint);font-size:12px}
+.mw-foot .mw-icon {width:16px;height:16px}
+.mw-file {max-width:40%;padding-left:0}
+.mw-warning {padding:8px 24px;background:#fff1d8;color:#712e05;justify-content:space-between;overflow-wrap:anywhere}
+.mw-work {flex:1;min-height:0;position:relative}
+.mw-stage,.mw-study {display:grid;height:100%;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr) clamp(320px,25vw,410px)}
+.mw-stage>*,.mw-study>* {min-width:0;min-height:0}
+.mw-canvas,.mw-diagram {background-color:var(--plane);background-image:radial-gradient(var(--dots) .85px,transparent 1px);background-size:18px 18px;position:relative;overflow:hidden;min-height:0}
+.mw-canvas #viewport {height:100%;width:100%;position:absolute;inset:0}
+.mw-camera,.mw-orbit {position:absolute;display:flex;gap:3px;padding:4px;border-radius:10px;background:var(--paper);border:1px solid var(--border);align-items:center}
+.mw-camera {top:18px;left:20px}
+.mw-orbit {bottom:20px;left:50%;transform:translateX(-50%)}
+.mw-camera .mw-btn {font-size:13px;padding:5px 11px;min-height:34px}
+.mw-camera .mw-icon {width:16px}
+.mw-marker {position:absolute;top:0;left:0;z-index:1;pointer-events:none;color:#281e00;background:var(--probe);box-shadow:0 2px 3px #162d4522;font:700 13px/1.25 ui-monospace,monospace;border-radius:4px;padding:6px 9px;margin:35px 0 0 -16px}
+.mw-marker:before,.mw-marker:after {content:"";position:absolute;background:var(--probe);left:15px;width:2px;height:36px;bottom:100%}
+.mw-marker:after {width:12px;height:12px;background:#25180155;left:7px;border:3px solid var(--probe);border-radius:50%;bottom:calc(100% + 26px);box-shadow:0 0 0 1px #4926006b}
+.mw-marker.mw-above {margin-top:-62px}
+.mw-marker.mw-above:before {bottom:auto;top:100%}
+.mw-marker.mw-above:after {bottom:auto;top:calc(100% + 26px)}
+.mw-marker.mw-inward {left:-46px}
+.mw-marker.mw-inward:before {left:61px}
+.mw-marker.mw-inward:after {left:53px}
+.mw-panel,.mw-browser,.mw-model,.mw-matches,.mw-list {overflow:auto;scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+.mw-panel {border-left:1px solid var(--border)}
+.mw-panel>div {padding:24px;border-bottom:1px solid var(--border)}
+.mw-panel>div:last-child {border:0}
+.mw-part h1 {font-size:34px;overflow-wrap:anywhere}
+.mw-part>strong {display:block;font-size:19px;margin:8px 0 1px;overflow-wrap:anywhere}
+.mw-part code,.mw-row>span {color:var(--hint)}
+.mw-row>span {font-size:13px}
+.mw-header-pins,.mw-path,.mw-path-info,.mw-missing,.mw-open {display:grid;gap:14px}
+.mw-header-pins,.mw-contacts>.mw-list {margin-top:14px}
+.mw-contacts>.mw-list {max-height:clamp(190px,34dvh,380px)}
+.mw-desk .mw-bank button.mw-pin[aria-pressed=true]:enabled:hover {background:var(--probe);color:#221a00}
+.mw-bank {display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,1fr);grid-template-columns:repeat(10,1fr);gap:3px}
+.mw-bank button.mw-pin {aspect-ratio:1/1.18;font-size:13px;padding:0;background:var(--plane);border:1px solid var(--border);border-radius:4px}
+.mw-desk .mw-pin[aria-pressed=true],.mw-desk .mw-pin[aria-pressed=true]:hover {background:var(--probe);color:#221a00;border-color:#e6a300;font-weight:700}
+.mw-path-info>div {display:flex;gap:10px;align-items:center;font-size:16px;overflow-wrap:anywhere}
+.mw-path-info>div .mw-icon {color:var(--hint)}
+.mw-path-info .mw-primary {height:44px}
+.mw-path-info p {margin-top:-8px}
+.mw-wait {height:100%;display:grid;place-items:center;color:var(--hint);padding:18px}
+.mw-wait .mw-missing {max-width:340px}
+.mw-desk select {border:1px solid var(--border);font-size:13px;padding:7px;border-radius:6px;max-width:100%;background:var(--paper);color:var(--text)}
+.mw-traces {display:flex;flex-direction:column;overflow:hidden}
+.mw-layerbar {border-bottom:1px solid var(--border);padding:8px 14px;gap:5px;overflow:auto;flex:none}
+.mw-layerbar .mw-btn {font-size:13px;padding:6px 10px;flex:none}
+.mw-layerbar .mw-btn[aria-pressed=true] {background:var(--hover);box-shadow:inset 0 -2px var(--action)}
+.mw-layerbar select {margin-left:auto;min-height:36px;flex:none}
+.mw-foil {display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+:where([data-layer]:not([data-layer=All])) .mw-foil:before {content:"";width:10px;height:10px;border-radius:50%;background:#d8a5ff;box-shadow:inset 0 0 0 1px #1e2c432b}
+[data-layer="F.Cu"] .mw-foil:before {background:#ffb35c}
+[data-layer="B.Cu"] .mw-foil:before {background:#62cfff}
+.mw-trace-head h1 {overflow-wrap:anywhere;font-size:25px}
+.mw-trace-head code,.mw-steps summary>span:first-child,.mw-steps code {color:var(--hint)}
+.mw-trace-head .mw-primary {width:100%;height:42px}
+.mw-endpoints {display:flex;align-items:center;gap:10px;margin:14px 0;overflow-wrap:anywhere}
+.mw-endpoints select {min-width:0}
+.mw-steps .mw-row {margin-bottom:14px}
+.mw-steps details {border-top:1px solid var(--border)}
+.mw-steps summary {cursor:pointer;display:grid;align-items:center;grid-template-columns:19px minmax(0,1fr) 57px auto 14px;gap:5px;padding:7px 0;font-size:13px;overflow-wrap:anywhere}
+.mw-steps summary:after {font-size:16px;line-height:1}
+.mw-steps summary::-webkit-details-marker {display:none}
+.mw-steps summary:hover, .mw-steps details[open] {background:var(--plane)}
+.mw-steps p {margin:0 0 10px 28px;font-size:13px}
+.mw-traces .pcb-diagram-scroll {background-color:#081427;background-image:radial-gradient(#20385c .9px,transparent 1px);background-size:16px 16px;flex:1;min-height:0;border:none;border-radius:0;max-height:none}
+.mw-traces .pcb-diagram {position:relative;min-height:100%;display:grid;align-items:center}
+.mw-traces .pcb-diagram.pcb-fit {height:100%;display:block}
+.mw-traces .pcb-fit svg {height:100%;max-height:none}
+.mw-traces .pcb-diagram svg>rect:first-of-type {fill:transparent}
+.mw-traces .pcb-diagram svg circle[fill="#698c7c"] {fill:#6281a1;r:.17px}
+.mw-traces .pcb-diagram svg g text {font-size:var(--net-label,.85px);stroke:#081427;stroke-width:.2em;pointer-events:none}
+.mw-traces .pcb-diagram svg path:not([data-pcb-reference]) {pointer-events:none}
+.mw-traces .pcb-diagram svg path[data-pcb-reference] {pointer-events:bounding-box}
+.mw-traces .pcb-diagram svg :is([data-pcb-reference],circle[data-pcb-offset]) {cursor:pointer}
+.mw-traces .pcb-diagram svg :is([data-pcb-reference]:hover,circle[data-pcb-offset]:hover,.mw-hot) {fill:#fff;filter:drop-shadow(0 0 .55px #7de4ff)}
+.mw-study {grid-template-columns:clamp(295px,28vw,415px) minmax(0,1fr)}
+.mw-browser {display:grid;grid-template-rows:auto minmax(0,1fr);border-right:1px solid var(--border)}
+.mw-browser>.mw-row {padding:10px 16px 10px 6px}
+.mw-list {min-height:0}
+.mw-list-head,.mw-list button.mw-pin {display:grid;grid-template-columns:46px 1fr;gap:8px;text-align:left;width:100%;border-radius:0;padding:8px 18px;border:0;border-top:1px solid var(--border);font-size:14px;overflow-wrap:anywhere}
+.mw-list-head {position:sticky;top:0;background:var(--plane);font-size:12px;color:var(--hint)}
+.mw-list .mw-pin[aria-pressed=true] {background:var(--action);color:#fff}
+.mw-model.pcb-inspector {margin:0;height:100%;width:100%;max-width:none;padding:24px 30px 56px}
+.mw-model>.mw-row {margin-bottom:16px;flex-wrap:wrap}
+.mw-model .mw-row h1 {display:flex;align-items:center;gap:14px;overflow-wrap:anywhere}
+.mw-model .mw-missing {margin-top:24px}
+.mw-diagram {display:grid;grid-template-columns:22% 56% 22%;align-items:center;min-height:clamp(210px,36vh,400px);border:1px solid var(--border);background-size:16px 16px}
+.mw-terminal {justify-self:end;text-align:center;padding:9px 14px;display:grid;border:2px solid var(--text);border-radius:5px;background:var(--paper);min-width:0;overflow-wrap:anywhere}
+.mw-terminal strong {font-size:18px}
+.mw-desk button.mw-right {justify-self:start;background:var(--paper);border:2px solid var(--text);border-radius:5px}
+.mw-left {transform:translateY(-40px)}
+.mw-right {transform:translateY(40px)}
+.mw-wire {position:relative;z-index:1;color:var(--wire)}
+.mw-wire svg {width:100%;height:120px;display:block}
+.mw-wire code {max-height:3.1em;overflow:auto;position:absolute;bottom:calc(100% - 12px);width:100%;text-align:center;color:var(--text)}
+.mw-reading {gap:20px;display:grid;grid-template-columns:145px 1fr 1fr;border-bottom:1px solid var(--border);padding:15px 0;font-size:15px}
+.mw-reading span:last-child {color:var(--hint)}
+.mw-controls {margin:20px 0;flex-wrap:wrap}
+.mw-controls button.mw-btn:not(.mw-primary) {border-color:var(--border)}
+.mw-model #node-study {margin-top:32px}
+.mw-backdrop,.mw-dismiss {position:fixed;inset:0;z-index:5}
+.mw-desk button.mw-dismiss {background:#07152e59;width:100%;height:100%;border:0;border-radius:0}
+.mw-desk button.mw-dismiss:enabled:hover {background:#07152e59}
+.mw-dialog {position:relative;z-index:6;width:min(460px,94vw);margin:10vh auto 0;max-height:82dvh;overflow:auto;padding:20px;background:var(--paper);border-radius:14px;box-shadow:0 18px 60px #08172e3d}
+.mw-open,.mw-dialog input,.mw-matches {margin-top:14px}
+.mw-open .mw-btn,.mw-open .button,.mw-dialog input {border:1px solid var(--border);background:var(--paper);padding:12px;color:var(--text);border-radius:7px;width:100%;justify-content:flex-start;min-height:42px}
+.mw-dialog .button.primary {background:var(--action);color:white}
+.mw-matches {max-height:55dvh}
+.mw-matches .mw-result {display:flex;justify-content:space-between;width:100%;gap:14px;padding:10px 8px;text-align:left}
+.mw-matches .mw-result span {white-space:nowrap;color:var(--hint)}
+.mw-dialog code {overflow-wrap:anywhere}
+
+.mw-desk .mw-actions .mw-btn:first-child {color:var(--hint);background:var(--plane);font-weight:450}
+.mw-desk .mw-actions .mw-btn:first-child:hover {background:var(--hover)}
+.mw-desk .mw-actions .mw-btn:first-child .mw-icon {width:17px}
+.mw-list .mw-pin[aria-pressed=true]:enabled:hover {background:#0b40c1;color:white}
+.mw-wire::before,.mw-wire::after {content:"";position:absolute;top:15px;left:-5px;width:10px;height:10px;border-radius:50%;background:var(--wire);box-shadow:0 0 0 2px var(--paper)}
+.mw-wire::after {top:95px;left:calc(100% - 5px)}
+@media(max-width:1190px) {
+  .mw-actions .mw-btn:first-child>span:last-child {display:none}
+  .mw-desk .mw-actions .mw-btn:first-child {padding:8px;background:transparent;color:inherit}
+}
+@media(max-width:1000px) {
+  .mw-header {padding:0 12px;gap:12px}
+  .mw-logo span:last-child,.mw-actions .mw-btn:nth-child(2)>span:last-child {display:none}
+  .mw-desk button.mw-source {max-width:150px}
+  .mw-desk button.mw-tab {font-size:14px;gap:6px;padding:7px}
+  .mw-model.pcb-inspector {padding:20px}
+  .mw-reading {grid-template-columns:105px 1fr 1fr;gap:8px;font-size:14px}
+}
+@media(max-width:740px) {
+  .mw-desk {height:auto;min-height:100dvh}
+  .mw-header {display:grid;grid-template-columns:auto minmax(0,1fr) auto;height:auto;position:sticky;top:0;background:var(--paper);padding:6px 10px 8px;gap:6px}
+  .mw-header button.mw-source {justify-self:start;max-width:100%;font-size:13px;padding:6px;gap:6px}
+  .mw-desk .mw-btn,.mw-desk button.mw-tab {min-height:42px}
+  .mw-desk button.mw-tab {flex:1;font-size:13px;white-space:nowrap}
+  .mw-nav {grid-row:2;grid-column:1/-1;margin:0}
+  .mw-stage,.mw-study {display:flex;flex-direction:column;height:auto}
+  .mw-canvas {height:clamp(320px,48dvh,480px)}
+  .mw-camera {left:10px;top:10px}
+  .mw-camera .mw-btn {min-height:34px}
+  .mw-orbit {bottom:8px}
+  .mw-panel {border:0;border-top:1px solid var(--border)}
+  .mw-panel>div {padding:16px 18px}
+  .mw-panel .mw-part h1 {font-size:28px}
+  .mw-panel .mw-part>strong {font-size:16px;margin:0}
+  .mw-bank button.mw-pin {min-height:35px;aspect-ratio:auto}
+  .mw-foot {padding:4px 8px;gap:6px}
+  .mw-foot .mw-status {display:none}
+  .mw-foot .mw-file {max-width:65%}
+  .mw-traces {height:clamp(390px,59dvh,680px)}
+  .mw-layerbar {padding:4px 6px;gap:0;flex-wrap:wrap}
+  .mw-layerbar .mw-btn {padding:5px 6px}
+  .mw-layerbar .mw-foil {gap:4px}
+  .mw-layerbar select {padding:5px}
+  .mw-browser {grid-template-rows:50px minmax(0,auto);max-height:206px;border-bottom:1px solid var(--border);border-right:0}
+  .mw-browser>.mw-row {font-size:13px}
+  .mw-browser>.mw-list {max-height:156px}
+  .mw-model #node-study {scroll-margin-top:116px}
+  .mw-model.pcb-inspector {padding:16px 14px;overflow:visible;height:auto}
+  .mw-model .mw-row h1 {font-size:24px;gap:9px}
+  .mw-diagram {min-height:175px}
+  .mw-terminal {padding:8px;font-size:12px}
+  .mw-wire code {font-size:11px}
+  .mw-controls {gap:6px}
+  .mw-controls .mw-btn {font-size:13px;padding:7px}
+  .mw-list-head,.mw-list button.mw-pin {grid-template-columns:26px 1fr;padding:9px;font-size:13px}
+  .mw-reading {grid-template-columns:110px 1fr}
+  .mw-reading span:last-child {grid-column:2}
+}
+@media(max-width:370px) {
+  .mw-nav .mw-icon,.mw-browser .mw-row>span {display:none}
+  .mw-camera .mw-btn {padding-inline:7px}
+}

@@ -237,20 +237,45 @@ function robotModel(id) {
   root.userData.parts = parts; root.userData.limbs = limbs; return root;
 }
 
+// Imports without an associated assembly expose only known footprint origins.
+// The markers have a fixed screen-scale convention, never guessed bodies.
+function placementModel(records) {
+  const root = new THREE.Group(), components = Object.create(null);
+  const layer = new THREE.Group();
+  root.add(layer);
+  root.userData.parts = [layer];
+  root.userData.components = components;
+  const bounds = new THREE.Box2();
+  for (const p of records) bounds.expandByPoint(new THREE.Vector2(p.x, p.y));
+  const center = bounds.getCenter(new THREE.Vector2()), span = bounds.getSize(new THREE.Vector2());
+  const scale = 4 / Math.max(span.x, span.y, 1);
+  for (const p of records) {
+    const dot = cylinder(layer, .045, .045, (p.x-center.x)*scale, .03, (p.y-center.y)*scale, accent);
+    dot.userData.component = p.ref;
+    components[p.ref] = dot;
+  }
+  return root;
+}
+
 export function startViewport() {
   let host, renderer, scene, camera, controls, content, data, signature = '', raycaster = new THREE.Raycaster();
   let pickables = [], endpoints = {}, models = [], targets = [], labelSprites = [], lastTime = 0, phase = 0;
   let resizeObserver;
   let forceCamera = false;
-  let selectionLayer;
+  let selectionLayer, pinLabel, marker;
+  const projected = new THREE.Vector3();
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const dispose = object => object.traverse(o => { o.userData.disposed = true; o.geometry?.dispose(); if (o.material?.map) { o.material.map.dispose(); o.material.dispose(); } });
 
   function attach(next) {
     if (host === next) return;
     resizeObserver?.disconnect(); controls?.dispose(); renderer?.dispose(); if (scene) dispose(scene);
-    host = next; signature = ''; data = undefined;
-    if (!host) return;
+    host = next; signature = ''; data = undefined; renderer = null; marker = null;
+    if (!host) {
+      controls = scene = content = pinLabel = selectionLayer = null;
+      pickables = []; endpoints = {}; models = []; targets = []; labelSprites = [];
+      return;
+    }
     scene = new THREE.Scene();
     camera = new THREE.PerspectiveCamera(38, 1, .1, 100);
     try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); }
@@ -273,8 +298,10 @@ export function startViewport() {
       const { width, height } = host.getBoundingClientRect(), ratio = width / Math.max(1,height);
       const changed = Math.abs(camera.aspect-ratio) > .001;
       renderer.setSize(width,height,false); camera.aspect = ratio; camera.updateProjectionMatrix();
-      if (changed && ['workbench','kit'].includes(data?.page)) { forceCamera = true; signature = ''; update(); }
+      if (changed && ['workbench','kit','desk'].includes(data?.page)) { forceCamera = true; signature = ''; update(); }
     }); resizeObserver.observe(host);
+    pinLabel = document.createElement('span');
+    pinLabel.className = 'mw-marker'; pinLabel.hidden = true; host.appendChild(pinLabel);
     let down;
     const tooltip = document.createElement('div'); tooltip.className = 'viewport-tooltip'; tooltip.hidden = true; host.appendChild(tooltip);
     const loading = document.createElement('div'); loading.className = 'viewport-load'; loading.hidden = true;
@@ -290,7 +317,7 @@ export function startViewport() {
       const rect = renderer.domElement.getBoundingClientRect();
       raycaster.setFromCamera(new THREE.Vector2((e.clientX - rect.left) / rect.width * 2 - 1, -(e.clientY - rect.top) / rect.height * 2 + 1), camera);
       const hit = hitTarget();
-      const name = hit && (hit.object.userData.pin || componentOf(hit.object));
+      const name = hit && (hit.object.userData.land || hit.object.userData.pin || componentOf(hit.object));
       tooltip.hidden = !name; tooltip.textContent = name || '';
       tooltip.style.left = `${Math.min(e.clientX - rect.left + 12, rect.width - 120)}px`; tooltip.style.top = `${e.clientY - rect.top - 35}px`;
       renderer.domElement.style.cursor = hit ? 'pointer' : 'grab';
@@ -303,7 +330,7 @@ export function startViewport() {
       raycaster.setFromCamera(new THREE.Vector2((e.clientX - rect.left) / rect.width * 2 - 1, -(e.clientY - rect.top) / rect.height * 2 + 1), camera);
       const hit = hitTarget(); if (!hit) return;
       let object = hit.object;
-      const component=componentOf(object);
+      const component=data.page==='desk' ? (object.userData.land || componentOf(object)) : componentOf(object);
       if (object.userData.pin && data.page==='workbench') document.getElementById(`pin-${object.userData.pin}`)?.click();
       else if(component && !['assemble','quiz'].includes(data.page)) {
         const input=document.getElementById('component-pick');
@@ -318,7 +345,7 @@ export function startViewport() {
     let incoming; try { incoming = JSON.parse(host.dataset.scene); } catch { return; }
     if (host.dataset.scene === signature) return;
     const old = data; data = incoming; signature = host.dataset.scene;
-    const structural = !old || old.workspace !== data.workspace || old.page !== data.page || old.board !== data.board || old.robot !== data.robot || old.device_board !== data.device_board || JSON.stringify(old.nodes) !== JSON.stringify(data.nodes) || JSON.stringify(old.wires) !== JSON.stringify(data.wires);
+    const structural = !old || old.source !== data.source || old.workspace !== data.workspace || old.page !== data.page || old.board !== data.board || old.robot !== data.robot || old.device_board !== data.device_board || JSON.stringify(old.nodes) !== JSON.stringify(data.nodes) || JSON.stringify(old.wires) !== JSON.stringify(data.wires);
     if (structural) {
       dispose(content); content.clear(); pickables = []; endpoints = {}; models = []; labelSprites = []; targets = [];
       if (data.workspace === 'robots') {
@@ -326,7 +353,7 @@ export function startViewport() {
         robot.rotation.y = Math.PI - .3;
         robot.userData.parts.forEach(g => { if (g) pickables.push(g); });
       } else if (data.page !== 'workbench') {
-        const board = data.page==='devices'?createConnectedBoard({box,cylinder,label,group},data.device_board):data.page==='kit'?createEcbKit({box,cylinder,label,group}):boardModel(data.board, data.explore_pins, 'hero', pickables, endpoints); content.add(board); models.push(board);
+        const board = data.board==='placements'?placementModel(data.placements):data.page==='devices'?createConnectedBoard({box,cylinder,label,group},data.device_board):data.page==='kit'?createEcbKit({box,cylinder,label,group}):boardModel(data.board, data.explore_pins, 'hero', pickables, endpoints); content.add(board); models.push(board);
         board.userData.parts.forEach(g => { if (g) pickables.push(g); });
         // Part exploration uses component picking; workbench uses pin picking.
         pickables = [...board.userData.parts.filter(Boolean),...(board.userData.components?.PCB?[board.userData.components.PCB]:[])];
@@ -354,7 +381,8 @@ export function startViewport() {
     }
     models.forEach(model=>{if(model.userData.updateLayout?.(data))forceCamera=true;});
     if(['kit','devices'].includes(data.page)&&old?.explode!==data.explode)forceCamera=true;
-    if (structural || !old || old.camera !== data.camera || forceCamera || (data.camera==='component'&&old.hardware_id!==data.hardware_id)) {
+    const desk = data.page === 'desk';
+    if (structural || !old || old.fit !== data.fit || old.camera !== data.camera || forceCamera || (data.camera==='component'&&old.hardware_id!==data.hardware_id)) {
       forceCamera = false;
       const bench = data.workspace === 'circuits' && data.page === 'workbench', robot = data.workspace === 'robots';
       const elf = data.workspace === 'circuits' && (bench ? data.nodes.some(n => n.kind === 'elf') : data.board === 'elf');
@@ -363,6 +391,8 @@ export function startViewport() {
       const size = bench ? Math.max(12, Math.ceil(data.nodes.length / 5) * 5 + 8) : robot ? 7.3 : elf ? 9.6 : 7.9;
       const directions = { top: [0, size * 1.35, .01], bottom: [0, -size * 1.35, .01], side: [size * 1.2, size * .15, 0], front: [0, size * (robot ? .08 : .65), size], back: [0, size * (robot ? .08 : .65), -size], iso: [size * .52, size * (robot ? .3 : .95), size * .75] };
       const direction = new THREE.Vector3(...(directions[data.camera] || directions.iso));
+      if (desk && data.camera==='iso') direction.set(.16,1,.46);
+      controls.maxPolarAngle = desk ? Math.PI : Math.PI * .88;
       controls.maxDistance = bench ? 60 : 28;
       controls.minDistance=.12;
       const focus=models.map(m=>m.userData.components?.[data.hardware_id] || (m.userData.component===data.hardware_id?m:null)).find(Boolean);
@@ -370,11 +400,23 @@ export function startViewport() {
       if(data.camera==='component'&&focus&&!new THREE.Box3().setFromObject(focus).isEmpty()) {
         const fit=fitModels([focus],camera,direction.normalize(),.45);
         controls.target.copy(fit.target);camera.position.copy(fit.position);camera.lookAt(fit.target);
+      } else if (desk && models.length) {
+        const model = models[0];
+        // Only the carrier and mounted core occupy the board view.
+        const visible = model.userData.elfCad ? [model.userData.components.PCB,...model.userData.parts.slice(0,7)] : models;
+        // Keep the near edge and header pins clear of the camera controls.
+        const margin = data.camera !== 'iso' ? 1.18 : host.clientWidth < 550 ? 1.1 : 1.06;
+        const fit = fitModels(visible,camera,direction.normalize(),1,margin);
+        controls.target.copy(fit.target); camera.position.copy(fit.position); camera.lookAt(fit.target);
       } else if ((bench||['kit','devices'].includes(data.page)) && models.length) {
         const margin=data.page==='devices'?(data.device_board==='s3'&&host.clientWidth<500?1.55:1.3):1.12;
         const fit = fitModels(models,camera,direction.normalize(),5,margin);
         controls.target.copy(fit.target); camera.position.copy(fit.position); camera.lookAt(fit.target);
       } else { camera.position.copy(target).add(direction); camera.lookAt(target); }
+      controls.update();
+    }
+    if (desk && old && old.zoom !== data.zoom && old.fit === data.fit) {
+      camera.position.sub(controls.target).multiplyScalar(Math.pow(.8,data.zoom-old.zoom)).add(controls.target);
       controls.update();
     }
     labelSprites.forEach(l => l.visible = data.labels);
@@ -385,6 +427,7 @@ export function startViewport() {
     models.forEach(m => { if (m.userData.elfCad||m.userData.kit) m.visible = !!m.userData.cadLoaded; });
     scene.userData.floor.visible = data.camera !== 'bottom'; scene.userData.grid.visible = data.camera !== 'bottom';
     scene.userData.under.visible = data.camera === 'bottom';
+    if (desk) scene.userData.grid.visible = false;
     for (const [id, pin] of Object.entries(endpoints)) pin.object.scale.setScalar(id === data.selected ? 1.7 : 1);
     targets.forEach(({g,index}) => {
       g.visible = data.page !== 'assemble' || index < data.assembly;
@@ -407,6 +450,7 @@ export function startViewport() {
     targets.forEach(({g,index}) => { if (data.page === 'assemble' && index === data.assembly) { g.visible = true; g.traverse(o => { if (o.isMesh) { o.material = o.userData.ghost ||= new THREE.MeshStandardMaterial({ color: 0x6690ef, transparent: true, opacity: .2, wireframe: true }); } }); } });
     const edits=new Map((data.hardware_edits||[]).map(e=>[e.id,e]));
     models.forEach(model=>{
+      if (desk && model.userData.elfCad) model.userData.parts[7].visible = false;
       if(model.userData.elfCad && data.page!=='assemble') model.userData.parts[0].visible=data.core_visible!==false;
       if(model.userData.elfCad) model.userData.pinGroup.visible=edits.get('P26')?.enabled!==false;
       for(const [id,object] of Object.entries(model.userData.components||{})) object.visible=edits.get(id)?.enabled!==false;
@@ -422,6 +466,7 @@ export function startViewport() {
       }
     });
     selectionLayer.traverse(o=>{o.geometry?.dispose();if(o.material&&o.material!==electronics.gold)o.material.dispose();}); selectionLayer.clear();
+    marker = null; pinLabel.hidden = true;
     const members=new Set(data.hardware_members||[]);
     function outline(object,color) {
       const bounds=new THREE.Box3().setFromObject(object); if(bounds.isEmpty())return;
@@ -430,8 +475,20 @@ export function startViewport() {
     }
     for(const model of models) {
       model.updateWorldMatrix(true,true);
+      if (desk && !waiting && data.hardware_id) {
+        const ref = data.hardware_id;
+        const pad = data.pin && ref + ':' + data.pin;
+        const pin = ref==='P26' ? endpoints['hero.P'+data.pin]?.object : null;
+        marker = pin?.getWorldPosition(new THREE.Vector3()) || (pad && model.userData.padPosition?.(pad));
+        const pinMatched = !!marker;
+        if (!marker && model.userData.components[ref]) {
+          const box = new THREE.Box3().setFromObject(model.userData.components[ref]);
+          if (!box.isEmpty()) marker = box.getCenter(new THREE.Vector3());
+        }
+        pinLabel.textContent = pinMatched ? pad : ref;
+      }
       for(const [id,object] of Object.entries(model.userData.components||{})) {
-        if(id===data.hardware_id && !['assemble','quiz'].includes(data.page)) outline(object,0x5278da);
+        if(id===data.hardware_id && !desk && !['assemble','quiz'].includes(data.page)) outline(object,0x5278da);
         else if(members.has(id)&&object.visible) outline(object,0xbd8a35);
       }
       if(model.userData.component===data.hardware_id) outline(model,0x5278da);
@@ -481,10 +538,19 @@ export function startViewport() {
         model.userData.limbs?.forEach((limb,i) => { limb.rotation.x = moving ? Math.sin(phase * speed + (i % 2) * Math.PI) * (data.drive === 'punch' || data.drive === 'kungfu' ? i > 1 ? 1.2 : .1 : .4) : 0; });
       }
     });
+    if (marker) {
+      camera.updateMatrixWorld();
+      projected.copy(marker).project(camera);
+      const x = (1+projected.x)*host.clientWidth*.5, y = (1-projected.y)*host.clientHeight*.5;
+      pinLabel.hidden = Math.abs(projected.z)>1 || Math.abs(projected.x)>1 || Math.abs(projected.y)>1;
+      pinLabel.style.transform = 'translate('+x+'px,'+y+'px)';
+      pinLabel.classList.toggle('mw-above', y>host.clientHeight-120);
+      pinLabel.classList.toggle('mw-inward', x>host.clientWidth-105);
+    }
     renderer.render(scene, camera);
   }
   let pending = false;
-  document.addEventListener('elf-cad-status', () => { forceCamera = ['workbench','kit'].includes(data?.page)||data?.camera==='component'; signature = ''; update(); });
+  document.addEventListener('elf-cad-status', () => { forceCamera = ['workbench','kit','desk'].includes(data?.page)||data?.camera==='component'; signature = ''; update(); });
   new MutationObserver(() => { if (!pending) { pending = true; queueMicrotask(() => { pending = false; update(); }); } }).observe(document.getElementById('app'), { subtree: true, childList: true, attributes: true, attributeFilter: ['data-scene'] });
   update(); requestAnimationFrame(frame);
 }

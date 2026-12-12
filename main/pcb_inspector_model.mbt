@@ -1,6 +1,7 @@
 ///|
 #derive(Eq)
 struct PcbInspector {
+  desk : BoardDesk
   tab : String
   busy : Bool
   loaded : Bool
@@ -69,6 +70,7 @@ struct PcbInspector {
 ///|
 fn pcb_initial() -> PcbInspector {
   {
+    desk: BoardDesk::new(""),
     tab: "copper",
     busy: false,
     loaded: false,

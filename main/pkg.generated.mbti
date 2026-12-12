@@ -12,6 +12,9 @@ import {
 
 // Types and methods
 #derive(Eq)
+type BoardDesk
+
+#derive(Eq)
 type CircuitStudy
 
 #derive(Eq)

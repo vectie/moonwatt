@@ -282,3 +282,14 @@
 - The overview uses enlarged markers. Full export always uses the selected
   net and layer on the original drawing. Check both P18:E1 source lines
   when changing the worker or rendering.
+
+## Independent board views
+
+- The default route, `?view=copper` and `?view=circuit` share one session.
+  Keep the pending probe lookup independent of the mounted page. A fresh
+  tab or reload opens the public UART excerpt. Preserve `?lab=1`,
+  `#workspace=…`, `?inspect=pcb` and `?console=r2` when changing startup.
+- A footprint origin can lie outside the board. Place mounting holes at
+  their transformed pads. Check ELF M1, M3 and M4 in the top view with
+  the core hidden. In copper, a segment can cover the tiny P4 pad and
+  intercept its clicks. Check both directions of P26:8 and P4:21.

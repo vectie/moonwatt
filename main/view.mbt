@@ -162,6 +162,7 @@ fn render(emit : @rabbita.Emit[Msg], model : Model) -> Html {
       },
     ]),
     nav(class="page-tabs", attrs=attrs([("aria-label", "Lab views")]), [
+      a(class="page-tab", escape=true, href="/?view=board", "Board views"),
       a(class="page-tab", escape=true, href=pcb_lab_link(model), "Inspect PCB"),
       if circuits {
         action(

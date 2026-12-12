@@ -1,0 +1,315 @@
+///|
+/// The three routes share a single board session. Local bytes never enter
+/// history, URLs or persistent storage.
+#derive(Eq)
+struct BoardDesk {
+  page : String
+  pin : String
+  offset : String
+  search : String
+  popup : String
+  camera : String
+  fit : Int32
+  core : Bool
+  zoom : Int32
+  pending : Bool
+}
+
+///|
+fn BoardDesk::new(page : String) -> BoardDesk {
+  {
+    page: if page == "" {
+      ""
+    } else {
+      desk_page(page)
+    },
+    pin: "8",
+    offset: "",
+    search: "",
+    popup: "",
+    camera: "iso",
+    fit: 0,
+    core: true,
+    zoom: 0,
+    pending: false,
+  }
+}
+
+///|
+extern "js" fn lab_requested() -> Bool =
+  #| () => new URLSearchParams(location.search).has("lab")
+
+///|
+extern "js" fn desk_route() -> String =
+  #| () => new URLSearchParams(location.search).get("view") || "board"
+
+///|
+extern "js" fn desk_start(
+  on_back : (String) -> Unit,
+  ready : () -> Unit,
+) -> Unit =
+  #| (back,ready) => { window.addEventListener("popstate",()=>back(new URLSearchParams(location.search).get("view")||"board")); setTimeout(ready,0); }
+
+///|
+extern "js" fn desk_navigate(page : String) -> Unit =
+  #| page => { if(typeof window!=="undefined") history.pushState(null,"","/?view="+encodeURIComponent(page)); }
+
+///|
+fn desk_page(s : String) -> String {
+  match s {
+    "copper" | "circuit" => s
+    _ => "board"
+  }
+}
+
+///|
+fn PcbInspector::is_elf(m : PcbInspector) -> Bool {
+  m.loaded && known_elf(pcb_digest(m.catalog))
+}
+
+///|
+fn PcbInspector::desk_parts(m : PcbInspector) -> Array[Json] {
+  pa(pg(pg(m.catalog, "result"), "components"))
+}
+
+///|
+fn PcbInspector::desk_pin_rows(m : PcbInspector) -> Array[Json] {
+  if m.loaded &&
+    m.circuit.columns() is [col, ..] &&
+    ps(col, "reference") == m.reference {
+    pa(pg(col, "pins"))
+  } else {
+    []
+  }
+}
+
+///|
+fn PcbInspector::desk_choice(m : PcbInspector) -> Json? {
+  guard m.is_elf() &&
+    m.desk.pin != "" &&
+    @lab.hardware_component(m.reference) is Some(part) &&
+    part.pins.filter(p => p.number == m.desk.pin) is [pin] else {
+    return None
+  }
+  Some({ "pin": pin.number, "net": pin.net })
+}
+
+///|
+fn PcbInspector::desk_select(
+  m : PcbInspector,
+  reference : String,
+  pin : String,
+  offset : String,
+  emit : @rabbita.Emit[PcbMsg],
+) -> (PcbInspector, @rabbita.Cmd) {
+  if m.busy || !m.loaded {
+    return (m, @rabbita.none)
+  }
+  let next = {
+    ..m,
+    reference,
+    desk: { ..m.desk, pin, offset, search: "", popup: "", pending: false, },
+    circuit: m.circuit.change(reference, ""),
+    study: Study::new(),
+    component: @json.null,
+    net: "",
+    error: "",
+    report: @json.null,
+    overview: "",
+    copper_svg: "",
+    schematic: @json.null,
+    zoom: "100",
+    layer: "All",
+  }
+  if !m.desk_parts().any(p => ps(p, "reference") == reference) {
+    return (next, @rabbita.none)
+  }
+  let next = { ..next, busy: true, desk: { ..next.desk, pending: true, }, }
+  (next, pcb_effect(next.circuit_request(), emit))
+}
+
+///|
+/// Resolve a catalog number only when unique. An explicit physical offset
+/// always takes precedence over pin text (e.g. the two P18:E1 lands).
+fn PcbInspector::desk_target(m : PcbInspector) -> Json? {
+  let pins = m.desk_pin_rows()
+  if m.desk.offset != "" {
+    guard pins.filter(p => ps(p, "offset") == m.desk.offset) is [p] else {
+      return None
+    }
+    return Some(p)
+  }
+  if m.desk.pin == "" {
+    for p in pins {
+      if ps(p, "net") != "" {
+        return Some(p)
+      }
+    }
+    return pins.get(0)
+  }
+  guard pins.filter(p => ps(p, "pin") == m.desk.pin) is [p] else { return None }
+  if m.desk_choice() is Some(candidate) && ps(candidate, "net") != ps(p, "net") {
+    return None
+  }
+  Some(p)
+}
+
+///|
+fn desk_read(
+  m : PcbInspector,
+  reply : Json,
+  emit : @rabbita.Emit[PcbMsg],
+) -> (PcbInspector, @rabbita.Cmd) {
+  let (bound, _) = m.receive_circuit(reply)
+  let ready = { ..bound, desk: { ..bound.desk, pending: false, }, }
+  guard bound.circuit.report == pg(reply, "report") &&
+    m.circuit_request() == pg(reply, "request") &&
+    pcb_digest(bound.circuit.report) == pcb_digest(m.catalog) else {
+    return (ready, @rabbita.none)
+  }
+  if !m.desk.pending {
+    return (ready, @rabbita.none)
+  }
+  guard bound.desk_target() is Some(pad) else { return (ready, @rabbita.none) }
+  let offset = ps(pad, "offset")
+  let net = ps(pad, "net")
+  let selected = {
+    ..bound,
+    net,
+    desk: { ..bound.desk, pin: ps(pad, "pin"), offset, },
+  }
+  if net == "" {
+    return (
+      { ..selected, desk: { ..selected.desk, pending: false, }, },
+      @rabbita.none,
+    )
+  }
+  if bound.circuit.probe == "" {
+    let c = bound.circuit.switch_probe(offset)
+    let next = {
+      ..selected,
+      busy: true,
+      circuit: { ..c, expanded: [pn(pad, "offset").to_int()], },
+    }
+    return (next, pcb_effect(next.circuit_request(), emit))
+  }
+  let next = {
+    ..selected,
+    desk: { ..selected.desk, pending: false, },
+    study: { ..Study::new(), start: offset, },
+  }
+  pcb_action(next, "analyze", emit)
+}
+
+///|
+fn desk_after_load(
+  m : PcbInspector,
+  reply : Json,
+  emit : @rabbita.Emit[PcbMsg],
+) -> (PcbInspector, @rabbita.Cmd) {
+  // The desk opens RC using the same pin-driven path as a user import.
+  guard reply is Object(fields) else { return (m, @rabbita.none) }
+  let copy = fields.copy()
+  copy["rc"] = Json::boolean(false)
+  let (fresh, _) = pcb_reply({ ..m, lab_pin: "", }, Json::object(copy), emit)
+  let initial = { ..fresh, desk: BoardDesk::new(m.desk.page), }
+  if initial.is_elf() {
+    let retain = m.is_elf() &&
+      initial.desk_parts().any(p => ps(p, "reference") == m.reference)
+    return initial.desk_select(
+      if retain {
+        m.reference
+      } else {
+        "P26"
+      },
+      if retain {
+        m.desk.pin
+      } else {
+        "8"
+      },
+      "",
+      emit,
+    )
+  }
+  if reply is { "rc": true, .. } {
+    return initial.desk_select("R1", "2", "", emit)
+  }
+  let parts = initial.desk_parts()
+  let first = parts
+    .filter(p => pn(p, "pads") > 0 && ps(p, "reference") != "")
+    .get(0)
+  if first is Some(p) {
+    return initial.desk_select(ps(p, "reference"), "", "", emit)
+  }
+  (
+    { ..initial, reference: "", net: "", desk: { ..initial.desk, pin: "", }, },
+    @rabbita.none,
+  )
+}
+
+///|
+fn desk_update(
+  m : PcbInspector,
+  msg : PcbMsg,
+  emit : @rabbita.Emit[PcbMsg],
+) -> (PcbInspector, @rabbita.Cmd) {
+  let d = m.desk
+  fn show(desk : BoardDesk) -> (PcbInspector, @rabbita.Cmd) {
+    ({ ..m, desk, }, @rabbita.none)
+  }
+  match msg {
+    Field("desk-node", id) => {
+      if m.busy || !m.loaded {
+        return (m, @rabbita.none)
+      }
+      let nodes = m.desk_nodes()
+      guard nodes.filter(n => ps(n, "offset") == id) is [n] else {
+        return (m, @rabbita.none)
+      }
+      m.desk_select(ps(n, "reference"), ps(n, "pin"), id, emit)
+    }
+    Action("desk-model") => (m, pcb_jump("node-study"))
+    Action("desk-init") => pcb_action({ ..m, busy: false, }, "demo", emit)
+    Field("desk-history", s) => show({ ..d, page: desk_page(s), popup: "", })
+    Field("desk-page", s) => {
+      let page = desk_page(s)
+      if d.page != page {
+        desk_navigate(page)
+      }
+      show({ ..d, page, popup: "", })
+    }
+    Field("desk-popup", s) =>
+      show({ ..d, popup: if d.popup == s { "" } else { s }, search: "", })
+    Field("desk-find", s) => show({ ..d, popup: "search", search: s, })
+    Field("desk-camera", s) =>
+      show({ ..d, camera: s, fit: d.fit + 1, zoom: 0, })
+    Action("desk-core") => show({ ..d, core: !d.core, })
+    Action("desk-in") => show({ ..d, zoom: d.zoom + 1, })
+    Action("desk-out") => show({ ..d, zoom: d.zoom - 1, })
+    Field("desk-part", s) => {
+      if m.is_elf() && s.split(":").to_array() is [part, pin] {
+        return m.desk_select(part.to_owned(), pin.to_owned(), "", emit)
+      }
+      m.desk_select(s, "", "", emit)
+    }
+    Field("desk-pin", s) => m.desk_select(m.reference, s, "", emit)
+    Field("desk-land", s) => m.desk_select(m.reference, "", s, emit)
+    Field("desk-layer", s) if !m.busy =>
+      pcb_action(pcb_field(m, "layer", s), "analyze", emit)
+    Field("desk-end", s) if !m.busy =>
+      pcb_action(pcb_field(m, "finish", s), "analyze", emit)
+    Action("demo" | "demo-rc" | "board-file") =>
+      pcb_update({ ..m, desk: { ..d, popup: "", }, }, msg, emit)
+    Reply(raw) => {
+      let reply = pj(raw)
+      match ps(reply, "command") {
+        "loaded" => desk_after_load(m, reply, emit)
+        "neighborhood" => desk_read(m, reply, emit)
+        "select-pad" =>
+          desk_update(m, Field("desk-node", ps(reply, "offset")), emit)
+        _ => pcb_reply(m, reply, emit)
+      }
+    }
+    _ => pcb_update(m, msg, emit)
+  }
+}

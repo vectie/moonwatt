@@ -1,0 +1,126 @@
+///|
+fn desk_fixture() -> (PcbInspector, @investigation.NetWorkspace) raise {
+  let file = "public/examples/elf-uart.kicad_pcb"
+  let board = @investigation.Board::parse(
+    @fs.read_file_to_string(file),
+    path=file,
+  )
+  let copper = @investigation.Copper::new(board)
+  let (desk, _) = desk_after_load(
+    { ..pcb_initial(), desk: BoardDesk::new("board"), },
+    { "command": "loaded", "catalog": copper.catalog() },
+    pcb_test_emit(),
+  )
+  (desk, copper.workspace())
+}
+
+///|
+test "one verified ELF land and the current model draft follow view navigation" {
+  let emit = pcb_test_emit()
+  let (desk, w) = desk_fixture()
+  assert_eq(desk.reference, "P26")
+  assert_true(desk.is_elf())
+  let columns = w.circuit(["P26"])
+  let (bound, _) = desk_read(
+    desk,
+    { "request": desk.circuit_request(), "report": columns },
+    emit,
+  )
+  assert_eq(bound.desk_title(), "P26:8")
+  assert_eq(bound.pin_list().length(), 40)
+  assert_eq(bound.desk_pin_rows().length(), 2)
+  assert_true(
+    { ..bound, desk: { ..bound.desk, pin: "9", offset: "", }, }.desk_target()
+    is None,
+  )
+  let probe = @string.parse_int(bound.circuit.probe)
+  let (selected, _) = desk_read(
+    bound,
+    {
+      "request": bound.circuit_request(),
+      "report": w.circuit(["P26"], expanded=[probe], probe~),
+    },
+    emit,
+  )
+  assert_eq(selected.net, "UART6--UART9--TX")
+  assert_eq(selected.study.start, selected.circuit.probe)
+  let result = w.select(selected.net, "All", start=probe, defer_route=true)
+  let (ready, _) = pcb_study_reply(selected, {
+    "command": "net",
+    "request": selected.net_request(),
+    "route": pg(result, "route"),
+    "report": pg(result, "report"),
+    "svg": pg(result, "svg"),
+    "schematic": pg(result, "schematic"),
+  })
+  assert_eq(ready.desk_steps(), 19)
+  assert_eq(desk_id(ready.desk_terminal(ready.study.finish)), "P4:21")
+  let reversed : Json = {
+    "command": "select-pad",
+    "offset": @string.parse_int(ready.study.finish),
+  }
+  let (to_pad, _) = desk_update(ready, Reply(reversed.stringify()), emit)
+  assert_eq(to_pad.desk_title(), "P4:21")
+  assert_eq(to_pad.desk.offset, ready.study.finish)
+  assert_eq(to_pad.desk_steps(), 0)
+  let saved = { ..ready, circuit: ready.circuit.set("node-drive", "1.8"), }
+  let mut page = saved
+  for mode in ["copper", "circuit", "board"] {
+    let (next, _) = desk_update(page, Field("desk-history", mode), emit)
+    assert_eq(next.desk.page, mode)
+    assert_true(next.circuit == saved.circuit)
+    assert_eq(next.desk_steps(), 19)
+    assert_eq(next.desk_title(), "P26:8")
+    assert_eq(next.copper_svg, saved.copper_svg)
+    page = next
+  }
+  let (new_pin, _) = desk_update(page, Field("desk-pin", "10"), emit)
+  assert_eq(new_pin.desk_steps(), 0)
+  assert_eq(new_pin.copper_svg, "")
+  assert_true(new_pin.circuit.drafts.contains(saved.circuit.probe))
+}
+
+///|
+test "stale evidence and ambiguous pin names cannot become copper probes" {
+  let (desk, w) = desk_fixture()
+  let (stale, _) = desk_read(
+    desk,
+    {
+      "request": desk.circuit_request(),
+      "report": { "source": { "sha256": "other" } },
+    },
+    pcb_test_emit(),
+  )
+  assert_eq(stale.circuit.probe, "")
+  assert_eq(stale.desk_steps(), 0)
+  let report = w.circuit(["P26"])
+  let (rejected, _) = desk_read(
+    desk,
+    { "request": { "left": "P4" }, "report": report },
+    pcb_test_emit(),
+  )
+  assert_eq(rejected.circuit.probe, "")
+  let pads : Json = {
+    "result": {
+      "columns": [
+        {
+          "reference": "P18",
+          "pins": [
+            { "pin": "E1", "net": "GND", "offset": 35 },
+            { "pin": "E1", "net": "GND", "offset": 51 },
+          ],
+        },
+      ],
+    },
+  }
+  let m = {
+    ..desk,
+    reference: "P18",
+    desk: { ..desk.desk, pin: "E1", },
+    circuit: { ..desk.circuit, report: pads, },
+  }
+  assert_true(m.desk_target() is None)
+  let land = { ..m, desk: { ..m.desk, offset: "51", }, }.desk_target().unwrap()
+  assert_eq(ps(land, "offset"), "51")
+  assert_eq(desk_page("unknown"), "board")
+}

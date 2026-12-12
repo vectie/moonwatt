@@ -124,6 +124,10 @@ fn main {
     mount_r2_console()
     return
   }
+  if route_value("workspace") == "" && !lab_requested() {
+    mount_pcb_inspector(page=desk_route())
+    return
+  }
   @rabbita.new(() => {
     let (model, emit) = @rabbita.create_pure_state(restore(), update=(
       model,

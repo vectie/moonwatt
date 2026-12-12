@@ -194,7 +194,7 @@ fn render_pcb_inspector(
           attrs=attrs([("data-action", "theme"), ("aria-label", "Toggle theme")]),
           [icon("sun")],
         ),
-        a(class="button", escape=true, href="/", "Return to lab"),
+        a(class="button", escape=true, href="/?lab=1", "Return to lab"),
       ]),
     ]),
     div(class="page-heading", [
@@ -273,22 +273,33 @@ fn render_pcb_inspector(
 }
 
 ///|
-fn mount_pcb_inspector() -> Unit {
+fn mount_pcb_inspector(page~ : String = "") -> Unit {
   @rabbita.new(() => {
     let (model, emit) = @rabbita.create_state_with_init(
       init=fn(emit) {
         (
           {
             ..pcb_lab_entry(route_value("land"), route_value("pin")),
+            desk: BoardDesk::new(page),
+            busy: page != "",
             lab_context: pj(route_value("study")),
           }.restore_library(),
           @commands.custom_cmd(scheduler => {
             pcb_listen(reply => scheduler.add(emit(Reply(reply))))
+            if page != "" {
+              desk_start(v => scheduler.add(emit(Field("desk-history", v))), () => {
+                scheduler.add(emit(Action("desk-init")))
+              })
+            }
           }),
         )
       },
       update=fn(model, msg, emit) {
-        let (next, command) = pcb_update(model, msg, emit)
+        let (next, command) = if page == "" {
+          pcb_update(model, msg, emit)
+        } else {
+          desk_update(model, msg, emit)
+        }
         if next.project != model.project &&
           next.image_hash != "" &&
           ps(pj(next.project), "image_sha256") == next.image_hash &&
@@ -308,6 +319,12 @@ fn mount_pcb_inspector() -> Unit {
         (next, command)
       },
     )
-    model.map(model => render_pcb_inspector(emit, model))
+    model.map(model => {
+      if page == "" {
+        render_pcb_inspector(emit, model)
+      } else {
+        desk_view(emit, model)
+      }
+    })
   }).mount("app")
 }

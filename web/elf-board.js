@@ -10,6 +10,15 @@ import { componentBody } from './component-geometry.js';
 // One scene unit = 25 mm; rotate the engineering view to match board.jpg.
 const scale = .04, center = [148.501105, 105.0036], deck = .13;
 const xy = (x, y) => [(center[0] - x) * scale, (center[1] - y) * scale];
+// A footprint origin can be several millimetres from its actual land.
+function padXY(component, pad) {
+  const angle = Number(component.at[3] || 0) * Math.PI / 180;
+  const px = Number(pad.at[1]), py = Number(pad.at[2]);
+  return xy(
+    Number(component.at[1]) + px * Math.cos(angle) + py * Math.sin(angle),
+    Number(component.at[2]) - px * Math.sin(angle) + py * Math.cos(angle)
+  );
+}
 const byRef = Object.fromEntries(placements.map(p => [p.ref, p]));
 let carrierPromise;
 function carrier() {
@@ -42,9 +51,7 @@ export function createElfBoard(h, pins, pickables, endpoints) {
     const [ref,number]=endpoint.split(':'), boundary=/^CORE\.J[1-4]$/.test(ref);
     const c=byRef[boundary?ref.replace('CORE.J','P'):ref], pad=c?.pads.find(p=>p.number===number);
     if(!pad) return null;
-    const angle=Number(c.at[3]||0)*Math.PI/180, px=Number(pad.at[1]), py=Number(pad.at[2]);
-    const x=Number(c.at[1])+px*Math.cos(angle)+py*Math.sin(angle), y=Number(c.at[2])-px*Math.sin(angle)+py*Math.cos(angle);
-    const [sx,sz]=xy(x,y);
+    const [sx,sz]=padXY(c,pad);
     if(boundary) {
       return parts[0].localToWorld(new THREE.Vector3(sx-.08,.183,sz+.08));
     }
@@ -74,12 +81,13 @@ export function createElfBoard(h, pins, pickables, endpoints) {
 
   // Missing STEP bodies use their real footprint center, side and rotation.
   for (const p of placements.filter(p => p.models.length===0)) {
-    const [x,z] = xy(Number(p.at[1]),Number(p.at[2]));
+    const hole = p.footprint.includes('HOLE') && p.pads.length > 0;
+    const [x,z] = hole ? padXY(p,p.pads[0]) : xy(Number(p.at[1]),Number(p.at[2]));
     const g = new THREE.Group(); g.position.set(x,deck+.025,z); g.rotation.y=Number(p.at[3]||0)*Math.PI/180;
     if(p.layer==='B.Cu') { g.position.y=deck-.015; g.rotation.x=Math.PI; }
     parts[partFor(p.ref)].add(g);
     g.userData.component=p.ref; registry[p.ref]=g;
-    if(p.footprint.includes('HOLE') && p.pads.length) {
+    if(hole) {
       const pad=p.pads[0], outer=Number(pad.size[1]||3.2)*scale/2, inner=Number(pad.drill[1]||2)*scale/2;
       const ring=new THREE.Mesh(new THREE.TorusGeometry((outer+inner)/2,Math.max(.002,(outer-inner)/2),6,24),gold);
       ring.rotation.x=-Math.PI/2; g.add(ring);
@@ -113,9 +121,9 @@ export function createElfBoard(h, pins, pickables, endpoints) {
   const header=byRef.P26;
   for(const pin of pins) {
     const pad=header.pads.find(p=>p.number===pin.label.replace('P','')); if(!pad) continue;
-    const [x,z]=xy(Number(header.at[1])+Number(pad.at[1]),Number(header.at[2])+Number(pad.at[2]));
+    const [x,z]=padXY(header,pad);
     const dot=cylinder(pinGroup,.035,.025,x,deck+.39,z,material(pin.role==='ground'?0x596776:pin.role==='power'?0xe2a462:0x8ba7fa,.4));
-    dot.userData.pin=pin.id; pickables.push(dot); endpoints[pin.id]={object:dot};
+    dot.userData.pin=pin.id; dot.userData.land='P26:'+pad.number; pickables.push(dot); endpoints[pin.id]={object:dot};
   }
 
   carrier().then(source => {

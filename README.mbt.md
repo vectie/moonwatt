@@ -7,10 +7,10 @@ circuits, assemble study models, and learn how robots work. The name is
 Repository: [vectie/moonwatt](https://github.com/vectie/moonwatt).
 The local checkout is `~/Workspace/moonwatt`, separate from MoonRobo.
 
-The starting mission is the **ELF 2 V1.2 neck interface** from the earlier
-“搜集 VR 机器人遥操作方案” conversation. It uses the verified P26 physical
-pins and the previously saved interface diagrams. This is an educational
-browser application with no robot transport or physical execution endpoint.
+MoonWatt opens on the ELF 2 V1.2 carrier at P26 pin 8. The browser
+uses a 3D catalog and a public UART excerpt for the first investigation.
+The **ELF 2 V1.2 neck interface** mission stays in the lab. This educational
+application has no robot transport or physical execution endpoint.
 
 ## Run
 
@@ -22,7 +22,16 @@ npm ci
 npm run dev
 ```
 
-Open [the local lab](http://127.0.0.1:5186/). `predev` compiles the MoonBit
+Open [3D Board](http://127.0.0.1:5186/?view=board),
+[Copper](http://127.0.0.1:5186/?view=copper) or
+[Circuit](http://127.0.0.1:5186/?view=circuit). Use the header to move
+between the three pages with the same selection, layer and model draft.
+Use **Open PCB** to load a local KiCad board. A reload or a new tab starts
+with the example. Export a case before leaving a local investigation.
+
+**More tools** opens [the lab](http://127.0.0.1:5186/?lab=1), the T1
+console and [the PCB inspector](http://127.0.0.1:5186/?inspect=pcb)
+in separate tabs. `predev` compiles the MoonBit
 application. After editing MoonBit, rebuild with `moon build --target js
 --release main` and reload the browser. Vite updates CSS and renderer changes.
 
@@ -45,7 +54,7 @@ under `_build/moonwatt-site/` within this checkout.
 The [two-layer PCB fabrication workflow](docs/PCB_FABRICATION.md) checks
 explicitly routed carrier geometry and writes Gerbers and separate drill files.
 
-Open **Inspect PCB**, or follow a pin in the ELF 3D explorer. Start with
+Open **More tools → PCB inspector & saved cases**, or follow a pin from the lab. Start with
 **Open ELF UART excerpt** and **Trace P26:8**. The
 [board workspace guide](docs/BOARD_WORKSPACE.md) covers witnessed paths,
 isolated experiments, front and back evidence, DRC locations, parts research,

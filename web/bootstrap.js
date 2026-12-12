@@ -5,6 +5,8 @@ import { startR2Controls } from './console-r2.js';
 import './console-r2.css';
 import './pcb-inspector.js';
 import './pcb-inspector.css';
+import './board-views.css';
+import { bindBoardViews } from './board-views.js';
 
 let theme;
 try { theme = localStorage.getItem('moonwatt.theme'); } catch {}
@@ -12,7 +14,13 @@ if (theme === 'dark') document.documentElement.dataset.theme = 'dark';
 if (new URLSearchParams(location.search).get('console') === 'r2') {
   startR2Controls();
 } else if (new URLSearchParams(location.search).get('inspect') !== 'pcb') {
-  import('./scene.js').then(({ startViewport }) => startViewport());
+  let scene;
+  const loadScene = () => scene ||= import('./scene.js').then(({ startViewport }) => startViewport());
+  if (document.querySelector('.mw-desk') || (!new URLSearchParams(location.search).has('lab') && !location.hash.includes('workspace='))) {
+    bindBoardViews(loadScene);
+  } else {
+    loadScene();
+  }
 }
 
 let audio, master, playing = false;
