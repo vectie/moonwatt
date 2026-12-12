@@ -38,11 +38,25 @@ fn CircuitStudy::columns(c : CircuitStudy) -> Array[Json] {
 }
 
 ///|
+fn CircuitStudy::neighbors(
+  c : CircuitStudy,
+  pin : Json,
+  group : Json,
+) -> Array[Json] {
+  let key = ps(group, "shared")
+  if key == "" {
+    return pa(pg(group, "neighbors"))
+  }
+  let all = pg(pg(c.report, "result"), "members")
+  pa(pg(all, key)).filter(p => ps(p, "offset") != ps(pin, "offset"))
+}
+
+///|
 fn CircuitStudy::neighbor(c : CircuitStudy, id : Int32) -> String? {
   for column in c.columns() {
     for pin in pa(pg(column, "pins")) {
       for group in pa(pg(pin, "groups")) {
-        for p in pa(pg(group, "neighbors")) {
+        for p in c.neighbors(pin, group) {
           if pn(p, "offset").to_int() == id {
             return Some(ps(p, "reference"))
           }
@@ -55,8 +69,16 @@ fn CircuitStudy::neighbor(c : CircuitStudy, id : Int32) -> String? {
 
 ///|
 fn PcbInspector::circuit_request(m : PcbInspector) -> Json {
+  let fields : Map[String, String] = Map([])
+  for k, v in m.circuit.settings {
+    if k == "node-mode" || k.has_prefix("node-expand-") {
+      fields[k] = v
+    }
+  }
   {
     "command": "neighborhood",
+    "probe": m.circuit.probe,
+    "settings": fields,
     "digest": pcb_digest(m.catalog),
     "left": m.circuit.left.trim().to_owned(),
     "right": m.circuit.right.trim().to_owned(),
@@ -83,6 +105,7 @@ fn PcbInspector::circuit_action(
   let next = match action {
     "explore-component" =>
       c.change(ps(pg(m.component, "result"), "reference"), "")
+    "open-chain" => c.change("R37", "R36")
     "open-divider" => c.change("R29", "R32")
     "compare-pullups" => c.change("R81", "R83")
     "circuit-back" => {
@@ -136,6 +159,6 @@ fn PcbInspector::receive_circuit(
       circuit: { ..m.circuit, report, },
       notice: "Local circuit ready. Select a neighbor to follow its other pins.",
     },
-    pcb_jump("local-circuit"),
+    pcb_jump(if m.circuit.probe == "" { "local-circuit" } else { "node-study" }),
   )
 }

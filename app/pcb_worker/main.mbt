@@ -44,7 +44,8 @@ fn text(value : Json, key : String) -> String raise {
 }
 
 ///|
-fn read_circuit(copper : @investigation.Copper, req : Json) -> Json raise {
+fn read_circuit(req : Json) -> Json raise {
+  guard session.workspace is Some(w) else { fail("Open a PCB first.") }
   let refs = [text(req, "left")]
   if text(req, "right") != "" {
     refs.push(text(req, "right"))
@@ -60,7 +61,24 @@ fn read_circuit(copper : @investigation.Copper, req : Json) -> Json raise {
     _ => []
   }
 
-  copper.neighborhood(refs, expanded~)
+  let traverse : Array[Int32] = []
+  let probe = match req {
+    { "probe": String(offset), "settings": Object(settings), .. } if settings.get(
+        "node-mode",
+      ) ==
+      Some(Json::string("copper")) => {
+      for key, value in settings {
+        if key.has_prefix("node-expand-") && value is "yes" {
+          traverse.push(
+            @string.parse_int(key["node-expand-".length():].to_owned()),
+          )
+        }
+      }
+      @string.parse_int(offset)
+    }
+    _ => -1
+  }
+  w.circuit(refs, expanded~, probe~, traverse~)
 }
 
 ///|
@@ -199,7 +217,7 @@ fn run(request : String, bytes : Bytes, pixels : Bytes) -> Json raise {
       }
       let trial = field(req, "trial")
       let result = match text(trial, "kind") {
-        "island" => read_circuit(copper, field(trial, "view"))
+        "island" => read_circuit(field(trial, "view"))
         "pullup" => board.component(text(trial, "reference"))
         "copper" => {
           let offset = @string.parse_int(text(trial, "offset"))
@@ -227,15 +245,11 @@ fn run(request : String, bytes : Bytes, pixels : Bytes) -> Json raise {
       }
     }
     "neighborhood" => {
-      guard session.copper is Some(copper) &&
+      guard session.copper is Some(_) &&
         session.source_hash == text(req, "digest") else {
         fail("Open the recorded PCB.")
       }
-      {
-        "command": "neighborhood",
-        "request": req,
-        "report": read_circuit(copper, req),
-      }
+      { "command": "neighborhood", "request": req, "report": read_circuit(req) }
     }
     "diagram" => {
       guard session.workspace is Some(w) else { fail("Import a PCB first") }

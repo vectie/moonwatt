@@ -40,7 +40,7 @@ fn circuit_pin(
             disabled=m.busy,
           ),
           ..groups.map(group => {
-            let others = pa(pg(group, "neighbors"))
+            let others = m.circuit.neighbors(pin, group)
             div([
               p(
                 "Island \{ps(group,"island")} · other lands \{others.length()} · net \{ps(pin,"status")}",
@@ -115,6 +115,11 @@ fn pcb_circuit_view(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
           span("")
         },
         if is_elf {
+          pcb_button(emit, "open-chain", "Trace R37 to R36", disabled=m.busy)
+        } else {
+          span("")
+        },
+        if is_elf {
           pcb_button(
             emit,
             "open-divider",
@@ -146,6 +151,13 @@ fn pcb_circuit_view(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
       } else {
         div([
           node_view(emit, m),
+          if c.probe == "" && is_elf && c.left == "R37" && c.right == "R36" {
+            p(
+              "Model R37:1 at the module connector. Follow R37 to include the supply branch through R36.",
+            )
+          } else {
+            span("")
+          },
           if c.left == "R1" &&
             c.right == "C1" &&
             ps(pg(m.catalog, "source"), "path") == "rc-step.kicad_pcb" &&

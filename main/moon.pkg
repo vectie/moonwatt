@@ -19,3 +19,7 @@ pkgtype(kind: "executable")
 options(
   link: { "js": { "format": "esm" } },
 )
+
+import {
+  "moonbitlang/x/fs",
+} for "wbtest"

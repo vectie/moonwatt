@@ -33,12 +33,20 @@ fn pcb_action(
     return match op {
       "probe" if !model.busy => {
         let probe = raw.to_owned()
-        let c = if model.circuit.probe == probe {
-          model.circuit
-        } else {
-          { ..model.circuit, probe, settings: Map([]), }
+        if probe == model.circuit.probe &&
+          model.circuit.settings.get("node-mode") == Some("copper") {
+          return (model, pcb_jump("node-study"))
         }
-        ({ ..model, circuit: c, }, pcb_jump("node-study"))
+        let c = {
+          ..model.circuit,
+          probe,
+          settings: Map([("node-mode", "copper")]),
+        }
+        { ..model, circuit: c, }.circuit_action("neighborhood", -1, emit)
+      }
+      "extend" if !model.busy => {
+        let c = model.circuit.set("node-expand-" + raw.to_owned(), "yes")
+        { ..model, circuit: c, }.circuit_action("neighborhood", -1, emit)
       }
       "toggle-node" if !model.busy => {
         let key = "node-remove-" + raw.to_owned()
@@ -81,12 +89,14 @@ fn pcb_action(
     "keep-node" => (model.keep_node(), @rabbita.none)
     "reopen-circuit" =>
       model.reopen_circuit(pg(model.journal.record, "circuit"), emit)
-    "reset-node" =>
-      (
-        { ..model, circuit: { ..model.circuit, settings: Map([]), }, },
-        @rabbita.none,
-      )
-    "open-divider"
+    "reset-node" if !model.busy => {
+      let c = { ..model.circuit, settings: Map([("node-mode", "copper")]), }
+      { ..model, circuit: c, }.circuit_action("neighborhood", -1, emit)
+    }
+    "node-ground" => (pcb_field(model, "node-drive", "0"), @rabbita.none)
+    "node-supply" => (pcb_field(model, "node-drive", "3.3"), @rabbita.none)
+    "open-chain"
+    | "open-divider"
     | "explore-component"
     | "circuit-back"
     | "compare-pullups"
