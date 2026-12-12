@@ -12,6 +12,7 @@ fn usage() -> String {
     #|  pcb review-index BOARD.kicad_pcb REVIEW.json
     #|  pcb locate BOARD.kicad_pcb SHA256 UUID [UUID]
     #|  pcb experiment BOARD.kicad_pcb segment|via|bridge
+    #|  pcb experiment BOARD.kicad_pcb segment|via NET OFFSET_UTF16
     #|  pcb audit BOARD.kicad_pcb
     #|  pcb schematic BOARD.kicad_pcb NET_NAME
     #|  pcb inspect BOARD.kicad_pcb NET_NAME LAYER_OR_All [START_UTF16 END_UTF16]
@@ -166,6 +167,13 @@ fn run(args : Array[String]) -> Json raise {
   }
   if command == "experiment" && args.length() == 4 {
     return @investigation.Copper::new(board).uart_experiment(args[3])
+  }
+  if command == "experiment" && args.length() == 6 {
+    return @investigation.Copper::new(board).experiment(
+      args[4],
+      args[3],
+      integer(args[5]),
+    )
   }
   if command == "review-index" && args.length() == 4 {
     return @investigation.Copper::new(board).review_index(

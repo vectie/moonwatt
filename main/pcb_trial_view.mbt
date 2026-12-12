@@ -1,0 +1,85 @@
+///|
+fn trial_summary(item : Json) -> String {
+  let t = pg(item, "trial")
+  if ps(t, "kind") == "pullup" {
+    let after = pg(item, "after")
+    let r = if ps(t, "resistance") == "" {
+      ps(t, "original")
+    } else {
+      ps(t, "resistance")
+    }
+    "\{ps(t,"reference")} · \{r} · \{ps(t,"load")} → \{ps(after,"voltage")} · \{ps(after,"current")}"
+  } else {
+    let edit = pg(pg(item, "edit"), "removed")
+    let line = if edit == @json.null {
+      "P26:8 to P26:10"
+    } else {
+      "L" + ps(edit, "line")
+    }
+    "\{ps(t,"net")} · \{ps(t,"change")} · \{line} · predicted \{ps(t,"prediction")} · \{ps(item,"before")} → \{ps(item,"after")}"
+  }
+}
+
+///|
+fn pcb_experiment_history(
+  emit : @rabbita.Emit[PcbMsg],
+  m : PcbInspector,
+) -> Html {
+  let histories = m.journal.trials()
+  let run = m.journal.rerun
+  div(
+    id="pcb-rerun",
+    class="pcb-results",
+    [
+      h3("Saved experiments"),
+      if histories.is_empty() {
+        p(
+          if ps(m.journal.record, "schema") == "moonwatt.case.v1" {
+            "Legacy case · experiment settings were not recorded."
+          } else {
+            "No experiment was recorded."
+          },
+        )
+      } else {
+        span("")
+      },
+      ..histories.mapi((i, e) => {
+        div(class="pcb-source-card", [
+          strong(trial_summary(e)),
+          p("\{ps(e,"solver")} · \{ps(e,"boundary")}"),
+          pcb_button(
+            emit,
+            "rerun:\{i}",
+            "Rerun experiment #\{i+1}",
+            disabled=m.busy || !m.can_replay(),
+          ),
+          details([
+            summary("Saved settings and expected result"),
+            pre(class="pcb-json", e.stringify(indent=2)),
+          ]),
+          if m.can_replay() &&
+            run != @json.null &&
+            pn(run, "index").to_int() == i {
+            let fresh = pg(run, "result")
+            div([
+              strong(
+                if pg(run, "same") == Json::boolean(true) {
+                  "Reproduced · fresh result matches"
+                } else {
+                  "Result differs · review settings and outcome"
+                },
+              ),
+              p(trial_summary(fresh)),
+              details([
+                summary("Fresh calculation"),
+                pre(class="pcb-json", fresh.stringify(indent=2)),
+              ]),
+            ])
+          } else {
+            span("")
+          },
+        ])
+      }),
+    ],
+  )
+}

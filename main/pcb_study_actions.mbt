@@ -68,7 +68,8 @@ fn pcb_study_reply(
     "experiment" => {
       let report = pg(reply, "report")
       let valid = pcb_digest(report) == pcb_digest(model.catalog) &&
-        ps(pg(report, "result"), "change") == model.study.change
+        pg(reply, "trial") == model.copper_trial() &&
+        ps(pg(report, "result"), "net") == model.net
       (
         {
           ..model,

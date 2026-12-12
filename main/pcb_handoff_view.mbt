@@ -4,6 +4,17 @@ fn pcb_handoff_view(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
   let r = j.record
   section(class="pcb-analysis pcb-results", [
     h2("Reopen a board investigation"),
+    if m.loaded {
+      let trials = m.experiment_records()
+      div(
+        [
+          p("Current experiments for export · " + trials.length().to_string()),
+          ..trials.map(item => p(trial_summary(item))),
+        ],
+      )
+    } else {
+      span("")
+    },
     p(
       "A case lists required bytes, checks, source positions, review notes and unresolved decisions. Keep the original files separately. A different design or report remains historical.",
     ),
@@ -44,6 +55,7 @@ fn pcb_handoff_view(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
       let missing = deps.filter(d => !files.contains(ps(d, "sha256")))
       div(class="pcb-results", [
         h3("\{ps(r,"net")} · \{ps(r,"engine")}"),
+        pcb_experiment_history(emit, m),
         code(pcb_digest(r)),
         p(
           if m.can_replay() {

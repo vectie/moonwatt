@@ -5,6 +5,7 @@ struct Study {
   finish : String
   route : Json
   change : String
+  target : String
   prediction : String
   experiment : Json
   resistance : String
@@ -18,6 +19,7 @@ fn Study::new() -> Study {
     finish: "",
     route: @json.null,
     change: "segment",
+    target: "",
     prediction: "",
     experiment: @json.null,
     resistance: "",
@@ -28,7 +30,69 @@ fn Study::new() -> Study {
 ///|
 fn Study::with_route(self : Study, route : Json) -> Study {
   let ends = pg(route, "endpoints")
-  { ..self, route, start: ps(ends, "start"), finish: ps(ends, "end"), }
+  let next = {
+    ..self,
+    route,
+    start: ps(ends, "start"),
+    finish: ps(ends, "end"),
+  }
+  let kind = if !next.targets("segment").is_empty() { "segment" } else { "via" }
+  next.select_change(kind)
+}
+
+///|
+fn Study::targets(self : Study, kind : String) -> Array[(String, String)] {
+  let seen : Map[String, Bool] = Map([])
+  let choices = []
+  for i, step in pa(pg(self.route, "steps")) {
+    let r = pg(step, "region")
+    let ev = pg(r, "evidence")
+    let offset = ps(ev, "start_utf16")
+    if ps(r, "kind") == kind && !seen.contains(offset) {
+      seen[offset] = true
+      choices.push(
+        (
+          offset,
+          "Step \{i+1} · \{kind} · \{ps(r,"layer")} · L\{ps(ev,"line")}",
+        ),
+      )
+    }
+  }
+  choices
+}
+
+///|
+fn Study::select_change(s : Study, kind : String) -> Study {
+  let target = if kind == "bridge" {
+    "-1"
+  } else {
+    s.targets(kind).get(0).map(pair => pair.0).unwrap_or("")
+  }
+  { ..s, change: kind, target, prediction: "", experiment: @json.null, }
+}
+
+///|
+fn Study::clear_route(s : Study) -> Study {
+  {
+    ..s,
+    route: @json.null,
+    experiment: @json.null,
+    prediction: "",
+    target: "",
+  }
+}
+
+///|
+fn PcbInspector::copper_trial(m : PcbInspector) -> Json {
+  {
+    "kind": "copper",
+    "net": m.net,
+    "change": m.study.change,
+    "offset": m.study.target,
+    "prediction": m.study.prediction,
+    "start": m.study.start,
+    "finish": m.study.finish,
+  }
 }
 
 ///|

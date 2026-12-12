@@ -1,6 +1,7 @@
 ///|
 #derive(Eq)
 struct Journal {
+  rerun : Json
   report_hash : String
   report_name : String
   record : Json
@@ -13,6 +14,7 @@ struct Journal {
 ///|
 fn Journal::new() -> Journal {
   {
+    rerun: @json.null,
     report_hash: "",
     report_name: "",
     record: @json.null,
@@ -138,12 +140,13 @@ fn PcbInspector::make_record(m : PcbInspector) -> Json {
     })
   }
   {
-    "schema": "moonwatt.case.v1",
+    "schema": "moonwatt.case.v2",
+    "experiments": m.experiment_records(),
     "release_ready": false,
     "source": source,
     "inputs": inputs,
     "outputs": outputs,
-    "engine": "MoonWatt 0.1.0 · case v1",
+    "engine": "MoonWatt 0.1.0 · case v2",
     "toolchain": pg(report, "toolchain"),
     "manufacturing_sha256": if m.matched() {
       m.journal.report_hash
@@ -175,7 +178,7 @@ fn PcbInspector::make_record(m : PcbInspector) -> Json {
 
 ///|
 fn PcbInspector::open_record(m : PcbInspector, record : Json) -> PcbInspector {
-  if ps(record, "schema") != "moonwatt.case.v1" ||
+  if !["moonwatt.case.v1", "moonwatt.case.v2"].contains(ps(record, "schema")) ||
     pg(record, "release_ready") != Json::boolean(false) ||
     pcb_digest(record).length() != 64 ||
     !(pg(record, "inputs") is Array(_)) {
@@ -189,7 +192,7 @@ fn PcbInspector::open_record(m : PcbInspector, record : Json) -> PcbInspector {
     ..m,
     busy: false,
     error: "",
-    journal: { ..m.journal, record, verified: Map([]), },
+    journal: { ..m.journal, record, verified: Map([]), rerun: @json.null, },
     notice: "Historical case opened. Import the same inputs to replay. No evidence was rebound.",
   }
 }

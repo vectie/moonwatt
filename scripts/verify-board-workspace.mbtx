@@ -41,6 +41,44 @@ async fn verify_tx(board : String) -> Unit {
   assert_true(
     steps.any(s => s is { "contact": { "basis": "plated_barrel", .. }, .. }),
   )
+  for kind in ["segment", "via"] {
+    let mut offset = -1
+    for step in steps {
+      if step
+        is {
+          "region": {
+            "kind": String(tag),
+            "evidence": { "start_utf16": Number(n, ..), .. },
+            ..
+          },
+          ..
+        } &&
+        tag == kind {
+        offset = n.to_int()
+        break
+      }
+    }
+    assert_true(offset > 0)
+    let changed = run_check([
+      "experiment",
+      board,
+      kind,
+      "UART6--UART9--TX",
+      offset.to_string(),
+    ])
+    assert_true(
+      changed
+      is {
+        "result": {
+          "after": "disconnected",
+          "edit": { "removed": { "start_utf16": Number(n, ..), .. }, .. },
+          ..
+        },
+        ..
+      } &&
+      n.to_int() == offset,
+    )
+  }
   for
     (change, expected) in [
       ("segment", "disconnected"),

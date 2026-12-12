@@ -1,0 +1,197 @@
+///|
+fn pullup_signal(part : Json) -> Json? {
+  let pads = pa(pg(part, "pads"))
+  guard ps(part, "reference").has_prefix("R") &&
+    pads.length() == 2 &&
+    pn(part, "total_pads") == 2 &&
+    pads.any(p => ps(p, "net") == "VCC_3V3") &&
+    pads.filter(p => ps(p, "net") != "VCC_3V3") is [signal] &&
+    !["", "GND"].contains(ps(signal, "net")) &&
+    @lab.electrical_value(ps(part, "value"), "resistor") is Some(r) &&
+    r.is_finite() &&
+    r > 0 else {
+    return None
+  }
+  Some(signal)
+}
+
+///|
+fn dc_outcome(s : Study, value : String) -> Json? {
+  guard ["open", "low", "removed", "removed-low"].contains(s.load) &&
+    pcb_resistor(s, value) is Some(result) &&
+    result.issues.is_empty() else {
+    return None
+  }
+  let current = if result.branches is [b] {
+    b.amps.map(a => a.abs() * 1000)
+  } else {
+    Some(0.0)
+  }
+  let v = @lab.net_voltage(result.nets, "node")
+  Some({
+    "voltage": measured(v, "V"),
+    "current": measured(current, "mA"),
+    "volts": match v {
+      Some(n) => Json::number(n)
+      None => @json.null
+    },
+    "milliamps": match current {
+      Some(n) => Json::number(n)
+      None => @json.null
+    },
+  })
+}
+
+///|
+fn copper_record(trial : Json, report : Json) -> Json {
+  let result = pg(report, "result")
+  {
+    "solver": "saved-copper/2",
+    "trial": trial,
+    "boundary": "Saved fills and all copper layers. No zone refill or device internals.",
+    "edit": pg(result, "edit"),
+    "before": ps(result, "before"),
+    "after": ps(result, "after"),
+    "copy_sha256": pcb_digest(pg(result, "copy")),
+  }
+}
+
+///|
+fn dc_record(part : Json, study : Study) -> Json? {
+  let value = ps(part, "value")
+  guard pullup_signal(part) is Some(signal) &&
+    dc_outcome(study, value) is Some(after) &&
+    dc_outcome(Study::new(), value) is Some(before) else {
+    return None
+  }
+  let trial : Json = {
+    "kind": "pullup",
+    "reference": ps(part, "reference"),
+    "original": value,
+    "span": pg(part, "evidence"),
+    "rail_volts": 3.3,
+    "signal": ps(signal, "net"),
+    "load": study.load,
+    "resistance": study.resistance,
+  }
+  Some({
+    "solver": "moonwatt-linear-dc/1",
+    "trial": trial,
+    "boundary": "Ideal 3.3 V rail. Baseline is the original resistor and high impedance. No other loads or module internals.",
+    "before": before,
+    "after": after,
+  })
+}
+
+///|
+fn PcbInspector::experiment_records(m : PcbInspector) -> Array[Json] {
+  let entries = []
+  if m.loaded &&
+    m.study.experiment != @json.null &&
+    pcb_digest(m.study.experiment) == pcb_digest(m.catalog) {
+    entries.push(copper_record(m.copper_trial(), m.study.experiment))
+  }
+  if m.loaded &&
+    pcb_digest(m.component) == pcb_digest(m.catalog) &&
+    dc_record(pg(m.component, "result"), m.study) is Some(dc) {
+    entries.push(dc)
+  }
+  entries
+}
+
+///|
+fn Journal::trials(j : Journal) -> Array[Json] {
+  if ps(j.record, "schema") == "moonwatt.case.v2" {
+    pa(pg(j.record, "experiments"))
+  } else {
+    []
+  }
+}
+
+///|
+fn PcbInspector::rerun_trial(
+  m : PcbInspector,
+  index : Int32,
+  emit : @rabbita.Emit[PcbMsg],
+) -> (PcbInspector, @rabbita.Cmd) {
+  guard !m.busy &&
+    m.can_replay() &&
+    index >= 0 &&
+    m.journal.trials().get(index) is Some(item) else {
+    return (
+      {
+        ..m,
+        error: "Open the recorded source and report before running the experiment.",
+      },
+      @rabbita.none,
+    )
+  }
+  let command : Json = {
+    "command": "replay",
+    "digest": pcb_digest(m.catalog),
+    "trial": pg(item, "trial"),
+    "case": index,
+  }
+  (
+    {
+      ..m,
+      busy: true,
+      error: "",
+      journal: { ..m.journal, rerun: @json.null, },
+      notice: "Recomputing the saved experiment on the matching source…",
+    },
+    pcb_effect(command, emit),
+  )
+}
+
+///|
+fn PcbInspector::receive_trial(m : PcbInspector, reply : Json) -> PcbInspector {
+  let trial = pg(reply, "trial")
+  let report = pg(reply, "report")
+  let index = pn(reply, "case").to_int()
+  let invalid = {
+    ..m,
+    busy: false,
+    journal: { ..m.journal, rerun: @json.null, },
+    error: "This experiment no longer matches its source, model or settings.",
+  }
+  guard m.can_replay() &&
+    index >= 0 &&
+    m.journal.trials().get(index) is Some(saved) &&
+    pg(saved, "trial") == trial &&
+    pcb_digest(report) == pcb_digest(m.catalog) else {
+    return invalid
+  }
+  let result = pg(report, "result")
+  let fresh = match ps(trial, "kind") {
+    "copper" => {
+      guard ps(result, "net") == ps(trial, "net") &&
+        ps(result, "change") == ps(trial, "change") &&
+        ps(result, "offset") == ps(trial, "offset") else {
+        return invalid
+      }
+      copper_record(trial, report)
+    }
+    "pullup" => {
+      let s = {
+        ..Study::new(),
+        resistance: ps(trial, "resistance"),
+        load: ps(trial, "load"),
+      }
+      guard dc_record(result, s) is Some(value) && pg(value, "trial") == trial else {
+        return invalid
+      }
+      value
+    }
+    _ => return invalid
+  }
+  let rerun : Json = { "index": index, "same": fresh == saved, "result": fresh }
+  {
+    ..m,
+    tab: "compare",
+    busy: false,
+    error: "",
+    journal: { ..m.journal, rerun, },
+    notice: "Fresh calculation complete. No source data changed.",
+  }
+}

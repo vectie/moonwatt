@@ -1,18 +1,8 @@
 ///|
 fn pcb_pullup(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
   let part = pg(m.component, "result")
-  let pads = pa(pg(part, "pads"))
   let value = ps(part, "value")
-  guard ps(part, "reference").has_prefix("R") &&
-    pads.length() == 2 &&
-    pn(part, "total_pads") == 2 &&
-    pads.any(p => ps(p, "net") == "VCC_3V3") &&
-    pads.filter(p => ps(p, "net") != "VCC_3V3") is [signal] &&
-    !["", "GND"].contains(ps(signal, "net")) &&
-    @lab.electrical_value(value, "resistor") is Some(r) &&
-    r > 0 else {
-    return span("")
-  }
+  guard pullup_signal(part) is Some(signal) else { return span("") }
   let s = m.study
   div(class="pcb-source-card", [
     h3("Why this resistor?"),
@@ -39,15 +29,11 @@ fn pcb_pullup(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
       ("removed", "Remove · high impedance"),
       ("removed-low", "Remove · low sink"),
     ]),
-    if pcb_resistor(s, value) is Some(result) && result.issues.is_empty() {
-      let current = if result.branches is [b] {
-        b.amps.map(a => a.abs() * 1000)
-      } else {
-        Some(0.0)
-      }
+    if dc_outcome(s, value) is Some(outcome) {
       div([
-        strong(measured(@lab.net_voltage(result.nets, "node"), "V")),
-        p("Resistor current · \{measured(current,"mA")}"),
+        strong(ps(outcome, "voltage")),
+        p("Resistor current · \{ps(outcome,"current")}"),
+        p("Export the current case to retain this load, resistance and result."),
       ])
     } else {
       p("Enter a positive resistance such as 4K7.")
@@ -67,7 +53,17 @@ fn pcb_route_view(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
   })
   let s = m.study
   let steps = pa(pg(s.route, "steps"))
-  let elf = known_elf(pcb_digest(m.catalog))
+  let elf = known_elf(pcb_digest(m.catalog)) && m.net == "UART6--UART9--TX"
+  let changes = []
+  if !s.targets("segment").is_empty() {
+    changes.push(("segment", "Cut one track"))
+  }
+  if !s.targets("via").is_empty() {
+    changes.push(("via", "Remove one via"))
+  }
+  if elf {
+    changes.push(("bridge", "Bridge TX to RX"))
+  }
   div(class="pcb-results", [
     h3("Walk a contact path"),
     p(
@@ -143,21 +139,34 @@ fn pcb_route_view(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
         ]),
       ])
     },
-    if elf && m.net == "UART6--UART9--TX" {
+    if !steps.is_empty() && !changes.is_empty() {
       div(class="pcb-source-card", [
-        h3("Where does TX stop?"),
-        p(
-          "The lesson calls this TX. The carrier path ends at P4:21. The FET3588-C socket is hidden in the assembled photo. No module routing or configured function is assumed.",
-        ),
+        h3(if elf { "Where does TX stop?" } else { "Test this route" }),
+        if elf {
+          p(
+            "The lesson calls this TX. The carrier path ends at P4:21. The FET3588-C socket is hidden in the assembled photo. No module routing or configured function is assumed.",
+          )
+        } else {
+          p(
+            "The result covers the entire selected net. Another branch may still provide a path.",
+          )
+        },
         p(
           "Keep the pad labels. Change only an isolated copy of the copper and predict what the solver will find.",
         ),
         div(class="pcb-row", [
-          pcb_select(emit, "change", "Change", s.change, [
-            ("segment", "Cut one track"),
-            ("via", "Remove one via"),
-            ("bridge", "Bridge TX to RX"),
-          ]),
+          pcb_select(emit, "change", "Change", s.change, changes),
+          if s.change == "bridge" {
+            span("P26:8 → P26:10 · front layer")
+          } else {
+            pcb_select(
+              emit,
+              "target",
+              "Experiment target",
+              s.target,
+              s.targets(s.change),
+            )
+          },
           pcb_select(emit, "prediction", "Prediction", s.prediction, [
             ("", "Choose a result"),
             ("connected", "Connected"),
@@ -169,7 +178,7 @@ fn pcb_route_view(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
             "experiment",
             "Test prediction",
             primary=true,
-            disabled=m.busy || s.prediction == "",
+            disabled=m.busy || s.prediction == "" || s.target == "",
           ),
         ]),
         if s.experiment != @json.null {
@@ -181,6 +190,8 @@ fn pcb_route_view(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
             ),
             p(
               match after {
+                "connected" =>
+                  "A conducting path remains in the modified copy. Check alternate branches."
                 "short_detected" => "Different named nets now share copper."
                 "disconnected" =>
                   "The edit broke a contact chain. Equal labels cannot restore it."

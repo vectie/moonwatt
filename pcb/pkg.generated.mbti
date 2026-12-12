@@ -69,6 +69,7 @@ pub fn Copper::audit(Self, progress? : (String, Int32, Int32) -> Unit) -> @json.
 pub fn Copper::catalog(Self) -> @json.Json raise InvestigationError
 pub fn Copper::continuity(Self, String) -> @json.Json raise InvestigationError
 pub fn Copper::coverage(Self) -> @json.Json
+pub fn Copper::experiment(Self, String, String, Int32) -> @json.Json raise InvestigationError
 pub fn Copper::inspect(Self, String, String, start? : Int32, finish? : Int32) -> @json.Json raise InvestigationError
 pub fn Copper::locate(Self, String, Array[@json.Json], draw? : Bool) -> @json.Json raise InvestigationError
 pub fn Copper::new(Board) -> Self raise InvestigationError

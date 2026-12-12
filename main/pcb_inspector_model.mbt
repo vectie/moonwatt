@@ -189,12 +189,13 @@ fn pcb_field(
     "delta_index" => { ..model, delta_index: value, }
     "resistance" => { ..model, study: { ..model.study, resistance: value, }, }
     "load" => { ..model, study: { ..model.study, load: value, }, }
-    "change" =>
+    "change" => { ..model, study: model.study.select_change(value), }
+    "target" =>
       {
         ..model,
         study: {
           ..model.study,
-          change: value,
+          target: value,
           experiment: @json.null,
           prediction: "",
         },
@@ -205,9 +206,9 @@ fn pcb_field(
         study: { ..model.study, prediction: value, experiment: @json.null, },
       }
     "start" =>
-      { ..model, study: { ..model.study, start: value, route: @json.null, }, }
+      { ..model, study: { ..model.study.clear_route(), start: value, }, }
     "finish" =>
-      { ..model, study: { ..model.study, finish: value, route: @json.null, }, }
+      { ..model, study: { ..model.study.clear_route(), finish: value, }, }
     "net" =>
       {
         ..model,

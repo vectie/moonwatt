@@ -29,6 +29,9 @@ fn pcb_action(
   if !model.busy && action == "resume" {
     return model.resume_record(emit)
   }
+  if action.split(":").to_array() is ["rerun", raw] {
+    return model.rerun_trial(@string.parse_int(raw) catch { _ => -1 }, emit)
+  }
   if !model.busy && action == "annotate" {
     return (model.annotate(), @rabbita.none)
   }
@@ -150,7 +153,13 @@ fn pcb_worker_action(
         }
       "project-file" =>
         { "command": "file", "kind": "project", "input": "pcb-project-file" }
-      "experiment" => { "command": "experiment", "change": model.study.change }
+      "experiment" =>
+        {
+          "command": "experiment",
+          "digest": pcb_digest(model.catalog),
+          "trial": model.copper_trial(),
+          "case": "",
+        }
       "analyze" =>
         {
           "command": "net",

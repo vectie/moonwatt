@@ -144,13 +144,26 @@ fn run(request : String, bytes : Bytes, pixels : Bytes) -> Json raise {
         "layer": field(req, "layer"),
       }
     }
-    "experiment" => {
-      guard session.copper is Some(copper) else {
-        fail("Load the UART excerpt first")
+    "experiment" | "replay" => {
+      guard session.copper is Some(copper) &&
+        session.board is Some(board) &&
+        session.source_hash == text(req, "digest") else {
+        fail("Open the exact experiment board first")
+      }
+      let trial = field(req, "trial")
+      let result = match text(trial, "kind") {
+        "pullup" => board.component(text(trial, "reference"))
+        "copper" => {
+          let offset = @string.parse_int(text(trial, "offset"))
+          copper.experiment(text(trial, "net"), text(trial, "change"), offset)
+        }
+        _ => fail("Unknown experiment")
       }
       {
-        "command": "experiment",
-        "report": copper.uart_experiment(text(req, "change")),
+        "command": text(req, "command"),
+        "report": result,
+        "trial": trial,
+        "case": field(req, "case"),
       }
     }
     "net" => {

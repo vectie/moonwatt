@@ -5,6 +5,7 @@ fn pcb_reply(
   emit : @rabbita.Emit[PcbMsg],
 ) -> (PcbInspector, @rabbita.Cmd) {
   match ps(reply, "command") {
+    "replay" => (model.receive_trial(reply), pcb_jump("pcb-rerun"))
     "parts" => (model.merge_library(pg(reply, "data")), @rabbita.none)
     "features"
     | "handoff"
