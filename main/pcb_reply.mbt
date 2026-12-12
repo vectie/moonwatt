@@ -73,7 +73,12 @@ fn pcb_reply(
           busy: false,
           loaded: true,
           raw_panel: "",
-          journal: { ..model.journal, note: "", alternative: "", },
+          journal: {
+            ..model.journal,
+            note: "",
+            alternative: "",
+            rerun: @json.null,
+          },
           follow_after_pick: false,
           study: Study::new(),
           focus: @json.null,

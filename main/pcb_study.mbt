@@ -83,6 +83,21 @@ fn Study::clear_route(s : Study) -> Study {
 }
 
 ///|
+fn PcbInspector::net_request(m : PcbInspector) -> Json {
+  {
+    "command": "net",
+    "net": m.net,
+    "layer": m.layer,
+    "start": @string.parse_int(m.study.start) catch {
+      _ => -1
+    },
+    "finish": @string.parse_int(m.study.finish) catch {
+      _ => -1
+    },
+  }
+}
+
+///|
 fn PcbInspector::copper_trial(m : PcbInspector) -> Json {
   {
     "kind": "copper",

@@ -156,6 +156,13 @@ fn PcbInspector::make_record(m : PcbInspector) -> Json {
     "net": m.net,
     "layer": m.layer,
     "selection": m.selection_items(),
+    "focus_kind": if m
+      .objects()
+      .any(o => pg(o, "item") is { "uuid": String(_), .. }) {
+      "finding"
+    } else {
+      "selection"
+    },
     "finding": m.finding,
     "start": m.study.start,
     "finish": m.study.finish,
@@ -224,6 +231,9 @@ fn PcbInspector::resume_record(
   let net = ps(record, "net")
   let finding = pn(record, "finding").to_int()
   let items = pa(pg(record, "selection"))
+  let has_copper = pa(pg(record, "outputs")).any(o => {
+    ps(o, "name") == "moonwatt-copper-report.json"
+  })
   let notes = m.journal.notes.copy()
   for note in pa(pg(record, "notes")) {
     if ps(note, "design") == pcb_digest(m.catalog) && !notes.contains(note) {
@@ -235,6 +245,8 @@ fn PcbInspector::resume_record(
     tab: "copper",
     journal: { ..m.journal, notes, },
     focus: @json.null,
+    raw_panel: "",
+    follow_after_pick: has_copper,
     finding: -1,
     excerpt: "",
     component: @json.null,
@@ -258,22 +270,19 @@ fn PcbInspector::resume_record(
       page: 0,
     },
   }
-  if finding >= 0 &&
+  // A related finding can cover several objects. Replay a direct pick by
+  // its own span. Older cases did not distinguish the two origins.
+  if ps(record, "focus_kind") != "selection" &&
+    finding >= 0 &&
     ps(record, "manufacturing_sha256") != "" &&
     next.review.rows.get(finding) is Some(row) {
     return pcb_locate(next, pa(pg(row, "items")), finding, "", emit)
   }
   if !items.is_empty() {
-    return pcb_locate(
-      { ..next, follow_after_pick: !pa(pg(record, "outputs")).is_empty(), },
-      items,
-      -1,
-      "",
-      emit,
-    )
+    return pcb_locate(next, items, -1, "", emit)
   }
   if net != "" {
-    return pcb_action(next, "analyze", emit)
+    return pcb_action({ ..next, follow_after_pick: false, }, "analyze", emit)
   }
-  (next, @rabbita.none)
+  ({ ..next, follow_after_pick: false, }, @rabbita.none)
 }

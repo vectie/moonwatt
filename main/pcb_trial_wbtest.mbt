@@ -113,4 +113,39 @@ test "a chosen track is serialized without embedding a copy and stale replies ar
   let (late, _) = pcb_study_reply(m, reply)
   assert_true(late.study.experiment == @json.null)
   assert_true(pcb_field(done, "finish", "45").experiment_records().is_empty())
+  let switched = pcb_field(done, "net", "GND")
+  assert_eq(switched.study.prediction, "")
+  assert_eq(switched.study.target, "")
+}
+
+///|
+test "late replies cannot replace the second E1 with the first on the same net" {
+  let source : Json = { "sha256": pcb_hash("fixture") }
+  let a = {
+    ..pcb_initial(),
+    busy: true,
+    loaded: true,
+    catalog: { "source": source },
+    net: "GND",
+    study: { ..Study::new(), start: "10", finish: "21", },
+  }
+  let reply : Json = {
+    "command": "net",
+    "request": a.net_request(),
+    "report": { "source": source, "result": { "net": "GND" } },
+    "route": { "endpoints": { "start": 10, "end": 21 } },
+  }
+  let (first, _) = pcb_study_reply(a, pj(reply.stringify()))
+  assert_true(first.study.route != @json.null)
+  for
+    stale in [
+      pcb_field(a, "finish", "22"),
+      pcb_field(a, "start", "11"),
+      pcb_field(a, "layer", "B.Cu"),
+      { ..a, catalog: @json.null, },
+    ] {
+    let (next, _) = pcb_study_reply(stale, reply)
+    assert_false(next.busy)
+    assert_true(next.study == stale.study && next.report == @json.null)
+  }
 }

@@ -196,7 +196,8 @@ fn pcb_located(
   let related = next.related()
   let first = next.objects().get(0).unwrap_or(@json.null)
   let net = ps(first, "net")
-  let selected = if net != "" && net != model.net {
+  // The restored path can belong to the second item in a paired finding.
+  let selected = if !model.follow_after_pick && net != "" && net != model.net {
     pcb_field(next, "net", net)
   } else {
     next
@@ -215,7 +216,7 @@ fn pcb_located(
     reference: ps(result, "reference"),
     lab_pin: "",
   }
-  if model.follow_after_pick && model.net == net && net != "" {
+  if model.follow_after_pick && model.net != "" {
     return pcb_action(chosen, "analyze", emit)
   }
   if model.lab_pin != "" &&

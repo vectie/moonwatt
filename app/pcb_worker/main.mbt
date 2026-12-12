@@ -183,8 +183,8 @@ fn run(request : String, bytes : Bytes, pixels : Bytes) -> Json raise {
       let result = copper.inspect(name, layer, start~, finish~)
       {
         "command": "net",
+        "request": req,
         "route": field(result, "route"),
-        "layer": layer,
         "report": field(result, "report"),
         "svg": field(result, "svg"),
         "schematic": field(result, "schematic"),

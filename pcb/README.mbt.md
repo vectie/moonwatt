@@ -78,8 +78,26 @@ test "geometric continuity APIs" {
   assert_true(copper.continuity("N") is Object(_))
   assert_true(copper.audit() is Object(_))
   assert_true(copper.inspect("N", "F.Cu") is Object(_))
+  guard copper.inspect("N", "All")
+    is {
+      "route": {
+        "steps": [
+          _,
+          {
+            "region": { "evidence": { "start_utf16": Number(at, ..), .. }, .. },
+            ..
+          },
+          _,
+        ],
+        ..
+      },
+      ..
+    } else {
+    fail("Expected one connecting track")
+  }
   assert_true(
-    copper.inspect("N", "All") is { "route": { "steps": [_, _, _], .. }, .. },
+    copper.experiment("N", "segment", at.to_int())
+    is { "result": { "before": "connected", "after": "disconnected", .. }, .. },
   )
   assert_true(
     try {
@@ -109,6 +127,10 @@ test "geometric continuity APIs" {
   assert_true(
     @pcb.research_groups([{ "populate": "DNP" }]) is { "placements": 0, .. },
   )
+  assert_true(
+    @pcb.research_signature({ "value": "10K", "footprint": "R:0402" })
+    is ["10K", "R:0402", "", "", ""],
+  )
 }
 ```
 
@@ -118,6 +140,13 @@ fixtures, not measurements of a real photograph:
 ```mbt check
 ///|
 test "photo identity, candidates and empty evidence" {
+  assert_eq(
+    @pcb.photo_mark_ids([
+      { "mark_id": "mark-1" },
+      { "reference": "P26", "pin": "8" },
+    ]),
+    ["mark-1", "P26:8"],
+  )
   let header = b"\x89PNG\r\n\x1a\n\x00\x00\x00\x0dIHDR\x00\x00\x03\xe8\x00\x00\x03\xe8"
   assert_true(@pcb.photo_identity(header, path="header-fixture") is Object(_))
   assert_true(@pcb.photo_candidates(b"\x00\x00\x00\xff", 1, 1) is Object(_))

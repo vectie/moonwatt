@@ -198,10 +198,9 @@ fn pcb_route_view(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
                 _ => "Inspect the retained witnesses and coverage."
               },
             ),
-            details([
-              summary("Edit and copy evidence"),
-              pre(class="pcb-json", res.stringify(indent=2)),
-            ]),
+            pcb_raw_fields(
+              emit, m, "raw-experiment", "Edit and copy evidence", res,
+            ),
           ])
         } else {
           span("")

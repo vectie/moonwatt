@@ -92,8 +92,11 @@ fn pcb_study_reply(
       )
     }
     "net" => {
-      if ps(pg(pg(reply, "report"), "result"), "net") != model.net ||
-        ps(reply, "layer") != model.layer {
+      let report = pg(reply, "report")
+      if !model.loaded ||
+        pcb_digest(report) != pcb_digest(model.catalog) ||
+        pg(reply, "request") != model.net_request() ||
+        ps(pg(report, "result"), "net") != model.net {
         return (
           {
             ..model,
@@ -108,7 +111,7 @@ fn pcb_study_reply(
           ..model,
           busy: false,
           error: "",
-          report: pg(reply, "report"),
+          report,
           study: model.study.with_route(pg(reply, "route")),
           copper_svg: ps(reply, "svg"),
           schematic: pg(reply, "schematic"),

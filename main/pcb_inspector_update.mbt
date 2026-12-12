@@ -53,7 +53,7 @@ fn pcb_action(
       pcb_jump("part-research"),
     )
   }
-  if action == "raw-component" || action == "raw-report" {
+  if ["raw-component", "raw-report", "raw-experiment"].contains(action) {
     return (
       {
         ..model,
@@ -160,18 +160,7 @@ fn pcb_worker_action(
           "trial": model.copper_trial(),
           "case": "",
         }
-      "analyze" =>
-        {
-          "command": "net",
-          "net": model.net,
-          "layer": model.layer,
-          "start": @string.parse_int(model.study.start) catch {
-            _ => -1
-          },
-          "finish": @string.parse_int(model.study.finish) catch {
-            _ => -1
-          },
-        }
+      "analyze" => model.net_request()
       "audit" => { "command": "audit" }
       "fabrication-file" =>
         {
