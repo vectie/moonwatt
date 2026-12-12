@@ -1,0 +1,235 @@
+----
+import {
+  "moonbitlang/async",
+  "moonbitlang/async/shell",
+  "moonbitlang/x/fs",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+}
+----
+
+///|
+async fn run_check(args : Array[String]) -> Json {
+  let output = @shell.Cmd("_build/native/debug/build/cmd/pcb/pcb.exe", args).output(
+    max_output_bytes=16 * 1024 * 1024,
+  )
+  output.check()
+  @json.parse(output.stdout())
+}
+
+///|
+async fn verify_tx(board : String) -> Unit {
+  let tx = run_check(["inspect", board, "UART6--UART9--TX", "All"])
+  guard tx
+    is {
+      "report": {
+        "result": { "status": "connected", "selected_regions": 26, .. },
+        ..
+      },
+      "route": { "steps": Array(steps), .. },
+      ..
+    } else {
+    fail("TX did not resolve")
+  }
+  assert_true(
+    steps[0] is { "region": { "reference": "P26", "pin": "8", .. }, .. },
+  )
+  assert_true(
+    steps[steps.length() - 1]
+    is { "region": { "reference": "P4", "pin": "21", .. }, .. },
+  )
+  assert_true(
+    steps.any(s => s is { "contact": { "basis": "plated_barrel", .. }, .. }),
+  )
+  for
+    (change, expected) in [
+      ("segment", "disconnected"),
+      ("via", "disconnected"),
+      ("bridge", "short_detected"),
+    ] {
+    let experiment = run_check(["experiment", board, change])
+    guard experiment
+      is {
+        "result": {
+          "before": "connected",
+          "after": String(actual),
+          "labels_unchanged": true,
+          ..
+        },
+        ..
+      } else {
+      fail("experiment")
+    }
+    assert_eq(actual, expected)
+  }
+  println(
+    "TX · \{steps.length()} regions in path, verified barrel, cut, via and bridge",
+  )
+}
+
+///|
+async fn verify_review(root : String) -> Unit {
+  let board = root + "/elf-carrier-review.kicad_pcb"
+  let report = root + "/manufacturing-review.json"
+  let index = run_check(["review-index", board, report])
+  guard index
+    is {
+      "source": { "sha256": String(hash), .. },
+      "result": {
+        "references": 514,
+        "unresolved": 0,
+        "objects": Object(objects),
+        "research": {
+          "placements": 437,
+          "groups": Array(groups),
+          "missing": Array(missing),
+          "split_codes": 11,
+          ..
+        },
+        ..
+      },
+      ..
+    } else {
+    fail(
+      "Expected the saved ELF review fixture. Check the revision before updating regression counts.",
+    )
+  }
+  assert_eq(objects.length(), 243)
+  assert_eq(groups.length(), 132)
+  assert_eq(missing.length(), 6)
+  guard @json.parse(@fs.read_file_to_string(report))
+    is {
+      "drc": { "violations": Array(rows), .. },
+      "assembly": { "parts": Array(parts), .. },
+      ..
+    } else {
+    fail("review schema")
+  }
+  assert_eq(parts.length(), 468)
+  assert_eq(
+    rows.filter(row => row is { "severity": "error", .. }).length(),
+    259,
+  )
+  assert_eq(parts.filter(p => p is { "populate": "DNP", .. }).length(), 14)
+  assert_eq(
+    parts.filter(p => p is { "populate": "mechanical", .. }).length(),
+    17,
+  )
+  let positions = []
+  for row in rows {
+    if row
+      is { "type": "annular_width", "items": [{ "uuid": String(id), .. }], .. } &&
+      objects[id]
+      is {
+        "reference": "P18",
+        "pin": "E1",
+        "evidence": { "start_utf16": Number(offset, ..), .. },
+        ..
+      } {
+      positions.push(offset)
+      let pick = run_check(["locate", board, hash, id])
+      assert_true(
+        pick
+        is {
+          "result": {
+            "objects": [{ "resolved": true, "regions": 4, .. }],
+            "svg": String(_),
+            ..
+          },
+          ..
+        },
+      )
+    }
+  }
+  assert_true(positions.length() == 2 && positions[0] != positions[1])
+  println(
+    "P18 · distinct E1 lands. All 514 DRC error items, 468 assembly records and 132 research groups accounted for.",
+  )
+  verify_tx(board)
+  let signal = "GPIO4_C2--GPIO4_B7--HDMI_SCL"
+  assert_true(
+    run_check(["component", board, "R81"])
+    is {
+      "result": {
+        "value": "10K",
+        "pads": [{ "net": "VCC_3V3", .. }, { "number": "2", .. }],
+        ..
+      },
+      ..
+    },
+  )
+  let island = run_check(["continuity", board, signal])
+  guard island
+    is {
+      "result": {
+        "status": "connected",
+        "islands": [{ "pads": Array(pads), .. }],
+        ..
+      },
+      ..
+    } else {
+    fail("signal")
+  }
+  for pin in ["P1:68", "Q8:2", "R81:2"] {
+    assert_true(pads.contains(Json::string(pin)))
+  }
+  let artwork = run_check(["artwork", board, root + "/cam"])
+  guard artwork
+    is {
+      "result": {
+        "drill_and_structure": {
+          "matched_drills": 1683,
+          "within_half_micron_per_axis": 1683,
+          "unexpected_drills": 0,
+          ..
+        },
+        "comparison": { "layers": Array(layers), "release_ready": false, .. },
+        ..
+      },
+      ..
+    } else {
+    fail("artwork checks")
+  }
+  let mut fills = 0
+  for layer in layers {
+    if layer is { "matched_fills": Number(n, ..), .. } {
+      fills += n.to_int()
+    }
+  }
+  assert_eq(fills, 125)
+  println(
+    "R81 · one signal island. CAM · 125 saved fills and 1683 drill/slot matches. Engineering hold remains.",
+  )
+}
+
+///|
+async fn main {
+  let args = @env.args()
+  if ![1, 2, 4].contains(args.length()) {
+    fail(
+      "Optional arguments · ELF_REVIEW_DIR [CONSOLE.pcb.json CONSOLE_CAM_DIR]",
+    )
+  }
+  @shell.Cmd("moon", ["build", "cmd/pcb", "--target", "native"]).run()
+  verify_tx("public/examples/elf-uart.kicad_pcb")
+  if args.length() > 1 {
+    verify_review(args[1])
+  }
+  if args.length() == 4 {
+    let console = run_check(["console-artwork", args[2], args[3]])
+    assert_true(
+      console
+      is {
+        "comparison": {
+          "difference_signals": 0,
+          "layers": [_, _, _, _, _, _, _],
+          ..
+        },
+        ..
+      },
+    )
+    println(
+      "Console · two layers, seven CAM files, no unmatched vector events",
+    )
+  }
+}

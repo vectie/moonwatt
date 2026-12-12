@@ -20,6 +20,34 @@ test "manufacturing APIs reject missing evidence" {
   )
   assert_true(board.assembly([]) is Object(_))
   assert_true(board.check_cam([]) is Object(_))
+  assert_true(
+    board.compare_revision(board)
+    is { "result": { "same_source": true, .. }, .. },
+  )
+  assert_true(
+    try {
+      ignore(board.artwork([]))
+      false
+    } catch {
+      @pcb.Invalid(_) => true
+    },
+  )
+  assert_true(
+    try {
+      ignore(@pcb.console_artwork("{}", []))
+      false
+    } catch {
+      @pcb.Invalid(_) => true
+    },
+  )
+  assert_true(
+    try {
+      ignore(@pcb.compare_plots([], []))
+      false
+    } catch {
+      @pcb.Invalid(_) => true
+    },
+  )
   let rejected = try {
     ignore(@pcb.Altium::parse(b"not an Altium compound file"))
     false

@@ -66,7 +66,7 @@ fn Copper::walk(
       return {
         "endpoints": endpoints,
         "steps": steps,
-        "svg": self.detail_svg(marks, colors),
+        "svg": self.detail_svg(marks, colors, frame_path=true),
       }
     }
     for (other, edge) in graph.get(current).unwrap_or([]) {

@@ -155,16 +155,9 @@ fn arc_polygons(
   let a = node_point(n.required("start"))
   let b = node_point(n.required("mid"))
   let c = node_point(n.required("end"))
-  let d = 2.0 * cross(a, b, c)
-  if d.abs() < 1.0e-14 || width <= 0.002 {
+  let center = arc_center(a, b, c)
+  if width <= 0.002 {
     raise Invalid("Degenerate or sub-resolution copper arc")
-  }
-  let aa = a.x * a.x + a.y * a.y
-  let bb = b.x * b.x + b.y * b.y
-  let cc = c.x * c.x + c.y * c.y
-  let center = Point::{
-    x: (aa * (b.y - c.y) + bb * (c.y - a.y) + cc * (a.y - b.y)) / d,
-    y: (aa * (c.x - b.x) + bb * (a.x - c.x) + cc * (b.x - a.x)) / d,
   }
   let r = squared(a, center).sqrt()
   let start = @math.atan2(a.y - center.y, a.x - center.x)
@@ -188,4 +181,23 @@ fn arc_polygons(
   Array::makei(count, i => {
     capsule(points[i], points[i + 1], width / 2.0 - 0.0005)
   })
+}
+
+///|
+fn arc_center(
+  a : Point,
+  b : Point,
+  c : Point,
+) -> Point raise InvestigationError {
+  let d = 2.0 * cross(a, b, c)
+  if d.abs() < 1.0e-14 {
+    raise Invalid("Degenerate copper arc")
+  }
+  let aa = a.x * a.x + a.y * a.y
+  let bb = b.x * b.x + b.y * b.y
+  let cc = c.x * c.x + c.y * c.y
+  {
+    x: (aa * (b.y - c.y) + bb * (c.y - a.y) + cc * (a.y - b.y)) / d,
+    y: (aa * (c.x - b.x) + bb * (a.x - c.x) + cc * (b.x - a.x)) / d,
+  }
 }

@@ -7,6 +7,10 @@ import {
 }
 
 // Values
+pub fn compare_plots(Array[(String, String)], Array[(String, String)]) -> @json.Json raise InvestigationError
+
+pub fn console_artwork(String, Array[(String, String)]) -> @json.Json raise InvestigationError
+
 pub fn millimetres_to_nm(String) -> Int64 raise InvestigationError
 
 pub fn photo_candidates(Bytes, Int32, Int32) -> @json.Json raise InvestigationError
@@ -40,10 +44,12 @@ pub fn Altium::stream(Self, String) -> Bytes raise InvestigationError
 pub struct Board {
   // private fields
 }
+pub fn Board::artwork(Self, Array[(String, String)]) -> @json.Json raise InvestigationError
 pub fn Board::assembly(Self, Array[@json.Json]) -> @json.Json raise InvestigationError
 pub fn Board::check_cam(Self, Array[(String, String)]) -> @json.Json raise InvestigationError
 pub fn Board::check_placements(Self, String) -> @json.Json raise InvestigationError
 pub fn Board::compare_altium(Self, Bytes) -> @json.Json raise InvestigationError
+pub fn Board::compare_revision(Self, Self) -> @json.Json raise InvestigationError
 pub fn Board::component(Self, String, offset? : Int32, limit? : Int32) -> @json.Json raise InvestigationError
 pub fn Board::evidence(Self, Int32, Int32) -> @json.Json raise InvestigationError
 pub fn Board::net(Self, String, offset? : Int32, limit? : Int32) -> @json.Json raise InvestigationError

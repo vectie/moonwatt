@@ -25,15 +25,24 @@ fn drill_xy(s : String) -> Point raise InvestigationError {
 }
 
 ///|
-fn read_drill(text : String) -> Array[DrillHit] raise InvestigationError {
+fn read_drill(
+  text : String,
+  console~ : Bool = false,
+) -> Array[DrillHit] raise InvestigationError {
+  let console_format = console &&
+    (
+      text.has_prefix("M48\n;TYPE=PLATED\nMETRIC\n") ||
+      text.has_prefix("M48\n;TYPE=NON_PLATED\nMETRIC\n")
+    )
   if !text.has_prefix("M48") ||
     !text.contains("METRIC") ||
     !text.contains("M30") ||
-    !text.contains("decimal") {
+    (!console_format && !text.contains("decimal")) {
     raise Invalid("Expected complete metric decimal Excellon file")
   }
-  let plated = text.contains("TF.FileFunction,Plated,")
-  if !plated && !text.contains("TF.FileFunction,NonPlated,") {
+  let plated = text.contains("TF.FileFunction,Plated,") ||
+    (console_format && text.contains(";TYPE=PLATED"))
+  if !console_format && !plated && !text.contains("TF.FileFunction,NonPlated,") {
     raise Invalid("Drill plating function missing")
   }
   let tools : Map[String, Double] = Map([])
@@ -205,6 +214,8 @@ pub fn Board::check_cam(
   }
   let matched : Map[Int32, Bool] = Map([])
   let unmatched : Array[Json] = []
+  let mut within_grid = 0
+  let mut widest = 0.0
   for h in expected {
     let mut found = false
     for i, a in actual {
@@ -222,6 +233,17 @@ pub fn Board::check_cam(
         ) <=
         0.0011 {
         matched[i] = true
+        fn max_axis(p : Point, q : Point) -> Double {
+          (p.x - q.x).abs().max((p.y - q.y).abs())
+        }
+        let residual = max_axis(h.a, a.a)
+          .max(max_axis(h.b, a.b))
+          .min(max_axis(h.a, a.b).max(max_axis(h.b, a.a)))
+          .max((a.diameter - h.diameter).abs())
+        widest = widest.max(residual)
+        if residual <= 0.000500001 {
+          within_grid += 1
+        }
         found = true
         break
       }
@@ -242,6 +264,8 @@ pub fn Board::check_cam(
     "expected_drills": expected.length(),
     "actual_drills": actual.length(),
     "matched_drills": matched.length(),
+    "within_half_micron_per_axis": within_grid,
+    "max_matched_axis_or_diameter_error_mm": widest,
     "unmatched_expected_first_100": unmatched,
     "unexpected_drills": actual.length() - matched.length(),
     "drill_tolerance_mm": 0.0011,

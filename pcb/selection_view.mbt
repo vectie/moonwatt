@@ -10,9 +10,10 @@ fn Region::path(r : Region, color : String) -> String {
   let pick = if r.kind == "pad" {
     " data-pcb-reference=\"\{xml(r.reference)}\" data-pcb-pin=\"\{xml(r.pin)}\" data-pcb-offset=\"\{r.span.start}\" data-pcb-layer=\"\{xml(r.layer)}\" data-pcb-net=\"\{xml(r.net.unwrap_or(""))}\""
   } else {
-    ""
+    " data-pcb-offset=\"\{r.span.start}\" data-pcb-layer=\"\{xml(r.layer)}\""
   }
-  "<path d=\"\{d.to_string()}\" fill=\"\{color}\" fill-rule=\"evenodd\"\{pick}><title>\{xml(r.reference)}:\{xml(r.pin)} · \{xml(r.layer)} · source line \{r.span.line}</title></path>"
+  let label = if r.reference == "" { r.kind } else { "\{r.reference}:\{r.pin}" }
+  "<path d=\"\{d.to_string()}\" fill=\"\{color}\" fill-rule=\"evenodd\"\{pick}><title>\{xml(label)} · \{xml(r.layer)} · source line \{r.span.line}</title></path>"
 }
 
 ///|
@@ -20,8 +21,16 @@ fn Copper::detail_svg(
   self : Copper,
   marks : Array[Point?],
   colors : Map[Int32, String],
+  frame_path~ : Bool = false,
 ) -> String {
   let points = marks.filter_map(p => p)
+  if frame_path {
+    for id in colors.keys() {
+      let b = self.regions[id].bounds
+      points.push({ x: b.left, y: b.top, })
+      points.push({ x: b.right, y: b.bottom, })
+    }
+  }
   if points.is_empty() {
     return ""
   }

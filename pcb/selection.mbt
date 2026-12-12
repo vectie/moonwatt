@@ -173,7 +173,13 @@ pub fn Copper::locate(
       } else {
         ""
       },
-      "net": nullable(self.board.net_name(n)),
+      "net": nullable(
+        if n.tag() == "filled_polygon" && obj.parent is Some(zone) {
+          self.board.net_name(zone)
+        } else {
+          self.board.net_name(n)
+        },
+      ),
       "page": obj.ordinal / 100 * 100,
       "evidence": n.span.json(),
       "regions": ids.length(),

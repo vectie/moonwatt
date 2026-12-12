@@ -24,6 +24,10 @@ fn usage() -> String {
     #|  pcb compare-altium BOARD.kicad_pcb ORIGINAL.PcbDoc
     #|  pcb assembly BOARD.kicad_pcb SCHEMATIC_EVIDENCE_ARRAY.json
     #|  pcb cam-check BOARD.kicad_pcb CAM_DIRECTORY
+    #|  pcb artwork BOARD.kicad_pcb CAM_DIRECTORY
+    #|  pcb console-artwork BOARD.pcb.json CAM_DIRECTORY
+    #|  pcb compare-plots BASE_DIRECTORY NEW_DIRECTORY
+    #|  pcb revision BOARD.kicad_pcb CANDIDATE.kicad_pcb
     #|  pcb placement-check BOARD.kicad_pcb KICAD_UNFILTERED_PLACEMENT.csv
     #|JSON on stdout; errors are JSON with a nonzero exit status.
   help
@@ -40,6 +44,20 @@ fn read_text(path : String) -> String raise {
     fail("Input exceeds 64 MiB")
   }
   @utf8.decode(@fs.read_file(path), ignore_bom=false)
+}
+
+///|
+fn cam_files(path : String) -> Array[(String, String)] raise {
+  let files = []
+  for name in @fs.read_dir(path) {
+    if [
+        ".drl", ".gtl", ".gbl", ".g1", ".g2", ".gts", ".gbs", ".gto", ".gbo", ".gtp",
+        ".gbp", ".gm1", ".gbr",
+      ].any(s => name.has_suffix(s)) {
+      files.push((name, read_text(path + "/" + name)))
+    }
+  }
+  files
 }
 
 ///|
@@ -71,17 +89,22 @@ fn run(args : Array[String]) -> Json raise {
       sheets,
     )
   }
+  if command == "console-artwork" && args.length() == 4 {
+    return @investigation.console_artwork(
+      read_text(args[2]),
+      cam_files(args[3]),
+    )
+  }
+  if command == "compare-plots" && args.length() == 4 {
+    return @investigation.compare_plots(cam_files(args[2]), cam_files(args[3]))
+  }
+  if command == "artwork" && args.length() == 4 {
+    return @investigation.Board::parse(read_text(args[2]), path=args[2]).artwork(
+      cam_files(args[3]),
+    )
+  }
   if command == "cam-check" && args.length() == 4 {
-    let files : Array[(String, String)] = []
-    for name in @fs.read_dir(args[3]) {
-      if name.has_suffix(".drl") ||
-        [
-          ".gtl", ".gbl", ".g1", ".g2", ".gts", ".gbs", ".gto", ".gbo", ".gtp", ".gbp",
-          ".gm1",
-        ].any(s => name.has_suffix(s)) {
-        files.push((name, read_text(args[3] + "/" + name)))
-      }
-    }
+    let files = cam_files(args[3])
     return @investigation.Board::parse(read_text(args[2]), path=args[2]).check_cam(
       files,
     )
@@ -136,6 +159,11 @@ fn run(args : Array[String]) -> Json raise {
     return @investigation.photo_report(manifest, bytes, image_path=args[2])
   }
   let board = @investigation.Board::parse(read_text(args[2]), path=args[2])
+  if command == "revision" && args.length() == 4 {
+    return board.compare_revision(
+      @investigation.Board::parse(read_text(args[3]), path=args[3]),
+    )
+  }
   if command == "experiment" && args.length() == 4 {
     return @investigation.Copper::new(board).uart_experiment(args[3])
   }
