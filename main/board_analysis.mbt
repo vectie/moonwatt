@@ -71,20 +71,13 @@ fn desk_circuit(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
   let other = m.desk_terminal(m.study.finish)
   let steps = m.desk_steps()
   let record = m.circuit.node_record()
-  let before = match record {
-    Some(item) => pg(item, "before")
-    None => @json.null
-  }
-  let physical = match record {
-    Some(item) => ps(item, "solver") == "copper-dc/1"
-    None => false
-  }
-  let solved = match record {
-    Some(item) => pg(item, "after")
-    None => @json.null
-  }
+  let item = record.unwrap_or(@json.null)
+  let solved = pg(item, "after")
+  let before = pg(item, "before")
+  let network = ps(item, "solver") == "copper-dc/1" &&
+    !pa(pg(solved, "rows")).is_empty()
   div(class="mw-study", [
-    aside(class="mw-browser", [
+    aside(id="mw-pins", class="mw-browser", attrs=attrs([("tabindex", "-1")]), [
       div(class="mw-row", [
         button(class="mw-btn", on_click=emit(Field("desk-popup", "search")), [
           desk_icon("find"),
@@ -110,12 +103,26 @@ fn desk_circuit(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
           },
         ]),
         desk_destination(emit, m),
+        if m.pin_list().length() > 1 {
+          button(
+            class="mw-btn mw-jump-pins",
+            on_click=emit(Action("desk-pins")),
+            "\{m.pin_list().length()} pins",
+          )
+        } else {
+          span("")
+        },
       ]),
       if m.report == @json.null {
         desk_missing(emit, m)
       } else {
         div([
-          if physical && !pa(pg(solved, "rows")).is_empty() {
+          if network {
+            desk_readings(before, solved)
+          } else {
+            span("")
+          },
+          if network {
             desk_network(emit, m, solved)
           } else {
             desk_diagram(emit, m, other)
@@ -131,7 +138,11 @@ fn desk_circuit(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
             ),
             span("Net · " + ps(pg(m.report, "result"), "status")),
           ]),
-          desk_readings(before, solved),
+          if network {
+            span("")
+          } else {
+            desk_readings(before, solved)
+          },
           div(class="mw-controls", [
             desk_btn(
               emit,

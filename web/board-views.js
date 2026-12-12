@@ -17,7 +17,14 @@ export function bindBoardViews(loadScene) {
     if (svg !== drawing) {
       labels.disconnect();
       drawing = svg;
-      if (svg) labels.observe(svg);
+      if (svg) {
+        // Keep pin labels inside the source frame in either orientation.
+        const box = svg.viewBox.baseVal;
+        for (const text of svg.querySelectorAll('g text[x]')) {
+          if (Number(text.getAttribute('x')) > box.x + box.width / 2) text.setAttribute('text-anchor', 'end');
+        }
+        labels.observe(svg);
+      }
     }
     const page = app.querySelector('.mw-desk')?.dataset.page;
     if (page !== currentPage) {

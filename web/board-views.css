@@ -58,7 +58,7 @@
 .mw-canvas #viewport {height:100%;width:100%;position:absolute;inset:0}
 .mw-camera,.mw-orbit {position:absolute;display:flex;gap:3px;padding:4px;border-radius:10px;background:var(--paper);border:1px solid var(--border);align-items:center}
 .mw-camera {top:18px;left:20px}
-.mw-orbit {bottom:20px;left:50%;transform:translateX(-50%)}
+.mw-orbit {bottom:14px;left:20px}
 .mw-camera .mw-btn {font-size:13px;padding:5px 11px;min-height:34px}
 .mw-camera .mw-icon {width:16px}
 .mw-marker {position:absolute;top:0;left:0;z-index:1;pointer-events:none;color:#281e00;background:var(--probe);box-shadow:0 2px 3px #162d4522;font:700 13px/1.25 ui-monospace,monospace;border-radius:4px;padding:6px 9px;margin:35px 0 0 -16px}
@@ -119,9 +119,9 @@
 .mw-traces .pcb-diagram svg {grid-area:1/1;min-width:0;min-height:0}
 .mw-context {pointer-events:none}
 .mw-solo .mw-context,.mw-traces svg circle[fill="#698c7c"] {display:none}
-.mw-traces.mw-elf svg,.mw-traces.mw-elf svg g text {transform:rotate(180deg)}
-.mw-traces.mw-back svg,.mw-traces.mw-back svg g text {transform:scaleY(-1)}
-.mw-traces.mw-elf.mw-back svg,.mw-traces.mw-elf.mw-back svg g text {transform:scaleX(-1)}
+.mw-traces.mw-elf .pcb-diagram svg,.mw-traces.mw-elf .pcb-diagram svg g text {transform:rotate(180deg)}
+.mw-traces.mw-back .pcb-diagram svg,.mw-traces.mw-back .pcb-diagram svg g text {transform:scaleY(-1)}
+.mw-traces.mw-elf.mw-back .pcb-diagram svg,.mw-traces.mw-elf.mw-back .pcb-diagram svg g text {transform:scaleX(-1)}
 .mw-traces .pcb-diagram svg g text {transform-origin:center;transform-box:fill-box}
 .mw-traces .pcb-fit svg {height:100%;max-height:none}
 .mw-traces .pcb-diagram svg>rect:first-of-type {fill:transparent}
@@ -196,7 +196,7 @@
   .mw-canvas {height:clamp(320px,48dvh,480px)}
   .mw-camera {left:10px;top:10px}
   .mw-camera .mw-btn {min-height:34px}
-  .mw-orbit {bottom:8px}
+  .mw-orbit {bottom:8px;left:50%;transform:translateX(-50%)}
   .mw-panel {border:0;border-top:1px solid var(--border)}
   .mw-panel>div {padding:16px 18px}
   .mw-panel .mw-part h1 {font-size:28px}
@@ -222,8 +222,8 @@
   .mw-controls {gap:6px}
   .mw-controls .mw-btn {font-size:13px;padding:7px}
   .mw-list-head,.mw-list button.mw-pin {grid-template-columns:26px 1fr;padding:9px;font-size:13px}
-  .mw-reading {grid-template-columns:110px 1fr}
-  .mw-reading span:last-child {grid-column:2}
+  .mw-reading {grid-template-columns:92px minmax(0,1fr)}
+  .mw-reading :last-child {grid-column:2}
 }
 @media(max-width:370px) {
   .mw-nav .mw-icon,.mw-browser .mw-row>span {display:none}
@@ -244,7 +244,7 @@
 @media(max-width:740px) {
   .mw-divider {display:none}
   .mw-pinstrip {padding:9px 8px}
-  .mw-bank {grid-template-columns:repeat(20,38px)}
+  .mw-bank {grid-template-columns:repeat(20,38px);padding-bottom:11px}
   .mw-study .mw-browser {order:2}
   .mw-actions {gap:1px}
   .mw-header .mw-actions .mw-btn.mw-compact {min-width:32px;padding:5px}

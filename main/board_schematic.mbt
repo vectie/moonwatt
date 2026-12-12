@@ -1,9 +1,14 @@
 ///|
+fn inactive_branch(row : Json) -> Bool {
+  pg(row, "removed") == Json::boolean(true) ||
+  pg(row, "dnp") == Json::boolean(true)
+}
+
+///|
 /// One row is one physical passive branch. The two island IDs, including
 /// those shared across rows, are the same identifiers the solver receives.
 fn branch_symbol(row : Json) -> String {
-  if pg(row, "removed") == Json::boolean(true) ||
-    pg(row, "dnp") == Json::boolean(true) {
+  if inactive_branch(row) {
     return "M0 18H38L78 3M82 18H120"
   }
   match ps(pg(row, "land"), "kind") {
@@ -15,7 +20,7 @@ fn branch_symbol(row : Json) -> String {
 
 ///|
 fn branch_terminal(row : Json) -> String {
-  if ps(row, "to") == "" {
+  if ps(row, "to") == "" || inactive_branch(row) {
     return "M0 16H7M10 16a3 3 0 1 1 6 0a3 3 0 1 1 -6 0"
   }
   match voltage_input(ps(row, "boundary")) {
@@ -27,9 +32,31 @@ fn branch_terminal(row : Json) -> String {
 
 ///|
 fn branch_value(row : Json) -> String {
-  if pg(row, "removed") == Json::boolean(true) ||
-    pg(row, "dnp") == Json::boolean(true) {
+  if inactive_branch(row) {
     return ps(row, "reason")
+  }
+  if pg(row, "nominal") is Number(n, ..) && n > 0 {
+    let capacitor = ps(pg(row, "land"), "kind") == "capacitor"
+    let units = if capacitor {
+      [
+        (1.0, "F"),
+        (1.0e-3, "mF"),
+        (1.0e-6, "µF"),
+        (1.0e-9, "nF"),
+        (1.0e-12, "pF"),
+      ]
+    } else {
+      [(1.0e6, "MΩ"), (1.0e3, "kΩ"), (1.0, "Ω"), (1.0e-3, "mΩ")]
+    }
+    for (scale, unit) in units {
+      if n >= scale {
+        let value = (n / scale * 1.0e6).round() / 1.0e6
+        let accuracy = ps(row, "tolerance")
+        return "\{value} " +
+          unit +
+          (if accuracy == "" { "" } else { " ±" + accuracy + "%" })
+      }
+    }
   }
   ps(row, "display")
 }
@@ -49,7 +76,9 @@ fn desk_branch(
   let dest = ps(row, "to")
   let boundary = ps(row, "boundary")
   let selected = m.desk.branch == key
-  let rail = if dest == "" {
+  let rail = if inactive_branch(row) {
+    "Open"
+  } else if dest == "" {
     "Unresolved pad"
   } else if boundary == "" {
     "Island " + dest
@@ -161,11 +190,20 @@ fn predicted_dc(result : Json) -> String {
 fn desk_readings(before : Json, after : Json) -> Html {
   let has_rc = pg(before, "rc") != @json.null || pg(after, "rc") != @json.null
   div(class="mw-prediction", attrs=attrs([("role", "status")]), [
-    div(class="mw-reading", [
-      strong("DC model"),
-      span("Baseline · " + predicted_dc(before)),
-      strong("Prediction · " + predicted_dc(after)),
-    ]),
+    if predicted_dc(after) == "Unknown voltage" &&
+      predicted_dc(before) == "Unknown voltage" {
+      div(class="mw-reading", [
+        strong("DC model"),
+        span("Unknown voltage"),
+        span("No passive branches"),
+      ])
+    } else {
+      div(class="mw-reading", [
+        strong("DC model"),
+        span("Baseline · " + predicted_dc(before)),
+        strong("Prediction · " + predicted_dc(after)),
+      ])
+    },
     if has_rc {
       div(class="mw-reading", [
         strong("RC time · τ"),

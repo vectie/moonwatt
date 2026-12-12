@@ -77,6 +77,7 @@ fn desk_canvas(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
     "wires": [],
     "part": -1,
     "camera": d.camera,
+    "side": d.side,
     "fit": d.fit,
     "zoom": d.zoom,
     "hardware_id": m.reference,

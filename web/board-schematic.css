@@ -29,3 +29,11 @@
   .mw-pole:first-child {padding-right:5px}
   .mw-local .mw-branch>svg {width:23px}
 }
+
+.mw-model .mw-prediction+.mw-local {margin-top:16px}
+.mw-desk button.mw-jump-pins {display:none}
+@media(max-width:740px) {
+  .mw-desk button.mw-jump-pins {display:inline-flex;color:var(--action);padding-inline:3px}
+  .mw-model>.mw-row {gap:6px}
+  #mw-pins {scroll-margin-top:118px}
+}

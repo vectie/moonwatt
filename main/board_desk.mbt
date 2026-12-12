@@ -125,6 +125,24 @@ fn PcbInspector::desk_choice(m : PcbInspector) -> Json? {
 }
 
 ///|
+fn PcbInspector::camera_side(
+  m : PcbInspector,
+  reference : String,
+  camera : String,
+) -> String {
+  if camera == "component" &&
+    m.has_catalog() &&
+    @lab.hardware_component(reference) is Some(part) {
+    return if part.side == "Bottom" { "back" } else { "front" }
+  }
+  if camera == "bottom" {
+    "back"
+  } else {
+    "front"
+  }
+}
+
+///|
 fn PcbInspector::desk_select(
   m : PcbInspector,
   reference : String,
@@ -149,7 +167,14 @@ fn PcbInspector::desk_select(
       {
         ..m,
         reference,
-        desk: { ..m.desk, pin: n, collapsed: false, popup: "", search: "", },
+        desk: {
+          ..m.desk,
+          side: m.camera_side(reference, m.desk.camera),
+          pin: n,
+          collapsed: false,
+          popup: "",
+          search: "",
+        },
       },
       @rabbita.none,
     )
@@ -159,6 +184,7 @@ fn PcbInspector::desk_select(
     reference,
     desk: {
       ..m.desk,
+      side: m.camera_side(reference, m.desk.camera),
       pin,
       offset,
       search: "",
@@ -370,6 +396,8 @@ fn desk_step(
       }
       m.desk_select(ps(n, "reference"), ps(n, "pin"), id, emit)
     }
+    Action("desk-pins") =>
+      ({ ..m, desk: { ..d, collapsed: false, }, }, pcb_jump("mw-pins"))
     Action("desk-model") => (m, pcb_jump("node-study"))
     Action("desk-init") => m.desk_open(desk_source_route(), emit)
     Field("desk-history", s) => m.move_view(s, false, emit)
@@ -427,11 +455,7 @@ fn desk_step(
       show({
         ..d,
         camera: s,
-        side: if s == "bottom" {
-          "back"
-        } else {
-          "front"
-        },
+        side: m.camera_side(m.reference, s),
         fit: d.fit + 1,
         zoom: 0,
       })

@@ -268,7 +268,7 @@ export function startViewport() {
   let host, renderer, scene, camera, controls, content, data, signature = '', raycaster = new THREE.Raycaster();
   let pickables = [], endpoints = {}, models = [], targets = [], labelSprites = [], lastTime = 0, phase = 0;
   let resizeObserver;
-  let forceCamera = false, savedView, dirty = true, lastPose = '';
+  let forceCamera = false, savedView, dirty = true, ticking = false, lastPose = '';
   const viewKey = state => JSON.stringify([state.source, state.board, state.device_board,
     state.fit, state.camera, state.camera === 'component' ? state.hardware_id : '']);
   let selectionLayer, pinLabel, marker;
@@ -327,6 +327,7 @@ export function startViewport() {
     }
     function componentOf(object) { for(let o=object;o;o=o.parent) if(o.userData.component) return o.userData.component; }
     renderer.domElement.addEventListener('pointermove', e => {
+      if (e.buttons) { tooltip.hidden = true; return; }
       const rect = renderer.domElement.getBoundingClientRect();
       raycaster.setFromCamera(new THREE.Vector2((e.clientX - rect.left) / rect.width * 2 - 1, -(e.clientY - rect.top) / rect.height * 2 + 1), camera);
       const hit = hitTarget();
@@ -356,6 +357,7 @@ export function startViewport() {
     previews();
     const next = document.getElementById('viewport'); if (next !== host) attach(next);
     if (!host || !renderer) return;
+    if (!ticking) { ticking = true; requestAnimationFrame(frame); }
     let incoming; try { incoming = JSON.parse(host.dataset.scene); } catch { return; }
     if (host.dataset.scene === signature) return;
     dirty = true;
@@ -368,8 +370,13 @@ export function startViewport() {
         robot.rotation.y = Math.PI - .3;
         robot.userData.parts.forEach(g => { if (g) pickables.push(g); });
       } else if (data.page !== 'workbench') {
-        const board = data.board==='placements'?placementModel(data.placements):(data.page==='devices'||data.board==='device')?buildDevice(data.device_board):data.page==='kit'?createEcbKit({box,cylinder,label,group}):boardModel(data.board, data.explore_pins, 'hero', pickables, endpoints); content.add(board); models.push(board);
-        board.userData.parts.forEach(g => { if (g) pickables.push(g); });
+        let board;
+        if (data.board === 'placements') board = placementModel(data.placements);
+        else if (data.page === 'devices' || data.board === 'device') board = buildDevice(data.device_board);
+        else if (data.page === 'kit') board = createEcbKit({box,cylinder,label,group});
+        else board = boardModel(data.board, data.explore_pins, 'hero', pickables, endpoints);
+        content.add(board);
+        models.push(board);
         // Part exploration uses component picking; workbench uses pin picking.
         pickables = [...board.userData.parts.filter(Boolean),...(board.userData.components?.PCB?[board.userData.components.PCB]:[])];
       } else {
@@ -398,7 +405,7 @@ export function startViewport() {
     if(['kit','devices'].includes(data.page)&&old?.explode!==data.explode)forceCamera=true;
     const desk = data.page === 'desk';
     if (savedView && (!desk || viewKey(data) !== savedView.key)) savedView = null;
-    const restore = savedView && (!old || forceCamera);
+    const restore = !old || forceCamera ? savedView : null;
     if (old && old.zoom !== data.zoom) savedView = null;
     if (structural || !old || old.fit !== data.fit || old.camera !== data.camera || forceCamera || (data.camera==='component'&&old.hardware_id!==data.hardware_id)) {
       forceCamera = false;
@@ -410,6 +417,7 @@ export function startViewport() {
       const directions = { top: [0, size * 1.35, .01], bottom: [0, -size * 1.35, .01], side: [size * 1.2, size * .15, 0], front: [0, size * (robot ? .08 : .65), size], back: [0, size * (robot ? .08 : .65), -size], iso: [size * .52, size * (robot ? .3 : .95), size * .75] };
       const direction = new THREE.Vector3(...(directions[data.camera] || directions.iso));
       if (desk && data.camera==='iso') direction.set(.16,1,.46);
+      if (desk && data.camera==='component') direction.set(0, data.side === 'back' ? -1 : 1, .04);
       controls.maxPolarAngle = desk ? Math.PI : Math.PI * .88;
       controls.maxDistance = bench ? 60 : 28;
       controls.minDistance=.12;
@@ -427,7 +435,7 @@ export function startViewport() {
         // Only the carrier and mounted core occupy the board view.
         const visible = model.userData.elfCad ? [model.userData.components.PCB,...model.userData.parts.slice(0,7)] : models;
         // Keep the near edge and header pins clear of the camera controls.
-        const margin = data.device_board === 's3' ? 1.38 : data.camera !== 'iso' ? 1.21 : host.clientWidth < 550 ? 1.1 : 1.06;
+        const margin = data.device_board === 's3' ? 1.38 : data.camera !== 'iso' ? 1.21 : host.clientWidth < 550 ? 1.1 : 1.13;
         const fit = fitModels(visible,camera,direction.normalize(),1,margin);
         controls.target.copy(fit.target); camera.position.copy(fit.position); camera.lookAt(fit.target);
       } else if ((bench||['kit','devices'].includes(data.page)) && models.length) {
@@ -447,8 +455,9 @@ export function startViewport() {
     scene.userData.loading.hidden = !waiting;
     scene.userData.loading.textContent = failed ? 'The hardware model could not load. Reload to retry.' : 'Loading source hardware models…';
     models.forEach(m => { if (m.userData.elfCad||m.userData.kit) m.visible = !!m.userData.cadLoaded; });
-    scene.userData.floor.visible = data.camera !== 'bottom'; scene.userData.grid.visible = data.camera !== 'bottom';
-    scene.userData.under.visible = data.camera === 'bottom';
+    const fromBelow = data.camera === 'bottom' || (desk && data.side === 'back');
+    scene.userData.floor.visible = !fromBelow; scene.userData.grid.visible = !fromBelow;
+    scene.userData.under.visible = fromBelow;
     if (desk) scene.userData.grid.visible = false;
     for (const [id, pin] of Object.entries(endpoints)) pin.object.scale.setScalar(id === data.selected ? 1.7 : 1);
     targets.forEach(({g,index}) => {
@@ -536,8 +545,8 @@ export function startViewport() {
   }
 
   function frame(time) {
+    if (!host?.isConnected) { ticking = false; if (host) attach(null); return; }
     requestAnimationFrame(frame);
-    if (!host?.isConnected) { if (host) attach(null); return; }
     const dt = Math.min((time - lastTime) / 1000, .05); lastTime = time;
     if (document.hidden || !renderer || !data) return;
     phase += dt;
@@ -577,7 +586,7 @@ export function startViewport() {
       const x = (1+projected.x)*host.clientWidth*.5, y = (1-projected.y)*host.clientHeight*.5;
       pinLabel.hidden = Math.abs(projected.z)>1 || Math.abs(projected.x)>1 || Math.abs(projected.y)>1;
       pinLabel.style.transform = 'translate('+x+'px,'+y+'px)';
-      pinLabel.classList.toggle('mw-above', y>host.clientHeight-120);
+      pinLabel.classList.toggle('mw-above', y > host.clientHeight-120 || (data.camera==='component' && y>75 && y<host.clientHeight/2));
       pinLabel.classList.toggle('mw-inward', x>host.clientWidth-105);
     }
     renderer.render(scene, camera);
@@ -585,5 +594,5 @@ export function startViewport() {
   let pending = false;
   document.addEventListener('elf-cad-status', () => { forceCamera = ['workbench','kit','desk'].includes(data?.page)||data?.camera==='component'; signature = ''; update(); });
   new MutationObserver(() => { if (!pending) { pending = true; queueMicrotask(() => { pending = false; update(); }); } }).observe(document.getElementById('app'), { subtree: true, childList: true, attributes: true, attributeFilter: ['data-scene'] });
-  update(); requestAnimationFrame(frame);
+  update();
 }

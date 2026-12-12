@@ -198,6 +198,8 @@ test "one selected branch edits the source model and leaves its baseline and obs
   let branches = pa(pg(result, "rows"))
   let r = branches.filter(row => ps(pg(row, "land"), "reference") == "R1")[0]
   let cap = branches.filter(row => ps(pg(row, "land"), "reference") == "C1")[0]
+  assert_eq(branch_value(r), "1 kΩ")
+  assert_eq(branch_value(cap), "100 pF")
   assert_false(branch_symbol(r) == branch_symbol(cap))
   assert_false(branch_terminal(r) == branch_terminal(cap))
   let key = ps(pg(r, "land"), "offset")
@@ -270,4 +272,22 @@ test "reopening a model on the right-hand component follows the verified land on
   )
   assert_eq(different.desk.page, "library")
   assert_eq(different.circuit.probe, probe)
+}
+
+///|
+test "part focus faces the mounted side and follows the next selected part" {
+  let (board, _) = desk_fixture()
+  let shadow = { ..board, busy: false, reference: "R37", }
+  let (focused, _) = desk_update(
+    shadow,
+    Field("desk-camera", "component"),
+    pcb_test_emit(),
+  )
+  assert_eq(focused.desk.side, "back")
+  let (front, _) = desk_update(
+    focused,
+    Field("desk-part", "P26"),
+    pcb_test_emit(),
+  )
+  assert_eq(front.desk.side, "front")
 }

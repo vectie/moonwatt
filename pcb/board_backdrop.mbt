@@ -88,33 +88,39 @@ pub fn Copper::backdrop(
     "<svg class=\"mw-context\" aria-hidden=\"true\" viewBox=\"\{b.left-3} \{b.top-3} \{b.right-b.left+6} \{b.bottom-b.top+6}\"><path fill=\"none\" stroke=\"#6287aa\" stroke-width=\"0.18\" d=\"\{edge}\"/><g transform=\"scale(.001)\" fill-rule=\"evenodd\" fill=\"#38556f\">",
   )
   let seen : Map[Int32, Bool] = Map([])
-  for r in self.regions {
-    if layer != "All" && layer != r.layer {
-      continue
-    }
-    if r.kind == "via" {
-      if seen.contains(r.span.start) {
+  // Render poured planes below fine tracks on the combined stack.
+  for fills in [true, false] {
+    for r in self.regions {
+      if (r.kind == "filled_polygon") != fills {
         continue
       }
-      seen[r.span.start] = true
-    }
-    result.write_string(
-      if r.kind == "filled_polygon" {
-        "<path fill=\"#1e354d\" d=\""
-      } else {
-        "<path d=\""
-      },
-    )
-    for contour in [r.polygon] + r.holes {
-      result.write_string("M")
-      for p in contour {
-        result.write_string(
-          "\{(p.x*1000).round().to_int()} \{(p.y*1000).round().to_int()} ",
-        )
+      if layer != "All" && layer != r.layer {
+        continue
       }
-      result.write_string("Z")
+      if r.kind == "via" {
+        if seen.contains(r.span.start) {
+          continue
+        }
+        seen[r.span.start] = true
+      }
+      result.write_string(
+        if r.kind == "filled_polygon" {
+          "<path fill=\"#1e354d\" d=\""
+        } else {
+          "<path d=\""
+        },
+      )
+      for contour in [r.polygon] + r.holes {
+        result.write_string("M")
+        for p in contour {
+          result.write_string(
+            "\{(p.x*1000).round().to_int()} \{(p.y*1000).round().to_int()} ",
+          )
+        }
+        result.write_string("Z")
+      }
+      result.write_string("\"/>")
     }
-    result.write_string("\"/>")
   }
   result.write_string("</g></svg>")
   result.to_string()
