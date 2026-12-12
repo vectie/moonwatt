@@ -31,6 +31,18 @@ fn pcb_action(
       _ => return (model, @rabbita.none)
     }
     return match op {
+      "probe" if !model.busy => {
+        let c = { ..model.circuit, probe: raw.to_owned(), settings: Map([]), }
+        ({ ..model, circuit: c, }, pcb_jump("node-study"))
+      }
+      "toggle-node" if !model.busy => {
+        let key = "node-remove-" + raw.to_owned()
+        let removed = model.circuit.settings.get(key) == Some("yes")
+        (
+          pcb_field(model, key, if removed { "no" } else { "yes" }),
+          @rabbita.none,
+        )
+      }
       "branch-left" | "branch-right" | "expand-net" =>
         model.circuit_action(op.to_owned(), index, emit)
       "rerun" => model.rerun_trial(index, emit)
@@ -58,6 +70,12 @@ fn pcb_action(
     return (model, @rabbita.none)
   }
   match action {
+    "reset-node" =>
+      (
+        { ..model, circuit: { ..model.circuit, settings: Map([]), }, },
+        @rabbita.none,
+      )
+    "open-divider" => model.circuit_action(action, -1, emit)
     "explore-component" | "circuit-back" | "compare-pullups" | "neighborhood" =>
       model.circuit_action(action, -1, emit)
     "resume" if !model.busy => model.resume_record(emit)

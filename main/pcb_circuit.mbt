@@ -6,11 +6,21 @@ struct CircuitStudy {
   expanded : Array[Int32]
   report : Json
   back : Array[(String, String)]
+  probe : String
+  settings : Map[String, String]
 }
 
 ///|
 fn CircuitStudy::new() -> CircuitStudy {
-  { left: "", right: "", expanded: [], report: @json.null, back: [], }
+  {
+    left: "",
+    right: "",
+    expanded: [],
+    report: @json.null,
+    back: [],
+    probe: "",
+    settings: Map([]),
+  }
 }
 
 ///|
@@ -19,7 +29,7 @@ fn CircuitStudy::change(
   left : String,
   right : String,
 ) -> CircuitStudy {
-  { ..c, left, right, report: @json.null, expanded: [], }
+  { ..CircuitStudy::new(), left, right, back: c.back, }
 }
 
 ///|
@@ -73,6 +83,7 @@ fn PcbInspector::circuit_action(
   let next = match action {
     "explore-component" =>
       c.change(ps(pg(m.component, "result"), "reference"), "")
+    "open-divider" => c.change("R29", "R32")
     "compare-pullups" => c.change("R81", "R83")
     "circuit-back" => {
       guard previous.pop() is Some((l, r)) else { return (m, @rabbita.none) }

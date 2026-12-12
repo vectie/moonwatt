@@ -184,6 +184,9 @@ fn pcb_field(
   key : String,
   value : String,
 ) -> PcbInspector {
+  if key.has_prefix("node-") {
+    return { ..model, circuit: model.circuit.set(key, value), }
+  }
   if key.has_prefix("part-") {
     let draft = model.library.draft.copy()
     draft[key] = value

@@ -1,4 +1,54 @@
 ///|
+/// A boundary describes the other pad of this footprint. Its assignment
+/// can suggest a load, but cannot create a connection to another island.
+fn Copper::terminal(
+  c : Copper,
+  fp : Node,
+  pin : Node,
+) -> Json raise InvestigationError {
+  let name = refdes(fp)
+  let pads = fp.fields("pad")
+  let kind = if pads.length() == 2 &&
+    name.length() > 1 &&
+    name[1:].to_owned().iter().all(k => k >= '0' && k <= '9') {
+    if name.has_prefix("R") {
+      "resistor"
+    } else if name.has_prefix("C") {
+      "capacitor"
+    } else {
+      ""
+    }
+  } else {
+    ""
+  }
+  let far : Json = if kind != "" && pads is [a, b] {
+    let p = if pin.span.start == a.span.start { b } else { a }
+    {
+      "pin": p.word(1),
+      "net": c.board.net_name(p).unwrap_or(""),
+      "offset": p.span.start,
+      "evidence": p.span.json(),
+    }
+  } else {
+    @json.null
+  }
+  let dnp = fp.children.any(n => {
+    n.tag() == "attr" && n.children.any(child => child.atom == Some("dnp"))
+  })
+  {
+    "reference": name,
+    "pin": pin.word(1),
+    "value": value(fp),
+    "offset": pin.span.start,
+    "evidence": pin.span.json(),
+    "footprint": fp.word(1),
+    "kind": kind,
+    "far": far,
+    "dnp": dnp,
+  }
+}
+
+///|
 /// Explore each pin independently. A component boundary is never a
 /// conductive edge. Large nets and high pin counts expand by physical span.
 pub fn Copper::neighborhood(
@@ -61,19 +111,14 @@ pub fn Copper::neighborhood(
                 obj.parent is Some(other) else {
                 continue
               }
-              nearby.push({
-                "reference": refdes(other),
-                "pin": obj.node.word(1),
-                "value": value(other),
-                "offset": offset,
-                "evidence": obj.node.span.json(),
-              })
+              nearby.push(c.terminal(other, obj.node))
             }
             groups.push({ "island": n + 1, "neighbors": nearby })
           }
         }
       }
       rows.push({
+        "land": c.terminal(fp, pin),
         "pin": pin.word(1),
         "net": net,
         "declared": size,

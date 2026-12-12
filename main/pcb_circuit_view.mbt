@@ -33,6 +33,12 @@ fn circuit_pin(
       div(
         class="pcb-links",
         [
+          pcb_button(
+            emit,
+            "probe:\{offset}",
+            "Model \{ps(pg(pin,"land"),"reference")}:\{number}",
+            disabled=m.busy,
+          ),
           ..groups.map(group => {
             let others = pa(pg(group, "neighbors"))
             div([
@@ -111,6 +117,16 @@ fn pcb_circuit_view(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
         if is_elf {
           pcb_button(
             emit,
+            "open-divider",
+            "Explore R29 and R32",
+            disabled=m.busy,
+          )
+        } else {
+          span("")
+        },
+        if is_elf {
+          pcb_button(
+            emit,
             "compare-pullups",
             "Compare R81 and R83",
             disabled=m.busy,
@@ -129,7 +145,12 @@ fn pcb_circuit_view(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
         )
       } else {
         div([
-          if is_elf && c.left == "R81" && c.right == "R83" {
+          node_view(emit, m),
+          if is_elf && c.left == "R29" && c.right == "R32" && c.probe == "" {
+            p(
+              "Select Model R29:2 to test the divider. Predict the voltage if either resistor is removed.",
+            )
+          } else if is_elf && c.left == "R81" && c.right == "R83" {
             div(class="pcb-status", [
               strong(
                 "Two 10 kΩ resistors · which branch has an extra capacitor?",

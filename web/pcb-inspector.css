@@ -15,7 +15,15 @@
 .pcb-links { border-left:2px solid var(--line,#dce4df); padding-left:12px; }
 .pcb-link { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:8px; }
 .pcb-link span { flex:1; font-size:13px; min-width:5em; }
-#local-circuit { scroll-margin-top:80px; }
+#local-circuit, #node-study { scroll-margin-top:80px; }
+#node-study { padding:16px 0 20px; border-block:1px solid var(--line); }
+#node-study h3 { margin:0; }
+#node-study .pcb-branches .pcb-results { margin-top:0; gap:8px; }
+#node-study .pcb-row { align-items:stretch; }
+#node-study .pcb-field { align-content:space-between; }
+#node-study .pcb-status strong { font-size:1.15rem; }
+#node-study .pcb-list { max-height:180px; overflow:auto; }
+#node-study .pcb-branches { max-height:65vh; overflow:auto; padding:3px; }
 .pcb-detail { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(230px,1fr); gap:14px; align-items:start; }
 .pcb-entry { display:flex; align-items:start; justify-content:space-between; gap:12px; padding:14px 4px; border-top:1px solid var(--line); overflow-wrap:anywhere; }
 .pcb-entry.current { border-left:4px solid #c18036; padding-left:12px; }
