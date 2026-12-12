@@ -3,6 +3,7 @@
 /// contact graph. Changing layer or endpoints does not change connectivity.
 pub struct NetWorkspace {
   priv copper : Copper
+  priv islands : IslandMap
   priv mut current : PreparedNet?
   priv mut scans : Int32
 }
@@ -18,7 +19,7 @@ priv struct PreparedNet {
 ///|
 /// Start an independent, single-net cache. Use a new one for an edited copy.
 pub fn Copper::workspace(self : Copper) -> NetWorkspace {
-  { copper: self, current: None, scans: 0, }
+  { copper: self, islands: IslandMap::new(), current: None, scans: 0, }
 }
 
 ///|
@@ -45,6 +46,7 @@ fn NetWorkspace::ready(
     return p
   }
   let p = self.copper.prepare(net)
+  self.islands.index(net, p.report)
   self.scans += 1
   self.current = Some(p)
   p

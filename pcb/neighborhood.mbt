@@ -56,6 +56,23 @@ pub fn Copper::neighborhood(
   references : Array[String],
   expanded~ : Array[Int32] = [],
 ) -> Json raise InvestigationError {
+  c.workspace().circuit(references, expanded~, compact=false)
+}
+
+///|
+/// Return the evidence for one or two columns, plus an optional physical
+/// model rooted at a selected source offset. Shared memberships travel once.
+pub fn NetWorkspace::circuit(
+  self : NetWorkspace,
+  references : Array[String],
+  expanded~ : Array[Int32] = [],
+  probe~ : Int32 = -1,
+  traverse~ : Array[Int32] = [],
+  compact~ : Bool = true,
+) -> Json raise InvestigationError {
+  let c = self.copper
+  let members : Map[String, Json] = Map([])
+  let mut model : Json = @json.null
   guard !references.is_empty() && references.length() <= 2 else {
     raise Invalid("Choose one or two component references.")
   }
@@ -67,7 +84,6 @@ pub fn Copper::neighborhood(
       }
     }
   }
-  let cache : Map[String, Json] = Map([])
   let columns : Array[Json] = []
   for reference in references {
     guard c.board.footprints.filter(fp => refdes(fp) == reference) is [fp] else {
@@ -85,36 +101,25 @@ pub fn Copper::neighborhood(
       let groups : Array[Json] = []
       let mut status = if net == "" { "unassigned" } else { "not expanded" }
       if net != "" && !folded {
-        if !cache.contains(net) {
-          cache[net] = c.scan_contacts(net, None, report_limit=0) catch {
-            _ => @json.null
+        let id = pin.span.start
+        let islands = self.groups(net, id)
+        status = self.islands.status.get(net).unwrap_or("not evaluated")
+        for g in islands {
+          let key = g.id.to_string()
+          if compact {
+            if !members.contains(key) {
+              members[key] = Json::array(self.members(g))
+            }
+            groups.push({ "island": g.number, "shared": key })
+          } else {
+            groups.push({
+              "island": g.number,
+              "neighbors": self.members(g, skip=id),
+            })
           }
         }
-        status = "not evaluated"
-        if cache[net]
-          is {
-            "result": { "islands": Array(islands), "status": String(state), .. },
-            ..
-          } {
-          status = state
-          for n, island in islands {
-            guard island is { "pad_owners": Array(owners), .. } &&
-              owners.contains(Json::string(pin.span.start.to_string())) else {
-              continue
-            }
-            let nearby : Array[Json] = []
-            for key in owners {
-              guard key is String(s) else { continue }
-              let offset = @string.parse_int(s) catch { _ => -1 }
-              guard offset != pin.span.start &&
-                c.objects.by_offset.get(offset) is Some(obj) &&
-                obj.parent is Some(other) else {
-                continue
-              }
-              nearby.push(c.terminal(other, obj.node))
-            }
-            groups.push({ "island": n + 1, "neighbors": nearby })
-          }
+        if id == probe {
+          model = self.scope(net, id, traverse)
         }
       }
       rows.push({
@@ -136,9 +141,14 @@ pub fn Copper::neighborhood(
       "pins": rows,
     })
   }
-  c.board.envelope({
+  let result : Json = {
     "kind": "neighborhood",
     "columns": columns,
     "scope": "One hop per physical island. Shared names and components do not create edges.",
-  })
+  }
+  if compact && result is Object(obj) {
+    obj["members"] = Json::object(members)
+    obj["model"] = model
+  }
+  c.board.envelope(result)
 }

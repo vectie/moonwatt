@@ -134,3 +134,56 @@ test "a compact large-net walk keeps exact land evidence and restores drawing on
     assert_eq(get(get(small, "route"), field), get(get(full, "route"), field))
   }
 }
+
+///|
+test "circuit workspace indexes shared membership once and retains independent split terminals" {
+  let c = copper_fixture(
+    (
+      #|(footprint "R" (at 0 0) (property "Reference" "R1") (property "Value" "1K")
+      #| (pad "1" smd rect (at 0 0) (size 1 1) (layers "F.Cu") (net "T"))
+      #| (pad "2" smd rect (at 4 0) (size 1 1) (layers "F.Cu") (net "N")))
+      #|(footprint "R" (at 0 3) (property "Reference" "R2") (property "Value" "2K")
+      #| (pad "1" smd rect (at 0 0) (size 1 1) (layers "F.Cu") (net "T"))
+      #| (pad "2" smd rect (at 4 0) (size 1 1) (layers "F.Cu") (net "N")))
+      #|(segment (start 0 0) (end 0 3) (width 0.2) (layer "F.Cu") (net "T"))
+    ),
+  )
+  let w = c.workspace()
+  let refs = ["R1", "R2"]
+  assert_eq(w.circuit(refs, compact=false), c.neighborhood(refs))
+  guard w.circuit(refs)
+    is {
+      "result": {
+        "columns": [
+          {
+            "pins": [
+              {
+                "offset": Number(offset, ..),
+                "groups": [{ "shared": a, .. }],
+                ..
+              },
+              _,
+            ],
+            ..
+          },
+          { "pins": [{ "groups": [{ "shared": b, .. }], .. }, _], .. },
+        ],
+        ..
+      },
+      ..
+    } &&
+    a == b else {
+    fail("shared physical membership")
+  }
+  assert_true(
+    w.circuit(refs, probe=offset.to_int())
+    is {
+      "result": {
+        "model": { "links": [{ "to": left, .. }, { "to": right, .. }], .. },
+        ..
+      },
+      ..
+    } &&
+    left != right,
+  )
+}
