@@ -110,5 +110,14 @@ fn node_summary(item : Json) -> String {
   if ps(fields, "node-explanation") != "" {
     pieces.push("Explanation · " + ps(fields, "node-explanation"))
   }
+  let observation = pg(item, "observation")
+  if observation != @json.null {
+    pieces.push(
+      "Manual DC · " +
+      ps(observation, "state") +
+      " · " +
+      ps(observation, "message"),
+    )
+  }
   pieces.join(" · ")
 }

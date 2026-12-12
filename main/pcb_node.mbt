@@ -20,6 +20,11 @@ fn CircuitStudy::set(
   if c.parent != "" {
     settings["node-parent"] = c.parent
   }
+  if settings.contains("node-observe-match") &&
+    !["node-explanation", "node-prediction", "node-observe-match"].contains(key) &&
+    settings.get(key) != Some(value) {
+    settings["node-observe-match"] = ""
+  }
   settings[key] = value
   { ..c, settings, parent: "", }
 }
@@ -399,7 +404,7 @@ fn CircuitStudy::node_record(c : CircuitStudy) -> Json? {
   } else {
     node_solve(selected, Map([]), physical=scope)
   }
-  Some({
+  let item : Json = {
     "solver": if physical {
       "copper-dc/1"
     } else {
@@ -420,5 +425,9 @@ fn CircuitStudy::node_record(c : CircuitStudy) -> Json? {
     } else {
       "One saved copper island. Each far pad has an independent ideal voltage or is left open. Other devices are unloaded."
     },
-  })
+  }
+  if physical && item is Object(m) {
+    m["observation"] = c.observation(after)
+  }
+  Some(item)
 }

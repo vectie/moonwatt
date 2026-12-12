@@ -196,3 +196,57 @@ test "explicit continuation retains both original RC trials, binds the child and
     0,
   )
 }
+
+///|
+test "manual observations need a reference and matching conditions and never stamp sources" {
+  let c = physical_study("docs/examples/tap.kicad_pcb", "R501", "R502", 1)
+  let expected = solved(c)
+  let refs = observation_refs(expected)
+  let entry = c
+    .set("node-observe-volts", "2.21")
+    .set("node-observe-uncertainty", "0.005")
+    .set("node-observe-conditions", "Synthetic, 3.3 V, unloaded")
+  fn obs(c : CircuitStudy) -> Json {
+    pg(c.node_record().unwrap(), "observation")
+  }
+  assert_eq(ps(obs(entry), "state"), "incomparable")
+  let reference = entry.set("node-observe-reference", refs[2].0)
+  assert_eq(ps(obs(reference), "state"), "incomparable")
+  let matched = reference.set("node-observe-match", "same")
+  assert_eq(ps(obs(matched), "state"), "comparable")
+  assert_true((pn(obs(matched), "difference_v") - 0.01).abs() < 1.0e-8)
+  assert_eq(solved(matched), expected)
+  assert_eq(ps(obs(matched.set("node-drive", "2")), "state"), "incomparable")
+  assert_eq(
+    ps(
+      obs(
+        matched
+        .set("node-observe-reference", "missing")
+        .set("node-observe-match", "same"),
+      ),
+      "state",
+    ),
+    "incomparable",
+  )
+  let above = matched
+    .set("node-observe-reference", refs[1].0)
+    .set("node-observe-match", "same")
+  assert_true((pn(obs(above), "predicted_v") + 1.1).abs() < 1.0e-8)
+  let m = {
+    ..pcb_initial(),
+    catalog: c.report,
+    loaded: true,
+    circuit: matched,
+  }.keep_node()
+  let rec = pj(m.make_record().stringify())
+  assert_true(rec is { "release_ready": false, .. })
+  let clean = { ..pcb_initial(), loaded: true, catalog: c.report, }.open_record(
+    rec,
+  )
+  let reply = clean.receive_trial({
+    "report": c.report,
+    "trial": pg(clean.journal.trials()[0], "trial"),
+    "case": 0,
+  })
+  assert_true(reply.journal.rerun is { "same": true, .. })
+}

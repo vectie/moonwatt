@@ -101,6 +101,18 @@ fn pcb_action(
       let c = { ..model.circuit, settings: Map([("node-mode", "copper")]), }
       { ..model, circuit: c, }.circuit_action("neighborhood", -1, emit)
     }
+    "clear-observation" => {
+      let fields : Map[String, String] = Map([])
+      for k, v in model.circuit.settings {
+        if !k.has_prefix("node-observe-") {
+          fields[k] = v
+        }
+      }
+      (
+        { ..model, circuit: { ..model.circuit, settings: fields, }, },
+        @rabbita.none,
+      )
+    }
     "node-ground" => (pcb_field(model, "node-drive", "0"), @rabbita.none)
     "node-supply" => (pcb_field(model, "node-drive", "3.3"), @rabbita.none)
     "open-chain"

@@ -151,6 +151,11 @@ fn node_view(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
       rows.map(row => node_branch(emit, row, pa(pg(result, "currents")), m.busy)),
     ),
     rc_view(emit, c, pg(result, "rc")),
+    if ps(item, "solver") == "copper-dc/1" {
+      observation_view(emit, c, item)
+    } else {
+      span("")
+    },
     pcb_input(
       emit,
       "node-explanation",
