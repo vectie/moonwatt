@@ -1,0 +1,21 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "vectie/moonwatt/cmd/console_electrical"
+
+import {
+  "moonbitlang/core/json",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+#derive(@json.FromJson)
+type Fixture
+
+#derive(@json.FromJson)
+type LoadCase
+
+// Type aliases
+
+// Traits

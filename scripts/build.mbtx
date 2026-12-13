@@ -17,6 +17,6 @@ async fn main {
   @shell.Cmd("moon", ["fmt", "ecb_data.mbt"]).run()
   @shell.Cmd("moon", ["run", "scripts/verify-elf.mbtx"]).run()
   @shell.Cmd("moon", ["run", "scripts/verify-ecb.mbtx"]).run()
-  @shell.Cmd("moon", ["build", "--target", "js", "--release"]).run()
+  @shell.Cmd("moon", ["run", "scripts/browser.mbtx"]).run()
   @shell.Cmd("npx", ["vite", "build"]).run()
 }

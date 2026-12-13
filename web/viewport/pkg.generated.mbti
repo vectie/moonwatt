@@ -1,0 +1,15 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "vectie/moonwatt/web/viewport"
+
+// Values
+
+// Errors
+
+// Types and methods
+type Previews
+
+type Viewport
+
+// Type aliases
+
+// Traits

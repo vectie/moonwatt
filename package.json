@@ -5,13 +5,14 @@
   "type": "module",
   "scripts": {
     "build": "moon run scripts/build.mbtx",
-    "predev": "moon build --target js --release",
+    "predev": "moon run scripts/browser.mbtx",
     "dev": "vite --host 127.0.0.1 --port 5186",
     "preview": "vite preview --host 127.0.0.1 --port 4186",
     "check": "moon check --target js",
-    "test": "moon test --target js && npm run test:renderer",
-    "test:renderer": "node --test web/renderer.test.mjs"
+    "test": "moon test --target js",
+    "test:renderer": "moon test web/viewport --target js",
+    "verify:browser": "moon run scripts/browser.mbtx -- --check"
   },
   "dependencies": { "meshoptimizer": "1.3.0" },
-  "devDependencies": { "vite": "7.0.0" }
+  "devDependencies": { "esbuild": "0.25.12", "vite": "7.0.0" }
 }

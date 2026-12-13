@@ -50,40 +50,6 @@ fn BoardDesk::new(page : String) -> BoardDesk {
 }
 
 ///|
-extern "js" fn lab_requested() -> Bool =
-  #| () => new URLSearchParams(location.search).has("lab")
-
-///|
-extern "js" fn desk_route() -> String =
-  #| () => new URLSearchParams(location.search).get("view") || "library"
-
-///|
-extern "js" fn desk_start(
-  on_back : (String, String) -> Unit,
-  ready : () -> Unit,
-) -> Unit =
-  #| (back,ready) => {
-  #|   window.addEventListener("popstate",()=>{
-  #|     const query=new URLSearchParams(location.search);
-  #|     back(query.get("view") || "library",query.get("source") || "");
-  #|   });
-  #|   setTimeout(ready,0);
-  #| }
-
-///|
-extern "js" fn desk_source_route() -> String =
-  #| () => new URLSearchParams(location.search).get("source") || ""
-
-///|
-extern "js" fn desk_navigate(page : String, source : String) -> Unit =
-  #| (page,source) => {
-  #|   if(typeof window==="undefined") return;
-  #|   const query = new URLSearchParams({view:page});
-  #|   if(source && page!=="library") query.set("source",source);
-  #|   history.pushState(null,"",page==="library" ? "/" : "/?"+query);
-  #| }
-
-///|
 fn desk_page(s : String) -> String {
   match s {
     "library" | "investigations" | "copper" | "circuit" => s

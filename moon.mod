@@ -13,6 +13,7 @@ license = "Apache-2.0"
 preferred_target = "js"
 
 import {
+  "moonbitlang/async@0.22.10",
   "moonbit-community/rabbita@0.17.2",
   "moonbitlang/x@0.5.9",
 }

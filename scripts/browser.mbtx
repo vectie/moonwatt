@@ -1,0 +1,80 @@
+----
+import {
+  "moonbitlang/x/fs",
+  "moonbitlang/async/shell",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+}
+----
+
+///|
+fn publish(name : String, text : String, check : Bool) -> Unit raise {
+  let file = "public/moonwatt-" + name
+  if check {
+    guard @fs.read_file_to_string(file) == text else {
+      fail("Outdated browser output " + file)
+    }
+  } else {
+    @fs.write_string_to_file(file, text)
+  }
+}
+
+///|
+async fn main {
+  let check = match @env.args() {
+    [_] => false
+    [_, "--check"] => true
+    _ => fail("Usage: moon run scripts/browser.mbtx [-- --check]")
+  }
+  @shell.Cmd("moon", ["build", "--target", "js", "--release"]).run()
+  let root = "_build/js/release/build/"
+  let header = "// Generated from MoonBit and local dependencies by moon run scripts/browser.mbtx.\n"
+  // esbuild exposes the two packaged ESM namespaces as classic-script
+  // bindings. The compiler emits the complete viewport and worker logic.
+  let viewport = StringBuilder()
+  viewport.write_string(header)
+  for
+    (input, binding_name) in [
+      ("web/moonrend-v1.mjs", "MoonRend"),
+      ("node_modules/meshoptimizer/meshopt_decoder.mjs", "MoonWattDecoder"),
+      (root + "web/viewport/viewport.js", ""),
+      (root + "app/pcb_worker/pcb_worker.js", ""),
+    ] {
+    let output = root + "browser-output.js"
+    let args = [
+      input,
+      "--bundle",
+      "--target=es2022",
+      "--minify",
+      "--keep-names",
+      "--format=iife",
+      "--outfile=" + output,
+    ]
+    if binding_name != "" {
+      args.push("--global-name=" + binding_name)
+    }
+    @shell.Cmd("node_modules/.bin/esbuild", args).run()
+    let text = @fs.read_file_to_string(output)
+    if input.has_suffix("/pcb_worker.js") {
+      publish("worker.generated.js", header + text, check)
+    } else {
+      viewport.write_string(text)
+      viewport.write_string("\n")
+    }
+  }
+  publish("viewport.generated.js", viewport.to_string(), check)
+  let catalog : Map[String, Json] = Map([])
+  for
+    (name, file) in [
+      ("carrier", "elf-placements"),
+      ("core", "elf-core-parts"),
+      ("kit", "ecb-kit"),
+      ("s3", "s3-board"),
+      ("prx", "prx100-board"),
+    ] {
+    catalog[name] = @json.parse(
+      @fs.read_file_to_string("web/" + file + ".json"),
+    )
+  }
+  publish("catalog.generated.json", Json(catalog).stringify() + "\n", check)
+}

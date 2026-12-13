@@ -1,0 +1,14 @@
+import {
+  "vectie/moonwatt/web/host",
+  "moonbitlang/async",
+  "moonbit-community/rabbita/js",
+  "moonbitlang/core/math",
+}
+
+supported_targets = "js"
+
+pkgtype(kind: "executable")
+
+options(
+  link: { "js": { "format": "esm" } },
+)

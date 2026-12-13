@@ -31,7 +31,7 @@ reuse that evidence. A simulated edit stays in a separate experiment.
   runs in a separate entry point with its own design, photo and report state.
   The lab link opens the inspector without the selected component.
 - [Copper picking](../pcb/copper_view.mbt) passes reference and pin through
-  [browser I/O](../web/pcb-inspector.js). The [update handler](../main/pcb_inspector_update.mbt)
+  [browser I/O](../main/pcb_browser.mbt). The [update handler](../main/pcb_inspector_update.mbt)
   requests a component by reference. The source viewer can already display
   exact spans, but the click does not carry the individual pad's source span.
 - The [manufacturing view](../main/pcb_fabrication_view.mbt) already warns on

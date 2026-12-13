@@ -3,7 +3,7 @@
 ## MoonRend viewport
 
 - Keep the local `web/moonrend-v1.mjs` release and the browser's
-  `web/board-glb.js` loader together. Use `npm run test:renderer` after
+  `web/viewport/board_glb.mbt` loader together. Use `npm run test:renderer` after
   updating the renderer or re-exporting CAD. The five local boards use
   Meshopt-compressed, normalized 16-bit positions and normals with an
   eight-byte stride. Preserve node names, placement transforms and material
@@ -11,6 +11,14 @@
 - Dashed hypothesis links remain separate from measured geometry. The
   read-only CAD loader accepts only the packaged boards. The renderer never
   writes to the circuit model, fabrication data or physical hardware.
+
+## Robot Console R01
+
+- `cmd/console_electrical` reads the R01 DC fixture and uses the existing
+  electrical solver for the power branches and two-pot stick divider. The
+  open-screen and source-budget scenarios are static cases. Use the separate
+  carrier PCB checker for copper and drill evidence, and source current and
+  transient tests on actual hardware before release.
 
 ## ELF fabrication investigation · 1 December 2026
 
@@ -116,9 +124,12 @@
 ## Copper solver and in-app reconstruction · 1 December 2026
 
 - Current entry: `/?inspect=pcb`, linked from the lab. `main/pcb_*` renders it, and
-  `app/pcb_worker` invokes the shared `pcb/` engine. `web/pcb-inspector.js` is
-  browser I/O only. `predev` must build both main and worker, and production Vite
-  bundles the worker via its static `new URL(...)` reference.
+  `app/pcb_worker` invokes the shared `pcb/` engine. `main/pcb_browser.mbt` is
+  browser I/O only. `predev` and production builds run `scripts/browser.mbtx`.
+  A plain `moon build` leaves browser copies of the worker, viewport and
+  catalog stale. Rebuild them together and run `npm run verify:browser`.
+  The catalog is packaged from local JSON. Source files can exceed MoonBit’s
+  text segment limits when embedded directly in a single string or byte array.
 - Unlike the initial reader, `Copper` now solves conservative copper topology,
   draws real pad/void/fill geometry and constructs external-pin schematics.
   The legacy `Board::net`/`net_svg` remain declaration/anchor views for callers.

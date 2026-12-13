@@ -1,27 +1,4 @@
 ///|
-extern "js" fn read_storage() -> String =
-  #| () => { try { return localStorage.getItem('moonwatt.v1') || ''; } catch { return ''; } }
-
-///|
-extern "js" fn write_storage(value : String) -> Unit =
-  #| value => { try { localStorage.setItem('moonwatt.v1', value); } catch {} }
-
-///|
-extern "js" fn route_value(key : String) -> String =
-  #| key => new URLSearchParams(location.hash.slice(1)).get(key) || ''
-
-///|
-extern "js" fn write_route(
-  workspace : String,
-  page : String,
-  board : String,
-  robot : String,
-  mission : Int32,
-  device : String,
-) -> Unit =
-  #| (workspace, page, board, robot, mission, device) => { const route = new URLSearchParams({workspace, page, board, robot, mission: String(mission), device}); history.replaceState(null, '', '#' + route); }
-
-///|
 fn restore() -> Model {
   let saved = restore_saved_model(read_storage())
   let last_mission = @lab.missions().length() - 1
@@ -111,11 +88,8 @@ fn restore() -> Model {
 }
 
 ///|
-extern "js" fn console_r2_requested() -> Bool =
-  #| () => new URLSearchParams(location.search).get('console') === 'r2'
-
-///|
 fn main {
+  defer start_browser()
   if pcb_inspector_requested() {
     mount_pcb_inspector()
     return

@@ -433,14 +433,50 @@ fn handle(request : String, bytes : Bytes, pixels : Bytes) -> String {
 }
 
 ///|
-extern "js" fn listen(handler : (String, Bytes, Bytes) -> String) -> Unit =
-  #| handler => { self.onmessage = ({data}) => { self.pcbCurrentRequestId=data.id; try { const result = handler(data.request, data.bytes || new Uint8Array(), data.pixels || new Uint8Array()); self.postMessage({id:data.id,result}); } catch (error) { self.postMessage({id:data.id,result:JSON.stringify({command:'error',message:String(error)})}); } }; }
+using @host {type V, v, p, g, c, obj, put, s, present}
 
 ///|
-extern "js" fn progress(name : String, index : Int32, total : Int32) -> Unit =
-  #| (name,index,total) => self.postMessage({id:self.pcbCurrentRequestId,progress:true,result:JSON.stringify({command:'progress',name,index,total})})
+let request_id : Ref[Int32] = Ref(0)
+
+///|
+fn worker_reply(id : Int32, result : String, progress : Bool) -> Unit {
+  let packet = obj({ "id": v(id), "result": v(result), "progress": v(progress) })
+  ignore(c(g("self"), "postMessage", [packet]))
+}
+
+///|
+fn progress(name : String, index : Int32, total : Int32) -> Unit {
+  let event : Json = {
+    "command": "progress",
+    "name": name,
+    "index": index,
+    "total": total,
+  }
+  worker_reply(request_id.val, event.stringify(), true)
+}
 
 ///|
 fn main {
-  listen(handle)
+  put(g("self"), "onmessage", (event : V) => {
+    let packet = p(event, "data")
+    let id = @host.int(packet, "id")
+    request_id.val = id
+    fn bytes(name : String) -> Bytes {
+      let value = p(packet, name)
+      if present(value) {
+        value.cast()
+      } else {
+        b""
+      }
+    }
+    let result : String = @js.Error_::wrap(() => {
+      v(handle(s(packet, "request"), bytes("bytes"), bytes("pixels")))
+    }) catch {
+      err => {
+        let error : Json = { "command": "error", "message": err.to_string() }
+        error.stringify()
+      }
+    }
+    worker_reply(id, result, false)
+  })
 }

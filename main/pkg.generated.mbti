@@ -28,6 +28,8 @@ type Msg
 #derive(Eq)
 type PartLibrary
 
+type PcbChannel
+
 #derive(Eq)
 type PcbInspector
 
@@ -45,8 +47,12 @@ type R2Status
 #derive(Eq)
 type Review
 
+type StickPointer
+
 #derive(Eq)
 type Study
+
+type WorkerCall
 
 // Type aliases
 

@@ -174,11 +174,3 @@ fn PcbInspector::restore_library(m : PcbInspector) -> PcbInspector {
   let restored = m.merge_library(pj(raw))
   { ..restored, notice: m.notice, }
 }
-
-///|
-extern "js" fn read_parts() -> String =
-  #| () => {try {return localStorage.getItem("moonwatt.parts.v1") || ""} catch {return ""}}
-
-///|
-extern "js" fn save_parts(raw : String) -> Bool =
-  #| raw=>{try {localStorage.setItem("moonwatt.parts.v1",raw);return true} catch {return false}}

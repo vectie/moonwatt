@@ -3,3 +3,6 @@ dist/
 _build/
 .mooncakes/
 .openai/*.tar.gz
+
+public/moonwatt-catalog.generated.json
+public/moonwatt-*.generated.js

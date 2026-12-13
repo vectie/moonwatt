@@ -235,7 +235,3 @@ fn pcb_located(
 fn pcb_jump(id : String) -> @rabbita.Cmd {
   @commands.custom_cmd(_ => pcb_scroll_to(id))
 }
-
-///|
-extern "js" fn pcb_scroll_to(id : String) -> Unit =
-  #| id => { if(typeof window==="undefined")return;requestAnimationFrame(()=>requestAnimationFrame(()=>{const el=document.getElementById(id); if(el){el.focus({preventScroll:true});if(window.pcbReturnRow?.id===id) window.scrollBy(0,el.getBoundingClientRect().top-window.pcbReturnRow.top);else el.scrollIntoView({block:"center"})}})) }

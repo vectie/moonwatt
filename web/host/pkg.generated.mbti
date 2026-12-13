@@ -1,0 +1,54 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "vectie/moonwatt/web/host"
+
+import {
+  "moonbit-community/rabbita/js",
+}
+
+// Values
+pub fn at(@js.Value, Int32) -> @js.Value
+
+pub fn c(@js.Value, String, FixedArray[@js.Value]) -> @js.Value
+
+pub fn construct(String, FixedArray[@js.Value]) -> @js.Value
+
+pub fn g(String) -> @js.Value
+
+pub fn int(@js.Value, String) -> Int32
+
+pub fn items(@js.Value) -> Array[@js.Value]
+
+pub fn list(Array[@js.Value]) -> @js.Value
+
+pub fn n(@js.Value, String) -> Double
+
+pub fn number(@js.Value) -> Double
+
+pub fn obj(Map[String, @js.Value]) -> @js.Value
+
+pub fn p(@js.Value, String) -> @js.Value
+
+pub fn present(@js.Value) -> Bool
+
+pub fn[T] put(@js.Value, String, T) -> Unit
+
+pub fn run(@js.Value, String, FixedArray[@js.Value]) -> Unit
+
+pub fn s(@js.Value, String) -> String
+
+pub fn same(@js.Value, @js.Value) -> Bool
+
+pub fn[T] v(T) -> @js.Value
+
+pub async fn wait_for(@js.Value) -> @js.Value
+
+pub fn yes(@js.Value, String) -> Bool
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+pub using @js {type Value as V}
+
+// Traits

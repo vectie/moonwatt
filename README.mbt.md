@@ -16,7 +16,7 @@ application has no robot transport or physical execution endpoint.
 
 ## Run
 
-From this directory:
+Use MoonBit, Node.js 22.13 or later and npm. From this directory run
 
 ```sh
 moon update
@@ -35,9 +35,9 @@ must be reselected after a reload.
 
 **More tools** opens [the lab](http://127.0.0.1:5186/?lab=1), the T1
 console and [the PCB inspector](http://127.0.0.1:5186/?inspect=pcb)
-in separate tabs. `predev` compiles the MoonBit
-application. After editing MoonBit, rebuild with `moon build --target js
---release main` and reload the browser. Vite updates CSS and renderer changes.
+in separate tabs. `predev` compiles the application, worker and viewport.
+After editing MoonBit or the packaged renderer, run `moon run scripts/browser.mbtx`
+and reload the browser. Vite updates CSS changes.
 
 ```sh
 moon check --target js
@@ -45,6 +45,7 @@ moon test --target js
 moon info --target js
 moon fmt
 npm run build
+npm run verify:browser
 ```
 
 The production site is emitted to `dist/`. `npm run preview` serves that
@@ -134,15 +135,16 @@ and continue a saved case with its original trials intact.
   [interface proposal](public/robot-board-proposal.txt) and
   [ELF evidence audit](public/elf-wiring-audit.txt).
 
-The UI, model, state transitions, catalogs, connection graph, validation, and
-lessons are MoonBit. JavaScript is confined to MoonRend rendering, browser
-integration, pointer picking, animation, and optional audio. There is no React
-application or JavaScript domain model.
+The application, worker, viewport, pointer picking, animation, and audio are
+authored in MoonBit. [Browser packaging](scripts/browser.mbtx) combines
+compiler output and local ESM dependencies with esbuild. The generated
+worker, viewport and catalog in `public/` are build artifacts. Run
+`npm run verify:browser` after a build to check all three byte-for-byte.
 
 The browser uses the versioned local MoonRend module
-[`web/moonrend-v1.mjs`](web/moonrend-v1.mjs) and WebGL 2. Board inspection
-loads the standalone [Meshopt decoder](public/meshoptimizer-LICENSE.md)
-on demand for the five compressed GLBs. The board loader accepts only the
+[`web/moonrend-v1.mjs`](web/moonrend-v1.mjs) and WebGL 2. The on-demand viewport
+includes the standalone [Meshopt decoder](public/meshoptimizer-LICENSE.md)
+for the five compressed GLBs. The board loader accepts only the
 packaged model IDs. `npm run test:renderer` checks all five assets, CAD
 transforms, drilled outlines and cable geometry without opening a device.
 

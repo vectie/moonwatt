@@ -125,10 +125,6 @@ fn known_elf(hash : String) -> Bool {
 }
 
 ///|
-extern "js" fn pcb_encode(s : String) -> String =
-  #| s=>encodeURIComponent(s)
-
-///|
 fn pcb_link(reference : String, pin : String) -> String {
   "/?inspect=pcb#land=\{pcb_encode(reference)}&pin=\{pcb_encode(pin)}"
 }
