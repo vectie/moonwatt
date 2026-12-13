@@ -1,5 +1,7 @@
 # MoonWatt
 
+[中文文档](README_CN.md) | [Product Contract](docs/PRODUCT_CONTRACT.md)
+
 An independent MoonBit repository: explore electronics, connect
 circuits, assemble study models, and learn how robots work. The name is
 `moon` + `watt` (four letters).

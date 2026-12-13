@@ -110,4 +110,40 @@ test "local ELF review checks P26 scope, storage, R37 chain and lab identity" {
   )
   assert_eq(ps(solved(c), "reading"), "3.3 V")
   println("P26 and R37/R36 checks passed including explicit lab edit.")
+  check_elf_ground_selection(catalog, w)
+}
+
+///|
+/// Reuse the complete carrier parse above. Offsets are for its pinned digest.
+fn check_elf_ground_selection(
+  catalog : Json,
+  w : @investigation.NetWorkspace,
+) -> Unit raise {
+  let m = {
+    ..pcb_initial(),
+    loaded: true,
+    catalog,
+    desk: { ..BoardDesk::new("board"), family: "local", },
+  }
+  let ground = read_desk_selection(send_desk(m, Field("desk-part", "P26:6")), w)
+  assert_eq(ground.study.start, "563451")
+  assert_eq(ground.net, "GND")
+  let e1 = ground.desk_nodes().filter(n => desk_id(n) == "P18:E1")
+  assert_eq(e1.length(), 2)
+  let mut desk = send_desk(ground, Action("desk-isolate"))
+  for (offset, count) in [("733418", 3), ("733659", 4)] {
+    let copper = send_desk(desk, Field("desk-page", "copper"))
+    let selected = read_desk_net(
+      send_desk(copper, Field("desk-end", offset)),
+      w,
+    )
+    assert_eq(desk_id(selected.desk_terminal(selected.study.finish)), "P18:E1")
+    let circuit = send_desk(selected, Field("desk-page", "circuit"))
+    desk = send_desk(circuit, Field("desk-page", "board"))
+    assert_eq(desk.circuit.probe, ground.study.start)
+    assert_eq(desk.study.finish, offset)
+    assert_eq(desk.desk_steps(), count)
+    let last = pa(pg(desk.study.route, "steps"))[count - 1]
+    assert_eq(ps(pg(pg(last, "region"), "evidence"), "start_utf16"), offset)
+  }
 }

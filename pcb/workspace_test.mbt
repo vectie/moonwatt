@@ -217,3 +217,58 @@ test "single layer backdrop shares the net drawing frame and adds no selectable 
     all.contains("data-pcb-offset") || download.contains("mw-context"),
   )
 }
+
+///|
+test "board outlines and cutouts share a millimetre frame with the net on every layer" {
+  let c = copper_fixture(
+    (
+      #|(gr_rect (start -15 -8) (end 9 12) (layer "Edge.Cuts"))
+      #|(gr_circle (center -10 -4) (end -8 -4) (layer "Edge.Cuts"))
+      #|(gr_poly (pts (xy 2 3) (xy 6 3) (xy 6 6) (xy 2 6)) (layer "Edge.Cuts"))
+      #|(gr_rect (start -90 -80) (end 90 80) (layer "F.SilkS"))
+      #|(segment (start -3 0) (end 1 0) (width 0.2) (layer "F.Cu") (net "N"))
+      #|(segment (start 1 0) (end 4 0) (width 0.2) (layer "B.Cu") (net "N"))
+    ),
+  )
+  for layer in ["F.Cu", "B.Cu", "All"] {
+    let bg = c.backdrop(layer)
+    let frame = "viewBox=\"-18 -11 30 26\""
+    assert_true(bg.contains(frame))
+    assert_true(c.view_svg("N", layer).contains(frame))
+    assert_true(bg.contains("M-15 -8H9V12H-15Z"))
+    assert_true(bg.contains("M-12 -4a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"))
+    assert_true(bg.contains("M2 3L6 3L6 6L2 6Z"))
+  }
+}
+
+///|
+test "the combined view draws a through via once with its drill and puts the pour underneath" {
+  let c = copper_fixture(
+    (
+      #|(segment (start 0 0) (end 3 0) (width 0.2) (layer "F.Cu") (net "N"))
+      #|(via (at 3 0) (size 0.8) (drill 0.4) (layers "F.Cu" "B.Cu") (net "N"))
+      #|(segment (start 3 0) (end 5 0) (width 0.2) (layer "B.Cu") (net "N"))
+      #|(zone (net "N") (layer "In1.Cu") (filled_polygon (layer "In1.Cu")
+      #|  (pts (xy 1 -1) (xy 4 -1) (xy 4 1) (xy 1 1))))
+    ),
+  )
+  let before = c.continuity("N")
+  for
+    (layer, paths) in [
+      ("F.Cu", 2),
+      ("In1.Cu", 2),
+      ("In2.Cu", 1),
+      ("B.Cu", 2),
+      ("All", 4),
+    ] {
+    let svg = c.backdrop(layer)
+    let art = svg.split("<g ").to_array()[1]
+    let regions = art.split("<path ").to_array()
+    assert_eq(regions.length() - 1, paths)
+    // Only the drilled via has an inner contour in the same path.
+    assert_eq(art.split("ZM").to_array().length(), 2)
+    let pour = layer == "In1.Cu" || layer == "All"
+    assert_eq(regions[1].contains("M1000 -1000 "), pour)
+  }
+  assert_eq(c.continuity("N"), before)
+}
