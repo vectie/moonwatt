@@ -33,8 +33,19 @@ Search for `U5:18`, `U6:M6` or `U3:J8` to inspect the device documents.
    **Blocks** retains the functional overview. For an unassigned connector
    choose a contact to inspect its test pair where one is available.
 
+In Copper or Circuit, open **DJI study**. **H6** lists possible peripheral
+signals. **Ports** ranks nearby contact regions and links to photo checks.
+**Rails** shows conditional device supplies. In **F3**, choose an assumed
+pin-one corner and compare the empty footprint with the ACT8846 pin table.
+Try SE and select N2 under **Control and reset**. On the back photo the
+highlight marks the conditional SDA site. Rotate the assumption to see how
+the same land changes function. No F3 device or H6 ball has been assigned.
+See the [comparison method and limits](PP002111_WIRING.md#dji-study-in-circuit-and-copper).
+
 **Export reference JSON** saves the inventory, local pad centres, outlines,
 mounting pairs, projected centres, trace fragments and proposed links.
+The separate `reference_studies` object holds all rotations, connector
+regions and component limits.
 **Export pin study CSV** lists 1,478 conditional terminals and local
 contacts using the default photo orientations.
 `verified_nets` is empty. The export contains no photographs.

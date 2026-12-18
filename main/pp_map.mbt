@@ -98,6 +98,15 @@ fn pp_footprint(part : @pp.Part, m : PcbInspector, photo : Bool) -> @svg.Svg {
 }
 
 ///|
+fn PcbInspector::pp_visible_estimate(m : PcbInspector) -> @pp.Estimate? {
+  let s = m.desk.pp
+  if s.mode == "verified" || s.comparing() {
+    return None
+  }
+  @pp.estimate(m.reference, s.terminal, s.corner)
+}
+
+///|
 fn pp_surface(
   emit : @rabbita.Emit[PcbMsg],
   m : PcbInspector,
@@ -230,10 +239,12 @@ fn pp_surface(
       ]),
     )
   }
-  if pp_case(m) is Some(net) {
+  if state.comparing() {
+    pp_comparison_overlay(objects, m, part)
+  } else if pp_case(m) is Some(net) {
     pp_airwires(objects, m, back, net)
   }
-  let estimate = @pp.estimate(part.id, state.terminal, state.corner)
+  let estimate = m.pp_visible_estimate()
   if estimate is Some(pt) {
     let radius = if state.detail { 9 } else { 17 }
     objects.push(

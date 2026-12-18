@@ -12,6 +12,54 @@ pub(all) struct Source {
 ///|
 pub let sources : Array[Source] = [
   {
+    key: "eagle",
+    title: "DJI · Eagle H6 platform",
+    url: "https://csrc.nist.gov/CSRC/media/projects/cryptographic-module-validation-program/documents/security-policies/140sp4352.pdf#page=4",
+    section: "DJI platform description, §1 and table 1. The interfaces in table 3 are internal to the module.",
+  },
+  {
+    key: "stencil",
+    title: "AMAOE · DJI H6 fixture",
+    url: "https://www.amaoe.com/archives/6264",
+    section: "Tool photograph, May 2023. The stencil has no signal legend. The shared H6/H3 holder does not establish a common pinout.",
+  },
+  {
+    key: "teardown",
+    title: "Third H6 teardown · model uncertain",
+    url: "https://m.x-techcon.com/article/183453.html",
+    section: "H6, S1, memory, eMMC and ACT8846 reported together. Product identity tentative. No ball assignments.",
+  },
+  {
+    key: "psdk",
+    title: "DJI · X-Port and SkyPort V2",
+    url: "https://github.com/dji-sdk/Payload-SDK-Doc/blob/master/source/quickstart/device-connection.md",
+    section: "Payload SDK development kit 2.0, tables 1–4. Includes a separate STM32F407 example. J numbers are local to that kit.",
+  },
+  {
+    key: "act",
+    title: "Qorvo · ACT8846QM",
+    url: "https://www.mouser.com/datasheet/3/1081/1/ACT8846%20Data%20Sheet.pdf#page=5",
+    section: "Rev 13, pp. 3–6. Ordering options, top view and pin functions. No ordering suffix or orientation identified here.",
+  },
+  {
+    key: "act-size",
+    title: "Active-Semi · TQFN66-48",
+    url: "https://dtsheet.com/doc/1429099/act8846-datasheet---active-semi",
+    section: "Package drawing, p. 38. 6 mm body, 0.400 mm pitch, 4.15–4.40 mm exposed pad.",
+  },
+  {
+    key: "lan-check",
+    title: "Microchip · LAN9500A schematic checklist",
+    url: "https://ww1.microchip.com/downloads/aemDocuments/documents/OTH/ProductDocuments/SupportingCollateral/LAN9500AQFNRevASchematicChecklist.pdf#page=6",
+    section: "QFN Rev A, pp. 2–7 and 12. PHY terminations, three separate supply filters and mode straps.",
+  },
+  {
+    key: "ds181",
+    title: "AMD · Artix 7 supply limits",
+    url: "https://docs.amd.com/api/khub/documents/iAkxxTOk96ANLJqYf2hgrQ/content#page=2",
+    section: "DS181 table 2, pp. 2–3. Speed grades, VCCINT and BRAM condition, individual VCCO and filtered GTP supplies.",
+  },
+  {
     key: "amd",
     title: "AMD · XC7A75T FGG676",
     url: "https://www.amd.com/en/developer/resources/adaptive-socs-and-fpgas/package-pinout-files/artix-7-package-device-pinout-files.html",
@@ -27,7 +75,7 @@ pub let sources : Array[Source] = [
     key: "st",
     title: "ST · STM32F401xB/C",
     url: "https://www.st.com/resource/en/datasheet/stm32f401cb.pdf#page=33",
-    section: "DS9716 Rev 11, figure 11, tables 8–9 and section 6.3.2. UFQFPN48 column.",
+    section: "DS9716 Rev 11, figure 11, tables 8–9, sections 3.14 and 6.3. UFQFPN48 column.",
   },
   {
     key: "st-example",
@@ -75,13 +123,13 @@ pub let sources : Array[Source] = [
     key: "wm231",
     title: "WM231 · P001529.04",
     url: "https://github.com/o-gs/dji-firmware-tools/wiki/WM231-Main-Core-Processor-board/3e3791ca27b520bb435b076a2ebed1aa7e8bea09",
-    section: "Teardown only. H6 V100, H9HCNNN8KUML and KLMAG1JETD markings on another board.",
+    section: "H6 V100, SK hynix memory, KLMAG1JETD and 8846QM. Interface tables unfinished.",
   },
   {
     key: "wm232",
     title: "WM232 · PP002283.01",
     url: "https://github.com/o-gs/dji-firmware-tools/wiki/WM232-Main-Core-Processor-board",
-    section: "Teardown only. H6 V100, D9WRB and KLMAG1JETD markings. No processor schematic.",
+    section: "H6 V100, two D9WRB devices, KLMAG1JETD and 8846QM. The battery diagram is unrelated.",
   },
 ]
 
@@ -129,7 +177,7 @@ fn balls(pairs : Array[(String, String)]) -> Array[Terminal] {
 pub let pinouts : Array[Pinout] = [
   {
     owner: "U1",
-    refs: ["amd", "ug475"],
+    refs: ["amd", "ug475", "ds181"],
     condition: "FGG676. General I/O is grouped by bank. Configuration mode, user logic and strap levels are unknown.",
     terminals: artix_pins(),
   },
@@ -145,16 +193,18 @@ pub let pinouts : Array[Pinout] = [
     condition: "Assumes the partly covered marking is STM32F401CCU6, UFQFPN48. Alternate functions need firmware configuration.",
     terminals: numbered([
       "VBAT", "PC13", "PC14 / OSC32_IN", "PC15 / OSC32_OUT", "PH0 / OSC_IN", "PH1 / OSC_OUT",
-      "NRST", "VSSA / VREF−", "VDDA / VREF+", "PA0", "PA1", "PA2", "PA3", "PA4",
-      "PA5", "PA6", "PA7", "PB0", "PB1", "PB2", "PB10", "VCAP_1", "VSS", "VDD", "PB12",
-      "PB13", "PB14", "PB15", "PA8", "PA9 / USART1_TX", "PA10 / USART1_RX", "PA11 / OTG_FS_DM",
-      "PA12 / OTG_FS_DP", "PA13 / SWDIO", "VSS", "VDD", "PA14 / SWCLK", "PA15", "PB3",
-      "PB4", "PB5", "PB6", "PB7", "BOOT0", "PB8", "PB9", "VSS", "VDD",
+      "NRST", "VSSA / VREF−", "VDDA / VREF+", "PA0", "PA1", "PA2 / USART2_TX",
+      "PA3 / USART2_RX", "PA4", "PA5", "PA6", "PA7", "PB0", "PB1", "PB2", "PB10",
+      "VCAP_1", "VSS", "VDD", "PB12", "PB13", "PB14", "PB15", "PA8", "PA9 / USART1_TX",
+      "PA10 / USART1_RX", "PA11 / OTG_FS_DM", "PA12 / OTG_FS_DP", "PA13 / SWDIO",
+      "VSS", "VDD", "PA14 / SWCLK", "PA15", "PB3", "PB4", "PB5", "PB6 / I2C1_SCL / USART1_TX",
+      "PB7 / I2C1_SDA / USART1_RX", "BOOT0", "PB8 / I2C1_SCL", "PB9 / I2C1_SDA",
+      "VSS", "VDD",
     ]),
   },
   {
     owner: "U5",
-    refs: ["lan"],
+    refs: ["lan", "lan-check"],
     condition: "LAN9500A QFN56. Strap states, pair swapping, PHY mode and external destinations are unresolved.",
     terminals: [
       ..numbered([

@@ -15,9 +15,17 @@ pub fn estimate(String, String, String) -> Estimate?
 
 pub let expectations : Array[Expectation]
 
+pub let f3_fits : Array[Fit]
+
+pub let f3_groups : Array[FitGroup]
+
+pub fn f3_lookup(String, String) -> FitPin?
+
 pub fn facing(Estimate) -> Estimate?
 
 pub let fragments : Array[Fragment]
+
+pub let h6_groups : Array[HostGroup]
 
 pub let inferred_nets : Array[Candidate]
 
@@ -51,7 +59,11 @@ pub fn projections() -> Array[Estimate]
 
 pub let proposals : Array[Proposal]
 
+pub let rail_constraints : Array[RailConstraint]
+
 pub fn shield(Bool) -> Array[(Int32, Int32)]
+
+pub let signal_groups : Array[SignalGroup]
 
 pub fn source(String) -> Source?
 
@@ -62,6 +74,8 @@ pub fn terminal(String, String) -> Terminal?
 pub let test_pairs : Array[Candidate]
 
 pub fn unresolved() -> Array[End]
+
+pub fn windows(String, String) -> Array[Window]
 
 // Errors
 
@@ -108,11 +122,42 @@ pub(all) struct Expectation {
 }
 
 #derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Fit {
+  corner : String
+  pins : Array[FitPin]
+  checks : Array[SwitchCheck]
+  rms_px : Int32
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct FitGroup {
+  name : String
+  numbers : Array[String]
+  check : String
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct FitPin {
+  land : String
+  number : String
+  signal : String
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct Fragment {
   near : String
   contact : String
   points : Array[(Int32, Int32)]
   stop : String
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct HostGroup {
+  name : String
+  evidence : String
+  limit : String
+  candidate_ids : Array[String]
+  refs : Array[String]
 }
 
 #derive(Eq, @debug.Debug, @json.ToJson)
@@ -159,6 +204,23 @@ pub(all) struct Proposal {
 }
 
 #derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct RailConstraint {
+  nodes : Array[String]
+  reference : String
+  condition : String
+  refs : Array[String]
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct SignalGroup {
+  name : String
+  chip : String
+  numbers : Array[String]
+  condition : String
+  refs : Array[String]
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct Source {
   key : String
   title : String
@@ -167,9 +229,26 @@ pub(all) struct Source {
 }
 
 #derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct SwitchCheck {
+  signal : String
+  land : String
+  area : String
+  target_px : (Int32, Int32)
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct Terminal {
   number : String
   signal : String
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Window {
+  connector : String
+  contacts : Array[String]
+  distance : Int32
+  group : String
+  corner : String
 }
 
 // Type aliases

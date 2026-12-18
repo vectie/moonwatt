@@ -22,6 +22,10 @@ test "all package functions have sources and stay outside both local pad and net
       ("U1", "H12", "TCK"),
       ("U4", "5", "PH0 / OSC_IN"),
       ("U4", "6", "PH1 / OSC_OUT"),
+      ("U4", "12", "PA2 / USART2_TX"),
+      ("U4", "13", "PA3 / USART2_RX"),
+      ("U4", "43", "PB7 / I2C1_SDA / USART1_RX"),
+      ("U4", "45", "PB8 / I2C1_SCL"),
       ("U5", "18", "XI"),
       ("U5", "19", "XO"),
       ("U5", "11", "USBDM"),
@@ -52,7 +56,7 @@ test "all package functions have sources and stay outside both local pad and net
 
 ///|
 test "inferred functions resolve to package pins and only name existing candidate peers" {
-  assert_eq(@pp002111.expectations.length(), 28)
+  assert_eq(@pp002111.expectations.length(), 30)
   for rule in @pp002111.expectations {
     assert_true(
       !rule.pins.is_empty() && !rule.refs.is_empty() && rule.limit != "",

@@ -25,7 +25,7 @@ fn pp_pin(m : PcbInspector) -> String {
 ///|
 fn pp_case(m : PcbInspector) -> @pp.Candidate? {
   let state = m.desk.pp
-  if state.mode == "verified" {
+  if state.mode == "verified" || state.comparing() {
     return None
   }
   let pin = pp_pin(m)
@@ -63,7 +63,9 @@ fn PcbInspector::pp_route(m : PcbInspector, id : String) -> PcbInspector {
           ..d.pp,
           route: id,
           mode: "pins",
-          detail: n.group != "Rail tie" || n.id.has_prefix("DRAM."),
+          detail: n.group != "Rail tie" ||
+          n.id.has_prefix("DRAM.") ||
+          first.owner == n.ends[1].owner,
         },
       },
     }
@@ -87,7 +89,14 @@ fn pp_controls(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
         Field("pp-mode", "pins"),
         "Pin map",
         "",
-        active=!verified && !blocks,
+        active=!verified && !blocks && !state.comparing(),
+      ),
+      desk_btn(
+        emit,
+        Field("pp-compare", pp_default_focus(m)),
+        "DJI study",
+        "",
+        active=state.comparing(),
       ),
       desk_btn(
         emit,
@@ -102,7 +111,9 @@ fn pp_controls(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
         span("")
       },
     ]),
-    if verified {
+    if state.comparing() {
+      pp_comparison_controls(emit, m)
+    } else if verified {
       p("No end-to-end measurements or matching board netlist.")
     } else if blocks {
       span("")

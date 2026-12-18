@@ -355,6 +355,7 @@ pub fn manifest() -> Json {
     "possible_rail_ties": possible_rail_ties,
     "geometric_test_pairs": test_pairs,
     "unassigned_terminals": unresolved(),
+    "reference_studies": reference_studies(),
     "verified_nets": [],
   }
 }

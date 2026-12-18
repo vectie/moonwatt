@@ -60,7 +60,9 @@ test "conditional package nodes form a partition with the open list and never as
   }
   for
     (id, pins) in [
-      ("U5.CORE", ["U5:10", "U5:17", "U5:21", "U5:50"]),
+      ("U5.CORE", ["U5:21", "U5:50"]),
+      ("U5.VDDPLL", ["U5:10"]),
+      ("U5.VDDUSBPLL", ["U5:17"]),
       ("U5.VDD33IO", ["U5:49", "U5:25", "U5:35", "U5:48", "U5:51", "U5:52"]),
       ("U5.VSS", ["U5:13", "U5:33", "U5:EP"]),
       ("U6.VCC", ["U6:E6", "U6:F5", "U6:J10", "U6:K9"]),
@@ -121,12 +123,17 @@ test "conditional package nodes form a partition with the open list and never as
 
 ///|
 test "cross-face checks relate two distinct local rails without changing their membership" {
-  assert_eq(@pp002111.possible_rail_ties.length(), 8)
+  assert_eq(@pp002111.possible_rail_ties.length(), 9)
   for tie in @pp002111.possible_rail_ties {
     assert_eq(tie.ends.length(), 2)
     let a = tie.ends[0]
     let b = tie.ends[1]
-    assert_true(a.owner != b.owner && a.pin != "" && b.pin != "")
+    assert_true(a.key() != b.key() && a.pin != "" && b.pin != "")
+    if tie.id == "U1.CORE-BRAM" {
+      assert_eq((a.signal, b.signal), ("VCCINT", "VCCBRAM"))
+    } else {
+      assert_true(a.owner != b.owner)
+    }
     let rails = @pp002111.inferred_nets.filter(n => {
       n.group == "Rail" && n.ends.any(e => e == a || e == b)
     })

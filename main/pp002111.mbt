@@ -13,6 +13,8 @@ struct ReferenceDisplay {
   orientations : Array[(String, String)]
   route : String
   mode : String
+  pmic_corner : String
+  bundle : String
 }
 
 ///|
@@ -74,6 +76,11 @@ fn PcbInspector::pp_select(
   }
   let pp = {
     ..d.pp,
+    mode: if d.pp.comparing() && !pp_target(d.pp.mode, id) {
+      "pins"
+    } else {
+      d.pp.mode
+    },
     corner,
     route: if pp_matches(keep, id, pin) && (pin != "" || m.reference != id) {
       keep
@@ -232,7 +239,8 @@ fn pp_palette(
         } else {
           span("")
         },
-        if m.desk.pp.mode == "verified" && (copper || circuit) {
+        if (m.desk.pp.mode == "verified" || m.desk.pp.comparing()) &&
+          (copper || circuit) {
           span("")
         } else {
           pp_package(emit, m, part)
@@ -326,7 +334,8 @@ fn pp_palette(
       } else {
         span("")
       },
-      if m.desk.pp.mode == "verified" && (copper || circuit) {
+      if (m.desk.pp.mode == "verified" || m.desk.pp.comparing()) &&
+        (copper || circuit) {
         span("")
       } else {
         div([
@@ -432,7 +441,9 @@ fn pp_view(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
   if m.desk.page == "circuit" {
     div(class="mw-study pp-study", [
       rail,
-      if m.desk.pp.mode == "blocks" {
+      if m.desk.pp.comparing() {
+        pp_comparison_sheet(emit, m)
+      } else if m.desk.pp.mode == "blocks" {
         pp_schematic(emit, m)
       } else {
         pp_net_sheet(emit, m, part)

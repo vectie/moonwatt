@@ -31,9 +31,9 @@ fn pp_package(
       return details([
         summary("H6 evidence"),
         p(
-          "No matching H6 ball map or PP002111.02 schematic located. These two other assemblies support component comparisons only.",
+          "No matching H6 ball map or PP002111.02 schematic located. See DJI study for the memory and USB candidates.",
         ),
-        pp_citations(["wm231", "wm232"]),
+        pp_citations(["eagle", "stencil", "wm231", "wm232", "teardown"]),
       ])
     }
     return span("")

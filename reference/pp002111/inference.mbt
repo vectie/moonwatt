@@ -88,6 +88,22 @@ pub let expectations : Array[Expectation] = [
   },
   {
     owner: "U4",
+    pins: ["12", "13"],
+    peer: "",
+    role: "USART2 alternative",
+    limit: "PA2 and PA3 can serve USART2. DJI uses these port names on a different F407 development kit. Board function, firmware and remote contact unknown.",
+    refs: ["st", "psdk"],
+  },
+  {
+    owner: "U4",
+    pins: ["42", "43", "45", "46"],
+    peer: "",
+    role: "Power control alternatives",
+    limit: "I2C1 clock could use PB6 or PB8, data PB7 or PB9. PB6 and PB7 could also serve USART1. Check the F3 part and pin orientation before comparing either pair.",
+    refs: ["st", "act"],
+  },
+  {
+    owner: "U4",
     pins: ["32", "33"],
     peer: "",
     role: "USB FS alternative",
@@ -139,8 +155,8 @@ pub let expectations : Array[Expectation] = [
     pins: ["10", "17", "21", "50"],
     peer: "",
     role: "Core and PLL supplies",
-    limit: "The datasheet calls for VDDPLL and VDDUSBPLL to join VDDCORE. The physical path and source are unknown.",
-    refs: ["lan"],
+    limit: "VDDPLL and VDDUSBPLL each have a separate ferrite feed from VDDCORE in the reference circuit. The board implementation is unknown.",
+    refs: ["lan", "lan-check"],
   },
   {
     owner: "U5",

@@ -372,10 +372,21 @@ diagram into the processor study.
 
 For the PP002111 pin map, a package terminal can have a local candidate
 and appear again in an independent rail comparison. Never union these
-collections. Search U5:10 and check that Verified hides the four-pin
-candidate in both views. For DRAM.VDD2, changing only U3 from SW to NE
+collections. Search U5:10 and check that Verified hides the PLL branch
+in both views. For DRAM.VDD2, changing only U3 from SW to NE
 moves the back-photo offset from (+2, 0) to (−223, +65) px. Preserve each
 body's assumed corner across endpoint changes. The CSV always uses defaults.
 J2:B3 and J4:C6 are geometry checks and must keep both net fields empty.
 The Samsung package height and ball pitch are different dimensions. Use
 the 0.50 mm pitch from the dimension drawing for U6.
+
+For the [DJI study](../PP002111_WIRING.md#dji-study-in-circuit-and-copper),
+Microchip's schematic checklist separates U5 pins 10 and 17 from 21/50
+through two different ferrites. DC continuity across a bead does not collapse
+the circuit nodes. AMD's core/BRAM condition can involve two pins on the
+same package. Retain endpoint identity when following a tie.
+F3 is empty in the photo. Keep ACT8846 functions in the comparison overlay
+even if one rotation scores well. Check SE N2 versus NW S11 for SDA.
+The port search should change when the assumed source rotates and leave
+the contact unassigned. Never use a kit connector ID to name a local pin.
+Keep H6 ball assignments and verified nets empty without new evidence.

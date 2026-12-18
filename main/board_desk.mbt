@@ -57,6 +57,8 @@ fn BoardDesk::new(page : String) -> BoardDesk {
       orientations: [],
       route: "",
       mode: "pins",
+      pmic_corner: "NW",
+      bundle: "Ethernet PHY",
       corner: "",
     },
   }
@@ -432,6 +434,20 @@ fn desk_step(
         "application/json",
       )
       (m, @rabbita.none)
+    }
+    Field("pp-compare", focus) if m.is_pp() =>
+      (m.pp_compare(focus), @rabbita.none)
+    Field("pp-fit", corner) if m.is_pp() &&
+      @pp.f3_fits.any(f => f.corner == corner) =>
+      show({ ..d, pp: { ..d.pp, pmic_corner: corner, }, })
+    Field("pp-bundle", bundle) if m.is_pp() &&
+      @pp.signal_groups.any(g => g.name == bundle) =>
+      show({ ..d, pp: { ..d.pp, bundle, }, })
+    Field("pp-source-corner", corner) if m.is_pp() &&
+      d.pp.mode == "Ports" &&
+      @pp.corners(d.pp.signals().chip).contains(corner) => {
+      let turned = d.pp.orient(d.pp.signals().chip, corner)
+      show({ ..d, pp: { ..turned, corner: d.pp.corner, }, })
     }
     Field("pp-mode", mode) if m.is_pp() &&
       mode is ("pins" | "verified" | "blocks") =>

@@ -14,6 +14,15 @@
 .pp-citations a {color:inherit;text-decoration:underline;text-underline-offset:3px}
 .pp-citations p {font-size:13px}
 .pp-estimate {pointer-events:none}
+.pp-drawing .pp-port-id {font:700 4.5px ui-monospace,monospace;fill:white;stroke:#142136;stroke-width:1.25;paint-order:stroke}
+.pp-research {display:grid;gap:8px;grid-template-columns:minmax(0,1fr);margin-top:10px}
+.pp-research>.mw-btn {border:1px solid var(--border);justify-content:flex-start;font:600 13px ui-monospace,monospace}
+.pp-research summary {cursor:pointer;font-weight:600}
+.mw-desk .pp-research p {margin:4px 0 8px;color:var(--hint)}
+.pp-research .pp-more {margin-top:0;padding-top:11px}
+.pp-research .pp-lanes {margin-block:6px}
+.pp-study .pp-research a {color:inherit}
+.pp-drawing .pp-port-id {pointer-events:none}
 .pp-drawing .pp-ball-id {font:700 6px ui-monospace,monospace;fill:#fff5b2;stroke:#142136;stroke-width:1.7;paint-order:stroke}
 .mw-desk .pp-end.chosen {background:var(--hover);box-shadow:inset 0 0 0 1px var(--branch)}
 .pp-assumed {stroke-dasharray:4 3}

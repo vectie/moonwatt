@@ -82,10 +82,37 @@ fn build_nets() -> Array[Candidate] {
   rail(
     "U5",
     "CORE",
-    ["21", "50", "10", "17"],
-    [],
-    "Microchip specifies both PLL supplies on VDDCORE. This is a device requirement. PWR_SEL and the fitted supply circuit are unknown.",
+    ["21", "50"],
+    [role("?FB_PLL", "core side"), role("?FB_USB", "core side")],
+    "Internal 1.2 V regulator in the LAN9500A example. Two separate ferrite branches feed pins 10 and 17. PWR_SEL describes USB power policy.",
   )
+  for (n, bead) in [("10", "?FB_PLL"), ("17", "?FB_USB")] {
+    rail(
+      "U5",
+      terminal("U5", n).unwrap().signal,
+      [n],
+      [role(bead, "PLL side")],
+      "Microchip specifies a dedicated ferrite from U5.CORE. A low DC reading can cross the ferrite. The fitted part is unidentified.",
+    )
+  }
+  rail(
+    "U5",
+    "VDD33A",
+    ["4", "9", "15"],
+    [role("?FB_ANA", "analog side")],
+    "The reference analog supply is filtered from the 3.3 V source. Internal PHY termination resistors would return here.",
+  )
+  for n in ["2", "3", "5", "6"] {
+    let signal = terminal("U5", n).unwrap().signal
+    node(
+      "U5." + signal,
+      "Ethernet",
+      [ball("U5", n), role("?PHY", signal + " path?")],
+      "Internal PHY hypothesis only. Look for a separate 49.9 Ω termination to VDD33A on this leg. External PHY mode would change the circuit.",
+      "Check PHY_SEL at pin 34 and follow the four legs separately. Check for magnetics and pair swapping before naming a cable.",
+      ["lan", "lan-check", "evb"],
+    )
+  }
   for
     (id, names) in [
       (
@@ -97,7 +124,6 @@ fn build_nets() -> Array[Candidate] {
         ],
       ),
       ("U4", ["VDD", "VSS"]),
-      ("U5", ["VDD33A"]),
       ("U6", ["VCC", "VCCQ", "VSS"]),
       ("U3", ["VDD1", "VDD2", "VDDQ", "VSS"]),
       ("U7", ["VDD1", "VDD2", "VDDQ", "VSS"]),
@@ -122,8 +148,8 @@ fn build_nets() -> Array[Candidate] {
     "U5",
     "VDD33IO",
     ["25", "35", "48", "51", "52", "49"],
-    [],
-    "Microchip requires TEST1 on VDD33IO. Keep the analog supply separate until its filter path is known.",
+    [role("?FB_ANA", "source side?")],
+    "The reference uses 3.3 V for digital I/O and TEST1. A separate ferrite feeds VDD33A.",
   )
   rail(
     "U5",
@@ -260,11 +286,20 @@ fn build_nets() -> Array[Candidate] {
 pub let inferred_nets : Array[Candidate] = build_nets()
 
 ///|
-/// Individual possible ties across devices, without unioning local nodes.
+/// Possible ties between supplies, without unioning local nodes.
 /// Use a representative pair of balls per hypothesis. The ordering is
 /// chosen for inspection and never implies signal flow or a specific via.
 fn tie_cases() -> Array[Candidate] {
-  let ties : Array[Candidate] = []
+  let ties : Array[Candidate] = [
+    {
+      id: "U1.CORE-BRAM",
+      group: "Rail tie",
+      ends: [ball("U1", "J11"), ball("U1", "N13")],
+      basis: "AMD recommends a common source if VCCINT and VCCBRAM have the same operating voltage. The 0.9 V core variant needs a different BRAM supply.",
+      check: "Establish speed grade and operating mode. Trace the two feeds independently before claiming a common source.",
+      refs: ["amd", "ds181"],
+    },
+  ]
   for
     (rail, a, b) in [
       ("VDD1", "U1", "F1"),

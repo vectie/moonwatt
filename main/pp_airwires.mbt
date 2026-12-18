@@ -127,6 +127,9 @@ fn pp_airwires(
 
 ///|
 fn pp_wire_label(m : PcbInspector) -> String {
+  if m.desk.pp.comparing() {
+    return pp_study_legend(m)
+  }
   if m.desk.pp.mode == "verified" {
     return "0 verified nets · photo fragments only"
   }
