@@ -1,0 +1,82 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "vectie/moonwatt/reference/pp002111"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+}
+
+// Values
+pub fn board_point(Bool, Int32, Int32) -> (Double, Double)
+
+pub let fragments : Array[Fragment]
+
+pub fn manifest() -> @json.Json
+
+pub let mounts : Array[((Int32, Int32), (Int32, Int32))]
+
+pub fn opening(Bool) -> (Int32, Int32)
+
+pub fn opposite(Bool, Int32, Int32) -> (Int32, Int32)
+
+pub fn outline(Bool) -> Array[(Int32, Int32)]
+
+pub fn pads(Part) -> Array[Pad]
+
+pub fn part(String) -> Part?
+
+pub let parts : Array[Part]
+
+pub fn photo_hash(Bool) -> String
+
+pub let proposals : Array[Proposal]
+
+pub fn shield(Bool) -> Array[(Int32, Int32)]
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Fragment {
+  near : String
+  contact : String
+  points : Array[(Int32, Int32)]
+  stop : String
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Pad {
+  id : String
+  x : Int32
+  y : Int32
+  w : Int32
+  h : Int32
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Part {
+  id : String
+  back : Bool
+  kind : String
+  label : String
+  name : String
+  note : String
+  x : Int32
+  y : Int32
+  w : Int32
+  h : Int32
+  rise : Int32
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Proposal {
+  a : String
+  b : String
+  bus : String
+  basis : String
+  check : String
+}
+
+// Type aliases
+
+// Traits

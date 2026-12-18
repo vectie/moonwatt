@@ -45,6 +45,9 @@ type R2Sim
 type R2Status
 
 #derive(Eq)
+type ReferenceDisplay
+
+#derive(Eq)
 type Review
 
 type StickPointer

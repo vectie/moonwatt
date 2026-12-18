@@ -65,9 +65,11 @@ fn Viewport::position_camera(
     7.9
   }
   let mode = s(state, "camera")
+  // Keep the connector edge at the top of both registered photographs.
+  let rear_photo = s(state, "board") == "pp002111" && s(state, "side") == "back"
   let direction = match mode {
     "top" => vec(0, size * 1.35, 0.01)
-    "bottom" => vec(0, -size * 1.35, 0.01)
+    "bottom" => vec(0, -size * 1.35, if rear_photo { -0.01 } else { 0.01 })
     "side" => vec(size * 1.2, size * 0.15, 0)
     "front" | "back" =>
       vec(
@@ -79,9 +81,22 @@ fn Viewport::position_camera(
           -size
         },
       )
+    "iso" if desk && rear_photo => vec(-0.16, -1, -0.46)
     "iso" if desk => vec(0.16, 1, 0.46)
     "component" if desk =>
-      vec(0, if s(state, "side") == "back" { -1.0 } else { 1.0 }, 0.04)
+      vec(
+        0,
+        if s(state, "side") == "back" {
+          -1.0
+        } else {
+          1.0
+        },
+        if rear_photo {
+          -0.04
+        } else {
+          0.04
+        },
+      )
     _ => vec(size * 0.52, size * (if robot { 0.3 } else { 0.95 }), size * 0.75)
   }
   put(self.controls, "maxPolarAngle", if desk { pi } else { pi * 0.88 })

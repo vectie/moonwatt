@@ -1,0 +1,49 @@
+/* PP002111.02 uses the desk's existing rails and selection colour. */
+.pp-panel.mw-browser {display:block}
+.pp-panel>div {padding:18px 20px;border-bottom:1px solid var(--border)}
+.mw-desk .pp-panel h1 {font:650 22px/1.2 ui-monospace,monospace}
+.mw-desk .pp-panel h2 {font-size:16px;margin-bottom:8px}
+.pp-panel p,.pp-panel .pp-origin {margin:6px 0 10px}
+.pp-panel .pp-origin {display:block;color:var(--hint);font-size:12px}
+.pp-panel summary {cursor:pointer;font-weight:600}
+.pp-panel details {margin-bottom:12px}
+.pp-panel input[type=file] {display:block;max-width:100%;margin:10px 0}
+.pp-panel select {width:100%}
+.pp-panel .mw-btn {border-color:var(--border)}
+.pp-lanes,.pp-tools,.pp-legend {display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.pp-lanes .mw-btn,.pp-tools .mw-btn {min-height:32px;font-size:13px;padding:5px 9px}
+.pp-links {margin:0 0 10px}
+.pp-links>div+div {border-top:1px solid var(--border);padding-top:5px}
+.pp-links .pp-peer {display:grid;grid-template-columns:1fr auto auto;gap:10px;width:100%;background:none;color:inherit;padding:9px 5px;align-items:center;border:0;text-align:left;cursor:pointer}
+.pp-peer:hover {background:var(--hover)}
+.pp-peer span {color:var(--hint);font-size:13px}
+.pp-map.mw-diagram {display:flex;flex-direction:column;align-items:stretch;min-height:0;border:0}
+.pp-tools {margin:12px auto 0;background:var(--paper);border:1px solid var(--border);padding:4px;border-radius:10px}
+.pp-legend {background:var(--paper);color:var(--hint);justify-content:center;gap:3px 12px;padding:9px 10px;text-align:center;font-size:13px;border-block:1px solid var(--border)}
+.pp-legend strong {color:var(--text)}
+.pp-drawing,.pp-graph {flex:1 1 0;min-height:0;width:100%}
+.pp-graph {overflow:auto}
+.pp-graph .pp-drawing {height:100%;display:block}
+.pp-drawing [data-pp-select] {cursor:pointer}
+.pp-drawing text {pointer-events:none;font-family:inherit}
+.pp-drawing .pp-id {fill:#fff;font:600 18px ui-monospace,monospace;paint-order:stroke;stroke:#162536;stroke-width:3px}
+.pp-drawing g[data-pp-select]:hover>rect:first-of-type {stroke:var(--probe);stroke-width:3px}
+.pp-drawing rect[data-pp-select]:hover {fill:var(--probe)}
+.pp-opposite {stroke:#bf99ff;stroke-width:3;stroke-dasharray:9 7;pointer-events:none}
+.pp-remote {font:700 19px ui-monospace,monospace;fill:white}
+.pp-link {stroke:var(--hint);stroke-width:2.4;stroke-dasharray:7 6}
+.pp-link.focused {stroke:var(--wire);stroke-width:4}
+.pp-bus {fill:var(--hint);font-size:16px;font-weight:600;paint-order:stroke;stroke:var(--plane);stroke-width:6px}
+.pp-node rect {fill:var(--paper);stroke:var(--hint);stroke-width:1.5}
+.pp-node.selected rect {fill:var(--probe);stroke:#ce8404;stroke-width:2px}
+.pp-node text {fill:var(--text);font-size:18px}
+.pp-node.selected text {fill:#2e2203}
+.pp-node .pp-ref {font-weight:700;font-family:ui-monospace,monospace}
+@media(max-width:740px) {
+  .pp-map.mw-diagram {height:clamp(390px,60dvh,590px)}
+  .pp-study .pp-panel {overflow:visible;max-height:none}
+  .pp-graph .pp-drawing {min-width:630px}
+  .pp-tools {margin:8px auto 0;justify-content:center;gap:2px}
+  .pp-tools .mw-btn {padding-inline:6px}
+  .pp-legend {font-size:12px}
+}

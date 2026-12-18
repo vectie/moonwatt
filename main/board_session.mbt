@@ -7,7 +7,7 @@ fn PcbInspector::catalog_only(m : PcbInspector) -> Bool {
 
 ///|
 fn PcbInspector::has_board(m : PcbInspector) -> Bool {
-  m.loaded || m.catalog_only()
+  m.loaded || m.catalog_only() || m.is_pp()
 }
 
 ///|
@@ -41,6 +41,15 @@ fn PcbInspector::device_session(
   family : String,
   page : String,
 ) -> PcbInspector {
+  if family == "pp002111" {
+    return {
+      ..pcb_initial(),
+      library: m.library,
+      reference: "U1",
+      net: "",
+      desk: { ..BoardDesk::new(page), family, pin: "", },
+    }
+  }
   let s3 = family == "s3"
   // A new physical board has its own empty source and modeling session.
   {
@@ -67,7 +76,8 @@ fn PcbInspector::desk_open(
     return ({ ..fresh, tab: "cases", }, @rabbita.none)
   }
   match source {
-    "s3" | "prx100" => (m.device_session(source, m.desk.page), @rabbita.none)
+    "s3" | "prx100" | "pp002111" =>
+      (m.device_session(source, m.desk.page), @rabbita.none)
     "local" =>
       (
         {
@@ -169,6 +179,9 @@ fn PcbInspector::move_view(
 
 ///|
 fn PcbInspector::evidence_note(m : PcbInspector) -> String {
+  if m.is_pp() {
+    return "T1 reference only · no verified nets"
+  }
   if m.catalog_only() {
     if m.desk.family == "s3" {
       "Photo reconstruction · routing unknown"

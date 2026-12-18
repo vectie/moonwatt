@@ -83,6 +83,9 @@ fn desk_link(url : String, title : String) -> Html {
 
 ///|
 fn PcbInspector::desk_board_name(m : PcbInspector) -> String {
+  if m.is_pp() {
+    return "PP002111.02"
+  }
   if m.catalog_only() {
     if m.desk.family == "s3" {
       "ESP32-S3"
@@ -100,6 +103,9 @@ fn PcbInspector::desk_board_name(m : PcbInspector) -> String {
 
 ///|
 fn PcbInspector::desk_source(m : PcbInspector) -> String {
+  if m.is_pp() {
+    return "PP002111.02 · two photos"
+  }
   if m.catalog_only() {
     return if m.desk.family == "s3" {
       "ESP32-S3 · photo"
@@ -202,7 +208,28 @@ fn desk_search(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
       ),
     )
   }
-  if m.has_catalog() {
+  if m.is_pp() {
+    for part in @pp.parts {
+      for pad in @pp.pads(part) {
+        if q.contains(":") && (part.id + ":" + pad.id).to_upper().contains(q) {
+          add_part(part.id, "Local contact · " + part.name, pad.id)
+        }
+      }
+      if part.id == q {
+        add_part(part.id, part.name, "")
+      }
+    }
+    for part in @pp.parts {
+      if part.id != q &&
+        (
+          part.id.contains(q) ||
+          part.name.to_upper().contains(q) ||
+          part.label.to_upper().contains(q)
+        ) {
+        add_part(part.id, part.name, "")
+      }
+    }
+  } else if m.has_catalog() {
     let parts = m.catalog_parts()
     for c in parts {
       if c.id.to_upper().contains(q) || c.value.to_upper().contains(q) {
@@ -245,7 +272,11 @@ fn desk_search(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
   div([
     input(
       id="mw-find",
-      placeholder="P26:8, R37, 10K…",
+      placeholder=if m.is_pp() {
+        "H6, XC7A75T, F1:P8…"
+      } else {
+        "P26:8, R37, 10K…"
+      },
       value=m.desk.search,
       attrs=attrs([("aria-label", "Find a part or pin"), ("autofocus", "")]),
       on_input=emit.map(s => Field("desk-find", s)),
@@ -364,6 +395,7 @@ fn desk_popup(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
                 "Investigations shares your open board. Lab, console and the advanced inspector open in a new tab.",
               ),
             ])
+          _ if m.is_pp() => pp_sources(emit)
           _ =>
             div(class="mw-open", [
               strong(m.desk_source()),
@@ -418,6 +450,7 @@ fn desk_view(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
           match d.page {
             "library" => desk_library(emit, m)
             "investigations" => desk_investigations(emit, m)
+            _ if m.is_pp() => pp_view(emit, m)
             "copper" => desk_copper(emit, m)
             "circuit" => desk_circuit(emit, m)
             _ => desk_board(emit, m)

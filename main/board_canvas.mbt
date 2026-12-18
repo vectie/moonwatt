@@ -66,7 +66,9 @@ fn desk_canvas(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
     "workspace": "circuits",
     "page": "desk",
     "device_board": d.family,
-    "board": if m.catalog_only() {
+    "board": if m.is_pp() {
+      "pp002111"
+    } else if m.catalog_only() {
       "device"
     } else if elf {
       "elf"
@@ -83,7 +85,7 @@ fn desk_canvas(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
     "hardware_id": m.reference,
     "hardware_net": "",
     "core_visible": d.core,
-    "pin": if m.desk_choice() is Some(_) {
+    "pin": if m.is_pp() || m.desk_choice() is Some(_) {
       d.pin
     } else {
       ""
@@ -121,7 +123,7 @@ fn desk_canvas(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
             "aria-label",
             if elf {
               "ELF carrier 3D model"
-            } else if m.catalog_only() {
+            } else if m.catalog_only() || m.is_pp() {
               m.desk_board_name() + " reconstructed model"
             } else {
               "Footprint locations"
@@ -181,7 +183,7 @@ fn desk_canvas(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
       ),
       desk_btn(emit, Action("desk-out"), "Zoom out", "out", compact=true),
       desk_btn(emit, Action("desk-in"), "Zoom in", "in", compact=true),
-      if m.has_catalog() {
+      if m.has_catalog() || m.is_pp() {
         desk_btn(
           emit,
           Field("desk-camera", "component"),

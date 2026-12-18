@@ -33,6 +33,7 @@ Start with the [English README](../README.md) or [中文文档](../README_CN.md)
 - [ELF Source Investigation](ELF_SOURCE_INVESTIGATION.md): Verified copper continuity and pad inventory for the ELF carrier source.
 - [ELF JLCPCB Replica](ELF_JLCPCB_REPLICA.md): Native Altium comparison, BOM review, stackup checks, and current engineering hold.
 - [ELF Hardware Rebuild](ELF_HARDWARE_REBUILD.md) and [ELF Photo Comparison](ELF_PHOTO_COMPARISON.md): Carrier CAD rebuild notes and assembled-board photo corrections.
+- [PP002111.02](PP002111_REFERENCE.md) covers the two-photo T1 reference, opposite-face projection and unverified wiring.
 - [ECB RK3588 Kit](ECB_RK3588.md): Separate reference kit notes and CAD bounds.
 - [Reference Audit](REFERENCE_AUDIT.md): Reference crawl and learning workflow mapping.
 

@@ -108,6 +108,8 @@ fn Viewport::populate(self : Viewport) -> Unit {
     let kind = s(state, "board")
     let model = if kind == "placements" {
       placements(items(p(state, "placements")))
+    } else if kind == "pp002111" {
+      photo_reference()
     } else if s(state, "page") == "devices" || kind == "device" {
       connected_board(s(state, "device_board"))
     } else if s(state, "page") == "kit" {

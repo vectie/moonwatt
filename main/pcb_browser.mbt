@@ -296,6 +296,30 @@ async fn PcbChannel::request(
       }
       let kind = ps(request, "kind")
       match kind {
+        "pp-photo" => {
+          let content : Bytes = bytes.cast()
+          let source = @crypto.bytes_to_hex_string(@crypto.sha256(content))
+          let key = if source == @pp.photo_hash(false) {
+            "pp-front"
+          } else if source == @pp.photo_hash(true) {
+            "pp-back"
+          } else {
+            fail(
+              "Use the original front or back PP002111.02 screenshot. The file hash does not match.",
+            )
+          }
+          let url = checked(g("URL"), "createObjectURL", [file])
+          if self.photos.get(key) is Some(old) {
+            run(g("URL"), "revokeObjectURL", [old])
+          }
+          self.photos[key] = url
+          let result : Json = {
+            "command": "pp-photo",
+            "source": source,
+            "url": url.to_string(),
+          }
+          reply(result.stringify())
+        }
         "photo" => self.photo(file, bytes, epoch, ps(request, "side"), reply)
         "project" | "handoff" => {
           let packet : Json = {

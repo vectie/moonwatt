@@ -54,6 +54,12 @@ fn reveal_pin(pin : V) -> Unit {
 /// source coordinates. Navigation never carries private file content.
 fn bind_board_views(load_scene : () -> Unit) -> Unit {
   let app = by_id("app")
+  on(app, "click", event => {
+    let hit = closest(@host.p(event, "target"), "[data-pp-select]")
+    if present(hit) {
+      dispatch_input(by_id("pp-pick"), s(@host.p(hit, "dataset"), "ppSelect"))
+    }
+  })
   let empty = g("undefined")
   let mut drawing = empty
   let mut dialog = empty

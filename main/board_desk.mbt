@@ -20,6 +20,7 @@ struct BoardDesk {
   core : Bool
   zoom : Int32
   pending : Bool
+  pp : ReferenceDisplay
 }
 
 ///|
@@ -46,6 +47,7 @@ fn BoardDesk::new(page : String) -> BoardDesk {
     core: true,
     zoom: 0,
     pending: false,
+    pp: { front: "", back: "", overlay: false, detail: false, opposite: false, },
   }
 }
 
@@ -96,6 +98,11 @@ fn PcbInspector::camera_side(
   reference : String,
   camera : String,
 ) -> String {
+  if (camera == "component" || camera == "iso") &&
+    m.is_pp() &&
+    @pp.part(reference) is Some(part) {
+    return if part.back { "back" } else { "front" }
+  }
   if camera == "component" &&
     m.has_catalog() &&
     @lab.hardware_component(reference) is Some(part) {
@@ -118,6 +125,9 @@ fn PcbInspector::desk_select(
 ) -> (PcbInspector, @rabbita.Cmd) {
   if m.busy || !m.has_board() {
     return (m, @rabbita.none)
+  }
+  if m.is_pp() {
+    return (m.pp_select(reference, pin), @rabbita.none)
   }
   if m.catalog_only() {
     guard @lab.hardware_component(reference) is Some(part) &&
@@ -390,12 +400,41 @@ fn desk_step(
           emit,
         )
       }
-      if family == "s3" || family == "prx100" {
+      if family is ("s3" | "prx100" | "pp002111") {
         desk_navigate("board", family)
         return (m.device_session(family, "board"), @rabbita.none)
       }
       pcb_action(m, if family == "rc" { "demo-rc" } else { "demo" }, emit)
     }
+    Action("pp-export") if m.is_pp() => {
+      pcb_download(
+        "PP002111.02-reference.json",
+        @pp.manifest().stringify(indent=2),
+        "application/json",
+      )
+      (m, @rabbita.none)
+    }
+    Field("pp-group", id) if m.is_pp() => {
+      let next = m.pp_select(id, "")
+      (
+        { ..next, desk: { ..next.desk, pp: { ..d.pp, detail: true, }, }, },
+        @rabbita.none,
+      )
+    }
+    Action("pp-detail") if m.is_pp() =>
+      show({ ..d, pp: { ..d.pp, detail: !d.pp.detail, }, })
+    Action("pp-opposite") if m.is_pp() =>
+      show({ ..d, pp: { ..d.pp, opposite: !d.pp.opposite, }, })
+    Action("pp-overlay") if m.is_pp() =>
+      show({ ..d, pp: { ..d.pp, overlay: !d.pp.overlay, }, })
+    Action("pp-photo") if m.is_pp() && !m.busy =>
+      (
+        { ..m, busy: true, error: "", },
+        pcb_effect(
+          { "command": "file", "kind": "pp-photo", "input": "pp-photo-file" },
+          emit,
+        ),
+      )
     Action("desk-toggle") => show({ ..d, collapsed: !d.collapsed, })
     Action("desk-isolate") => show({ ..d, isolated: !d.isolated, })
     Action("desk-flip") =>
@@ -417,6 +456,18 @@ fn desk_step(
     Field("desk-popup", s) =>
       show({ ..d, popup: if d.popup == s { "" } else { s }, search: "", })
     Field("desk-find", s) => show({ ..d, popup: "search", search: s, })
+    Field("desk-camera", s) if m.is_pp() && (s == "top" || s == "bottom") => {
+      let part = @pp.part(m.reference).unwrap()
+      let next = if part.back == (s == "bottom") {
+        m
+      } else {
+        m.pp_select(if s == "bottom" { "U6" } else { "U1" }, "")
+      }
+      (
+        { ..next, desk: { ..next.desk, camera: s, zoom: 0, fit: d.fit + 1, }, },
+        @rabbita.none,
+      )
+    }
     Field("desk-camera", s) =>
       show({
         ..d,
@@ -460,6 +511,7 @@ fn desk_step(
             (ready, @rabbita.none)
           }
         }
+        "pp-photo" if m.is_pp() => (m.pp_attach(reply), @rabbita.none)
         "loaded" => desk_after_load(m, reply, emit)
         "neighborhood" if d.pending => desk_read(m, reply, emit)
         "neighborhood" if d.page == "investigations" && m.tab == "circuit" => {

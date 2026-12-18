@@ -163,6 +163,15 @@ fn desk_library(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
         ]),
         section([
           h2("Examples & references"),
+          button(
+            disabled=m.busy,
+            on_click=emit(Field("desk-board", "pp002111")),
+            [
+              desk_icon("chip"),
+              span("PP002111.02 · T1 design reference"),
+              desk_icon("arrow"),
+            ],
+          ),
           button(disabled=m.busy, on_click=emit(Field("desk-board", "rc")), [
             desk_icon("circuit"),
             span("100 ns RC circuit"),

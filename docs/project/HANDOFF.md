@@ -345,3 +345,19 @@ selects `compare`. The [board workspace](../../main/board_library.mbt)
 renders that tab with `include_cases=false`. The rerun result remains in
 the journal. The automated replay checks cover the calculation. Check
 where the result appears separately in the browser.
+
+## PP002111.02 photo reference
+
+The back screenshot already faces the viewer. Keep both surface drawings in
+the original full screenshot coordinates. The mounting correspondence in
+[geometry.mbt](../../reference/pp002111/geometry.mbt) handles the reversal
+once. A second mirror, or using the standard underside camera azimuth, puts
+the connectors on the wrong edge. Verify J2 is upper left on Bottom and
+that U3 projects close to U7. Keep label planes inside package bounds so
+transparent text margins cannot intercept clicks intended for neighbours.
+
+A reference session has a board without a loaded KiCad source or robot
+catalog. Its local pad names and dashed proposals cannot establish continuity.
+When testing a switch from ELF, complete the outstanding source selection
+before changing boards. The desk ignores board changes during that read.
+See the [photo study](../PP002111_REFERENCE.md) for the overlay and export checks.
