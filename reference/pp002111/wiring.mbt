@@ -186,6 +186,8 @@ pub(all) struct Proposal {
   a : String
   b : String
   bus : String
+  support : String
+  refs : Array[String]
   basis : String
   check : String
 }
@@ -196,62 +198,80 @@ pub let proposals : Array[Proposal] = [
     a: "U2",
     b: "U6",
     bus: "eMMC",
-    basis: "Storage is identified. H6 is a plausible host on a similar DJI processor board.",
-    check: "Identify CLK, CMD and DAT on a schematic or inner-layer scan.",
+    support: "Comparator",
+    refs: ["sec", "wm231", "wm232"],
+    basis: "Two different H6 assemblies also carry KLMAG1JETD storage. This supports a host candidate only.",
+    check: "Start with U6 M6, M5 and A3. Identify their far ends before extending the bus.",
   },
   {
     a: "U2",
     b: "U3",
     bus: "DRAM",
-    basis: "The memory package sits immediately below H6.",
-    check: "Check the H6 memory ball map against the escape routing.",
+    support: "Comparator",
+    refs: ["hyn", "wm231"],
+    basis: "The HR-series pinout fits the marking and body. A different H6 assembly uses the same SK hynix family.",
+    check: "Trace each channel clock independently to a known controller ball.",
   },
   {
     a: "U2",
     b: "U7",
     bus: "LPDDR4?",
-    basis: "The Micron package sits almost directly behind U3, beside H6 in projection. Its marking is tentative.",
-    check: "Confirm the FBGA code and host before combining memory capacities.",
+    support: "Conditional",
+    refs: ["code", "dram", "wm232"],
+    basis: "The back package aligns with U3. If the code is D9WRB, its memory family also appears beside H6 on PP002283.01.",
+    check: "Confirm the final letter, pin-one marks and both clock destinations.",
   },
   {
     a: "U1",
     b: "U2",
     bus: "Data?",
-    basis: "Both large devices could participate in image processing. No bus standard is visible.",
-    check: "Find both ball maps and trace the intervening layers. A direct connection is uncertain.",
+    support: "Speculative",
+    refs: ["amd"],
+    basis: "The FPGA and H6 could exchange image data. The package file identifies possible I/O, with no assigned application signals.",
+    check: "Obtain board constraints or a same-revision schematic. No data standard or lane count follows from the FPGA model.",
   },
   {
     a: "U4",
     b: "U2",
     bus: "Control?",
-    basis: "A controller could coordinate startup or status. The host and protocol are unknown.",
-    check: "Find a reset or control signal in the design files before naming a bus.",
+    support: "Speculative",
+    refs: ["st"],
+    basis: "MCU supervision is plausible. No bus or reset destination can be selected from the alternate functions.",
+    check: "Trace a control signal to both devices. A header could be the actual destination.",
   },
   {
     a: "U2",
     b: "U5",
     bus: "USB?",
-    basis: "LAN9500A has a USB interface. Its host could also be off-board.",
-    check: "Locate both USB data pins and follow the differential pair to its endpoint.",
+    support: "Speculative",
+    refs: ["lan"],
+    basis: "U5 has a USB upstream pair. A processor on this board is one possible host, alongside an external host.",
+    check: "Trace 11 and 12 and check the swap configuration before deciding polarity.",
   },
   {
     a: "U5",
     b: "X2",
     bus: "Clock?",
-    basis: "A metal can sits beside the Ethernet controller.",
-    check: "Identify the can and both ends of the oscillator network.",
+    support: "Placement",
+    refs: ["lan", "evb"],
+    basis: "The metal can below U5 is a candidate for its required 25 MHz reference. The part type is unknown.",
+    check: "Compare XI/XO under all pin-one rotations. A driven XI would leave XO open.",
   },
   {
     a: "U4",
     b: "X1",
     bus: "Clock?",
-    basis: "A metal can sits beside the MCU.",
-    check: "Check the oscillator pins against the layout.",
+    support: "Placement",
+    refs: ["st", "st-example"],
+    basis: "A can beside the MCU could serve PH0/PH1. The low-speed pins or a different clock consumer are alternatives.",
+    check: "Identify the frequency and pin-one corner before tracing the clock pair.",
   },
   {
     a: "U8",
     b: "L3",
     bus: "Switch?",
+    support: "Placement",
+    refs: [],
     basis: "One of two similar package and coil pairs in photo 2.",
     check: "Identify the regulator and switch node. Rail voltage is unknown.",
   },
@@ -259,6 +279,8 @@ pub let proposals : Array[Proposal] = [
     a: "U9",
     b: "L4",
     bus: "Switch?",
+    support: "Placement",
+    refs: [],
     basis: "The repeated placement suggests a second power stage.",
     check: "Determine whether the stages share an output. No supply pin is assigned.",
   },
@@ -266,6 +288,8 @@ pub let proposals : Array[Proposal] = [
     a: "U15",
     b: "L1",
     bus: "Switch?",
+    support: "Placement",
+    refs: [],
     basis: "This package is next to the 4R7 body and a capacitor cluster.",
     check: "Check the package code and continuity to the coil on an unpowered sample.",
   },
@@ -273,6 +297,8 @@ pub let proposals : Array[Proposal] = [
     a: "U16",
     b: "L2",
     bus: "Switch?",
+    support: "Placement",
+    refs: [],
     basis: "A short gap separates the package and the shielded body.",
     check: "Identify the part and trace the adjacent lands.",
   },
@@ -280,6 +306,19 @@ pub let proposals : Array[Proposal] = [
 
 ///|
 pub fn manifest() -> Json {
+  let positions = projections()
+  let comparisons : Array[Json] = []
+  for pt in positions {
+    if pt.owner == "U3" && facing(pt) is Some(other) {
+      comparisons.push({
+        "assumed_a1_both_photos": pt.pin_one,
+        "front_ball": pt.number,
+        "projected_on_back": pt.opposite_px,
+        "back_ball": other.number,
+        "back_centre": [other.x, other.y],
+      })
+    }
+  }
   let footprints = parts.map(p => {
     let data : Json = {
       "part": p,
@@ -303,6 +342,13 @@ pub fn manifest() -> Json {
     "shield_frames": [shield(false), shield(true)],
     "inventory": footprints,
     "visible_fragments": fragments,
+    "sources": sources,
+    "package_pinouts": pinouts,
+    "projection_scope": "Hypothetical terminal centres for alternate pin-one corners in the local photo. No measured contact or net. LPDDR4 assumes a horizontal long axis.",
+    "estimated_positions": positions,
+    "u3_u7_geometry_only": comparisons,
+    "inferred_circuits": expectations,
+    "pin_scope": "Package functions only, conditional on device identification. Grouped pins do not denote a single net. Peers are candidates and blank peers are unresolved.",
     "unverified_block_links": proposals,
     "verified_nets": [],
   }

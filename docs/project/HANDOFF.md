@@ -361,3 +361,11 @@ catalog. Its local pad names and dashed proposals cannot establish continuity.
 When testing a switch from ELF, complete the outstanding source selection
 before changing boards. The desk ignores board changes during that read.
 See the [photo study](../PP002111_REFERENCE.md) for the overlay and export checks.
+
+The [pin research](../PP002111_WIRING.md) has a separate selection field.
+`U7:P8` is a conditional DRAM ball, while `F1:P8` is a photo land. A
+package lookup must leave the inspector's copper pin and probe empty.
+Changing the assumed pin-one corner should move only the estimate.
+In the two H6 comparators the PCB codes differ from PP002111.02, and
+the WM232 functional diagram refers to a battery. Do not import that
+diagram into the processor study.

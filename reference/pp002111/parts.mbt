@@ -27,7 +27,7 @@ fn inventory() -> Array[Part] {
     810, 1415, 257, 250, 25,
   )
   add(
-    "U3", false, "memory", "SK hynix", "SK hynix H9HCNNN8KUML", "DRAM beside H6. Suffix and ball assignments unresolved.",
+    "U3", false, "memory", "SK hynix", "SK hynix H9HCNNN8KUML", "The HR series matches the readable marking. The package is almost directly over U7. Channel wiring remains unresolved.",
     811, 1651, 249, 164, 17,
   )
   add(

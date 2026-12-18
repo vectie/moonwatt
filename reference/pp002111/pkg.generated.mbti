@@ -9,6 +9,14 @@ import {
 // Values
 pub fn board_point(Bool, Int32, Int32) -> (Double, Double)
 
+pub fn corners(String) -> Array[String]
+
+pub fn estimate(String, String, String) -> Estimate?
+
+pub let expectations : Array[Expectation]
+
+pub fn facing(Estimate) -> Estimate?
+
 pub let fragments : Array[Fragment]
 
 pub fn manifest() -> @json.Json
@@ -29,13 +37,45 @@ pub let parts : Array[Part]
 
 pub fn photo_hash(Bool) -> String
 
+pub fn pinout(String) -> Pinout?
+
+pub let pinouts : Array[Pinout]
+
+pub fn projections() -> Array[Estimate]
+
 pub let proposals : Array[Proposal]
 
 pub fn shield(Bool) -> Array[(Int32, Int32)]
 
+pub fn source(String) -> Source?
+
+pub let sources : Array[Source]
+
+pub fn terminal(String, String) -> Terminal?
+
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Estimate {
+  owner : String
+  number : String
+  pin_one : String
+  x : Int32
+  y : Int32
+  opposite_px : (Int32, Int32)
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Expectation {
+  owner : String
+  pins : Array[String]
+  peer : String
+  role : String
+  limit : String
+  refs : Array[String]
+}
+
 #derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct Fragment {
   near : String
@@ -69,12 +109,36 @@ pub(all) struct Part {
 }
 
 #derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Pinout {
+  owner : String
+  condition : String
+  refs : Array[String]
+  terminals : Array[Terminal]
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct Proposal {
   a : String
   b : String
   bus : String
+  support : String
+  refs : Array[String]
   basis : String
   check : String
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Source {
+  key : String
+  title : String
+  url : String
+  section : String
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Terminal {
+  number : String
+  signal : String
 }
 
 // Type aliases

@@ -7,6 +7,14 @@
 .pp-panel .pp-origin {display:block;color:var(--hint);font-size:12px}
 .pp-panel summary {cursor:pointer;font-weight:600}
 .pp-panel details {margin-bottom:12px}
+.pp-evidence {display:grid;gap:10px;margin-top:14px;grid-template-columns:minmax(0,1fr)}
+.pp-evidence .pcb-field {display:grid;gap:5px;grid-template-columns:minmax(0,1fr);color:var(--hint)}
+.pp-evidence details {margin-bottom:0;padding:7px 0;border-top:1px solid var(--border)}
+.pp-evidence details[open] summary {margin-bottom:9px}
+.pp-citations a {color:inherit;text-decoration:underline;text-underline-offset:3px}
+.pp-citations p {font-size:13px}
+.pp-estimate {pointer-events:none}
+.pp-assumed {stroke-dasharray:4 3}
 .pp-panel input[type=file] {display:block;max-width:100%;margin:10px 0}
 .pp-panel select {width:100%}
 .pp-panel .mw-btn {border-color:var(--border)}

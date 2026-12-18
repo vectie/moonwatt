@@ -8,6 +8,8 @@ struct ReferenceDisplay {
   overlay : Bool
   detail : Bool
   opposite : Bool
+  terminal : String
+  corner : String
 }
 
 ///|
@@ -22,7 +24,8 @@ fn PcbInspector::pp_select(
   pin : String,
 ) -> PcbInspector {
   guard @pp.part(id) is Some(part) else { return m }
-  if pin != "" && !@pp.pads(part).any(p => p.id == pin) {
+  let package_pin = pin != "" && @pp.terminal(id, pin) is Some(_)
+  if pin != "" && !package_pin && !@pp.pads(part).any(p => p.id == pin) {
     return m
   }
   let d = m.desk
@@ -34,10 +37,38 @@ fn PcbInspector::pp_select(
   } else {
     "top"
   }
+  let corner = if id == m.reference && d.pp.corner != "" {
+    d.pp.corner
+  } else {
+    @pp.corners(id).get(0).unwrap_or("")
+  }
+  let pp = {
+    ..d.pp,
+    corner,
+    terminal: if package_pin {
+      pin
+    } else {
+      ""
+    },
+    detail: d.pp.detail || (package_pin && corner != ""),
+  }
   {
     ..m,
     reference: id,
-    desk: { ..d, side, camera, pin, popup: "", search: "", collapsed: false, },
+    desk: {
+      ..d,
+      side,
+      camera,
+      pp,
+      pin: if package_pin {
+        ""
+      } else {
+        pin
+      },
+      popup: "",
+      search: "",
+      collapsed: false,
+    },
   }
 }
 
@@ -98,10 +129,16 @@ fn pp_opposite(
   emit : @rabbita.Emit[PcbMsg],
   part : @pp.Part,
   pin : String,
+  state : ReferenceDisplay,
 ) -> Html {
-  let (x, y) = match @pp.pads(part).filter(p => p.id == pin) {
-    [land] => @pp.opposite(part.back, land.x, land.y)
-    _ => @pp.opposite(part.back, part.x, part.y)
+  let (x, y) = if @pp.estimate(part.id, state.terminal, state.corner)
+    is Some(pt) {
+    pt.opposite_px
+  } else {
+    match @pp.pads(part).filter(p => p.id == pin) {
+      [land] => @pp.opposite(part.back, land.x, land.y)
+      _ => @pp.opposite(part.back, part.x, part.y)
+    }
   }
   let behind = @pp.parts.filter(p => {
     p.back != part.back &&
@@ -154,6 +191,7 @@ fn pp_palette(
           "\{face} · photo centre (\{part.x}, \{part.y}) px",
         ),
         p(part.note),
+        pp_package(emit, m, part),
         if pins.is_empty() {
           span("")
         } else {
@@ -206,7 +244,7 @@ fn pp_palette(
                 span("")
               },
               if m.desk.pp.opposite {
-                pp_opposite(emit, part, m.desk.pin)
+                pp_opposite(emit, part, m.desk.pin, m.desk.pp)
               } else {
                 span("")
               },
@@ -244,7 +282,7 @@ fn pp_palette(
         span("")
       },
       div([
-        h2(if links.is_empty() { "Circuit role" } else { "Proposed links" }),
+        h2(if links.is_empty() { "Circuit role" } else { "Inferred links" }),
         if links.is_empty() {
           p("No destination established. This feature remains unassigned.")
         } else {
@@ -266,12 +304,19 @@ fn pp_palette(
                     ],
                   ),
                   if circuit {
-                    p(link.basis)
+                    div([
+                      span(class="pp-origin", link.support + " · unverified"),
+                      p(link.basis),
+                    ])
                   } else {
                     span("")
                   },
                   if circuit {
-                    details([summary("How to verify"), p(link.check)])
+                    details([
+                      summary("How to verify"),
+                      p(link.check),
+                      pp_citations(link.refs),
+                    ])
                   } else {
                     span("")
                   },

@@ -178,7 +178,9 @@ fn pp_body(o : V, part : @pp.Part, w : Double, d : Double, h : Double) -> Unit {
           }
         }
       }
-      post(o, 0.008, 0.002, -w * 0.4, h + 0.001, d * 0.4, metal)
+      if part.kind == "memory" {
+        post(o, 0.008, 0.002, -w * 0.4, h + 0.001, d * 0.4, metal)
+      }
       cap(
         part.label,
         h + 0.003,

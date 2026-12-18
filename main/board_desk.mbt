@@ -47,7 +47,15 @@ fn BoardDesk::new(page : String) -> BoardDesk {
     core: true,
     zoom: 0,
     pending: false,
-    pp: { front: "", back: "", overlay: false, detail: false, opposite: false, },
+    pp: {
+      front: "",
+      back: "",
+      overlay: false,
+      detail: false,
+      opposite: false,
+      terminal: "",
+      corner: "",
+    },
   }
 }
 
@@ -414,10 +422,37 @@ fn desk_step(
       )
       (m, @rabbita.none)
     }
+    Field("pp-corner", corner) if m.is_pp() &&
+      @pp.corners(m.reference).contains(corner) =>
+      show({ ..d, pp: { ..d.pp, corner, }, })
+    Field("pp-terminal", number) if m.is_pp() =>
+      (m.pp_select(m.reference, number), @rabbita.none)
+    Field("pp-facing", id) if m.is_pp() => {
+      guard @pp.estimate(m.reference, d.pp.terminal, d.pp.corner) is Some(point) &&
+        @pp.facing(point) is Some(peer) &&
+        peer.owner + ":" + peer.number == id else {
+        return (m, @rabbita.none)
+      }
+      let next = m.pp_select(peer.owner, peer.number)
+      (
+        {
+          ..next,
+          desk: { ..next.desk, pp: { ..next.desk.pp, corner: peer.pin_one, }, },
+        },
+        @rabbita.none,
+      )
+    }
+    Action("pp-locate") if m.is_pp() => {
+      let next = { ..m, desk: { ..d, pp: { ..d.pp, detail: true, }, }, }
+      next.move_view("copper", true, emit)
+    }
     Field("pp-group", id) if m.is_pp() => {
       let next = m.pp_select(id, "")
       (
-        { ..next, desk: { ..next.desk, pp: { ..d.pp, detail: true, }, }, },
+        {
+          ..next,
+          desk: { ..next.desk, pp: { ..next.desk.pp, detail: true, }, },
+        },
         @rabbita.none,
       )
     }

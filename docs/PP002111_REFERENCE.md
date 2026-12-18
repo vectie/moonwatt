@@ -9,6 +9,10 @@ meshes. Both photos are optional for viewing the reconstruction.
 identifiers stay outside the T1 BOM, harness, simulation and controller.
 There are no fabrication dimensions or power pin assignments.
 
+The [wiring investigation](PP002111_WIRING.md) covers sourced package pins,
+clock alternatives, mirrored memory rows and the limits of the evidence.
+Search for `U5:18`, `U6:M6` or `U3:J8` to inspect the device documents.
+
 ## Three ways to inspect the board
 
 1. **3D Board** — Use Top for the FPGA face and Bottom for the Samsung face.
@@ -37,7 +41,7 @@ mounting pairs, projected centres, trace fragments and proposed links.
 | --- | --- | --- |
 | U1 | Xilinx Artix-7 XC7A75T, FGG676 | The package hides the ball grid. |
 | U2 | H6 V100, exposed die | A [different module teardown](https://github.com/o-gs/dji-firmware-tools/wiki/WM232-Main-Core-Processor-board) documents similar markings. The exact product and manufacturer of this assembly remain unknown. |
-| U3 | SK hynix H9HCNNN8KUML | Part suffix and memory interface unresolved. |
+| U3 | SK hynix H9HCNNN8KUML | The HR series supports LPDDR4. Suffix and board interface remain uncertain. |
 | U4 | STM32F401 family | Paint obscures part of the marking. |
 | U5 | SMSC LAN9500A | [Microchip identifies the USB to Ethernet bridge](https://www.microchip.com/en-us/product/LAN9500A). Its USB host is unknown. |
 | U6 | Samsung KLMAG1JETD-B041 | The [Samsung part table, page 4](https://atta.szlcsc.com/upload/public/pdf/source/20200701/C499919_1E98C18F4E9ED964C0713726F297C380.pdf#page=4) lists 16 GB eMMC. |
@@ -50,7 +54,7 @@ bodies, 51 circular pads and six exposed footprints. The other features are
 metal cans and four square bodies. Many positions use approximate spacing
 within a bank. A feature can represent an empty land or an uncertain body.
 An accurate placement or purchasing count would require assembly records.
-The 201 individually indexed contacts include large anchor pads. A local
+The 201 individually indexed photo contacts include large anchor pads. A local
 label such as `F3:S3` means the third position along the lower edge in photo 2.
 
 The 33 short paths describe line-like features in the solder mask. Fifteen

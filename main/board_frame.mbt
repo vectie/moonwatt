@@ -209,6 +209,18 @@ fn desk_search(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
     )
   }
   if m.is_pp() {
+    if q != "" {
+      for pkg in @pp.pinouts {
+        for pin in pkg.terminals {
+          let key = pkg.owner + ":" + pin.number
+          if key == q ||
+            (q.contains(":") && key.has_prefix(q)) ||
+            (!q.contains(":") && pin.signal.to_upper().contains(q)) {
+            add_part(pkg.owner, "Package only · " + pin.signal, pin.number)
+          }
+        }
+      }
+    }
     for part in @pp.parts {
       for pad in @pp.pads(part) {
         if q.contains(":") && (part.id + ":" + pad.id).to_upper().contains(q) {

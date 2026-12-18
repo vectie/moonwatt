@@ -230,6 +230,32 @@ fn pp_surface(
       ]),
     )
   }
+  let estimate = @pp.estimate(part.id, state.terminal, state.corner)
+  if estimate is Some(pt) {
+    let radius = if state.detail { 9 } else { 17 }
+    objects.push(
+      @svg.g(class="pp-estimate", [
+        @svg.circle(
+          cx=pt.x,
+          cy=pt.y,
+          r=radius,
+          stroke="#182332",
+          stroke_width=4,
+          fill="none",
+        ),
+        @svg.circle(
+          cx=pt.x,
+          cy=pt.y,
+          r=radius,
+          class="pp-assumed",
+          stroke="#ffdf69",
+          stroke_width=3,
+          fill="none",
+        ),
+        @svg.circle(cx=pt.x, cy=pt.y, r=2, fill="#ffdf69"),
+      ]),
+    )
+  }
   div(class="mw-diagram pp-map", [
     pp_pick(emit),
     div(class="pp-tools", [
@@ -269,7 +295,11 @@ fn pp_surface(
     ]),
     @svg.svg(class="pp-drawing", view_box=box, objects),
     div(class="pp-legend", [
-      strong(m.desk_title()),
+      if estimate is Some(pt) {
+        strong("Estimated · \{part.id}:\{pt.number} · pin 1 \{pt.pin_one}")
+      } else {
+        strong(m.desk_title())
+      },
       span("Approximate traces · open ends unverified"),
     ]),
   ])
@@ -345,7 +375,7 @@ fn pp_schematic(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
   div(class="mw-diagram pp-map", [
     pp_pick(emit),
     div(class="pp-legend", [
-      strong("Proposed circuit"),
+      strong("Inferred circuit"),
       span("Dashed links are hypotheses · 0 verified nets"),
     ]),
     div(class="pp-graph", [
