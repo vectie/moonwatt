@@ -369,3 +369,13 @@ Changing the assumed pin-one corner should move only the estimate.
 In the two H6 comparators the PCB codes differ from PP002111.02, and
 the WM232 functional diagram refers to a battery. Do not import that
 diagram into the processor study.
+
+For the PP002111 pin map, a package terminal can have a local candidate
+and appear again in an independent rail comparison. Never union these
+collections. Search U5:10 and check that Verified hides the four-pin
+candidate in both views. For DRAM.VDD2, changing only U3 from SW to NE
+moves the back-photo offset from (+2, 0) to (−223, +65) px. Preserve each
+body's assumed corner across endpoint changes. The CSV always uses defaults.
+J2:B3 and J4:C6 are geometry checks and must keep both net fields empty.
+The Samsung package height and ball pitch are different dimensions. Use
+the 0.50 mm pitch from the dimension drawing for U6.

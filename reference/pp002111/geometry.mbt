@@ -257,6 +257,20 @@ pub fn pads(p : Part) -> Array[Pad] {
     }
   }
   match p.id {
+    // Local sample sites along visible combs. Reflections can duplicate a
+    // tooth. No hidden second row, mate numbering or polarity is assumed.
+    "J1" => row("C", 30, 705, 901, 916, 4, 11)
+    "J3" => row("C", 25, 758, 919, 1662, 4, 9)
+    "J4" =>
+      for i in 0..<8 {
+        result.push({
+          id: "C" + (i + 1).to_string(),
+          x: 975,
+          y: 965 + (60 * i + 3) / 7,
+          w: 17,
+          h: 5,
+        })
+      }
     "J2" =>
       for (name, y) in [("A", 789), ("B", 835)] {
         row(name, 15, 109, 357, y, 6, 23)

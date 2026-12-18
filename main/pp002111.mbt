@@ -10,6 +10,35 @@ struct ReferenceDisplay {
   opposite : Bool
   terminal : String
   corner : String
+  orientations : Array[(String, String)]
+  route : String
+  mode : String
+}
+
+///|
+fn ReferenceDisplay::at_corner(s : ReferenceDisplay, id : String) -> String {
+  for (owner, corner) in s.orientations {
+    if id == owner {
+      return corner
+    }
+  }
+  @pp.corners(id).get(0).unwrap_or("")
+}
+
+///|
+fn ReferenceDisplay::orient(
+  s : ReferenceDisplay,
+  id : String,
+  corner : String,
+) -> ReferenceDisplay {
+  {
+    ..s,
+    corner,
+    orientations: [
+      ..s.orientations.filter(entry => entry.0 != id),
+      (id, corner),
+    ],
+  }
 }
 
 ///|
@@ -37,14 +66,20 @@ fn PcbInspector::pp_select(
   } else {
     "top"
   }
-  let corner = if id == m.reference && d.pp.corner != "" {
-    d.pp.corner
+  let corner = d.pp.at_corner(id)
+  let keep = if d.pp.route != "" {
+    d.pp.route
   } else {
-    @pp.corners(id).get(0).unwrap_or("")
+    pp_case(m).map(n => n.id).unwrap_or("")
   }
   let pp = {
     ..d.pp,
     corner,
+    route: if pp_matches(keep, id, pin) && (pin != "" || m.reference != id) {
+      keep
+    } else {
+      ""
+    },
     terminal: if package_pin {
       pin
     } else {
@@ -74,7 +109,6 @@ fn PcbInspector::pp_select(
 
 ///|
 fn PcbInspector::pp_attach(m : PcbInspector, reply : Json) -> PcbInspector {
-  let state = m.desk.pp
   let hash = ps(reply, "source")
   let url = ps(reply, "url")
   let back = hash == @pp.photo_hash(true)
@@ -87,6 +121,7 @@ fn PcbInspector::pp_attach(m : PcbInspector, reply : Json) -> PcbInspector {
   } else {
     m.pp_select(if back { "F3" } else { "F1" }, "")
   }
+  let state = next.desk.pp
   let photo = if back {
     { ..state, back: url, overlay: true, }
   } else {
@@ -112,6 +147,7 @@ fn pp_sources(emit : @rabbita.Emit[PcbMsg]) -> Html {
       "Compare how this module groups processing, logic and memory. Its parts and proposals stay outside T1’s wiring and BOM.",
     ),
     desk_btn(emit, Action("pp-export"), "Export reference JSON", "export"),
+    desk_btn(emit, Action("pp-table"), "Export pin study CSV", "export"),
   ])
 }
 
@@ -191,7 +227,16 @@ fn pp_palette(
           "\{face} · photo centre (\{part.x}, \{part.y}) px",
         ),
         p(part.note),
-        pp_package(emit, m, part),
+        if copper || circuit {
+          pp_controls(emit, m)
+        } else {
+          span("")
+        },
+        if m.desk.pp.mode == "verified" && (copper || circuit) {
+          span("")
+        } else {
+          pp_package(emit, m, part)
+        },
         if pins.is_empty() {
           span("")
         } else {
@@ -281,61 +326,67 @@ fn pp_palette(
       } else {
         span("")
       },
-      div([
-        h2(if links.is_empty() { "Circuit role" } else { "Inferred links" }),
-        if links.is_empty() {
-          p("No destination established. This feature remains unassigned.")
-        } else {
-          div(
-            class="pp-links",
-            [
-              ..links.map(link => {
-                let other = if link.a == part.id { link.b } else { link.a }
-                div([
-                  button(
-                    class="pp-peer",
-                    on_click=emit(Field("desk-part", other)),
-                    [
-                      strong(
-                        other + " · " + pp_short_name(@pp.part(other).unwrap()),
-                      ),
-                      span(link.bus),
-                      desk_icon("arrow"),
-                    ],
-                  ),
-                  if circuit {
-                    div([
-                      span(class="pp-origin", link.support + " · unverified"),
-                      p(link.basis),
-                    ])
-                  } else {
-                    span("")
-                  },
-                  if circuit {
-                    details([
-                      summary("How to verify"),
-                      p(link.check),
-                      pp_citations(link.refs),
-                    ])
-                  } else {
-                    span("")
-                  },
-                ])
-              }),
-            ],
-          )
-        },
-        if !circuit {
-          desk_btn(
-            emit,
-            Field("desk-page", "circuit"),
-            "View hypotheses",
-            "circuit",
-          )
-        } else {
-          desk_btn(emit, Field("desk-page", "board"), "Locate in 3D", "board")
-        },
-      ]),
+      if m.desk.pp.mode == "verified" && (copper || circuit) {
+        span("")
+      } else {
+        div([
+          h2(if links.is_empty() { "Circuit role" } else { "Inferred links" }),
+          if links.is_empty() {
+            p("No destination established. This feature remains unassigned.")
+          } else {
+            div(
+              class="pp-links",
+              [
+                ..links.map(link => {
+                  let other = if link.a == part.id { link.b } else { link.a }
+                  div([
+                    button(
+                      class="pp-peer",
+                      on_click=emit(Field("desk-part", other)),
+                      [
+                        strong(
+                          other +
+                          " · " +
+                          pp_short_name(@pp.part(other).unwrap()),
+                        ),
+                        span(link.bus),
+                        desk_icon("arrow"),
+                      ],
+                    ),
+                    if circuit {
+                      div([
+                        span(class="pp-origin", link.support + " · unverified"),
+                        p(link.basis),
+                      ])
+                    } else {
+                      span("")
+                    },
+                    if circuit {
+                      details([
+                        summary("How to verify"),
+                        p(link.check),
+                        pp_citations(link.refs),
+                      ])
+                    } else {
+                      span("")
+                    },
+                  ])
+                }),
+              ],
+            )
+          },
+          if !circuit {
+            desk_btn(
+              emit,
+              Field("desk-page", "circuit"),
+              "View hypotheses",
+              "circuit",
+            )
+          } else {
+            desk_btn(emit, Field("desk-page", "board"), "Locate in 3D", "board")
+          },
+        ])
+      },
       if copper {
         div([
           h2("Photo overlay"),
@@ -362,12 +413,13 @@ fn pp_palette(
       div([
         h2("PP002111.02"),
         p(
-          "\{@pp.parts.length()} indexed features · \{@pp.fragments.length()} trace fragments · \{@pp.proposals.length()} hypotheses",
+          "\{@pp.parts.length()} indexed features · \{@pp.fragments.length()} trace fragments · \{@pp.proposals.length()} block links · \{@pp.inferred_nets.length()} wiring candidates",
         ),
         p(
           "Body sizes and the positions of small parts are estimates. Local contact IDs follow photo order.",
         ),
         desk_btn(emit, Action("pp-export"), "Export reference JSON", "export"),
+        desk_btn(emit, Action("pp-table"), "Export pin study CSV", "export"),
       ]),
     ],
   )
@@ -378,7 +430,14 @@ fn pp_view(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
   let part = @pp.part(m.reference).unwrap()
   let rail = pp_palette(emit, m, part)
   if m.desk.page == "circuit" {
-    div(class="mw-study pp-study", [rail, pp_schematic(emit, m)])
+    div(class="mw-study pp-study", [
+      rail,
+      if m.desk.pp.mode == "blocks" {
+        pp_schematic(emit, m)
+      } else {
+        pp_net_sheet(emit, m, part)
+      },
+    ])
   } else {
     div(class="mw-stage", [
       if m.desk.page == "copper" {

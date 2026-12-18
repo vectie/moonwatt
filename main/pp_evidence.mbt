@@ -129,7 +129,7 @@ fn pp_package(
       },
       pp_citations(pkg.refs),
     ]),
-    if selected != "" && relevant.is_empty() {
+    if selected != "" && relevant.is_empty() && pp_case(m) is None {
       p("No board connection inferred for this pin.")
     } else if m.desk.page == "circuit" || selected != "" {
       div(

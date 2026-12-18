@@ -210,11 +210,38 @@ fn desk_search(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
   }
   if m.is_pp() {
     if q != "" {
+      if q.split(":").to_array() is [owner, number] &&
+        @pp.terminal(owner.to_owned(), number.to_owned()) is Some(t) {
+        add_part(owner.to_owned(), "Package only · " + t.signal, t.number)
+      }
+      if m.desk.pp.mode != "verified" &&
+        m.desk.page is ("copper" | "circuit") &&
+        q.contains(".") {
+        for n in pp_cases {
+          if results.length() >= 24 {
+            break
+          }
+          if n.id.to_upper().has_prefix(q) {
+            let caption = if n.group == "Test pair" {
+              "Geometry check only"
+            } else {
+              "Inferred · " + n.group
+            }
+            results.push(
+              button(
+                class="mw-result",
+                disabled=m.busy,
+                on_click=emit(Field("pp-route", n.id)),
+                [strong(n.id), span(caption)],
+              ),
+            )
+          }
+        }
+      }
       for pkg in @pp.pinouts {
         for pin in pkg.terminals {
           let key = pkg.owner + ":" + pin.number
-          if key == q ||
-            (q.contains(":") && key.has_prefix(q)) ||
+          if (q.contains(":") && key != q && key.has_prefix(q)) ||
             (!q.contains(":") && pin.signal.to_upper().contains(q)) {
             add_part(pkg.owner, "Package only · " + pin.signal, pin.number)
           }

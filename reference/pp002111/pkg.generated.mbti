@@ -19,6 +19,8 @@ pub fn facing(Estimate) -> Estimate?
 
 pub let fragments : Array[Fragment]
 
+pub let inferred_nets : Array[Candidate]
+
 pub fn manifest() -> @json.Json
 
 pub let mounts : Array[((Int32, Int32), (Int32, Int32))]
@@ -37,9 +39,13 @@ pub let parts : Array[Part]
 
 pub fn photo_hash(Bool) -> String
 
+pub fn pin_table() -> String
+
 pub fn pinout(String) -> Pinout?
 
 pub let pinouts : Array[Pinout]
+
+pub let possible_rail_ties : Array[Candidate]
 
 pub fn projections() -> Array[Estimate]
 
@@ -53,9 +59,34 @@ pub let sources : Array[Source]
 
 pub fn terminal(String, String) -> Terminal?
 
+pub let test_pairs : Array[Candidate]
+
+pub fn unresolved() -> Array[End]
+
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Candidate {
+  id : String
+  group : String
+  ends : Array[End]
+  basis : String
+  check : String
+  refs : Array[String]
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct End {
+  owner : String
+  pin : String
+  signal : String
+  kind : String
+  site : (Int32, Int32)?
+}
+pub fn End::key(Self) -> String
+pub fn End::position(Self, String) -> (Int32, Int32)?
+
 #derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct Estimate {
   owner : String

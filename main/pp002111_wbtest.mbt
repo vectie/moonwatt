@@ -14,7 +14,7 @@ test "photo selections survive all three pages without a source, probe or robot 
     assert_eq(page.desk.page, view)
     assert_true(!page.busy && page.desk_net() == "" && page.circuit.probe == "")
   }
-  let same = send_desk(page, Field("desk-part", "U1:A1"))
+  let same = send_desk(page, Field("desk-part", "U1:AG27"))
   assert_eq(same.desk_title(), "F1:P8")
   let back = send_desk(page, Field("desk-camera", "bottom"))
   assert_eq(back.desk.side, "back")

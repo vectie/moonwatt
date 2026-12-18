@@ -14,6 +14,8 @@
 .pp-citations a {color:inherit;text-decoration:underline;text-underline-offset:3px}
 .pp-citations p {font-size:13px}
 .pp-estimate {pointer-events:none}
+.pp-drawing .pp-ball-id {font:700 6px ui-monospace,monospace;fill:#fff5b2;stroke:#142136;stroke-width:1.7;paint-order:stroke}
+.mw-desk .pp-end.chosen {background:var(--hover);box-shadow:inset 0 0 0 1px var(--branch)}
 .pp-assumed {stroke-dasharray:4 3}
 .pp-panel input[type=file] {display:block;max-width:100%;margin:10px 0}
 .pp-panel select {width:100%}
@@ -47,7 +49,40 @@
 .pp-node text {fill:var(--text);font-size:18px}
 .pp-node.selected text {fill:#2e2203}
 .pp-node .pp-ref {font-weight:700;font-family:ui-monospace,monospace}
+.pp-choices,.pp-check {display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+.pp-air {stroke-width:1.8;stroke-dasharray:6 4;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 1px #122138)}
+.pp-air.pair {stroke-dasharray:2 3;stroke-width:2.5}
+.pp-sheet {flex:1;overflow:auto;padding:clamp(12px,3vw,40px);scrollbar-width:thin}
+.pp-paper,.pp-empty {max-width:760px;background:var(--paper);border:1px solid var(--border);border-radius:12px;padding:clamp(14px,2.5vw,30px);margin:auto}
+.mw-desk .pp-sheet h2 {font:650 24px/1.2 ui-monospace,monospace;overflow-wrap:anywhere}
+.mw-desk .pp-sheet p {color:var(--hint);margin:9px 0 14px;line-height:1.5}
+.pp-meta,.pp-check>span {font-size:12px;color:var(--hint)}
+.pp-tree {--branch:#b3761b;padding:4px 0 8px 10px;max-height:42dvh;overflow:auto;scrollbar-width:thin}
+.pp-tree.pair {--branch:#956acb}
+.pp-branch {display:flex;align-items:center;position:relative;padding:4px 0}
+.pp-branch::before {content:"";width:8%;border-top:2px dashed var(--branch)}
+.pp-branch::after {content:"";position:absolute;left:0;top:0;bottom:0;border-left:2px dashed var(--branch)}
+.pp-branch:first-child::after {top:50%}
+.pp-branch:last-child::after {bottom:50%}
+.pp-tree.pair .pp-branch::after {border-left-style:dotted}
+.pp-end {cursor:pointer;flex:1;display:grid;grid-template-columns:minmax(92px,.7fr) 1fr auto;position:relative;align-items:center;gap:6px;border:1px solid var(--border);border-radius:7px;background:var(--paper);color:var(--text);text-align:left;min-height:43px;padding:9px 14px;font-size:14px}
+.pp-end::before {position:absolute;left:-6px;content:"";width:8px;height:8px;border-radius:50%;border:2px solid var(--branch);background:var(--branch)}
+.pp-branch.open .pp-end::before {background:var(--paper)}
+.pp-end strong {font:650 15px ui-monospace,monospace}
+.pp-end.chosen,.pp-end:hover:enabled {background:var(--hover);border-color:var(--branch)}
+.pp-end:disabled {cursor:default}
+.pp-check,.pp-more {border-top:1px solid var(--border);padding-top:15px;margin-top:14px}
+.pp-check {gap:3px}
+.pp-check summary {cursor:pointer}
+.pp-more .pp-lanes {margin-top:10px}
+@media(max-width:900px) {
+  .pp-end {grid-template-columns:auto 1fr;gap:3px 10px}
+  .pp-end .pp-meta {grid-column:1/-1}
+}
 @media(max-width:740px) {
+  .mw-study.pp-study .pp-map {order:-1}
+  .pp-tree {max-height:30dvh}
+  .pp-paper .mw-row {flex-wrap:wrap;gap:6px}
   .pp-map.mw-diagram {height:clamp(390px,60dvh,590px)}
   .pp-study .pp-panel {overflow:visible;max-height:none}
   .pp-graph .pp-drawing {min-width:630px}

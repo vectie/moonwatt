@@ -14,7 +14,7 @@ test "all package functions have sources and stay outside both local pad and net
       seen[key] = true
     }
   }
-  assert_eq(seen.length(), 186)
+  assert_eq(seen.length(), 1214)
   for
     (owner, num, expected) in [
       ("U1", "W10", "DONE"),
@@ -92,9 +92,9 @@ test "counterclockwise QFN numbering and conditional DRAM projections are geomet
   let rotated = @pp002111.estimate("U5", "18", "NE").unwrap()
   assert_eq((rotated.x, rotated.y), (781, 1064))
   assert_true(@pp002111.estimate("U5", "57", "NW") is None)
-  assert_true(@pp002111.estimate("U1", "H12", "NW") is None)
+  assert_true(@pp002111.estimate("U1", "AG27", "NW") is None)
   assert_true(@pp002111.estimate("U3", "J8", "NW") is None)
-  assert_eq(@pp002111.projections().length(), 480)
+  assert_eq(@pp002111.projections().length(), 3990)
   for corner in ["SW", "NE"] {
     let pt = @pp002111.estimate("U3", "J8", corner).unwrap()
     let other = @pp002111.facing(pt).unwrap()

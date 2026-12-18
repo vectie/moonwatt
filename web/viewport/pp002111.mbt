@@ -260,21 +260,6 @@ fn pp_body(o : V, part : @pp.Part, w : Double, d : Double, h : Double) -> Unit {
             metal,
             radius=0,
           )
-          // Unnumbered relief approximates the comb visible in the sockets.
-          for i in 0..<30 {
-            let slot = w * 0.74 * ((i.to_double() + 0.5) / 30.0 - 0.5)
-            block(
-              o,
-              w * 0.012,
-              h * 0.16,
-              d * 0.12,
-              slot,
-              h * 0.6,
-              sign * d * 0.22,
-              silver,
-              radius=0,
-            )
-          }
         }
       }
     }
@@ -364,7 +349,11 @@ fn photo_reference() -> V {
     pp_body(o, part, (right - left).abs(), (bottom - top).abs(), h)
     for pad in @pp.pads(part) {
       let (u, w) = pp_at(part.back, (pad.x, pad.y))
-      let height = if part.kind == "header" { h * 0.85 } else { 0.008 }
+      let height = match part.kind {
+        "header" => h * 0.85
+        "socket" | "edge" => h + 0.005
+        _ => 0.008
+      }
       let item = box(
         o,
         pad.w.to_double() * PP_SCALE,

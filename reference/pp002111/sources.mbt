@@ -15,7 +15,13 @@ pub let sources : Array[Source] = [
     key: "amd",
     title: "AMD · XC7A75T FGG676",
     url: "https://www.amd.com/en/developer/resources/adaptive-socs-and-fpgas/package-pinout-files/artix-7-package-device-pinout-files.html",
-    section: "Artix 7 package archive, xc7a75tfgg676pkg.txt, 2013-10-04. Selected configuration and JTAG balls.",
+    section: "Artix 7 package archive, xc7a75tfgg676pkg.txt, 2013-10-04. Supplies, configuration, transceivers and I/O banks.",
+  },
+  {
+    key: "ug475",
+    title: "AMD · FGG676 outline",
+    url: "https://docs.amd.com/api/khub/documents/kHyYQ6XzXnQwR2O~gaV~MQ/content#page=271",
+    section: "UG475, Artix-7 FGG676. Nominal 27 mm body, 1 mm ball pitch.",
   },
   {
     key: "st",
@@ -33,7 +39,7 @@ pub let sources : Array[Source] = [
     key: "lan",
     title: "Microchip · LAN9500A",
     url: "https://ww1.microchip.com/downloads/aemDocuments/documents/UNG/ProductDocuments/DataSheets/LAN950x-Data-Sheet-DS00001875D.pdf#page=22",
-    section: "DS00001875D, tables 3-5, 3-6 and 3-9. See also power connections and section 8.7 on clocks.",
+    section: "DS00001875D, tables 3-4, 3-5, 3-6 and 3-9. See also power connections and section 8.7 on clocks.",
   },
   {
     key: "evb",
@@ -45,7 +51,7 @@ pub let sources : Array[Source] = [
     key: "sec",
     title: "Samsung · KLMAG1JETD",
     url: "https://atta.szlcsc.com/upload/public/pdf/source/20200701/C499919_1E98C18F4E9ED964C0713726F297C380.pdf#page=5",
-    section: "KLMAG1JETD-B041, pp. 4–5. Density and 153-ball signal table.",
+    section: "KLMAG1JETD-B041, pp. 4–6. Signal table and 0.50 mm pitch package drawing.",
   },
   {
     key: "hyn",
@@ -63,7 +69,7 @@ pub let sources : Array[Source] = [
     key: "dram",
     title: "Micron · 200-ball LPDDR4",
     url: "https://www.uttc.com.tw/wp-content/uploads/2025/12/200b-x32-LPDDR4LPDDR4X-SDRAM_MT53E_Rev.-B-518-EN_Data-sheet.pdf#page=20",
-    section: "Rev B 05/2018, figure 3. Selected pins for the x32 dual-channel, single-rank variant only.",
+    section: "Rev B 05/2018, figure 3. Ball map for the x32 dual-channel, single-rank variant only.",
   },
   {
     key: "wm231",
@@ -120,54 +126,12 @@ fn balls(pairs : Array[(String, String)]) -> Array[Terminal] {
 }
 
 ///|
-// Cross-checked separately against SK hynix §2.1.1 and Micron figures 3–4.
-// The selected ball functions agree. A matching footprint implies no net.
-fn dram_pins() -> Array[Terminal] {
-  balls([
-    ("J8", "CK_t_A"),
-    ("J9", "CK_c_A"),
-    ("H4", "CS0_A"),
-    ("J4", "CKE0_A"),
-    ("P8", "CK_t_B"),
-    ("P9", "CK_c_B"),
-    ("R4", "CS0_B"),
-    ("P4", "CKE0_B"),
-    ("D3", "DQS0_t_A"),
-    ("E3", "DQS0_c_A"),
-    ("W3", "DQS0_t_B"),
-    ("V3", "DQS0_c_B"),
-    ("B2", "DQ0_A"),
-    ("AA2", "DQ0_B"),
-    ("T11", "RESET_n"),
-  ])
-}
-
-///|
 pub let pinouts : Array[Pinout] = [
   {
     owner: "U1",
-    refs: ["amd"],
-    condition: "Selected FGG676 balls. Data and select functions depend on configuration mode. User logic and strap levels are unknown.",
-    terminals: balls([
-      ("H12", "TCK"),
-      ("H11", "TMS"),
-      ("H10", "TDI"),
-      ("J10", "TDO"),
-      ("AB7", "M0"),
-      ("Y9", "M1"),
-      ("W9", "M2"),
-      ("AB15", "CFGBVS"),
-      ("AE16", "PROGRAM_B"),
-      ("V11", "INIT_B"),
-      ("W10", "DONE"),
-      ("H13", "CCLK"),
-      ("R14", "D00 / MOSI"),
-      ("R15", "D01 / DIN"),
-      ("P14", "D02"),
-      ("N14", "D03"),
-      ("P18", "FCS_B"),
-      ("P15", "PUDC_B"),
-    ]),
+    refs: ["amd", "ug475"],
+    condition: "FGG676. General I/O is grouped by bank. Configuration mode, user logic and strap levels are unknown.",
+    terminals: artix_pins(),
   },
   {
     owner: "U3",

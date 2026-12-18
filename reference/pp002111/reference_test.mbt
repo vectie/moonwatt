@@ -47,7 +47,7 @@ test "each photo feature and its local contacts are unique and within the screen
     }
   }
   assert_eq(@pp002111.parts.length(), 834)
-  assert_eq(count, 201)
+  assert_eq(count, 264)
   assert_true(
     ids.contains("F1:P8") && ids.contains("F3:S3") && ids.contains("J2:B15"),
   )

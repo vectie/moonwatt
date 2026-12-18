@@ -7,7 +7,7 @@ meshes. Both photos are optional for viewing the reconstruction.
 
 **This is a photo study with zero verified electrical nets.** Its local
 identifiers stay outside the T1 BOM, harness, simulation and controller.
-There are no fabrication dimensions or power pin assignments.
+No fabrication dimensions, connector power assignments or measured voltages are available.
 
 The [wiring investigation](PP002111_WIRING.md) covers sourced package pins,
 clock alternatives, mirrored memory rows and the limits of the evidence.
@@ -17,8 +17,8 @@ Search for `U5:18`, `U6:M6` or `U3:J8` to inspect the device documents.
 
 1. **3D Board** — Use Top for the FPGA face and Bottom for the Samsung face.
    Click a package or search for `XC7A75T`, `U3`, `F1:P8` or `F3:S3`.
-   Focus part moves the camera to the selected body. The small sockets
-   have illustrative contact relief. Only indexed lands can be selected.
+   Focus part moves the camera to the selected body. J1, J3 and J4 use
+   local C numbers for visible positions. J2 uses photo rows A and B.
 2. **Copper** — Select Front fan-out, then P8. The gold line follows one
    possible mask trace to the last readable bend. The open circle marks
    the limit of the drawing. The other indexed lines are cyan. Choose the
@@ -26,13 +26,17 @@ Search for `U5:18`, `U6:M6` or `U3:J8` to inspect the device documents.
    line against the screenshot. The hash identifies the face. Drawing
    switches back to the vector view. Opposite side projects the other
    face in purple. Select a purple ID to turn the board over.
-3. **Circuit** — Select H6 to inspect its possible relationship to memory,
-   storage, the MCU, Ethernet and FPGA. Select a neighbour to follow a
-   proposal. Expand How to verify for the evidence needed to confirm it.
-   Unassigned features such as F1 retain their selection with no destination.
+   Select **Wiring candidates** for dashed logical connections, separate
+   violet test pairs or a possible tie between local rails.
+3. **Circuit** — In **Pin map**, select `U5.CORE`, choose an endpoint
+   and open **Show in Copper**. Try **Verified · 0** to hide hypotheses.
+   **Blocks** retains the functional overview. For an unassigned connector
+   choose a contact to inspect its test pair where one is available.
 
 **Export reference JSON** saves the inventory, local pad centres, outlines,
 mounting pairs, projected centres, trace fragments and proposed links.
+**Export pin study CSV** lists 1,478 conditional terminals and local
+contacts using the default photo orientations.
 `verified_nets` is empty. The export contains no photographs.
 
 ## What the photographs support
@@ -54,7 +58,7 @@ bodies, 51 circular pads and six exposed footprints. The other features are
 metal cans and four square bodies. Many positions use approximate spacing
 within a bank. A feature can represent an empty land or an uncertain body.
 An accurate placement or purchasing count would require assembly records.
-The 201 individually indexed photo contacts include large anchor pads. A local
+The 264 individually indexed photo contacts include large anchor pads. A local
 label such as `F3:S3` means the third position along the lower edge in photo 2.
 
 The 33 short paths describe line-like features in the solder mask. Fifteen

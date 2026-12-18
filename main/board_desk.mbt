@@ -54,6 +54,9 @@ fn BoardDesk::new(page : String) -> BoardDesk {
       detail: false,
       opposite: false,
       terminal: "",
+      orientations: [],
+      route: "",
+      mode: "pins",
       corner: "",
     },
   }
@@ -414,6 +417,14 @@ fn desk_step(
       }
       pcb_action(m, if family == "rc" { "demo-rc" } else { "demo" }, emit)
     }
+    Action("pp-table") if m.is_pp() => {
+      pcb_download(
+        "PP002111.02-pin-study.csv",
+        @pp.pin_table(),
+        "text/csv;charset=utf-8",
+      )
+      (m, @rabbita.none)
+    }
     Action("pp-export") if m.is_pp() => {
       pcb_download(
         "PP002111.02-reference.json",
@@ -422,9 +433,14 @@ fn desk_step(
       )
       (m, @rabbita.none)
     }
+    Field("pp-mode", mode) if m.is_pp() &&
+      mode is ("pins" | "verified" | "blocks") =>
+      show({ ..d, pp: { ..d.pp, mode, }, })
+    Field("pp-route", id) if m.is_pp() && d.pp.mode != "verified" =>
+      (m.pp_route(id), @rabbita.none)
     Field("pp-corner", corner) if m.is_pp() &&
       @pp.corners(m.reference).contains(corner) =>
-      show({ ..d, pp: { ..d.pp, corner, }, })
+      show({ ..d, pp: d.pp.orient(m.reference, corner), })
     Field("pp-terminal", number) if m.is_pp() =>
       (m.pp_select(m.reference, number), @rabbita.none)
     Field("pp-facing", id) if m.is_pp() => {
@@ -437,7 +453,10 @@ fn desk_step(
       (
         {
           ..next,
-          desk: { ..next.desk, pp: { ..next.desk.pp, corner: peer.pin_one, }, },
+          desk: {
+            ..next.desk,
+            pp: next.desk.pp.orient(peer.owner, peer.pin_one),
+          },
         },
         @rabbita.none,
       )

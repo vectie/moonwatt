@@ -14,7 +14,8 @@ pub(all) struct Estimate {
 ///|
 pub fn corners(id : String) -> Array[String] {
   match id {
-    "U3" | "U7" => ["SW", "NE"] // long side horizontal, dot tentatively lower left
+    "U1" => ["NW", "NE", "SE", "SW"]
+    "U3" | "U7" | "U6" => ["SW", "NE"] // long side horizontal, dot tentatively lower left
     "U4" => ["SE", "SW", "NW", "NE"]
     "U5" => ["NW", "NE", "SE", "SW"]
     _ => []
@@ -22,31 +23,43 @@ pub fn corners(id : String) -> Array[String] {
 }
 
 ///|
-fn dram_offset(
+fn grid_offset(
   owner : String,
   number : String,
   corner : String,
 ) -> (Double, Double)? {
-  // A1 lower left. When the other short edge faces left, invert both axes.
   let rows = [
     "A", "B", "C", "D", "E", "F", "G", "H", "J", "K", "L", "M", "N", "P", "R", "T",
-    "U", "V", "W", "Y", "AA", "AB",
+    "U", "V", "W", "Y", "AA", "AB", "AC", "AD", "AE", "AF",
   ]
   for r, row in rows {
     if !number.has_prefix(row) {
       continue
     }
-    for c in 1..<=12 {
-      if row + c.to_string() == number {
-        let scale = if corner == "SW" { 1.0 } else { -1.0 }
-        let length = if owner == "U3" { 15.0 } else { 14.5 }
+    for c in 1..<=26 {
+      if row + c.to_string() != number {
+        continue
+      }
+      let i = r.to_double()
+      let j = c.to_double()
+      if owner == "U1" {
+        let x = (j - 13.5) / 27.0
+        let y = (i - 12.5) / 27.0
         return Some(
-          (
-            (r.to_double() - 10.5) * 0.65 * scale / length,
-            (6.5 - c.to_double()) * 0.8 * scale / 10.0,
-          ),
+          match corner {
+            "NW" => (x, y)
+            "NE" => (-y, x)
+            "SE" => (-x, -y)
+            _ => (y, -x)
+          },
         )
       }
+      let s = if corner == "SW" { 1.0 } else { -1.0 }
+      if owner == "U6" {
+        return Some(((i - 6.5) * 0.50 * s / 13.0, (7.5 - j) * 0.50 * s / 11.5))
+      }
+      let length = if owner == "U3" { 15.0 } else { 14.5 }
+      return Some(((i - 10.5) * 0.65 * s / length, (6.5 - j) * 0.8 * s / 10.0))
     }
   }
   None
@@ -95,7 +108,7 @@ pub fn estimate(owner : String, number : String, corner : String) -> Estimate? {
   let location = if owner == "U4" || owner == "U5" {
     qfn_offset(owner, number, corner)
   } else {
-    dram_offset(owner, number, corner)
+    grid_offset(owner, number, corner)
   }
   guard location is Some((dx, dy)) else { return None }
   let x = (body.x.to_double() + dx * body.w.to_double() + 0.5).to_int()

@@ -230,6 +230,9 @@ fn pp_surface(
       ]),
     )
   }
+  if pp_case(m) is Some(net) {
+    pp_airwires(objects, m, back, net)
+  }
   let estimate = @pp.estimate(part.id, state.terminal, state.corner)
   if estimate is Some(pt) {
     let radius = if state.detail { 9 } else { 17 }
@@ -300,7 +303,7 @@ fn pp_surface(
       } else {
         strong(m.desk_title())
       },
-      span("Approximate traces · open ends unverified"),
+      span(pp_wire_label(m)),
     ]),
   ])
 }

@@ -38,14 +38,80 @@ starting MoonWatt. Use **Find a part or pin** and try the following.
 The **Datasheet pin or ball** selector never sets a copper probe. A full
 package name in the inspector means that the *device document* defines
 that terminal. It does not certify the part's identity, fitted orientation,
-board signal or remote endpoint. The 201 local photo contacts are a
+board signal or remote endpoint. The 264 local photo contacts are a
 separate set.
+
+## Pin map and coverage
+
+**Pin map** is the default in Circuit. Search for `U5.CORE` to find a node,
+or `U5:10` for a terminal. Select a row to follow that terminal
+through **Show in Copper**. Gold dashes join estimated members of the
+selected node. The spine shows membership only. Actual routing, layers and
+vias remain unknown. Solid cyan and gold fragments are separate mask
+observations. A hollow endpoint in Circuit has no physical pin assignment.
+The **Verified · 0** filter hides all wiring hypotheses in both views.
+
+| Inspection | What is modeled | Remaining uncertainty |
+| --- | --- | --- |
+| `U5.CORE` | U5 pins 10, 17, 21 and 50 form a strong candidate. `U5.VDD33IO` includes TEST1 (49). `U5.VSS` includes TEST2 (13), TEST3 (33) and EP. | [Microchip tables 3-4 through 3-6](https://ww1.microchip.com/downloads/aemDocuments/documents/UNG/ProductDocuments/DataSheets/LAN950x-Data-Sheet-DS00001875D.pdf#page=19) specify the design requirements. Confirm their implementation on this board. |
+| `U1.VCCINT` | Thirteen FPGA core balls. BRAM, auxiliary, MGT groups, individual VCCO banks and device ground are separate. | The [FGG676 outline](https://docs.amd.com/api/khub/documents/kHyYQ6XzXnQwR2O~gaV~MQ/content#page=271) gives 27 mm and 1 mm pitch. Rotation, feeds, unused banks and logic remain conditional. |
+| `U6.CLK` | M6 and an unresolved H6 host role. CMD, DAT0–7 and strobe are separate cases. VCC and VCCQ never merge. | [Samsung figure 2](https://atta.szlcsc.com/upload/public/pdf/source/20200701/C499919_1E98C18F4E9ED964C0713726F297C380.pdf#page=6) gives 0.50 mm pitch in a 13 × 11.5 mm body. K5 reset and bus mode are unresolved. |
+| `U3.CK_t_A` | Per-device LPDDR4 lanes are indexed separately, including both halves of each differential pair. | Each H6 role refers to a proposed memory-side function. No controller ball, channel order or lane swap is assigned. |
+| `L3.SW`, `L3.OUT` | Four proposed switching stages. U8/L3, U9/L4, U15/L1 and U16/L2 face possible filter banks represented by P227, P230, P43 and P46 respectively. | Proximity only. No switch pin, coil orientation, capacitor terminal, load or input voltage is established. Winding resistance can make the two sides look continuous. |
+
+Of 193 candidates, **34 local supply or return groups** have at least two
+numbered package endpoints. The other 159 carry an unknown end or an
+unlocated component role. The two ways of assigning X1 are alternatives.
+Question marks denote unresolved roles. A leading question mark identifies
+a placeholder without a part ID in the photos. No program should merge
+unlocated roles by name. The local groups cover 626 package terminals.
+The other 588 package terminals and all 264 photo contacts stay unassigned,
+including NC and DNU entries. A package NC label describes only that device.
+
+### Possible ties between rails
+
+Eight **Rail tie** cases compare two numbered terminals already present
+on distinct local nodes. Four compare representative returns across U1,
+U4, U5, U6 and U3. Four compare opposed memory rails. These tests imply
+neither a direct trace nor a shared plane. With both A1 marks at lower
+left, the back-photo offsets below are modeled centre minus projected
+centre. A violet cross marks the projection in Copper. Change either
+package orientation independently to see the effect.
+
+| Case | Front | Back | Δx, Δy in px |
+| --- | --- | --- | --- |
+| DRAM.VDD1 | U3:U1 | U7:F1 | +3, 0 |
+| DRAM.VDD2 | U3:AB4 | U7:A4 | +2, 0 |
+| DRAM.VDDQ | U3:AA3 | U7:B3 | +3, 0 |
+| DRAM.VSS | U3:AB3 | U7:A3 | +2, 0 |
+
+The shared registration and package assumptions drive all four offsets.
+For example, changing only U3 to upper right shifts the VDD2 offset to
+−223, +65 px. The alignment gives no independent electrical evidence.
+
+### Connector checks
+
+The 93 local connector sites index visible repetitions. Reflections,
+occluded rows and perspective limit the count. C numbers increase to the
+right on the horizontal combs and down on J4. They do not follow a mating
+connector specification. No contact has an assigned input, return or signal.
+
+| Connector | Local positions in the original photo | Geometry checks |
+| --- | --- | --- |
+| J1 | Front C1–C30, x 705–901 at y 916 | 12 columns within 2 px of the adjacent P131–164 bank |
+| J2 | Rear A1–A15 and B1–B15 | 15 B-row springs compared in order with visible solder tails. Check A and the actual ordering first. |
+| J3 | Rear C1–C25, x 758–919 at y 1662 | 5 columns within 2 px of the P369–382 bank |
+| J4 | Rear C1–C8, x 975 at y 965–1025 | C6 aligns with TB14 in the model |
+
+Violet dotted pairs only suggest sites for a continuity check. The passive
+bank positions are approximate, so alignment may be coincidental. The
+connector tests do not populate the electrical node columns.
 
 ## Package facts and candidate circuits
 
 | Device | Documented function | Interpretation and unresolved alternatives |
 | --- | --- | --- |
-| U5 · LAN9500A | [Microchip DS00001875D](https://ww1.microchip.com/downloads/aemDocuments/documents/UNG/ProductDocuments/DataSheets/LAN950x-Data-Sheet-DS00001875D.pdf#page=22), tables 3-5, 3-6 and 3-9, sections 4 and 8.7. Pins 18/19 are XI/XO. | X2 is geometrically plausible. A 25 MHz crystal would span both pins. A driven clock would use XI with XO open. The [EVB circuit, sheet 2](https://ww1.microchip.com/downloads/en/DeviceDoc/evb9500alc_sch.pdf#page=2) shows the crystal option on a different assembly. |
+| U5 · LAN9500A | [Microchip DS00001875D](https://ww1.microchip.com/downloads/aemDocuments/documents/UNG/ProductDocuments/DataSheets/LAN950x-Data-Sheet-DS00001875D.pdf#page=22), tables 3-4, 3-5, 3-6 and 3-9, sections 4 and 8.7. Pins 18/19 are XI/XO. | X2 is geometrically plausible. A 25 MHz crystal would span both pins. A driven clock would use XI with XO open. The [EVB circuit, sheet 2](https://ww1.microchip.com/downloads/en/DeviceDoc/evb9500alc_sch.pdf#page=2) shows the crystal option on a different assembly. |
 | U5 · USB and Ethernet | Pins 11/12 carry the USB pair. Pin 54 has a PORT_SWAP function. Pin 34 selects PHY mode. | USB could reach H6 or another host. Check swapping before assigning D+/D−. Pins 2/3 and 5/6 are the internal PHY transmit and receive pairs. Neither the PHY mode nor the connector is known. |
 | U5 · local support | The A revision specifies separate 12 kΩ ±1% returns for EXRES (8) and USBRBIAS (16). VDDPLL (10) and VDDUSBPLL (17) are specified to join VDDCORE (21/50). EP is VSS. | The two bias pins are distinct. No individual resistor, regulator, supply input or ground contact was identified. These are reference requirements awaiting continuity checks. |
 | U4 · likely STM32F401CCU6 | [ST DS9716](https://www.st.com/resource/en/datasheet/stm32f401cb.pdf#page=33), figure 11 and tables 8–9, UFQFPN48. PH0/PH1 are 5/6, PC14/PC15 are 3/4. | X1 could be used by either oscillator pair. The [example schematic](https://cricklewoodelectronics.com/Datasheets/STM32F401CCU6-schematic.pdf) illustrates one PH0/PH1 arrangement. The position alone cannot decide frequency. USB, UART and SWD capabilities say nothing about which external devices are attached. |
@@ -97,9 +163,10 @@ The [AMD archive](https://download.amd.com/adaptive-socs-and-fpgas/developer/ada
 `a7all/xc7a75tfgg676pkg.txt` and the [individual package file](https://www.xilinx.com/support/packagefiles/a7packages/xc7a75tfgg676pkg.txt)
 matched byte for byte. Their SHA-256 is
 `7262b3a07b16e7d4389fc2a026527c48f922d23e52d2c4de750e1a0b5278330c`.
-The 18 selected configuration and JTAG functions were checked against
-that file. The remaining 168 functions are drawn from the five other
-package tables, including conditional identifications. No vendor archive
+All 676 FPGA locations were checked against that file. General I/O
+is reduced to bank identity apart from the named configuration functions.
+The two conditional 200-ball grids, 48 U4 pins, 57 U5 terminals including
+EP and 33 eMMC functions bring the total to 1,214. No vendor archive
 or photograph is included in the repository.
 
 **Export reference JSON** keeps the following records separate.
@@ -107,11 +174,21 @@ or photograph is included in the repository.
 | Field | Meaning |
 | --- | --- |
 | `visible_fragments` | 33 approximate line observations, with no assumed remote endpoint |
-| `package_pinouts`, `sources` | 186 selected pin functions on six devices, identification conditions and 11 linked sources |
+| `package_pinouts`, `sources` | 1,214 terminal entries on six devices, identification conditions and 12 linked sources |
 | `estimated_positions`, `u3_u7_geometry_only` | Alternative rotations and mirrored grid comparisons in screenshot pixels |
 | `inferred_circuits` | 28 groups of possible signal roles and device requirements. Members of a group can be electrically distinct. |
 | `unverified_block_links` | 12 proposed relationships, each with a basis, evidence category and next check |
+| `inferred_nets` | 193 independent conditional nodes. Empty `pin` indicates an unresolved end. |
+| `possible_rail_ties` | 8 independent comparisons between local supply or return nodes |
+| `geometric_test_pairs` | 33 possible checks, each with a contact and search area |
+| `unassigned_terminals` | 852 terminal and local contact records without a proposed electrical node |
 | `verified_nets` | Empty. Promotion requires board-specific evidence for both ends. |
+
+**Export pin study CSV** writes one row for each of the 1,478 indexed
+terminals and photo contacts. Filter by `inferred_node` for all members.
+The other columns separate possible ties, site checks and verified nets.
+CSV positions always use the default orientations. JSON includes the
+alternative projections.
 
 The most useful new evidence would be the matching design files, legible
 pin-one and can markings, a confirmed H6 package map or independent

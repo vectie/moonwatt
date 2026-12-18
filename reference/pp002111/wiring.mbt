@@ -350,6 +350,11 @@ pub fn manifest() -> Json {
     "inferred_circuits": expectations,
     "pin_scope": "Package functions only, conditional on device identification. Grouped pins do not denote a single net. Peers are candidates and blank peers are unresolved.",
     "unverified_block_links": proposals,
+    "wiring_scope": "Independent conditional nodes only. Empty pin means unlocated role. ? prefixes are placeholders. Local supplies are isolated per device. Geometry checks assign no signals or power.",
+    "inferred_nets": inferred_nets,
+    "possible_rail_ties": possible_rail_ties,
+    "geometric_test_pairs": test_pairs,
+    "unassigned_terminals": unresolved(),
     "verified_nets": [],
   }
 }
