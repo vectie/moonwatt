@@ -390,3 +390,15 @@ even if one rotation scores well. Check SE N2 versus NW S11 for SDA.
 The port search should change when the assumed source rotates and leave
 the contact unassigned. Never use a kit connector ID to name a local pin.
 Keep H6 ball assignments and verified nets empty without new evidence.
+
+For the [PP002111 probe guide](../PP002111_WIRING.md#probe-guide) use
+full screenshots with their margins. A projected point is never a second
+sample. The (674, 1571) spot projects near a ceramic body and the two
+H04 discs differ in size. H01 and H04 need their adjacent controls.
+The second F2 diagonal approaches A2 on the upper row. B1 belongs to
+the lower fan-out. J2 springs, tails and connector drawing centres differ
+because of viewing angle. Use the independent surface sites for aiming.
+Keep U5 NW and U4 SE as explicit conditions for the cable sweeps. Opening
+the opposite photo in the probe guide must preserve the active pair.
+Keep the simulator probe, electrical nets and H6 ball map independent
+of all surface checks and blank worksheet rows.

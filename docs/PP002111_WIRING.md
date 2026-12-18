@@ -1,9 +1,8 @@
 # PP002111.02 · wiring investigation
 
-**No end-to-end net has been verified for this board.** The best candidates
-to investigate first are the clock network below U5, the clock options at
-U4 and the eMMC interface at U6. These have identifiable device pins and
-testable alternatives. The other end of every candidate remains unverified.
+**No end-to-end net has been verified for this board.** Start with H01 and H08
+to test the closest H6 edge alignment, then U11 and U12 for the two local
+USB candidates. These checks require no assignment of a hidden H6 ball.
 
 ## Search outcome
 
@@ -20,6 +19,96 @@ where H6 appears with KLMAG1JETD and D9WRB. Both report that hardware
 schematics are unavailable. The functional diagram in the latter concerns
 a battery. The comparisons support a possible host family only. No wiring,
 component IDs or connector pin assignments were transferred.
+
+## Probe guide
+
+In **Copper** or **Circuit**, open **Probe guide**. Choose **H6 → H01**.
+Use **Compare photo** once for each original 1080 × 2400 PNG. The hash
+selects its face. **Board** shows the assembly, **Region** shows nearby
+parts and **Detail** centres the points. Turn on **Mask lines** to see
+where a visible line ends. **Choose any two points** lets you substitute
+a neighbouring control. **Restore suggested pair** returns to the preset.
+The **Pin map** lists related surface checks or explains which end is hidden.
+
+**Keep the board unpowered.** Disconnect all supplies, batteries and cables.
+Verify discharge and zero voltage before measuring resistance, as described
+in the [Fluke 87 manual, p. 28](https://media.fluke.com/e76c91b6-f364-48ea-9c09-b10800bed531_original%20file.pdf#page=28).
+Use magnification. Confirm the actual exposed pad or fillet and skip any
+obscured, masked or recessed target. For fine connector springs, use a
+matching passive breakout with an independently known contact map.
+Never apply power from this guide. No input voltage or polarity is known.
+
+Record the shorted-lead resistance, then each reading in both directions
+in **Export probe worksheet**. Note settling, the neighbouring control,
+board revision and any series parts. A reading close to lead resistance
+in both directions supports a low-resistance path. Planes, coils and beads
+can give the same result. An open reading can reflect poor contact, a
+series component or an incorrect hypothesis. A beep cannot identify
+a ball, a voltage or a protocol. The worksheet starts blank on every
+export. Manual comparisons and readings never update the netlist.
+
+### First measurements
+
+Coordinates are (x, y) in the full screenshot from the top left, including
+the black margins. F is the FPGA photo and B is the Samsung photo. Count
+west and east fillets downward, north and south fillets from the left,
+always as photographed. A number on a local site is independent of any
+manufacturer pin number. Only use the proposed U5 functions with pin 1
+at NW and U4 functions with pin 1 at SE.
+
+| Check | Amber A | Cyan B | What it can tell you |
+| --- | --- | --- | --- |
+| H01 | F H.W (659, 1441) | B R.W (397, 1360) | Best alignment. Check H02 and H03 at the two adjacent parts, then move A to (670, 1437) for H08 with B fixed. |
+| H04 | F H.E (959, 1385) | B R.E (101, 1303) | Weaker match. The dots have different diameters. Move A to (959, 1395) for H05. H07 checks the two large rear pads. |
+| U11, U12 | F U5 left joints 11 and 12 (775, 1123), (775, 1132) | F LAN.1 and LAN.2 (762, 1124), (762, 1134) | Test each local escape, then cross the two ends. U13 and U14 compare the adjacent return and NC hypotheses. |
+| HX1–HX8 | F LAN.1 or LAN.2 | F H.N1–4 at (669, 1284), (669, 1294), (665, 1307), (665, 1318) | Compare all eight combinations if the local escapes check out. Short parallel lines approach H6 here. The gap back to U5 is hidden. |
+| D2, D3 | F U4 west joints 8 and 9 (471, 1120), (471, 1129) | F MCU.2 and MCU.3 (457, 1122), (457, 1132) | Compare two possible MCU escapes independently of U5. Firmware determines the function. |
+| F01, F02 | B F2 upper lands A1 and A2 (596, 774), (603, 774) | B TB4 (535, 855), TB5 (557, 854) | Two diagonals run under the bracket. F03 and F04 reverse their order. F08 and F09 check common paths. The lower row faces the passive bank. |
+| J2.B10 | B lower spring 10 (267, 829) | B tail 10 (275, 883) | Check J2.A10 against the same tail. Establish row and ordering before any cable sweep. |
+| V01 | F U5.S7 (838, 1163) | F U5.N7 (839, 1026) | Test the local core pair, then compare PLL branches separately with V02 and V03. |
+| V10, V12 | F U4.N2 (493, 1047), U4.N1 (485, 1047) | F U4.W11 (471, 1145), U4.W12 (471, 1153) | Check return and supply independently. Repeat at the south edge with V11 and V13 before V14 and V15 across packages. |
+| G2, G5 | B F3 centre (182, 1062) | B E3 (231, 1037), then W10 (135, 1085) | Compare two different possible return patterns for the empty footprint. Use G1–G6 together. |
+| P1 | B F3 S2 (152, 1111) | B PM.C1N (125, 1142) | The south fan-out runs toward the upper end of a ceramic body. P1R compares its other end to the centre. Repeat for all five bodies. |
+
+### How the search was narrowed
+
+I compared bright circular features and solder peaks on each face, then
+checked the local shapes at magnification. The four mounting holes register
+the faces. A separate small hole agrees to about one pixel at that corner.
+That check gives no global error bound. Mask colour, oblique viewing,
+parallax, filled vias and buried copper all limit the result. Dashed lines
+stop at the last discernible stretch. The 59 mask fragments include 25
+starting near named lands. No fragment is continued through a hidden region.
+
+- **West**. H.W projects to (397, 1361) on the back. R.W is one pixel
+  above that prediction. A short neck by the front passive and a horizontal
+  rear run make this worth checking first. A different front spot at
+  (674, 1571) projects near the body of a ceramic part. It was excluded.
+- **East**. H.E projects to (98, 1305), three pixels left and two below
+  R.E. The nearby rear dot R.E3 projects to (929, 1388), inside the
+  estimated H6 east edge. Only the visible rear dot is a target there.
+- **South**. Rear R.S1–4 project to x 862–895, y 1537–1538 near the
+  estimated H6 edge at y 1540. R.S5–6 fall just outside. Treat them as
+  a single search region given the registration uncertainty. M06–M09
+  test the gap by U7 and the bend near TB28, which projects to (784, 1526).
+  M01–M05 address the separate U6 fan-out. None identifies a memory lane.
+- **Connectors**. First use **Ports** to check the local metal. In
+  **DJI study → Ports**, **Check this window** opens the corresponding
+  **Cable** comparisons for the sampled orientation. The 144 optional
+  comparisons cover every ordering in 24 nearby windows across J1–J4.
+  For instance test both U5 joints 11 and 12 against both J2 contacts
+  B10 and B11. Distance picks where to start. No continuous trace was
+  found between those two regions.
+- **Power**. Use **Power** for U4/U5 groups, the two F3 return patterns,
+  both ends of nearby ceramic parts and the four coil checks. The switch
+  and load sides can read alike through a winding. Keep them distinct.
+
+The guide offers 152 local, cross-face and control checks plus the 144
+cable comparisons. Of 241 existing pin-map entries, 55 have a linked
+surface check for at least one part of the hypothesis. The rest carry an
+access explanation. No target is placed on a projected BGA ball. A
+board-specific breakout map or equivalent physical evidence is still
+needed to assign a covered endpoint.
 
 ## DJI study in Circuit and Copper
 
@@ -102,7 +191,7 @@ choosing them and does not estimate routing length or likelihood.
 With **SE**, SW1 faces the lower western body, SW4 the upper one, SW2
 faces U28 and SW3 faces U29. Inspect the exposed centre against E10, E3,
 N5 and W3 (GP3, GP2, GA and GP14). A mismatch challenges the fit. Check
-the six visible mask fragments independently. For instance S9 and S10
+the 13 visible mask fragments independently. For instance S9 and S10
 would be GPIO1 and OUT3 in SE, versus OUT4 and OUT8 in NW. The model
 makes no continuity claim at either end of these fragments.
 
@@ -277,7 +366,7 @@ or photograph is included in the repository.
 
 | Field | Meaning |
 | --- | --- |
-| `visible_fragments` | 33 approximate line observations, with no assumed remote endpoint |
+| `visible_fragments` | 59 approximate line observations, with no assumed remote endpoint |
 | `package_pinouts`, `sources` | 1,214 terminal entries on six devices, identification conditions and 20 linked sources |
 | `estimated_positions`, `u3_u7_geometry_only` | Alternative rotations and mirrored grid comparisons in screenshot pixels |
 | `inferred_circuits` | 30 groups of possible signal roles and device requirements. Members of a group can be electrically distinct. |
@@ -287,6 +376,7 @@ or photograph is included in the repository.
 | `geometric_test_pairs` | 33 possible checks, each with a contact and search area |
 | `unassigned_terminals` | 848 terminal and local contact records without a proposed electrical node |
 | `reference_studies` | H6 role index, six signal families, 96 geometric windows, device requirements and four F3 overlays. Both `h6_ball_assignments` and `connector_assignments` are empty. |
+| `probe_guide` | 399 surface locations and 296 unmeasured comparisons. `candidate_access` explains all 241 pin map entries, including inaccessible endpoints. |
 | `verified_nets` | Empty. Promotion requires board-specific evidence for both ends. |
 
 **Export pin study CSV** writes one row for each of the 1,478 indexed

@@ -1,6 +1,6 @@
 ///|
 fn ReferenceDisplay::comparing(s : ReferenceDisplay) -> Bool {
-  s.mode is ("H6" | "Ports" | "F3" | "Rails")
+  s.mode is ("H6" | "Ports" | "F3" | "Rails" | "probe")
 }
 
 ///|
@@ -233,6 +233,14 @@ fn pp_comparison_body(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
               active=w.connector == m.reference,
             )
           }),
+          if s.regions().filter(w => w.connector == m.reference) is [w] &&
+            w.first_check() is Some(key) {
+            desk_btn(emit, Field("pp-check", key), "Check this window", "")
+          } else {
+            p(
+              "Cable checks use sampled fillets for U4 pin 1 SE and U5 pin 1 NW only.",
+            )
+          },
           pp_window_checks(emit, m),
           p(
             "DJI’s SkyPort V2 examples place high-speed signals on consecutive contacts on one port and spaced contacts on another. The nearest row here can be unrelated.",

@@ -42,10 +42,21 @@ highlight marks the conditional SDA site. Rotate the assumption to see how
 the same land changes function. No F3 device or H6 ball has been assigned.
 See the [comparison method and limits](PP002111_WIRING.md#dji-study-in-circuit-and-copper).
 
+Open **Probe guide** in Copper or Circuit. Select **H6 → H01**. Load the
+original front and back PNGs one at a time with **Compare photo**. Amber A
+and cyan B mark the two positions in separate enlargements. Try **Board**
+to orient the assembly, then **Detail** to locate the dot or solder joint.
+**Export probe worksheet** saves blank readings for 296 checks, including
+144 optional cable comparisons based only on proximity. See the
+[probe sequence and limitations](PP002111_WIRING.md#probe-guide).
+The guide uses the original screenshot coordinates. A point may be covered
+or recessed on the real board. Skip any metal you cannot clearly identify.
+
 **Export reference JSON** saves the inventory, local pad centres, outlines,
 mounting pairs, projected centres, trace fragments and proposed links.
 The separate `reference_studies` object holds all rotations, connector
-regions and component limits.
+regions and component limits. The separate `probe_guide` object indexes
+399 surface locations, suggested comparisons and access limits.
 **Export pin study CSV** lists 1,478 conditional terminals and local
 contacts using the default photo orientations.
 `verified_nets` is empty. The export contains no photographs.
@@ -72,7 +83,7 @@ An accurate placement or purchasing count would require assembly records.
 The 264 individually indexed photo contacts include large anchor pads. A local
 label such as `F3:S3` means the third position along the lower edge in photo 2.
 
-The 33 short paths describe line-like features in the solder mask. Fifteen
+The 59 short paths describe line-like features in the solder mask. Twenty-five
 start near named lands. Neither contact with that land nor the remote
 endpoint has been electrically verified. The 12 dashed links group plausible
 device functions. Each hypothesis has its own basis and a check. No other

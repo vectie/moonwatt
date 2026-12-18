@@ -57,6 +57,7 @@ fn BoardDesk::new(page : String) -> BoardDesk {
       orientations: [],
       route: "",
       mode: "pins",
+      guide: { key: "H01", a: "", b: "", zoom: "Detail", mask: false, },
       pmic_corner: "NW",
       bundle: "Ethernet PHY",
       corner: "",
@@ -418,6 +419,48 @@ fn desk_step(
         return (m.device_session(family, "board"), @rabbita.none)
       }
       pcb_action(m, if family == "rc" { "demo-rc" } else { "demo" }, emit)
+    }
+    Action("pp-mask") if m.is_pp() && d.pp.mode == "probe" =>
+      show({
+        ..d,
+        pp: { ..d.pp, guide: { ..d.pp.guide, mask: !d.pp.guide.mask, }, },
+      })
+    Action("pp-worksheet") if m.is_pp() => {
+      pcb_download(
+        "PP002111.02-probes.csv",
+        @pp.probe_sheet(),
+        "text/csv;charset=utf-8",
+      )
+      (m, @rabbita.none)
+    }
+    Field("pp-check", key) if m.is_pp() && @pp.probe_pair(key) is Some(_) =>
+      show({
+        ..d,
+        collapsed: false,
+        pp: {
+          ..d.pp,
+          mode: "probe",
+          guide: { ..d.pp.guide, key, a: "", b: "", },
+        },
+      })
+    Field("pp-probe-zoom", zoom) if m.is_pp() &&
+      zoom is ("Detail" | "Region" | "Board") =>
+      show({ ..d, pp: { ..d.pp, guide: { ..d.pp.guide, zoom, }, }, })
+    Field(which, id) if m.is_pp() &&
+      d.pp.mode == "probe" &&
+      which is ("pp-a" | "pp-b") &&
+      @pp.probe_site(id) is Some(_) => {
+      let g = d.pp.guide
+      let pair = g.pair()
+      if (which == "pp-a" && id == pair.b) || (which == "pp-b" && id == pair.a) {
+        return (m, @rabbita.none)
+      }
+      let next = if which == "pp-a" {
+        { ..g, a: id, b: pair.b, }
+      } else {
+        { ..g, a: pair.a, b: id, }
+      }
+      show({ ..d, pp: { ..d.pp, guide: next, }, })
     }
     Action("pp-table") if m.is_pp() => {
       pcb_download(

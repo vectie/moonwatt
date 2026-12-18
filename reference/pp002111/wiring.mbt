@@ -91,49 +91,111 @@ fn paths() -> Array[Fragment] {
   trace(
     "F2",
     "A1",
-    [(596, 785), (596, 795), (545, 846)],
+    [(596, 785), (596, 792), (573, 815), (566, 822), (541, 847)],
     "Ends near a group of round pads. No via match.",
   )
   trace(
     "F2",
-    "B1",
-    [(593, 821), (583, 821), (558, 846)],
-    "The silkscreen interrupts the line.",
+    "A2",
+    [(603, 785), (603, 792), (580, 815), (573, 822), (557, 838), (557, 845)],
+    "The bracket interrupts the second upper diagonal.",
+  )
+  trace(
+    "F2",
+    "",
+    [(535, 865), (535, 891), (530, 896)],
+    "Below TB4. Disappears near the frame.",
+  )
+  trace(
+    "F2",
+    "",
+    [(557, 864), (557, 873), (540, 890)],
+    "Below TB5. Frame blocks the continuation.",
+  )
+  for (land, x, tip) in [("B1", 596, 587), ("B2", 603, 595), ("B3", 610, 604)] {
+    trace(
+      "F2",
+      land,
+      [(x, 830), (x, 834), (tip, 840)],
+      "Disappears above the passive row.",
+    )
+  }
+  trace(
+    "F3",
+    "W10",
+    [(130, 1085), (126, 1085), (114, 1097), (114, 1107)],
+    "Turns above a small vertical passive.",
+  )
+  trace(
+    "F3",
+    "W11",
+    [(130, 1092), (125, 1098), (125, 1109)],
+    "Short run above the upper southwest dot.",
+  )
+  trace(
+    "F3",
+    "W12",
+    [(135, 1103), (135, 1110), (131, 1117), (129, 1120)],
+    "Interrupted near the lower southwest dot.",
+  )
+  trace(
+    "F3",
+    "S1",
+    [(141, 1112), (135, 1112)],
+    "Short horizontal neck by the southwest bend.",
+  )
+  trace(
+    "F3",
+    "N1",
+    [(144, 1007), (142, 1003), (142, 1000)],
+    "Short neck toward a small passive.",
+  )
+  trace(
+    "F3",
+    "S6",
+    [(179, 1117), (179, 1120), (182, 1124)],
+    "The short bend ends under the horizontal part.",
+  )
+  trace(
+    "F3",
+    "E12",
+    [(237, 1098), (241, 1102), (241, 1110), (238, 1113)],
+    "The white arrow interrupts the line.",
   )
   trace(
     "F3",
     "S2",
-    [(152, 1117), (135, 1134), (124, 1134)],
+    [(152, 1117), (148, 1125), (135, 1132), (129, 1137)],
     "Concealed by the passive bank.",
   )
   trace(
     "F3",
     "S3",
-    [(159, 1118), (143, 1134)],
+    [(159, 1118), (150, 1130), (140, 1137)],
     "Concealed by the passive bank.",
   )
   trace(
     "F3",
     "S4",
-    [(166, 1118), (150, 1134)],
+    [(165, 1118), (155, 1127), (154, 1137)],
     "Concealed by the passive bank.",
   )
   trace(
     "F3",
     "S5",
-    [(173, 1118), (157, 1134)],
+    [(172, 1118), (163, 1128), (163, 1136)],
     "Concealed by the passive bank.",
   )
   trace(
     "F3",
     "S9",
-    [(200, 1118), (200, 1132), (204, 1136), (204, 1181), (194, 1191)],
+    [(199, 1118), (192, 1125), (192, 1184), (189, 1190)],
     "Near a test pad. Endpoint unclear.",
   )
   trace(
     "F3",
     "S10",
-    [(207, 1118), (207, 1128), (214, 1135), (214, 1178), (261, 1225)],
+    [(206, 1118), (197, 1134), (197, 1179), (214, 1179), (232, 1197)],
     "Fades at a bend beyond the land field.",
   )
   trace(
@@ -171,6 +233,49 @@ fn paths() -> Array[Fragment] {
     "",
     [(391, 1223), (412, 1244), (412, 1290)],
     "Near the same array. Neither end identified.",
+  )
+  // The short necks below are independent image observations. No segment
+  // crosses a package edge, a face change, or a hidden break as electrical proof.
+  for
+    pts in [
+      [(639, 1271), (645, 1277), (645, 1304), (660, 1319)],
+      [(646, 1271), (653, 1278), (653, 1301), (675, 1323)],
+      [(652, 1271), (659, 1278), (659, 1300), (676, 1317)],
+      [(657, 1429), (657, 1434), (659, 1437)],
+      [(655, 1349), (655, 1344), (660, 1339), (675, 1339)],
+    ] {
+    trace("U2", "", pts, "H6 edge escape. No visible package termination.")
+  }
+  for
+    pts in [
+      [(431, 1140), (426, 1145)],
+      [(455, 1140), (455, 1145)],
+      [(467, 1170), (461, 1176)],
+      [(482, 1170), (474, 1178)],
+      [(318, 1088), (318, 1109)],
+      [(329, 1088), (329, 1109)],
+    ] {
+    trace(
+      "U6", "", pts, "Short run beside the eMMC. Confirm the small round feature is bare.",
+    )
+  }
+  trace(
+    "F4",
+    "",
+    [(366, 1359), (385, 1359), (393, 1360)],
+    "Horizontal run near the R.W dot.",
+  )
+  trace(
+    "U7",
+    "",
+    [(266, 1452), (254, 1455), (192, 1455), (186, 1461), (186, 1467)],
+    "Turns past the group of dots above U7.",
+  )
+  trace(
+    "U7",
+    "",
+    [(291, 1437), (319, 1409), (319, 1393), (328, 1384)],
+    "Part of a paired bend near TB28.",
   )
   rows
 }
@@ -356,6 +461,7 @@ pub fn manifest() -> Json {
     "geometric_test_pairs": test_pairs,
     "unassigned_terminals": unresolved(),
     "reference_studies": reference_studies(),
+    "probe_guide": probe_manifest(),
     "verified_nets": [],
   }
 }

@@ -39,6 +39,9 @@ type PcbMsg
 type PhotoSlot
 
 #derive(Eq)
+type ProbeGuide
+
+#derive(Eq)
 type R2Sim
 
 #derive(Eq, @debug.Debug)

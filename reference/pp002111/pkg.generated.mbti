@@ -55,6 +55,22 @@ pub let pinouts : Array[Pinout]
 
 pub let possible_rail_ties : Array[Candidate]
 
+pub fn probe_limit(Candidate) -> String
+
+pub fn probe_options(String) -> Array[ProbePair]
+
+pub fn probe_pair(String) -> ProbePair?
+
+pub let probe_pairs : Array[ProbePair]
+
+pub let probe_safety : String
+
+pub fn probe_sheet() -> String
+
+pub fn probe_site(String) -> ProbeSite?
+
+pub let probe_sites : Array[ProbeSite]
+
 pub fn projections() -> Array[Estimate]
 
 pub let proposals : Array[Proposal]
@@ -193,6 +209,31 @@ pub(all) struct Pinout {
 }
 
 #derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct ProbePair {
+  id : String
+  area : String
+  title : String
+  a : String
+  b : String
+  basis : String
+  limit : String
+  related : Array[String]
+}
+pub fn ProbePair::offset(Self) -> (Int32, Int32)?
+pub fn ProbePair::points(Self) -> (ProbeSite, ProbeSite)
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct ProbeSite {
+  id : String
+  back : Bool
+  x : Int32
+  y : Int32
+  landmark : String
+}
+pub fn ProbeSite::face(Self) -> String
+pub fn ProbeSite::projection(Self) -> String
+
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct Proposal {
   a : String
   b : String
@@ -250,6 +291,7 @@ pub(all) struct Window {
   group : String
   corner : String
 }
+pub fn Window::first_check(Self) -> String?
 
 // Type aliases
 

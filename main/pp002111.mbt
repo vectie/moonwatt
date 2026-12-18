@@ -13,6 +13,7 @@ struct ReferenceDisplay {
   orientations : Array[(String, String)]
   route : String
   mode : String
+  guide : ProbeGuide
   pmic_corner : String
   bundle : String
 }
@@ -123,7 +124,7 @@ fn PcbInspector::pp_attach(m : PcbInspector, reply : Json) -> PcbInspector {
     return { ..m, busy: false, }
   }
   let part = @pp.part(m.reference).unwrap()
-  let next = if back == part.back {
+  let next = if back == part.back || m.desk.pp.mode == "probe" {
     m
   } else {
     m.pp_select(if back { "F3" } else { "F1" }, "")
@@ -437,6 +438,9 @@ fn pp_palette(
 ///|
 fn pp_view(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
   let part = @pp.part(m.reference).unwrap()
+  if m.desk.pp.mode == "probe" && m.desk.page is ("copper" | "circuit") {
+    return pp_probe_workspace(emit, m)
+  }
   let rail = pp_palette(emit, m, part)
   if m.desk.page == "circuit" {
     div(class="mw-study pp-study", [

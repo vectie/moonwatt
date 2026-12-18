@@ -69,8 +69,8 @@ test "visible mask evidence remains distinct from block proposals and electrical
       linked += 1
     }
   }
-  assert_eq(linked, 15)
-  assert_eq(@pp002111.fragments.length(), 33)
+  assert_eq(linked, 25)
+  assert_eq(@pp002111.fragments.length(), 59)
   for link in @pp002111.proposals {
     assert_true(
       @pp002111.part(link.a) is Some(_) && @pp002111.part(link.b) is Some(_),

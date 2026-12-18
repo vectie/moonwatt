@@ -98,6 +98,7 @@ fn pp_controls(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
         "",
         active=state.comparing(),
       ),
+      desk_btn(emit, Field("pp-check", pp_suggest(m)), "Probe guide", ""),
       desk_btn(
         emit,
         Field("pp-mode", "verified"),
@@ -279,6 +280,7 @@ fn pp_net_sheet(
                 desk_btn(emit, Action("pp-locate"), "Show in Copper", "copper"),
               ]),
               p(n.basis),
+              pp_probe_links(emit, n),
               pp_projection_note(m, n),
               div(
                 class=if n.group == "Test pair" {
