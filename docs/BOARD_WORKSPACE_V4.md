@@ -48,7 +48,8 @@ need independent hardware evidence.
    account for all 329. The panel explains each exclusion and the part editor
    distinguishes the marking from an override. The reader consumes the
    whole token, including tolerance, and distinguishes mΩ from MΩ. PRX100
-   retains 734 unresolved values. S3 has no assigned two-terminal passive
+   had 734 unresolved values at that checkpoint. [Stage 03](STAGE03_POWER.md)
+   leaves 478 unresolved and two starred positions excluded. S3 has no assigned two-terminal passive
    models. ECB contributes no inferred values to any of these boards.
 2. **Local model** · `1b1058f`. A single island at R29:2 contains R32:1
    and U4:3. With 3.3 V and 0 V ideal far pads and an unloaded U4 input,

@@ -1,8 +1,9 @@
 ///|
-/// A separate study of the saved carrier. Never substitute these offsets
+/// Power selection is separate from the original desk. Never substitute ELF offsets
 /// for the inspector's open file (the built-in example has just two nets).
 #derive(Eq)
 struct PowerStudy {
+  choices : Map[String, String]
   scope : ScopeDesk?
   active : Bool
   rails : Array[Json]
@@ -20,6 +21,7 @@ struct PowerStudy {
 fn PowerStudy::new() -> PowerStudy {
   {
     scope: None,
+    choices: Map([]),
     active: false,
     rails: [],
     copper: @json.null,
@@ -107,7 +109,7 @@ fn PowerStudy::choose(s : PowerStudy, key : String) -> PowerStudy {
     }
   }
   for site in s.sites() {
-    if ps(site, "a") == key {
+    if ps(site, "a") == key || power_site_id(site) == key {
       return s.select(s.rail, site)
     }
   }
@@ -154,6 +156,31 @@ fn PcbInspector::toggle_power(
 ) -> (PcbInspector, @rabbita.Cmd) {
   let d = m.desk
   let study = d.power
+  if m.catalog_only() && study.rails.is_empty() {
+    let start = catalog_power(d.family, Map([]))
+    let chosen = start
+      .locate(m.reference + ":" + d.pin)
+      .unwrap_or_else(() => {
+        if d.pin == "" {
+          start.locate(m.reference).unwrap_or(start)
+        } else {
+          start
+        }
+      })
+    return (
+      {
+        ..m,
+        desk: {
+          ..d,
+          power: chosen,
+          popup: "",
+          collapsed: false,
+          fit: d.fit + 1,
+        },
+      },
+      @rabbita.none,
+    )
+  }
   if study.rails.is_empty() {
     return (
       { ..m, busy: true, error: "", desk: { ..d, popup: "", }, },
@@ -220,13 +247,17 @@ fn PcbInspector::receive_power(m : PcbInspector, packet : Json) -> PcbInspector 
 
 ///|
 fn PowerStudy::display(s : PowerStudy, m : PcbInspector) -> PcbInspector {
-  guard s.focus.split(":").to_array() is [id, pin] else { return m }
+  let (id, pin) = match s.focus.split(":").to_array() {
+    [id, pin] => (id.to_owned(), pin.to_owned())
+    [id] if m.catalog_only() => (id.to_owned(), "")
+    _ => return m
+  }
   {
     ..m,
-    reference: id.to_owned(),
+    reference: id,
     desk: {
       ..m.desk,
-      pin: pin.to_owned(),
+      pin,
       side: if m.desk.camera == "component" {
         s.face()
       } else {
@@ -242,7 +273,7 @@ fn PowerStudy::display(s : PowerStudy, m : PcbInspector) -> PcbInspector {
 fn power_cap_total(caps : Array[Json]) -> String {
   let mut total = 0.0
   for c in caps {
-    if pg(c, "dnp") == Json::boolean(true) {
+    if power_excluded(c) {
       continue
     }
     guard @lab.electrical_value(ps(c, "value"), "capacitor") is Some(f) else {
@@ -265,4 +296,12 @@ fn PowerStudy::parent(s : PowerStudy, row : Json) -> String {
   } else {
     ps(row, "parent")
   }
+}
+
+///|
+/// ELF marks DNP explicitly. A PRX star is unresolved population.
+/// Both are omitted by default, for different reasons.
+fn power_excluded(site : Json) -> Bool {
+  pg(site, "dnp") == Json::boolean(true) ||
+  pg(site, "starred") == Json::boolean(true)
 }

@@ -109,11 +109,7 @@ fn power_panel(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
         desk_btn(
           emit,
           Field("scope-open", ""),
-          if scope_rails.contains(net) {
-            "Oscilloscope"
-          } else {
-            "Main rail scope"
-          },
+          "Oscilloscope",
           "",
           primary=true,
           disabled=m.busy,
@@ -272,6 +268,9 @@ fn power_view(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
   let s = m.desk.power
   if m.desk.page == "circuit" && s.scope is Some(lab) && lab.open {
     return scope_view(emit, lab, m.busy)
+  }
+  if m.catalog_only() {
+    return catalog_power_view(emit, m)
   }
   let panel = power_panel(emit, m)
   match m.desk.page {

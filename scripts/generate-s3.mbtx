@@ -84,10 +84,18 @@ fn main raise {
   })
   for
     (id, label, x, z, w, d, h, body, group) in [
-      ("USB_UART", "USB UART", -6.2, 31.0, 8.0, 7.2, 3.0, "usb_c", 1),
-      ("USB_NATIVE", "USB OTG", 6.2, 31.0, 8.0, 7.2, 3.0, "usb_c", 1),
-      ("REGULATOR", "3.3 V LDO", -4.5, 6.0, 4.0, 6.5, 1.5, "sot223", 2),
-      ("UART_BRIDGE", "USB bridge", 5.8, 21.0, 4.0, 4.0, 1.0, "qfn", 2),
+      (
+        "USB_UART", "Left USB-C · role unknown", -6.2, 31.0, 8.0, 7.2, 3.0, "usb_c",
+        1,
+      ),
+      (
+        "USB_NATIVE", "Right USB-C · role unknown", 6.2, 31.0, 8.0, 7.2, 3.0, "usb_c",
+        1,
+      ),
+      (
+        "REGULATOR", "Regulator candidate", -4.5, 6.0, 4.0, 6.5, 1.5, "sot223", 2,
+      ),
+      ("UART_BRIDGE", "Bridge candidate", 5.8, 21.0, 4.0, 4.0, 1.0, "qfn", 2),
       ("RESET", "RESET", 5.2, -0.7, 4.0, 3.0, 1.4, "button", 6),
       ("BOOT", "BOOT", 5.2, 5.3, 4.0, 3.0, 1.4, "button", 6),
       ("RGB", "RGB", -5.8, 17.3, 4.5, 4.5, 1.5, "rgb", 6),

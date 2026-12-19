@@ -88,6 +88,7 @@ fn main raise {
   assert_eq(source_parts["U7"].length(), 676)
   let layout = @json.parse(@fs.read_file_to_string("web/prx100-layout.json"))
   let placement = field(layout, "parts")
+  let marks = prx_power_markings()
   // Reserve large reconstructed packages before placing the unresolved small
   // inventory. This packing is explicitly approximate, not recovered PCB CAD.
   let available : Array[(Double, Double)] = []
@@ -254,7 +255,9 @@ fn main raise {
     } else {
       @json.from_json(placed[4])
     }
-    let value = if placed.length() > 6 {
+    let value = if marks.get(id) is Some(mark) {
+      mark
+    } else if placed.length() > 6 {
       str(placed[6])
     } else {
       "Value unresolved"
@@ -333,4 +336,53 @@ fn main raise {
   println(
     "Imported original PRX100 schematic: \{records.length()} physical designators; \{pins.length()} source pin/net memberships; 676 FPGA pins; no net conflicts.",
   )
+}
+
+///|
+/// PRX100 DDRV1.0, PDF page numbers (sheet 06 is absent). Values use
+/// the units printed beside the symbols. Never infer a value by net name.
+fn prx_power_markings() -> Map[String, String] {
+  let marks : Map[String, String] = {
+    "R434": "68K",
+    "R437": "15K",
+    "R440": "200K",
+    "R443": "100K",
+    "R445": "15K",
+    "R448": "2.67K",
+    "R447": "15K",
+    "R450": "22K",
+    "R161": "150K",
+    "R163": "100K",
+  }
+  for
+    (value, refs) in [
+      (
+        "0.1uF", "1 2 4 17 18 20 23 25 33 99 129 130 133 134 135 138 139 144 145 149 151 158 163 165 170 174 175 178 181 183 185 187 190 192 195 197 199 215 217 219 220 221 223 229 242 254 267 268 269 270 271 279 280 281 282 283 284 285 286 287 288 289 302 303 304 313",
+      ),
+      (
+        "1uF", "21 24 26 27 28 37 96 128 132 137 140 141 143 146 147 234 240 245 256 259 316",
+      ),
+      (
+        "10uF", "3 34 35 36 179 188 193 200 222 228 236 241 244 255 301 305 308 309 310 311 312 315",
+      ),
+      ("22uF", "150 237 238 246 247 252 253 257 258 317 318"),
+      ("47uF", "46 127 131 136 142 161 166 227"),
+      ("100uF", "45 53 54 61 74 75 88 89 100 106 157 164"),
+      (
+        "4.7uF", "43 44 51 52 55 56 62 63 72 73 76 77 86 87 90 91 101 109 110 111 115 116 123 124 125 126 148 167 201 202 203 204 206 216 218 264 265 266 307",
+      ),
+      (
+        "470nF", "38 39 40 41 42 47 48 49 50 57 58 59 60 64 65 66 67 68 69 70 71 78 79 80 81 82 83 84 85 92 93 94 95 97 102 103 104 105 107 108 112 113 114 117 118 119 120 121 122 273",
+      ),
+      ("5.6uF", "169 171 173 176"),
+      ("10nF", "32 98 177 180 182 184 186 189 191 194 196 198"),
+      ("1nF", "272 306"),
+      ("3.3uF", "162"),
+      ("*10pF", "19 22"),
+    ] {
+    for number in refs.split(" ") {
+      marks["C" + number.to_owned()] = value
+    }
+  }
+  marks
 }

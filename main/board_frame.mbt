@@ -172,10 +172,10 @@ fn desk_header(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
         "find",
       ),
       desk_btn(emit, Field("desk-popup", "open"), "Open PCB", "open"),
-      if m.is_elf() {
+      if m.has_catalog() {
         button(
           class="mw-btn ep-toggle",
-          title="ELF power study",
+          title=m.desk_board_name() + " power study",
           disabled=m.busy,
           attrs=attrs([
             ("aria-pressed", if d.power.active { "true" } else { "false" }),
@@ -455,6 +455,8 @@ fn desk_popup(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
             ])
           _ if m.is_pp() => pp_sources(emit)
           _ if m.is_elf() && m.desk.power.active => power_sources(m.desk.power)
+          _ if m.catalog_only() && m.desk.power.active =>
+            catalog_power_sources(m.desk.family)
           _ =>
             div(class="mw-open", [
               strong(m.desk_source()),
@@ -510,7 +512,7 @@ fn desk_view(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
             "library" => desk_library(emit, m)
             "investigations" => desk_investigations(emit, m)
             _ if m.is_pp() => pp_view(emit, m)
-            _ if m.is_elf() && d.power.active => power_view(emit, m)
+            _ if m.has_catalog() && d.power.active => power_view(emit, m)
             "copper" => desk_copper(emit, m)
             "circuit" => desk_circuit(emit, m)
             _ => desk_board(emit, m)

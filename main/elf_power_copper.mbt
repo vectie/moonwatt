@@ -211,6 +211,23 @@ fn PowerStudy::overlay(s : PowerStudy) -> Json {
   if !s.active {
     return @json.null
   }
+  if ps(s.rail, "family") != "" {
+    return {
+      "catalog": true,
+      "a": ps(s.site, "a"),
+      "b": ps(s.site, "b"),
+      "source": if s.verified_only && ps(s.rail, "family") == "s3" {
+        ""
+      } else {
+        ps(s.rail, "source")
+      },
+      "ground": ps(s.rail, "ground"),
+      "caps": s
+      .sites()
+      .filter(p => ps(p, "cap") != "" && !power_excluded(p))
+      .map(p => ps(p, "a")),
+    }
+  }
   // Planes are shown in full in Copper. In the model show real outlines
   // of tracks, vias and lands only. Never bridge a plane with a jumper.
   fn contours(back : Bool) -> Array[Json] {

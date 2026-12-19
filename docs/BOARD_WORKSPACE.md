@@ -4,7 +4,14 @@ The unit of work is a question about an exact board revision. The inspector runs
 locally. The lab uses a separate educational catalog. Nothing in this workflow
 connects to hardware, orders parts, waives findings or releases fabrication files.
 
-For the ELF carrier, choose **Power** in any board view. Start with C9,
+Choose **Power** in any view of the ELF carrier, PRX100-D or ESP32-S3.
+The [three-board study](STAGE03_POWER.md) keeps real ELF copper, PRX100
+schematic contacts and S3 photo labels separate. Try **XADC 1.8 V** on
+PRX100-D, compare C97 with C98, then open **Oscilloscope** to inspect
+**Pad**, **Rail** and **Ground rise**. Select a header on S3 in Copper
+and choose **View … in 3D** to locate it.
+
+For the ELF carrier, start with C9,
 follow its two paths in Copper and select the next stage in Circuit.
 Open **Oscilloscope** to [simulate a load step](ELF_SIMULATION.md).
 Use **Hold trace**, remove C9, then **Run**. **Locate C9 in power tree**

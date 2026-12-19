@@ -110,7 +110,9 @@ Reuse the existing graph and profile the drawing before changing the solver.
 
 Run the same two-assigned-pin inventory separately on each catalog. On
 PRX100, 5 of 451 resistor positions and 5 of 293 capacitor positions
-entered the model. All 734 exclusions carried `Value unresolved`. The
+entered the model at this earlier checkpoint. All 734 exclusions then carried
+`Value unresolved`. [Stage 03](STAGE03_POWER.md) adds 10 divider resistors and
+244 usable capacitor markings. Two starred positions remain excluded. The
 [importer](../scripts/import-prx100.mbtx) distinguishes source pin and
 net records from missing values. Prioritize retrieving local source
 values for the selected branch. The S3 photo model has no eligible

@@ -62,7 +62,7 @@ test "all ELF positions accounted for and the unloaded divider is solved" {
       p.passive_spec([]).reason == "Value unresolved"
     })
     .length(),
-    734,
+    478,
   )
   assert_true(@moonwatt.connected_electrical_parts("s3", []).is_empty())
 }

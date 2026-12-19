@@ -5,7 +5,7 @@ pub(all) suberror SimulationError {
 }
 
 ///|
-/// Synchronous samples, including t=0 and the right endpoint. Each voltage
+/// Synchronous samples, including t=0 and the right endpoint. Unless differential, each voltage
 /// is ground referenced. The time axis and pulse markers are in microseconds.
 #derive(Eq, ToJson, FromJson)
 pub(all) struct Capture {
@@ -43,7 +43,7 @@ fn Capture::record(
 }
 
 ///|
-/// Run an energized ELF chain, a boost stage or a switched RLC bench.
+/// Run an energized ELF chain, a rail equivalent, a boost stage or a switched RLC bench.
 /// Values are in the editor's engineering units. See docs/ELF_SIMULATION.md.
 ///
 /// ```mbt check
@@ -83,6 +83,7 @@ pub fn simulate(
   }
   let scope : Capture = { rate, start, stop, signals: {}, }
   match mode {
+    "rail" => scope.rail(read, values)
     "elf" => scope.elf(read, values)
     "boost" => scope.boost(read)
     "rlc" => scope.rlc(read)

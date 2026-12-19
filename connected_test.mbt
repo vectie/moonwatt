@@ -51,3 +51,18 @@ test "unresolved passive values do not become guessed electrical branches" {
   assert_true(edited.any(p => p.id == "PRX100.R433" && p.value == 4700))
   assert_true(@moonwatt.connected_electrical_parts("s3", []).is_empty())
 }
+
+///|
+test "PRX markings include reviewed feedback and bypass parts and exclude starred options" {
+  let usable = @moonwatt.connected_electrical_parts("prx100", [])
+  assert_eq(usable.filter(c => c.kind == "capacitor").length(), 249)
+  assert_eq(usable.filter(c => c.kind == "resistor").length(), 15)
+  assert_true(!usable.any(c => ["PRX100.C19", "PRX100.C22"].contains(c.id)))
+  assert_true(usable.any(c => c.id == "PRX100.R448" && c.value == 2670))
+  assert_true(
+    @moonwatt.hardware_component("PRX100.J9").unwrap().value.contains("35"),
+  )
+  assert_true(
+    @moonwatt.hardware_component("PRX100.J10").unwrap().value.contains("34"),
+  )
+}

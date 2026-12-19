@@ -1,6 +1,8 @@
 ///|
 #derive(Eq)
 struct ScopeDesk {
+  rail : String
+  title : String
   open : Bool
   mode : String
   parts : Array[Dial]
@@ -19,7 +21,8 @@ struct ScopeDesk {
 
 ///|
 fn ScopeDesk::new(mode : String, s : PowerStudy) -> ScopeDesk {
-  let parts = scope_parts(mode)
+  let equivalent = mode == "rail"
+  let parts = if equivalent { rail_parts(s) } else { scope_parts(mode) }
   let rail = ps(s.rail, "net")
   let mut target = 1
   for i, name in scope_rails {
@@ -28,12 +31,22 @@ fn ScopeDesk::new(mode : String, s : PowerStudy) -> ScopeDesk {
     }
   }
   let cap = ps(s.site, "cap")
-  let part = if mode == "elf" && parts.any(d => d.id == cap) {
+  let part = if equivalent && rail_drive(s.rail) == 0 {
+    "drive"
+  } else if (mode == "elf" || equivalent) && parts.any(d => d.id == cap) {
     cap
+  } else if equivalent && parts.any(d => d.id == "extra" && d.value > 0) {
+    "extra"
   } else {
     parts[0].id
   }
-  let first = if mode == "elf" {
+  let first = if equivalent {
+    if ps(s.site, "return") != ps(s.rail, "ground_net") {
+      "Pad"
+    } else {
+      "Rail"
+    }
+  } else if mode == "elf" {
     if scope_rails.contains(rail) {
       rail
     } else {
@@ -42,18 +55,26 @@ fn ScopeDesk::new(mode : String, s : PowerStudy) -> ScopeDesk {
   } else {
     "Out"
   }
-  let second = if mode == "elf" {
+  let second = if equivalent {
+    "Load"
+  } else if mode == "elf" {
     ["P5", "L1", "L2", "U1"][target]
   } else {
     "L"
   }
   {
+    rail,
+    title: ps(s.rail, "name"),
     open: true,
     mode,
     parts,
     part,
     edits: {},
-    target,
+    target: if equivalent {
+      rail_profile(rail)
+    } else {
+      target
+    },
     first,
     second,
     trace: None,
@@ -67,11 +88,29 @@ fn ScopeDesk::new(mode : String, s : PowerStudy) -> ScopeDesk {
 
 ///|
 fn ScopeDesk::values(self : ScopeDesk) -> Map[String, Double] raise {
-  scope_values(
+  if self.mode == "rail" &&
+    self.parts[0].value == 0 &&
+    !self.edits.contains("drive") {
+    raise @power.Invalid(
+      "Voltage unknown. Enter an assumed source in volts, then Run.",
+    )
+  }
+  let values = scope_values(
     self.parts + scope_loads(self.mode, self.target),
     self.edits,
     self.target,
   )
+  if self.mode == "rail" && prx_divider(self.rail) is Some((upper, lower, _)) {
+    let target = values["feedback"] *
+      (1.0 + values["PRX100." + upper] / values["PRX100." + lower])
+    if target >= (if upper == "R445" { 12.0 } else { 5.0 }) {
+      raise @power.Invalid(
+        "Divider target reaches the nominal input. Reduce the ratio.",
+      )
+    }
+    values["drive"] = target
+  }
+  values
 }
 
 ///|
@@ -149,13 +188,30 @@ fn PcbInspector::scope_step(
   if key == "scope-open" {
     let (next, _) = m.move_view("circuit", true, emit)
     let desk = { ..next, desk: { ..next.desk, collapsed: false, }, }
+    let net = ps(s.rail, "net")
+    if m.catalog_only() ||
+      !scope_rails.contains(net) ||
+      (s.scope is Some(prior) && prior.mode == "rail" && prior.rail == net) {
+      let initial = ScopeDesk::new("rail", s)
+      if s.scope is Some(lab) && lab.mode == "rail" && lab.rail == net {
+        return (
+          desk.scope_state({
+            ..lab,
+            open: true,
+            part: initial.part,
+            first: initial.first,
+          }),
+          @rabbita.none,
+        )
+      }
+      return desk.scope_run(initial, emit)
+    }
     if s.scope is Some(lab) && lab.mode == "elf" {
-      let net = ps(s.rail, "net")
       let cap = ps(s.site, "cap")
       let part = if lab.parts.any(d => d.id == cap) { cap } else { lab.part }
       let first = if scope_rails.contains(net) { net } else { lab.first }
       return (
-        desk.scope_state({ ..lab, open: true, part, first, }),
+        desk.scope_state({ ..lab, rail: net, open: true, part, first, }),
         @rabbita.none,
       )
     }
@@ -209,7 +265,9 @@ fn PcbInspector::scope_step(
     "scope-csv" => {
       if lab.trace is Some(trace) {
         pcb_download(
-          "moonwatt-" + lab.mode + "-simulation.csv",
+          "moonwatt-" +
+          (if lab.mode == "rail" { lab.rail } else { lab.mode }) +
+          "-simulation.csv",
           scope_csv(trace),
           "text/csv",
         )
@@ -235,7 +293,8 @@ fn PcbInspector::scope_step(
 fn scope_unit(name : String) -> String {
   match name {
     "L" | "L1" | "L2" | "U1" | "P5" | "Load" | "Cap" | "C9" | "C6" => "A"
-    "FET loss" | "U1 loss" => "W"
+    "Source" | "Return" => "A"
+    "Path loss" | "FET loss" | "U1 loss" => "W"
     _ => "V"
   }
 }

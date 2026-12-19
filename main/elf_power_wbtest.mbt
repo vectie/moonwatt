@@ -134,7 +134,9 @@ test "power selection crosses views without changing UART evidence, DNP, or sour
   assert_eq(restored.circuit.probe, before.circuit.probe)
   assert_eq(restored.study.route, before.study.route)
   let other = before.device_session("s3", "board")
-  assert_true(!send_desk(other, Action("elf-power")).desk.power.active)
+  let photo = send_desk(other, Action("elf-power")).desk.power
+  assert_true(photo.active && photo.copper == @json.null)
+  assert_eq(ps(photo.rail, "family"), "s3")
   let bad = loading.receive_power({
     "copper": { "sha256": "wrong" },
     "rails": pg(file, "rails"),

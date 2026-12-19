@@ -140,6 +140,19 @@ fn scope_parts(mode : String) -> Array[Dial] {
 ///|
 fn scope_loads(mode : String, target : Int32) -> Array[Dial] {
   let ds = match mode {
+    "rail" =>
+      [
+        dial("base", "Idle", "A", [0.04, 0.00001, 0.25, 0.08][target], 0, 10),
+        dial(
+          "pulse",
+          "During pulse",
+          "A",
+          [0.15, 0.00005, 0.65, 0.32][target],
+          0,
+          10,
+        ),
+        dial("edge", "Rise / fall", "µs", 1, 0.05, 50),
+      ]
     "elf" =>
       [
         dial("base12", "P3 load", "A", 0.5, 0, 4),

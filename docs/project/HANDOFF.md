@@ -448,3 +448,18 @@ feedback solve. U4 needs average feedback control as well as ramp sensing.
 A load channel changes meaning when the stepped rail changes. Recompute it
 and clear the held trace at that transition. Preserve extrema for rendering
 and use raw samples for the cursor, statistics and CSV.
+
+## Three-board power studies
+
+[Stage 03](../STAGE03_POWER.md) uses PRX PDF page numbers, which lag
+the printed sheets after the missing sheet 06. J9 supplies bank 35 and
+J10 supplies bank 34 in the source graph. The BANK15_VCC3V3 suffix does
+not determine the J25 position. Keep the jumper assumptions out of the
+base graph. C97 uses digital ground while C98 and C99 use XADCGND across
+FB2. Classify the return before constructing a capacitor branch.
+C19 and C22 on PRX are starred options with unconfirmed assembly.
+
+A positive header can have several suggested returns. Use the full pair
+to select a comparison. S3.MODULE mirrors header labels and has no verified
+physical supply pin. Never draw catalog overlays as measured copper.
+The 3D view and the original desk selection use separate focus state.

@@ -380,12 +380,33 @@ fn desk_step(
     ({ ..m, desk, }, @rabbita.none)
   }
   match msg {
-    Action("elf-power") if m.is_elf() && !m.busy => m.toggle_power(emit)
+    Action("elf-power") if m.has_catalog() && !m.busy => m.toggle_power(emit)
+    Field("power-selector", pin) if m.catalog_only() &&
+      d.family == "prx100" &&
+      d.power.active &&
+      !m.busy => show({ ..d, power: d.power.set_selector(pin), })
+    Field("power-focus", key) if m.has_catalog() && d.power.active =>
+      show({ ..d, power: { ..d.power, focus: key, }, fit: d.fit + 1, })
+    Field("power-board", key) if m.catalog_only() && d.power.active => {
+      let focused = {
+        ..m,
+        desk: {
+          ..d,
+          power: { ..d.power, focus: key, },
+          camera: "component",
+          fit: d.fit + 1,
+          zoom: 0,
+        },
+      }
+      focused.move_view("board", true, emit)
+    }
+    Field("power-header", key) if d.family == "s3" && d.power.active =>
+      show({ ..d, power: d.power.header(key), fit: d.fit + 1, })
     Field(key, value) if key.has_prefix("scope-") &&
-      m.is_elf() &&
+      m.has_catalog() &&
       d.power.active &&
       !m.busy => m.scope_step(key, value, emit)
-    Field("power", value) if m.is_elf() && d.power.active => {
+    Field("power", value) if m.has_catalog() && d.power.active => {
       let study = d.power.choose(value)
       show({
         ..d,
@@ -396,7 +417,7 @@ fn desk_step(
         zoom: 0,
       })
     }
-    Field("desk-part", value) if m.is_elf() && d.power.active => {
+    Field("desk-part", value) if m.has_catalog() && d.power.active => {
       if d.power.locate(value) is Some(study) {
         return show({
           ..d,

@@ -35,6 +35,9 @@ fn scope_field(
 
 ///|
 fn scope_hint(d : Dial, lab : ScopeDesk) -> String {
+  if d.id.has_prefix("PRX100.R") || d.id == "feedback" {
+    return "DC target = reference × (1 + upper / lower). The model omits switching and regulation dynamics."
+  }
   if d.bank != "" {
     let mut total = 0.0
     for part in lab.parts {
@@ -49,6 +52,9 @@ fn scope_hint(d : Dial, lab : ScopeDesk) -> String {
         total += x
       }
     }
+    if lab.mode == "rail" {
+      return "\{scope_round(total)} µF on this return. Hold the trace, remove a capacitor and compare Rail and Ground rise."
+    }
     let tip = match d.id {
       "C9" => "Hold the trace, remove C9 and compare the input swing."
       "C6" => "Step the 1.8 V load to see U1 recover."
@@ -57,6 +63,12 @@ fn scope_hint(d : Dial, lab : ScopeDesk) -> String {
     return "\{scope_round(total)} µF on \{d.bank}. " + tip
   }
   match d.id {
+    "drive" =>
+      "Open-circuit voltage for this experiment. It is not a measured value or a supply recommendation."
+    "rf" | "lf" =>
+      "Watch Supply drop. Compare the fast edge and the steady current plateau."
+    "rr" | "lr" =>
+      "Watch Ground rise. Rail subtracts this local offset from Pad."
     "L1" => "U3:9 → L1 → 5 V. Increase L1 to reduce current ripple."
     "L2" => "U4:1 / 9 → L2 → 3.3 V. Compare L2 current with U4 SW."
     "C16" | "R21" =>
@@ -99,6 +111,7 @@ fn scope_panel(
   let d = parts.filter(x => x.id == lab.part)[0]
   let loads = scope_loads(lab.mode, lab.target)
   let elf = lab.mode == "elf"
+  let rail = lab.mode == "rail"
   let rlc = lab.mode == "rlc"
   let fields : Array[Html] = [h3(if rlc { "Gate pulse" } else { "Load step" })]
   if elf {
@@ -126,7 +139,13 @@ fn scope_panel(
     }
     fields.push(details(others))
   }
-  let origin = if elf && @lab.hardware_component(d.id) is Some(c) {
+  let origin = if rail &&
+    (d.bank != "" || d.id.has_prefix("PRX100.R")) &&
+    d.id != "extra" {
+    "Drawing · " + power_short(d.id) + " · \{d.value} " + d.unit
+  } else if rail && d.id == "drive" && d.value == 0 {
+    "Unknown · enter assumption"
+  } else if elf && @lab.hardware_component(d.id) is Some(c) {
     "ELF · " + c.id + "   " + c.value
   } else if elf && (d.id.has_prefix("hs") || d.id.has_prefix("ls")) {
     "Datasheet typical · \{d.value} \{d.unit}"
@@ -148,14 +167,46 @@ fn scope_panel(
             disabled=busy,
           ),
         ]),
-        scope_pick(emit, "mode", "Simulation circuit", lab.mode, [
-          ("elf", "ELF · Buck → Buck → LDO"),
-          ("rlc", "Lab 01 · MOSFET + RLC"),
-          ("boost", "Lab 02 · Boost converter"),
-        ]),
+        if scope_rails.contains(lab.rail) {
+          scope_pick(emit, "mode", "Simulation circuit", lab.mode, [
+            ("elf", "ELF · Buck → Buck → LDO"),
+            ("rail", "Feed and return · " + lab.rail),
+            ("rlc", "Lab 01 · MOSFET + RLC"),
+            ("boost", "Lab 02 · Boost converter"),
+          ])
+        } else {
+          span("")
+        },
+        if rail {
+          div([
+            strong(lab.title),
+            p(class="ep-sheet", lab.rail),
+            if prx_divider(lab.rail) is Some((a, b, _)) {
+              let target = lab.values() catch { _ => Map([]) }
+              p(
+                "DC target from " +
+                a +
+                " / " +
+                b +
+                " · " +
+                (if target.get("drive") is Some(v) {
+                  scope_round(v).to_string() + " V"
+                } else {
+                  "check inputs"
+                }),
+              )
+            } else {
+              span("")
+            },
+          ])
+        } else {
+          span("")
+        },
         p(
           class="ep-note",
-          if elf {
+          if rail {
+            "Single rail · assumed source, feed, return and load. Simulated only."
+          } else if elf {
             "P5 → U3 / L1 → U4 / L2 → U1"
           } else if rlc {
             "Gate → MOSFET → L → R ∥ C · flyback diode"
@@ -185,7 +236,7 @@ fn scope_panel(
             "",
             disabled=busy,
           ),
-          if d.low == 0 && d.id.has_prefix("C") {
+          if d.low == 0 && (d.id.has_prefix("C") || d.bank != "") {
             desk_btn(
               emit,
               Field("scope-edit-" + d.id, "0"),
@@ -198,7 +249,7 @@ fn scope_panel(
           },
         ]),
         p(class="ep-note", scope_hint(d, lab)),
-        if d.bank != "" {
+        if d.bank != "" && d.id != "extra" {
           desk_btn(
             emit,
             Field("scope-locate", ""),
@@ -215,14 +266,18 @@ fn scope_panel(
         details([
           summary("Model assumptions"),
           p(
-            if elf {
+            if rail {
+              "Rail = Pad − Ground rise. Pad is referenced to the source. Cap is total charging current. Source and Return can differ when shunts use different grounds."
+            } else if elf {
               "Carrier pad pairs and nominal parts come from ELF 2 V1.2. Each fitted shunt has its own ESR and ESL branch. Copper impedance is omitted. P3 is a load. The core, negotiation and startup are outside this model."
             } else {
               "This is a teaching circuit separate from the ELF carrier."
             },
           ),
           p(
-            if elf {
+            if rail {
+              "One ESR / ESL branch per included marking. Extra capacitance is hypothetical. No converter control, limits, startup or measured impedances. Path loss includes feed and return resistors."
+            } else if elf {
               "U3 and U4 use approximate on-time control. U1 uses a pass element with a 0.5 A model ceiling. Parasitics and loads are assumptions. Protection and thermal behavior are omitted."
             } else if rlc {
               "2 V gate threshold. Change R to compare damping. The diode carries current after turn-off."
