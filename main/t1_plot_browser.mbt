@@ -47,7 +47,12 @@ fn t1_plot_save(svg : V) -> Unit {
   let data = @host.p(svg, "dataset")
   attr(drawing, "viewBox", s(data, "t1Print"))
   run(drawing, "removeAttribute", [v("style")])
-  for marker in items(c(drawing, "querySelectorAll", [v(".t1-halo,#t1-focus")])) {
+  for
+    marker in items(
+      c(drawing, "querySelectorAll", [
+        v(".t1-halo,#t1-focus,#sheet-local-photo"),
+      ]),
+    ) {
     run(marker, "remove", [])
   }
   attr(query(drawing, "#t1-print-key"), "style", "display:inline")

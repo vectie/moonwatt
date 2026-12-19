@@ -3,9 +3,9 @@ fn catalog_power_sources(family : String) -> Html {
   if family == "s3" {
     div(class="mw-open", [
       strong("S3-N16R8 · USB-C photo"),
-      code("5f88c162bafa662c4ac4eb13b4465219ef99eaa3b155cc8149a0032d91f9cc40"),
+      code(board_photo_hash("s3")),
       p(
-        "Antenna up. J1 and J3 are catalog names for the left and right headers, counted from the antenna. Only labels and visible landmarks are established.",
+        "Antenna up. J1 and J3 are local names for the left and right headers. J1:1–3 are inferred from a comparison board. Verify the labels on the actual board.",
       ),
       p(
         "DevKitC-1 is a comparison only. No matching schematic, fitted capacitor values, copper data or bench readings.",
@@ -16,7 +16,7 @@ fn catalog_power_sources(family : String) -> Html {
       strong("PRX100-D · DDRV1.0 schematic"),
       code("191f46fe65da1cb8788dd6393da1b03bed132c5dbe4d14a84dccebebe0959842"),
       p(
-        "PDF pages 1–24. Pin nets come from the schematic bookmarks. Values are transcribed from symbols. Guide V1.2 and the photographed assembly may differ.",
+        "PDF pages 1–24, 2021. The photo shows PRX100-DDR V1.2. The 2020 schematic differs around U9, C33 and Q19. Values come from the 2021 symbols.",
       ),
       p(
         "No PCB layout, BOM, jumper survey or bench results. Component positions and BGA coordinates are illustrative. Do not treat them as probe coordinates.",
@@ -336,10 +336,15 @@ fn catalog_loop(
         },
       ),
     ]),
+    if prx && prx_revision("", net) != "" {
+      p(class="mw-source-note", prx_revision("", net))
+    } else {
+      span("")
+    },
     if copper {
       p(
         "Endpoint map · " +
-        (if prx { "logical nets only" } else { "photo labels only" }) +
+        (if prx { "logical nets only" } else { "labels and inferred pins" }) +
         ". Copper geometry, planes and current distribution unknown.",
       )
     } else {
@@ -506,7 +511,10 @@ fn s3_header_map(emit : @rabbita.Emit[PcbMsg], s : PowerStudy) -> Html {
       class=if name == "GND" { "ep-pad ep-return" } else { "ep-pad" },
       attrs=attrs([("aria-pressed", if active { "true" } else { "false" })]),
       on_click=emit(Field("power-header", key)),
-      power_short(key) + "  " + name,
+      power_short(key) +
+      "  " +
+      name +
+      (if s3_legible("S3." + id, n.to_string()) { "" } else { " ?" }),
     )
   }
   div(class="cp-photo", [

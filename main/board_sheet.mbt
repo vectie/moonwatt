@@ -83,7 +83,7 @@ fn SheetBoard::scope(b : SheetBoard, m : PcbInspector) -> SheetScope {
 fn SheetScope::caption(s : SheetScope) -> String {
   match s.data.family {
     "s3" => "ESP32-S3 · Photo reconstruction"
-    "prx100" => "PRX100-D · Schematic DDRV1.0"
+    "prx100" => "PRX100-DDR V1.2 · DDRV1.0 schematic"
     _ => "ELF 2 V1.2 · " + s.layers.join(" + ")
   }
 }
@@ -91,7 +91,7 @@ fn SheetScope::caption(s : SheetScope) -> String {
 ///|
 fn SheetBoard::basis(s : SheetBoard) -> String {
   match s.family {
-    "s3" => "Photo labels · module ports inferred · copper unknown"
+    "s3" => "21 legible labels · 23 inferred · copper unknown"
     "prx100" => "Schematic pins · positions estimated · copper unknown"
     _ if s.excerpt => "Partial copper · UART excerpt + reviewed power paths"
     _ => "Local PCB · source geometry · \{s.omissions} parser issues"
@@ -102,9 +102,9 @@ fn SheetBoard::basis(s : SheetBoard) -> String {
 fn SheetScope::description(s : SheetScope) -> String {
   match s.data.family {
     "s3" =>
-      "J1 and J3 follow visible header labels. Module ports mirror those labels. Package positions are estimates. No copper layers or internal pad numbers are available."
+      "S3-N16R8 with two USB-C ports and an RF socket. Glare obscures some labels. J1/J3 numbering follows DevKitC-1. WROOM-1 pad numbers are candidates. The YD size drawing has zero nets."
     "prx100" =>
-      "Pin assignments come from the DDRV1.0 schematic. Placement and package sizes are estimates. The U7 matrix indexes ball names. Physical routing and assembly are unknown."
+      "Photo silk V1.2. The 2021 and 2020 DDRV1.0 drawings agree on 3,415 of 3,424 pin names and nets. Check Q19 and U9 before using the 2021 graph. The 47 DDR assignments agree with MIG. BGA orientation and physical copper are unknown."
     _ if s.data.excerpt =>
       "Pad locations come from the carrier catalog. Solid copper covers the UART example and reviewed power regions only. Open the complete ELF PCB to inspect the remaining routes."
     _ =>
@@ -122,10 +122,13 @@ fn SheetScope::status(s : SheetScope) -> String {
     if s.part.id == "S3.MODULE" {
       return "Inferred module port · copper unknown"
     }
+    if s.terminal is Some(a) && !a.known {
+      return "Inferred header assignment · copper unknown"
+    }
     return "Verified photo label · copper unknown"
   }
   if board.family == "prx100" {
-    return "Verified schematic pin · copper unknown"
+    return "2021 schematic pin · copper unknown"
   }
   if s.counts.get(s.net) is Some(n) {
     let length = if s.lengths.get(s.net) is Some(mm) {
@@ -222,6 +225,8 @@ fn sheet_panel(emit : @rabbita.Emit[PcbMsg], s : SheetScope) -> Html {
       code(
         if b.family == "elf" {
           s.layers.join(" + ")
+        } else if s.state.trace_view {
+          "Photo · px"
         } else {
           "Reconstruction"
         },
@@ -253,6 +258,16 @@ fn sheet_panel(emit : @rabbita.Emit[PcbMsg], s : SheetScope) -> Html {
         ]),
       ]),
     ]),
+    if b.family != "elf" {
+      board_review(
+        emit,
+        s.part.id,
+        s.terminal.map(a => a.pin).unwrap_or(""),
+        s.net,
+      )
+    } else {
+      span("")
+    },
     div(
       class="mw-sheet-evidence",
       [
@@ -261,15 +276,37 @@ fn sheet_panel(emit : @rabbita.Emit[PcbMsg], s : SheetScope) -> Html {
           (
             "verified",
             "Verified",
-            match b.family {
-              "elf" => "Source copper"
-              "s3" => "Header labels"
-              _ => "Schematic pins"
+            if s.state.trace_view {
+              "Photo landmarks"
+            } else {
+              match b.family {
+                "elf" => "Source copper"
+                "s3" => "Legible labels"
+                _ => "Schematic pins"
+              }
             },
             s.state.verified,
           ),
-          ("inferred", "Inferred", "Dashed guides", s.state.inferred),
-          ("unknown", "Unknown", "Missing routes", s.state.unknown),
+          (
+            "inferred",
+            "Inferred",
+            if s.state.trace_view {
+              "Trace fragments"
+            } else {
+              "Dashed guides"
+            },
+            s.state.inferred,
+          ),
+          (
+            "unknown",
+            "Unknown",
+            if s.state.trace_view {
+              "Ends & possible vias"
+            } else {
+              "Missing routes"
+            },
+            s.state.unknown,
+          ),
         ].map(k => {
           button(
             class="mw-sheet-" + k.0,
@@ -308,7 +345,9 @@ fn sheet_panel(emit : @rabbita.Emit[PcbMsg], s : SheetScope) -> Html {
     } else {
       span("")
     },
-    if !s.map {
+    if s.state.trace_view && b.family != "elf" {
+      photo_controls(emit, s)
+    } else if !s.map {
       div(class="mw-sheet-layers", [
         strong("Overlays"),
         if b.family != "s3" {
@@ -402,7 +441,9 @@ fn board_sheet(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
   }
   let s = b.scope(m)
   let layers = s.layers
-  let summary = if b.family == "elf" {
+  let summary = if s.state.trace_view && b.family != "elf" {
+    "Front photo · pixels · net identity unproven"
+  } else if b.family == "elf" {
     "120 × 75 mm · Front projection"
   } else {
     "Estimated placement · Front projection"
@@ -462,6 +503,8 @@ fn board_sheet(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
                 "Bold traces",
                 s.state.options.enhance,
               )
+            } else if b.family != "elf" {
+              sheet_button(emit, "traces", "Photo traces", s.state.trace_view)
             } else {
               span("")
             },

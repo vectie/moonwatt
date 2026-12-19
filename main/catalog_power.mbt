@@ -102,7 +102,7 @@ fn prx_rails(choices : Map[String, String]) -> Array[Json] {
 }
 
 ///|
-/// Header pairs are comparisons between photograph labels. Landmarks without
+/// Header pairs include comparison-only assignments where glare hides labels. Landmarks without
 /// pad numbers MUST stay outside the carrier and PRX netlist machinery.
 fn s3_rails() -> Array[Json] {
   let rows : Array[Json] = []
@@ -121,7 +121,9 @@ fn s3_rails() -> Array[Json] {
         "a": "S3." + pair.0,
         "b": "S3." + pair.1,
         "return": "S3.GND",
-        "basis": if pair.0.contains(":") {
+        "basis": if pair.0 is ("J1:1" | "J1:2" | "J1:3") {
+          "Inferred header"
+        } else if pair.0.contains(":") {
           "Header labels"
         } else {
           "Landmark only"
@@ -167,7 +169,7 @@ fn s3_rails() -> Array[Json] {
     3.3,
     "REGULATOR",
     [("J1:1", "J3:1"), ("J1:2", "J3:1"), ("J1:1", "J1:22")],
-    "Two 3V3 positions at the antenna end. A tabbed package below the module may regulate 5 V to 3.3 V. Pinout, dropout and return pins unknown.",
+    "J1:1 and J1:2 are 3V3 candidates from a header comparison. Glare obscures these labels. Regulator pinout, dropout and return pins unknown.",
   )
   add(
     "MODULE_SUPPLY",
@@ -187,7 +189,7 @@ fn s3_rails() -> Array[Json] {
     3.3,
     "RESET",
     [("J1:3", "J3:1")],
-    "EN is a control node. Pull-up, reset switch routing, capacitor and time constant are unknown. Compare its rise with J1:1.",
+    "EN at J1:3 is inferred. Pull-up, reset switch routing, capacitor and time constant are unknown.",
   )
   add(
     "USB_LEFT",

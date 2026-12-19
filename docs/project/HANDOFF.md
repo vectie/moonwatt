@@ -559,3 +559,21 @@ The 3D view and the original desk selection use separate focus state.
   exports, isolated UART RX, S3 header label picks and the PRX schematic
   handoff. The default test set reads tracked board catalogs. Set
   `MOONWATT_ELF_REVIEW` to include the whole carrier test.
+
+## PRX100-D and S3 source reconciliation
+
+- [Source review](../BOARD_SOURCE_REVIEW.md) supersedes the prior blanket
+  classification of 44 photo labels. Only 21 are used as readable legends.
+  Keep 23 header assignments and 39 module ports inferred. J1:21 is a
+  carrier 5 V contact. Never synthesize a 5 V module endpoint.
+- PRX silk reads V1.2. The 2020 PDF name says V1.1 but both title blocks
+  say DDRV1.0. Preserve the 2021 graph. The Q19 and C33/U9 changes affect
+  connectivity. The four ODT changes only rename a net. Run the MoonBit
+  comparison against both bookmark trees and the archived MIG file.
+- The YD Altium drawing is a size model. Set `MOONWATT_YD_SIZE` for the
+  optional real-file test. Keep its geometry separate from the user's S3.
+- Original photos have equal dimensions. Match the hash before loading.
+  Use portrait coordinates for S3 and rotate the PRX JPEG 90° left.
+  Photo fragments never enter regions, lengths or continuity. The SVG
+  export must remove the local image. Vite preview on 4327 serves dist,
+  so rebuild the production package before visually checking changes.

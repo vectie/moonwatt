@@ -1,0 +1,165 @@
+----
+import {
+  "moonbitlang/x/fs",
+  "moonbitlang/core/json",
+  "moonbitlang/core/env",
+}
+----
+
+///|
+/// Input is qpdf's outline tree, never spreadsheet text inferred from drawing order.
+fn assignments(path : String) -> Map[String, String] raise {
+  let pdf = @json.parse(@fs.read_file_to_string(path))
+  guard pdf is { "outlines": [{ "kids": Array(pages), .. }, ..], .. } else {
+    fail("No Altium page bookmarks")
+  }
+  let result : Map[String, String] = Map([])
+  for page in pages {
+    guard page is { "kids": Array(groups), .. } else { continue }
+    for group in groups {
+      guard group is { "title": "Nets", "kids": Array(nets), .. } else {
+        continue
+      }
+      for net in nets {
+        guard net is { "title": String(name), "kids": Array(items), .. } else {
+          continue
+        }
+        for item in items {
+          guard item is { "title": "Pins", "kids": Array(pins), .. } else {
+            continue
+          }
+          for pin in pins {
+            guard pin is { "title": String(key), .. } else {
+              fail("Missing pin")
+            }
+            if result.get(key) is Some(previous) {
+              assert_eq(previous, name, msg=key)
+            }
+            result[key] = name
+          }
+        }
+      }
+    }
+  }
+  guard result.length() > 0 else { fail("Empty pin table") }
+  result
+}
+
+///|
+fn mig_net(port : String) -> String raise {
+  let bits = port.split("[").to_array()
+  let i = if bits.length() == 2 {
+    bits[1].trim_end(chars="]").to_owned()
+  } else {
+    ""
+  }
+  "PL_DDR_" +
+  (match bits[0] {
+    "ddr3_dq" => "DQ" + i
+    "ddr3_addr" => "A" + i
+    "ddr3_dm" => "DM" + i
+    "ddr3_ba" => "BA" + i
+    "ddr3_dqs_p" => "DQS" + i + "_P"
+    "ddr3_dqs_n" => "DQS" + i + "_N"
+    "ddr3_ck_p" if i == "0" => "CK_P"
+    "ddr3_ck_n" if i == "0" => "CK_N"
+    "ddr3_cke" => "CKE_" + i
+    "ddr3_odt" => "ODT" + i
+    "ddr3_ras_n" => "RAS_N"
+    "ddr3_cas_n" => "CAS_N"
+    "ddr3_we_n" => "WE_N"
+    "ddr3_reset_n" => "RST_N"
+    _ => fail("Unrecognized signal \{port}")
+  })
+}
+
+///|
+fn main raise {
+  let args = @env.args()
+  guard args.length() == 4 else {
+    fail(
+      "Supply the 2021 and 2020 PRX schematic outline JSONs, then the archived MIG .prj",
+    )
+  }
+  let primary = assignments(args[1])
+  let other = assignments(args[2])
+  let board = @json.parse(@fs.read_file_to_string("web/prx100-board.json"))
+  guard board is { "parts": Array(parts), .. } else {
+    fail("Missing board catalog")
+  }
+  let mut count = 0
+  for row in parts {
+    guard row
+      is { "component": { "id": String(id), "pins": Array(pins), .. }, .. } else {
+      fail("Missing component")
+    }
+    for p in pins {
+      guard p is { "number": String(n), "net": String(net), .. } else {
+        fail("Missing pin")
+      }
+      let key = id[7:].to_owned() + "-" + n
+      assert_eq("PRX100." + primary[key], net, msg=key)
+      count += 1
+    }
+  }
+  assert_eq(count, primary.length())
+  let mut same = 0
+  let keys = primary.keys().to_array()
+  keys.sort()
+  for key in keys {
+    if other.get(key) == Some(primary[key]) {
+      same += 1
+    } else {
+      println(
+        "\{key} primary \{primary[key]} vs public \{other.get(key).unwrap_or("absent")}",
+      )
+    }
+  }
+  for key, name in other {
+    if !primary.contains(key) {
+      println("Public only \{key} \{name}")
+    }
+  }
+  println("2021 \{count}, 2020 \{other.length()}, matching pin and net \{same}")
+  assert_eq(count, 3424)
+  assert_eq(other.length(), count)
+  assert_eq(same, 3415)
+  for
+    (key, expected) in [
+      ("C33-2", "AVCC3V3"),
+      ("U9-1", "AVCC3V3"),
+      ("Q19-2", "NetQ19_2"),
+      ("Q19-3", "VCC3V3"),
+      ("R15-1", "NetQ19_2"),
+      ("U3-K1", "PL_DDR_DOT0"),
+      ("R149-2", "PL_DDR_DOT0"),
+      ("R20-2", "PL_DDR_DOT0"),
+      ("U7-T20", "PL_DDR_DOT0"),
+    ] {
+    assert_eq(other.get(key), Some(expected), msg=key)
+    assert_true(primary.get(key) != Some(expected), msg=key)
+  }
+  assert_eq(other.values().filter(net => net == "PL_DDR_DOT0").count(), 4)
+  let seen : Set[String] = Set([])
+  for row in @fs.read_file_to_string(args[3]).split("\n") {
+    guard row.trim().has_prefix("<Pin ") && row.contains("PADName=\"") else {
+      continue
+    }
+    let ball = row.split("PADName=\"").to_array()[1].split("\"").to_array()[0].to_owned()
+    if ball == "No connect" {
+      continue
+    }
+    let port = row.split(" name=\"").to_array()[1].split("\"").to_array()[0].to_owned()
+    let net = mig_net(port)
+    assert_true(!seen.contains(ball))
+    assert_eq(primary.get("U7-" + ball), Some(net), msg=port)
+    let memory = primary
+      .keys()
+      .filter(k => k.has_prefix("U3-") && primary[k] == net)
+      .to_array()
+    assert_eq(memory.length(), 1, msg=net)
+    seen.insert(ball)
+    println("\{port} U7-\{ball} \{net} \{memory[0]}")
+  }
+  assert_eq(seen.length(), 47)
+}

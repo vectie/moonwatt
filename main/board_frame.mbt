@@ -114,7 +114,7 @@ fn PcbInspector::desk_source(m : PcbInspector) -> String {
     return if m.desk.family == "s3" {
       "ESP32-S3 · photo"
     } else {
-      "PRX100 DDRV1.0 · schematic"
+      "PRX100-DDR V1.2 · DDRV1.0 drawing"
     }
   }
   if !m.loaded {

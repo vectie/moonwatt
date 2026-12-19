@@ -122,7 +122,7 @@ fn device_view(emit : @rabbita.Emit[Msg], model : Model) -> Html {
           if s3 {
             "Matched to your black, dual USB-C photo board marked S3-N16R8. Both 22-pin headers and logical module ports are inspectable. The manufacturer, revision, internal component pins and hidden routes have not been verified; this is not relabeled Espressif or ECB CAD."
           } else {
-            "Matched to your blue PRX100-D DDR board. All 936 schematic component identities and 3,424 pins are recovered from its own Altium PDF bookmarks, including all 676 FPGA balls. The DDRV1.0 source and photographed physical board revision still require reconciliation."
+            "The board is marked PRX100-DDR V1.2. The 2021 DDRV1.0 drawing gives 936 component identities and 3,424 pins. Nine entries differ in the 2020 drawing. Q19 and U9 need physical checks."
           },
         ),
         p(

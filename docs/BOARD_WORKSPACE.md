@@ -45,8 +45,15 @@ selection. **Power** takes the selected terminal into the power study.
 | Board | Verified scope | Inferred | Unknown |
 | --- | --- | --- | --- |
 | ELF 2 V1.2 | Design pad anchors, saved tracks, vias and poured copper where available | Footprint envelopes and optional endpoint guides on uncovered nets | Routing outside the excerpts, module interior and as-built behavior |
-| ESP32-S3 N16R8 | 44 visible J1/J3 header labels | 40 module-side logical ports, approximate component positions | Hidden copper, actual module pad numbers and 32 unassigned landmarks |
-| PRX100-D Artix-7 | 3,424 schematic terminals on 971 nets in DDRV1.0 | Placement, package envelopes and the orientation of the logical U7 matrix | Physical board revision, routing, vias, stack and assembly |
+| ESP32-S3 N16R8 | 21 readable labels out of 44 header positions | Other 23 assignments, 39 module ports, 40 edge contacts under a WROOM-1 hypothesis | Maker, revision, actual pad numbers, USB roles and hidden copper |
+| PRX100-D Artix-7 | V1.2 photo marking, 3,424 pins on 971 schematic nets and 47 DDR assignments matched to MIG | Placement, package envelopes and U7/U3 matrix orientation | Which Q19 and U9 variant is fitted, routing, vias and stack |
+
+Open **Photo traces** on either drawing to compare front-face landmarks
+and incomplete trace fragments in pixels. The original JPEG is optional.
+Use **Match original JPEG** to overlay it after byte verification. Hiding
+**Inferred** removes the comparison contacts and estimated lines. Isolating
+a net removes all unassigned fragments. See the [source comparison](BOARD_SOURCE_REVIEW.md)
+for exact revisions, matches, exceptions and a reproducible check.
 
 The **Evidence** buttons independently control source features, inferred
 guides and unknown markers. A dotted ring marks a missing route at the

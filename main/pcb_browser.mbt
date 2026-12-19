@@ -303,10 +303,18 @@ async fn PcbChannel::request(
           }
           reply(result.stringify())
         }
-        "pp-photo" => {
+        "pp-photo" | "sheet-photo" => {
           let content : Bytes = bytes.cast()
           let source = @crypto.bytes_to_hex_string(@crypto.sha256(content))
-          let key = if source == @pp.photo_hash(false) {
+          let family = ps(request, "family")
+          let key = if kind == "sheet-photo" {
+            guard source == board_photo_hash(family) else {
+              fail(
+                "Photo does not match the registered board. Choose its original 1279 × 1706 JPEG without cropping or re-encoding.",
+              )
+            }
+            "sheet-" + family
+          } else if source == @pp.photo_hash(false) {
             "pp-front"
           } else if source == @pp.photo_hash(true) {
             "pp-back"
@@ -321,7 +329,8 @@ async fn PcbChannel::request(
           }
           self.photos[key] = url
           let result : Json = {
-            "command": "pp-photo",
+            "command": kind,
+            "family": family,
             "source": source,
             "url": url.to_string(),
           }

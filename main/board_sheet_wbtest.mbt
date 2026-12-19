@@ -161,7 +161,7 @@ test "PRX100 indexes all logical balls once, without physical copper or a ruler"
 }
 
 ///|
-test "S3 marks the 44 header labels separately from the 40 logical mirrors and 32 unknown bodies" {
+test "S3 separates legible headers from inferred assignments and unassigned bodies" {
   let m = sheet_fixture("s3")
   let b = m.desk.sheet.board.unwrap()
   let scope = b.scope(m)
@@ -169,19 +169,22 @@ test "S3 marks the 44 header labels separately from the 40 logical mirrors and 3
   assert_eq(b.parts.filter(p => p.pins.is_empty()).length(), 32)
   let mut labels = 0
   let mut mirrors = 0
+  let mut inferred = 0
   for p in b.parts {
     for a in p.pins {
       if a.known {
         labels += 1
-      } else {
+      } else if a.owner == "S3.MODULE" {
         mirrors += 1
+      } else {
+        inferred += 1
       }
     }
   }
-  assert_eq((labels, mirrors), (44, 40))
+  assert_eq((labels, inferred, mirrors), (21, 23, 39))
   assert_eq(scope.net, "S3.VCC_3V3")
   assert_true(
-    scope.status().contains("photo label") && scope.lengths.is_empty(),
+    scope.status().contains("Inferred header") && scope.lengths.is_empty(),
   )
   let (logical, _) = desk_step(
     m,
@@ -192,7 +195,11 @@ test "S3 marks the 44 header labels separately from the 40 logical mirrors and 3
   let (raw, _) = desk_step(m, Field("sheet", "inferred"), pcb_test_emit())
   let svg = b.scope(raw).drawing().render_to_string()
   assert_true(!svg.contains("sheet-guide") && !svg.contains("S3.MODULE:GPIO4"))
-  assert_true(svg.contains("S3.J1:4") && svg.contains("copper unknown"))
+  assert_true(
+    svg.contains("S3.J1:21") &&
+    !svg.contains("S3.J1:4") &&
+    svg.contains("copper unknown"),
+  )
   let (unknown, _) = desk_step(
     m,
     Field("desk-part", "S3.REGULATOR"),

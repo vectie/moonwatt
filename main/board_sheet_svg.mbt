@@ -254,7 +254,11 @@ fn SheetScope::endpoints(s : SheetScope, nodes : Array[@svg.Svg]) -> Unit {
       let mark = if missing {
         "Unknown"
       } else if !a.known {
-        "Inferred port"
+        if a.owner == "S3.MODULE" {
+          "Inferred port"
+        } else {
+          "Inferred label"
+        }
       } else if elf {
         "PCB pad"
       } else if s3 {
@@ -431,6 +435,9 @@ fn SheetScope::endpoints(s : SheetScope, nodes : Array[@svg.Svg]) -> Unit {
 ///|
 fn SheetScope::drawing(s : SheetScope) -> Html {
   let b = s.data
+  if s.state.trace_view && b.family != "elf" {
+    return s.photo_drawing()
+  }
   let paper = if s.map { "#ffffff" } else { "#080b11" }
   let edge = if s.map { "#2d3d54" } else { t1_edge_ink }
   let text = if s.map { "#28394a" } else { "#f0f4ff" }

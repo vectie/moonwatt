@@ -56,6 +56,8 @@ struct SheetBoard {
 #derive(Eq)
 struct SheetState {
   board : SheetBoard?
+  trace_view : Bool
+  photograph : String
   loading : Bool
   failed : Bool
   options : T1Plot
@@ -69,6 +71,8 @@ struct SheetState {
 fn SheetState::new() -> SheetState {
   {
     board: None,
+    trace_view: false,
+    photograph: "",
     loading: false,
     failed: false,
     options: {
@@ -90,6 +94,7 @@ fn SheetState::new() -> SheetState {
 ///|
 fn SheetState::change(self : SheetState, action : String) -> SheetState {
   match action {
+    "traces" => { ..self, trace_view: !self.trace_view, }
     "retry" => { ..self, failed: false, }
     "verified" => { ..self, verified: !self.verified, }
     "inferred" => { ..self, inferred: !self.inferred, }
@@ -162,6 +167,7 @@ fn sheet_request(
         "power": copper,
         "source": source,
         "layer": route_param("layer"),
+        "traces": route_param("traces"),
       }
     } catch {
       _ => { "id": id, "failed": true }
@@ -275,6 +281,73 @@ fn sheet_ball(pin : String, w : Int32, h : Int32) -> (Int32, Int32)? {
 }
 
 ///|
+fn reference_position(
+  id : String,
+  pin : String,
+  w : Int32,
+  h : Int32,
+) -> (Int32, Int32)? {
+  match id {
+    "PRX100.U7" => sheet_ball(pin, w, h)
+    "PRX100.U3" => {
+      // Logical 96-ball memory map. No assumed ball-to-board rotation.
+      guard pin.length() == 2 else { return None }
+      let rows = [
+        "A", "B", "C", "D", "E", "F", "G", "H", "J", "K", "L", "M", "N", "P", "R",
+        "T",
+      ]
+      let col = @string.parse_int(pin[1:]) catch { _ => return None }
+      for i, row in rows {
+        if pin.has_prefix(row) && col >= 1 && col <= 9 {
+          return Some(((col - 5) * w / 10, (2 * i - 15) * h / 34))
+        }
+      }
+      None
+    }
+    "PRX100.J7" | "PRX100.U8" => {
+      let n = @string.parse_int(pin) catch { _ => return None }
+      if id == "PRX100.J7" && n >= 1 && n <= 40 {
+        Some(
+          (
+            if n % 2 == 1 {
+              w / 4
+            } else {
+              -w / 4
+            },
+            (2 * ((n - 1) / 2) - 19) * h / 40,
+          ),
+        )
+      } else if id == "PRX100.U8" && n >= 1 && n <= 34 {
+        Some(
+          (
+            (2 * ((n - 1) / 2) - 16) * w / 36,
+            if n % 2 == 1 {
+              h / 4
+            } else {
+              -h / 4
+            },
+          ),
+        )
+      } else {
+        // 35/36 are ground tabs outside the two rows.
+        None
+      }
+    }
+    "S3.MODULE" => {
+      guard s3_pad(pin) is Some(n) else { return None }
+      if n <= 14 {
+        Some((-w / 2, (n - 1) * 1270 - 5700))
+      } else if n <= 26 {
+        Some(((2 * n - 41) * 635, h / 2))
+      } else {
+        Some((w / 2, (40 - n) * 1270 - 5700))
+      }
+    }
+    _ => None
+  }
+}
+
+///|
 fn catalog_sheet_part(row : Json, width : Int32, height : Int32) -> SheetPart {
   let component = pg(row, "component")
   let id = ps(component, "id")
@@ -286,7 +359,7 @@ fn catalog_sheet_part(row : Json, width : Int32, height : Int32) -> SheetPart {
   let pins : Array[SheetPin] = []
   for p in pa(pg(component, "pins")) {
     let pin = ps(p, "number")
-    let (dx, dy) = if id == "PRX100.U7" && sheet_ball(pin, w, h) is Some(point) {
+    let (dx, dy) = if reference_position(id, pin, w, h) is Some(point) {
       point
     } else {
       (power_um(p, "x"), power_um(p, "y"))
@@ -311,7 +384,7 @@ fn catalog_sheet_part(row : Json, width : Int32, height : Int32) -> SheetPart {
       drill: 0,
       round: true,
       side,
-      known: id != "S3.MODULE",
+      known: !id.has_prefix("S3.") || s3_legible(id, pin),
     })
   }
   { id, title: ps(component, "value"), x, y, w, h, side, pins, }
@@ -404,5 +477,11 @@ fn PcbInspector::read_sheet(m : PcbInspector, packet : Json) -> SheetState {
   } else {
     s
   }
-  { ..next, board: Some(board), loading: false, failed: false, }
+  {
+    ..next,
+    board: Some(board),
+    loading: false,
+    failed: false,
+    trace_view: !elf && (s.trace_view || ps(packet, "traces") == "1"),
+  }
 }

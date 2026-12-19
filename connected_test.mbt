@@ -31,6 +31,7 @@ test "S3 header contacts match the photographed 44-pin arrangement without claim
   assert_eq(right.pins.length(), 22)
   assert_eq(@moonwatt.hardware_pad_net("S3.J1:1"), "S3.VCC_3V3")
   assert_eq(@moonwatt.hardware_pad_net("S3.J1:21"), "S3.VCC_5V")
+  assert_eq(@moonwatt.hardware_pad_net("S3.MODULE:VCC_5V"), "")
   assert_eq(@moonwatt.hardware_pad_net("S3.J3:19"), "S3.GPIO20")
   assert_eq(@moonwatt.hardware_pad_net("S3.J3:20"), "S3.GPIO19")
   assert_eq(@moonwatt.hardware_pad_net("S3.J3:2"), "S3.GPIO43")

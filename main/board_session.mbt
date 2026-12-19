@@ -186,9 +186,9 @@ fn PcbInspector::evidence_note(m : PcbInspector) -> String {
   }
   if m.catalog_only() {
     if m.desk.family == "s3" {
-      "Photo reconstruction · routing unknown"
+      "Photo + header comparison · routing unknown"
     } else {
-      "Schematic pins · estimated placement"
+      "V1.2 photo · 2021 schematic · estimated placement"
     }
   } else if m.is_excerpt() {
     "UART TX and RX only"

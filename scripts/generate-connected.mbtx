@@ -43,6 +43,7 @@ fn main raise {
   for board in ["prx100", "s3"] {
     let data = @json.parse(@fs.read_file_to_string("web/\{board}-board.json"))
     let parts = arr(field(data, "parts")).map(p => field(p, "component"))
+    let visible = arr(field(data, "photo_labels")).map(str)
     let count = (parts.length() + 15) / 16
     let nets = StringBuilder()
     nets.write_string(csv(["component", "pin", "net", "evidence"]))
@@ -77,14 +78,18 @@ fn main raise {
     )
     for c in parts {
       for p in arr(field(c, "pins")) {
-        nets.write_string(
-          csv([
-            str(field(c, "id")),
-            str(field(p, "number")),
-            str(field(p, "net")),
-            str(field(c, "source")),
-          ]),
-        )
+        let id = str(field(c, "id"))
+        let number = str(field(p, "number"))
+        let source = if board != "s3" {
+          str(field(c, "source"))
+        } else if id == "S3.MODULE" {
+          "Inferred logical port. WROOM-1 comparison only. Carrier route and module identity unknown."
+        } else if visible.contains(id + ":" + number) {
+          "Verified photo label only. Header numbering is local. Copper and continuity unknown."
+        } else {
+          "Inferred header assignment from DevKitC-1 comparison. Verify the actual board. Copper unknown."
+        }
+        nets.write_string(csv([id, number, str(field(p, "net")), source]))
       }
     }
     @fs.write_string_to_file("public/\{board}-netlist.csv", nets.to_string())

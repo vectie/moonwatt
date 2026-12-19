@@ -397,6 +397,26 @@ fn desk_step(
   }
   match msg {
     Field("sheet-ready", data) => show({ ..d, sheet: m.read_sheet(pj(data)), })
+    Field("sheet-photo-view", "layout") if m.catalog_only() => {
+      let next = {
+        ..m,
+        desk: { ..d, sheet: { ..d.sheet, trace_view: true, }, },
+      }
+      next.move_view("layout", true, emit)
+    }
+    Action("sheet-photo") if m.catalog_only() && !m.busy =>
+      (
+        { ..m, busy: true, error: "", },
+        pcb_effect(
+          {
+            "command": "file",
+            "kind": "sheet-photo",
+            "family": d.family,
+            "input": "sheet-photo-file",
+          },
+          emit,
+        ),
+      )
     Field("sheet", option) => {
       let sheet = d.sheet.change(option)
       if m.is_excerpt() &&
@@ -772,6 +792,23 @@ fn desk_step(
     Reply(raw) => {
       let reply = pj(raw)
       match ps(reply, "command") {
+        "sheet-photo" => {
+          guard m.catalog_only() &&
+            ps(reply, "family") == d.family &&
+            ps(reply, "source") == board_photo_hash(d.family) &&
+            ps(reply, "url").has_prefix("blob:") else {
+            return (m, @rabbita.none)
+          }
+          let sheet = {
+            ..d.sheet,
+            photograph: ps(reply, "url"),
+            trace_view: true,
+          }
+          (
+            { ..m, busy: false, error: "", desk: { ..d, sheet, }, },
+            @rabbita.none,
+          )
+        }
         "elf-power" if m.is_elf() => (m.receive_power(reply), @rabbita.none)
         "power-scope" => (m.receive_scope(reply), @rabbita.none)
         "wave-open" | "wave-align" | "wave-fit" | "wave-drive" | "wave-error" if m.is_elf() =>

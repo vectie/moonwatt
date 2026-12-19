@@ -442,18 +442,20 @@ fn catalog_scope(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
   div(class="mw-missing", [
     strong(
       if is_photo {
-        "Photo labels only"
+        "S3-N16R8 · photo and header comparison"
       } else {
-        "Schematic assignments only"
+        "PRX100-DDR V1.2 · schematic assignments only"
       },
     ),
     p(
       if is_photo {
-        "The photo identifies visible parts and header labels. Internal connections need the original board file."
+        "21 legible header labels. Other assignments and module links are inferred."
       } else {
-        "The DDRV1.0 schematic identifies pins. Placement is approximate and physical routes are unknown."
+        "The 2021 DDRV1.0 schematic identifies pins. Physical routes remain unknown."
       },
     ),
+    board_review(emit, m.reference, m.desk.pin, net),
+    desk_btn(emit, Field("sheet-photo-view", "layout"), "Photo traces", "photo"),
     if refs.length() > 0 {
       div(
         class="mw-assignments",

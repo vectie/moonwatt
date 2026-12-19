@@ -23,6 +23,10 @@ type CircuitStudy
 #derive(Eq)
 type Dial
 
+type FaceFragment
+
+type FaceMark
+
 type FrameStats
 
 #derive(Eq)
@@ -45,6 +49,8 @@ type PcbMsg
 
 #derive(Eq)
 type PhotoSlot
+
+type PinReview
 
 #derive(Eq)
 type PowerStudy

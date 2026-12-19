@@ -4917,7 +4917,7 @@ let s3_chunk_0 : Array[HardwareComponent] = try! @json.from_json(
   @json.parse(
     (
       #|[
-      #|{"id":"S3.J1","value":"22-pin left header","footprint":"1 × 22 · nominal 2.54 mm pitch","side":"Top · photo reconstruction","group":3,"kind":"connector","source":"Visible photo labels matched against Espressif DevKitC-1 header table. J1/J3 are application identities; maker/revision and hidden routing remain unverified.","pins":[{"number":"1","net":"S3.VCC_3V3","x":0,"y":-26.67},
+      #|{"id":"S3.J1","value":"22-pin left header","footprint":"1 × 22 · nominal 2.54 mm pitch","side":"Top · photo reconstruction","group":3,"kind":"connector","source":"S3-N16R8 photo and DevKitC-1 header comparison. Occluded labels and TX/RX GPIO numbers are inferred. J1/J3 are local names. Physical routes unknown.","pins":[{"number":"1","net":"S3.VCC_3V3","x":0,"y":-26.67},
       #|{"number":"2","net":"S3.VCC_3V3","x":0,"y":-24.13},
       #|{"number":"3","net":"S3.EN","x":0,"y":-21.59},
       #|{"number":"4","net":"S3.GPIO4","x":0,"y":-19.05},
@@ -4940,7 +4940,7 @@ let s3_chunk_0 : Array[HardwareComponent] = try! @json.from_json(
       #|{"number":"21","net":"S3.VCC_5V","x":0,"y":24.13},
       #|{"number":"22","net":"S3.GND","x":0,"y":26.67}]}
       #|,
-      #|{"id":"S3.J3","value":"22-pin right header","footprint":"1 × 22 · nominal 2.54 mm pitch","side":"Top · photo reconstruction","group":3,"kind":"connector","source":"Visible photo labels matched against Espressif DevKitC-1 header table. J1/J3 are application identities; maker/revision and hidden routing remain unverified.","pins":[{"number":"1","net":"S3.GND","x":0,"y":-26.67},
+      #|{"id":"S3.J3","value":"22-pin right header","footprint":"1 × 22 · nominal 2.54 mm pitch","side":"Top · photo reconstruction","group":3,"kind":"connector","source":"S3-N16R8 photo and DevKitC-1 header comparison. Occluded labels and TX/RX GPIO numbers are inferred. J1/J3 are local names. Physical routes unknown.","pins":[{"number":"1","net":"S3.GND","x":0,"y":-26.67},
       #|{"number":"2","net":"S3.GPIO43","x":0,"y":-24.13},
       #|{"number":"3","net":"S3.GPIO44","x":0,"y":-21.59},
       #|{"number":"4","net":"S3.GPIO1","x":0,"y":-19.05},
@@ -4963,7 +4963,7 @@ let s3_chunk_0 : Array[HardwareComponent] = try! @json.from_json(
       #|{"number":"21","net":"S3.GND","x":0,"y":24.13},
       #|{"number":"22","net":"S3.GND","x":0,"y":26.67}]}
       #|,
-      #|{"id":"S3.MODULE","value":"ESP32-S3 · S3-N16R8 marking","footprint":"Radio module with shield, PCB antenna and RF socket","side":"Top · photo reconstruction","group":0,"kind":"semiconductor","source":"Photo-confirmed S3-N16R8 marking. Ports are logical mirrors of header labels, not module pad numbers. Flash/PSRAM capacity and internal nets are not measured.","pins":[{"number":"VCC_3V3","net":"S3.VCC_3V3","x":-9,"y":-7.35},
+      #|{"id":"S3.MODULE","value":"ESP32-S3 · S3-N16R8 marking","footprint":"Radio module with shield, PCB antenna and RF socket","side":"Top · photo reconstruction","group":0,"kind":"semiconductor","source":"S3-N16R8 shield. Conditional WROOM-1 comparison only. Logical ports exclude the carrier 5V rail. GPIO35–37 may be occupied by Octal PSRAM. Physical module wiring unknown.","pins":[{"number":"VCC_3V3","net":"S3.VCC_3V3","x":-9,"y":-7.35},
       #|{"number":"EN","net":"S3.EN","x":-9,"y":-5.949999999999999},
       #|{"number":"GPIO4","net":"S3.GPIO4","x":-9,"y":-5.25},
       #|{"number":"GPIO5","net":"S3.GPIO5","x":-9,"y":-4.55},
@@ -4982,7 +4982,6 @@ let s3_chunk_0 : Array[HardwareComponent] = try! @json.from_json(
       #|{"number":"GPIO12","net":"S3.GPIO12","x":-9,"y":4.55},
       #|{"number":"GPIO13","net":"S3.GPIO13","x":-9,"y":5.25},
       #|{"number":"GPIO14","net":"S3.GPIO14","x":-9,"y":5.949999999999999},
-      #|{"number":"VCC_5V","net":"S3.VCC_5V","x":-9,"y":6.6499999999999995},
       #|{"number":"GND","net":"S3.GND","x":-9,"y":7.35},
       #|{"number":"GPIO43","net":"S3.GPIO43","x":9,"y":-6.6499999999999995},
       #|{"number":"GPIO44","net":"S3.GPIO44","x":9,"y":-5.949999999999999},
