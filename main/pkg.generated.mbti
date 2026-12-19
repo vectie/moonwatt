@@ -72,6 +72,17 @@ type StickPointer
 #derive(Eq)
 type Study
 
+#derive(Eq)
+type T1Desk
+
+#derive(Eq, @json.FromJson)
+type T1Fill
+
+#derive(Eq, @json.FromJson)
+type T1Layout
+
+type T1Msg
+
 type WorkerCall
 
 // Type aliases

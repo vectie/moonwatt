@@ -1,0 +1,223 @@
+///|
+fn mm(n : Int32) -> String {
+  (n.to_double() / 1000).to_string()
+}
+
+///|
+fn pos(x : Int32, y : Int32) -> String {
+  mm(x) + " " + mm(y)
+}
+
+///|
+fn uid(i : Int32) -> String {
+  "71000000-0000-4000-8000-\{100000000000L+i.to_int64()}"
+}
+
+///|
+fn land_name(p : @t1.Part) -> String {
+  p.footprint +
+  "_" +
+  p.pads.length().to_string() +
+  (if p.h > p.w { "V" } else { "H" })
+}
+
+///|
+fn land(p : @t1.Part) -> String {
+  "T1:" + land_name(p)
+}
+
+///|
+fn pin_name(a : @t1.Pad) -> String {
+  if a.name == "" {
+    "NC"
+  } else if a.name.length() > 21 {
+    "ELF_" + a.id
+  } else {
+    a.name
+  }
+}
+
+///|
+fn pcb_net(p : @t1.Part, a : @t1.Pad) -> String {
+  if a.net != "" || p.footprint == "NPTH" {
+    a.net
+  } else {
+    "unconnected-(\{p.id}-\{pin_name(a)}-Pad\{a.id})"
+  }
+}
+
+///|
+fn net_ids(parts : Array[@t1.Part]) -> Map[String, Int32] {
+  let nets : Map[String, Int32] = Map([])
+  for p in parts {
+    for a in p.pads {
+      if a.net != "" && !nets.contains(a.net) {
+        nets[a.net] = nets.length() + 1
+      }
+    }
+  }
+  nets
+}
+
+///|
+fn board(parts : Array[@t1.Part], traces : Array[@t1.Track]) -> String {
+  let nets = net_ids(parts)
+  for p in parts {
+    for a in p.pads {
+      if a.net == "" && p.footprint != "NPTH" {
+        nets[pcb_net(p, a)] = nets.length() + 1
+      }
+    }
+  }
+  let out = StringBuilder()
+  fn push(s : String) -> Unit {
+    out.write_string(s + "\n")
+  }
+  push(
+    (
+      #|(kicad_pcb (version 20240108) (generator "moonwatt")
+      #|(general (thickness 1.6)) (paper "A4")
+      #|(title_block (title "T1 Compute | Engineering only") (rev "A"))
+      #|(layers (0 "F.Cu" signal) (1 "In1.Cu" power) (2 "In2.Cu" power)
+      #| (3 "In3.Cu" power) (4 "In4.Cu" power) (31 "B.Cu" signal)
+      #| (35 "F.Paste" user "F.Paste") (37 "F.SilkS" user "F.Silkscreen")
+      #| (39 "F.Mask" user "F.Mask") (44 "Edge.Cuts" user)
+      #| (47 "F.CrtYd" user "F.Courtyard") (49 "F.Fab" user))
+      #|(setup (pad_to_mask_clearance 0.03))
+      #|(net 0 "")
+    ),
+  )
+  for n, id in nets {
+    push("(net \{id} \"\{n}\")")
+  }
+  for i, p in parts {
+    push(footprint(p, i, nets, false))
+  }
+  for t in traces {
+    if t.layer == "via" {
+      push(
+        "(via (at \{pos(t.x,t.y)}) (size 0.5) (drill 0.25) (layers \"F.Cu\" \"B.Cu\") (net \{nets[t.net]}))",
+      )
+    } else {
+      push(
+        "(segment (start \{pos(t.x,t.y)}) (end \{pos(t.u,t.v)}) (width \{mm(t.width)}) (layer \"\{t.layer}\")(net \{nets[t.net]}))",
+      )
+    }
+  }
+  finish_board(out, nets)
+}
+
+///|
+fn footprint(
+  p : @t1.Part,
+  i : Int32,
+  nets : Map[String, Int32],
+  lib : Bool,
+) -> String {
+  let out = StringBuilder()
+  fn push(s : String) -> Unit {
+    out.write_string(s + "\n")
+  }
+  let x = mm(p.w / 2)
+  let y = mm(p.h / 2)
+  if lib {
+    push(
+      "(footprint \"\{land_name(p)}\" (version 20240108)(generator \"moonwatt\")(layer \"F.Cu\")",
+    )
+  } else {
+    push("(footprint \"\{land(p)}\" (layer \"F.Cu\") (at \{pos(p.x,p.y)})")
+  }
+  push(
+    "(property \"Reference\" \"\{p.id}\" (at 0 0) (layer \"F.Fab\") (effects (font (size 0.8 0.8)(thickness 0.13))))",
+  )
+  push(
+    "(property \"Value\" \"\{p.value}\" (at 0 \{y}) (layer \"F.Fab\") (hide yes) (effects (font (size 0.7 0.7))))",
+  )
+  if !lib {
+    for (key, v) in [("MPN", p.mpn), ("Fit", p.fit)] {
+      push(
+        "(property \"\{key}\" \"\{v}\" (at 0 0) (layer \"F.Fab\")(hide yes)(effects(font(size 1 1))))",
+      )
+    }
+    push("(path \"/\{uid(i+1)}\")")
+  }
+  if p.fit == "BARE" {
+    push("(attr exclude_from_pos_files exclude_from_bom)")
+  } else if p.pads[0].drill > 0 {
+    push("(attr through_hole)")
+  } else if !lib && p.fit == "DNP" {
+    push("(attr smd dnp)")
+  } else {
+    push("(attr smd)")
+  }
+  for layer in ["F.Fab", "F.CrtYd"] {
+    push(
+      "(fp_rect (start -\{x} -\{y}) (end \{x} \{y}) (stroke (width 0.05)(type default)) (fill none) (layer \"\{layer}\"))",
+    )
+  }
+  for k, a in p.pads {
+    let typ = if a.drill == 0 {
+      "smd rect"
+    } else if p.footprint == "NPTH" {
+      "np_thru_hole circle"
+    } else if k == 0 && p.id != "J3" {
+      "thru_hole rect"
+    } else {
+      "thru_hole circle"
+    }
+    let pads = if a.drill == 0 {
+      if p.fit == "BARE" {
+        "(layers \"F.Cu\" \"F.Mask\")"
+      } else {
+        "(layers \"F.Cu\" \"F.Paste\" \"F.Mask\")"
+      }
+    } else {
+      "(drill \{mm(a.drill)})(layers \"*.Cu\" \"*.Mask\")"
+    }
+    let n = pcb_net(p, a)
+    let net = if lib || n == "" { "" } else { "(net \{nets[n]} \"\{n}\")" }
+    push(
+      "(pad \"\{a.id}\" \{typ} (at \{pos(a.x-p.x,a.y-p.y)})(size \{pos(a.w,a.h)}) \{pads} \{net})",
+    )
+  }
+  push(")")
+  out.to_string()
+}
+
+///|
+fn finish_board(out : StringBuilder, nets : Map[String, Int32]) -> String {
+  fn push(s : String) -> Unit {
+    out.write_string(s + "\n")
+  }
+  for z in @t1.planes() {
+    let xy = z.polygon.map(p => "(xy \{pos(p.0,p.1)})").join(" ")
+    push(
+      "(zone (net \{nets[z.net]})(net_name \"\{z.net}\")(layer \"\{z.layer}\")(hatch edge 0.5)(connect_pads yes(clearance 0.16))(min_thickness 0.15)(fill yes(thermal_gap 0.3)(thermal_bridge_width 0.3))(polygon (pts \{xy})))",
+    )
+  }
+  fn silk(x : Int32, y : Int32, s : String) -> Unit {
+    push(
+      "(gr_text \"\{s}\" (at \{pos(x,y)}) (layer \"F.SilkS\")(effects(font(size 1 1)(thickness 0.15))))",
+    )
+  }
+  silk(18600, 7800, "T1 / A")
+  silk(16000, 117800, "+ SOM12 -")
+  silk(96000, 75900, "+ CTRL12 -")
+  silk(27000, 103000, "LOGIC ONLY")
+  for i in 0..<6 {
+    silk(45000 + i * 21500, 115200, "CAN\{i}   L H G")
+  }
+  push(
+    "(gr_rect (start 0 0)(end \{pos(@t1.WIDTH,@t1.HEIGHT)})(stroke (width 0.05)(type default))(fill none)(layer \"Edge.Cuts\"))",
+  )
+  push(")")
+  out.to_string()
+}
+
+///|
+let rules : String =
+  #|{
+  #| "board":{"design_settings":{"rules":{"min_clearance":0.15,"min_track_width":0.15,"min_via_diameter":0.5,"min_through_hole_diameter":0.25,"min_via_annular_width":0.12,"min_hole_to_hole":0.25,"min_copper_edge_clearance":0.4,"min_silk_clearance":0.15,"min_silk_text_height":0.8,"min_silk_text_thickness":0.12}}},
+  #| "net_settings":{"classes":[{"name":"Default","clearance":0.15,"track_width":0.16,"via_diameter":0.5,"via_drill":0.25,"diff_pair_width":0.16,"diff_pair_gap":0.24}],"meta":{"version":3}},
+  #| "meta":{"filename":"T1-A.kicad_pro","version":1}
+  #|}

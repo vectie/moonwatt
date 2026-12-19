@@ -76,6 +76,18 @@ fn start_browser() -> Unit {
   if storage_read("moonwatt.theme") == "dark" {
     put(theme, "theme", "dark")
   }
+  if t1_requested() {
+    on(doc, "click", event => {
+      let selected = closest(@host.p(event, "target"), "[data-t1-part]")
+      if present(selected) {
+        dispatch_input(
+          by_id("t1-pick"),
+          s(@host.p(selected, "dataset"), "t1Part"),
+        )
+      }
+    })
+    return
+  }
   if console_r2_requested() {
     start_console_controls()
   } else if !pcb_inspector_requested() {

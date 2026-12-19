@@ -1,4 +1,5 @@
 import {
+  "vectie/moonwatt/t1",
   "vectie/moonwatt/power",
   "vectie/moonwatt/reference/pp002111" @pp,
   "vectie/moonwatt/web/host",

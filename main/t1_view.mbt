@@ -1,0 +1,473 @@
+///|
+fn t1_download(name : String, label : String) -> Html {
+  a(
+    escape=true,
+    href="/t1/T1-A." + name,
+    attrs=attrs([("download", "T1-A." + name)]),
+    [desk_icon("export"), span(label)],
+  )
+}
+
+///|
+fn t1_switch(
+  emit : @rabbita.Emit[T1Msg],
+  key : String,
+  value : String,
+  title : String,
+  active : Bool,
+) -> Html {
+  button(
+    attrs=attrs([("aria-pressed", active.to_string())]),
+    on_click=emit(SetT1(key, value)),
+    title,
+  )
+}
+
+///|
+fn t1_workspace(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
+  div(class="mw-desk t1", [
+    header(class="mw-header", [
+      a(escape=true, class="mw-logo", href="/", [
+        desk_icon("mark"),
+        span("MoonWatt"),
+      ]),
+      strong("T1 Compute  /  A"),
+      nav(
+        attrs=attrs([("aria-label", "Carrier design")]),
+        [
+          ..[
+            ("board", "3D Board"),
+            ("copper", "Copper"),
+            ("circuit", "Circuit"),
+            ("power", "Power"),
+            ("bom", "BOM"),
+          ].map(k => t1_switch(emit, "view", k.0, k.1, k.0 == m.view)),
+        ],
+      ),
+      span(class="t1-state", "Engineering review"),
+    ]),
+    input(hidden=true, id="t1-pick", on_input=s => emit(PickT1(s))),
+    if m.design is Some(d) &&
+      d.parts.iter().find_first(p => p.id == m.selection) is Some(current) {
+      let nets : Set[String] = Set([])
+      for p in d.parts {
+        for a in p.pads {
+          if a.net != "" {
+            nets.insert(a.net)
+          }
+        }
+      }
+      let choices = nets.to_array()
+      choices.sort()
+      div(class="t1-body", [
+        div(class="t1-work", [
+          div(class="t1-tools", [
+            select(
+              attrs=attrs([("aria-label", "Component")]),
+              on_change=emit.map(id => PickT1(id)),
+              d.parts.map(p => {
+                option(
+                  value=p.id,
+                  selected=p.id == m.selection,
+                  p.id + " · " + p.value,
+                )
+              }),
+            ),
+            select(
+              attrs=attrs([("aria-label", "Electrical net")]),
+              on_change=emit.map(n => SetT1("net", n)),
+              [
+                if m.net == "" {
+                  option(value="", selected=true, "No net")
+                } else {
+                  option(value="", disabled=true, "Net")
+                },
+                ..choices.map(n => option(value=n, selected=n == m.net, n)),
+              ],
+            ),
+            if m.view == "copper" {
+              select(
+                attrs=attrs([("aria-label", "Copper layer")]),
+                on_change=emit.map(n => SetT1("layer", n)),
+                ["All", "F.Cu", "In1.Cu", "In2.Cu", "In3.Cu", "In4.Cu", "B.Cu"].map(n => {
+                    option(
+                      value=n,
+                      selected=n == m.layer,
+                      if n == "All" {
+                        "Both sides"
+                      } else {
+                        n
+                      },
+                    )
+                  },
+                ),
+              )
+            } else if m.view == "board" {
+              t1_switch(
+                emit,
+                "mode",
+                "lift",
+                if m.lifted {
+                  "Fit SOM"
+                } else {
+                  "Lift SOM"
+                },
+                m.lifted,
+              )
+            } else {
+              span("")
+            },
+            if m.view == "board" || m.view == "copper" {
+              t1_switch(
+                emit,
+                "mode",
+                "zoom",
+                if m.zoomed {
+                  "Fit board"
+                } else {
+                  "Focus"
+                },
+                m.zoomed,
+              )
+            } else {
+              span("")
+            },
+          ]),
+          match m.view {
+            "bom" => t1_table(emit, d)
+            "power" => t1_power(emit, m)
+            "circuit" => t1_circuit(emit, d, m)
+            _ =>
+              div(class="t1-stage", [
+                if m.view == "board" {
+                  t1_assembly(d, m, current)
+                } else {
+                  t1_copper(d, m, current)
+                },
+                span(
+                  if m.view == "board" {
+                    "172 × 126 mm   /   6 layers   /   Estimated body heights"
+                  } else if m.layer.has_prefix("In") {
+                    if m.pending {
+                      "Loading copper fills…"
+                    } else if m.fills is None {
+                      "Fill data unavailable. Change layer to retry."
+                    } else {
+                      "Refilled design · " +
+                      d.planes
+                      .filter(z => z.layer == m.layer)
+                      .map(z => z.net)
+                      .join(" / ")
+                    }
+                  } else {
+                    "Front in teal · back in blue · selected net in gold"
+                  },
+                ),
+              ])
+          },
+        ]),
+        t1_sidebar(emit, d, m, current),
+      ])
+    } else {
+      section(class="t1-body", [
+        if m.error {
+          a(escape=true, href="/?source=t1", "Carrier file unavailable. Retry")
+        } else {
+          p("Loading T1 design…")
+        },
+      ])
+    },
+  ])
+}
+
+///|
+fn t1_context(p : @t1.Part) -> String {
+  if p.group.has_prefix("CAN") {
+    let b = @t1.trunks()[@string.parse_int(p.group[3:]) catch {
+        _ => return "Unknown bus"
+      }]
+    let ids = b.first.map(i => i.to_string()).join(" → ")
+    return b.role +
+      " · " +
+      ids +
+      (if b.other.is_empty() {
+        " · 120 Ω fitted here"
+      } else {
+        "  /  " +
+        b.other.map(i => i.to_string()).join(" → ") +
+        " · Mid-trunk, no local termination"
+      })
+  }
+  match p.group {
+    "Compute" =>
+      "ELF socket geometry. Confirm the mate, 12 V window, boot and I/O levels on the installed SOM."
+    "Control" =>
+      "Two RT controllers, three classic CAN buses each. No motion firmware or stop authority."
+    "Telemetry" =>
+      "XIAO ESP32-S3 receives diagnostic data only. D6 has no carrier connection."
+    "Timing" =>
+      "Cmod A7-35T observes timing. Confirm DIP orientation and configure pins as inputs before use."
+    "Input" =>
+      "Separate protected 12 V branches. No battery or actuator power here."
+    "Vision" =>
+      "USB3 host to a separately powered hub. Verify the connector and controlled impedance."
+    "Link" => "Host I/O voltage unknown. Leave R3 and R4 open. Never fit both."
+    "Mount" => "M3 clearance hole. Chassis fit pending."
+    _ => "5 V / 2 A module. Check startup and thermal margin under real load."
+  }
+}
+
+///|
+fn t1_sidebar(
+  emit : @rabbita.Emit[T1Msg],
+  d : T1Layout,
+  m : T1Desk,
+  p : @t1.Part,
+) -> Html {
+  let pins = p.pads.filter(a => a.net != "" && a.net != "GND")
+  pins.append(p.pads.filter(a => a.net == "GND"))
+  let active = d.traces.filter(t => t.net == m.net && t.layer != "via")
+  let mut length = 0.0
+  for t in active {
+    let x = (t.x - t.u).to_double()
+    let y = (t.y - t.v).to_double()
+    length += (x * x + y * y).sqrt() / 1000
+  }
+  aside(class="t1-side", [
+    code(p.group + "  /  " + p.fit),
+    h2(p.id + " · " + p.value),
+    code(p.mpn),
+    @html.p(t1_context(p)),
+    if m.net != "" {
+      div(class="t1-stat", [
+        strong(m.net),
+        span("\{pi_round3(length)} mm · all tracks"),
+      ])
+    } else {
+      span("")
+    },
+    div(
+      class="t1-pins",
+      [
+        ..pins.map(a => {
+          button(
+            on_click=emit(SetT1("net", a.net)),
+            attrs=attrs([
+              ("aria-pressed", (a.net == m.net).to_string()),
+              (
+                "title",
+                a.name +
+                " · " +
+                (a.x.to_double() / 1000).to_string() +
+                ", " +
+                (a.y.to_double() / 1000).to_string() +
+                " mm",
+              ),
+            ]),
+            [
+              code(a.id),
+              span(
+                if a.name != a.net && a.name != a.id {
+                  a.name + " → " + a.net
+                } else {
+                  a.net
+                },
+              ),
+            ],
+          )
+        }),
+      ],
+    ),
+    if pins.length() < p.pads.length() {
+      details(
+        [
+          summary("\{p.pads.length()-pins.length()} unused lands"),
+          ..p.pads
+          .filter(a => a.net == "")
+          .map(a => div([code(a.id + " · " + a.name)])),
+        ],
+      )
+    } else {
+      span("")
+    },
+    div(class="t1-files", [
+      h3("Design files"),
+      t1_download("review.zip", "Complete review package"),
+      t1_download("pdf", "Schematic PDF"),
+      t1_download("kicad_sch", "Schematic"),
+      t1_download("kicad_pcb", "PCB layout"),
+      t1_download("pins.csv", "Pin map"),
+      t1_download("bom.csv", "Bill of materials"),
+      a(
+        escape=true,
+        href="https://github.com/vectie/moonwatt/tree/main/public/t1",
+        attrs=attrs([("target", "_blank"), ("rel", "noopener")]),
+        [desk_icon("external"), span("Project and libraries")],
+      ),
+    ]),
+    @html.p(
+      "No bench data. Confirm open parts and voltage links before ordering.",
+    ),
+  ])
+}
+
+///|
+fn t1_circuit(emit : @rabbita.Emit[T1Msg], d : T1Layout, m : T1Desk) -> Html {
+  let connected = d.parts.filter(p => p.pads.any(a => a.net == m.net))
+  if m.net == "" {
+    return section(class="t1-scroll", [
+      p("Mechanical feature. Choose a net to trace an electrical connection."),
+    ])
+  }
+  section(class="t1-scroll", [
+    h2(m.net),
+    p(
+      "Shared net · choose a terminal, then a different pin to follow the circuit.",
+    ),
+    div(
+      class="t1-tree",
+      [
+        ..connected.map(p => {
+          let pins = p.pads.filter(a => a.net == m.net)
+          div(class="t1-node", [
+            button(
+              on_click=emit(PickT1(p.id)),
+              attrs=attrs([("aria-pressed", (p.id == m.selection).to_string())]),
+              [strong(p.id + "  " + p.value), code(p.fit + " · " + p.mpn)],
+            ),
+            code(
+              "Pins  " +
+              pins
+              .map(a => {
+                if a.id == a.name || a.name == a.net {
+                  a.id
+                } else {
+                  a.id + " " + a.name
+                }
+              })
+              .join(", "),
+            ),
+            div(
+              class="t1-neighbors",
+              [
+                ..p.pads
+                .filter(a => a.net != "" && a.net != m.net && a.net != "GND")
+                .map(a => button(on_click=emit(SetT1("net", a.net)), a.net)),
+              ],
+            ),
+          ])
+        }),
+      ],
+    ),
+  ])
+}
+
+///|
+fn t1_table(emit : @rabbita.Emit[T1Msg], d : T1Layout) -> Html {
+  section(class="t1-scroll", [
+    h2("Assembly · \{d.parts.length()} footprints"),
+    p(
+      "HOLD needs part confirmation. DNP stays open. BARE is a PCB feature. Download the grouped BOM for sockets, mates and retained parts.",
+    ),
+    table([
+      thead([tr([th("Ref"), th("Value"), th("Candidate"), th("Fit")])]),
+      tbody(
+        d.parts.map(p => {
+          tr([
+            td([button(on_click=emit(PickT1(p.id)), p.id)]),
+            td(p.value),
+            td(p.mpn),
+            td(p.fit),
+          ])
+        }),
+      ),
+    ]),
+  ])
+}
+
+///|
+fn T1Desk::budget(m : T1Desk) -> @t1.Budget? {
+  let a = m.loads.map(s => @string.parse_int(s) catch { _ => -1 })
+  @t1.budget(
+    som_ma=a[0],
+    controller_ma=a[1],
+    phy_ma=a[2],
+    imu_ma=a[3],
+    radio_ma=a[4],
+    fpga_ma=a[5],
+    usb_ma=a[6],
+    efficiency=a[7],
+  )
+}
+
+///|
+fn t1_power(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
+  section(class="t1-scroll", [
+    h2("Power budget"),
+    p(
+      "12 V maintained logic supply · editable allocations only. Includes each load once. Excludes the external hub, stop and motors.",
+    ),
+    if m.budget() is Some(b) {
+      div(
+        class="t1-budget",
+        [
+          h2("\{pi_round3(b.watts)} W  ·  \{pi_round3(b.watts/12)} A at 12 V"),
+          strong(
+            if b.within {
+              "Within design allocations"
+            } else {
+              "Over budget · reduce the load"
+            },
+          ),
+          p(
+            "\{pi_round3(b.loss_w)} W conversion loss · \{b.margin_ma} mA minimum 5 V margin",
+          ),
+          ..[
+            ("SOM12", "J1 → FET3588-C", b.som_ma, 3000),
+            ("RT5", "J2 → U2 → RT A/B + CAN + IMU", b.rt_ma, 2000),
+            ("AUX5", "J2 → U1 → Radio + timing + USB", b.aux_ma, 2000),
+          ].map(item => {
+            div([
+              button(on_click=emit(SetT1("net", item.0)), item.1),
+              code("\{item.2} / \{item.3} mA"),
+              div(class="t1-meter", [
+                span(
+                  attrs=attrs([
+                    (
+                      "style",
+                      "width:\{(100*item.2/item.3).min(100)}%;background:" +
+                      (if item.2 > item.3 { "#e55a40" } else { "#2ca695" }),
+                    ),
+                  ]),
+                  "",
+                ),
+              ]),
+            ])
+          }),
+        ],
+      )
+    } else {
+      p("Use non-negative integer currents and efficiency between 1 and 100%.")
+    },
+    div(
+      class="t1-loads",
+      [
+        ..[
+          "SOM", "Each RT", "Each CAN PHY", "IMU + translation", "Radio", "Artix",
+          "USB port", "Buck efficiency",
+        ].mapi((i, name) => {
+          label([
+            span(name),
+            input(
+              value=m.loads[i],
+              inputmode="numeric",
+              on_input=emit.map(s => LoadT1(i, s)),
+            ),
+            code(if i == 7 { "%" } else { "mA" }),
+          ])
+        }),
+      ],
+    ),
+    button(on_click=emit(SetT1("mode", "reset")), "Restore allocations"),
+  ])
+}

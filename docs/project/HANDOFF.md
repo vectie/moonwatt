@@ -490,3 +490,23 @@ The 3D view and the original desk selection use separate focus state.
   through-hole clearance. It cannot establish a broken return.
 - Compare only within the aligned capture window. Preserve CSV provenance
   separately from simulated impedance and leave missing readings unknown.
+
+## T1 Compute Rev A
+
+- [Rev A](../T1_COMPUTE.md) follows MoonLink R03. Do not substitute the
+  earlier four CAN-FD trunks. CAN2 and CAN5 have two sockets each and
+  intentionally omit local termination. The two-controller UART design is
+  a proposal, independent of the NXP bench hardware.
+- P1–P4 use the original front-view rotation, four anchors per socket and
+  preserved pin numbering. Fan ground vias away from the USB escape lanes
+  and P3 input contacts. A clear track centre does not imply via clearance.
+- Keep R3/R4 unpopulated until the SOM UART bank and sequencing are proven.
+  A pass on passive symbols establishes connectivity only. Check both the
+  net labels and the physical programming supply paths separately.
+- Regenerate public/t1 with cmd/t1_export. The review script works in a
+  scratch directory so KiCad can save fills without rewriting deterministic
+  MoonBit output. Use a space after each library table type. Without it,
+  KiCad 10 skipped both tables. Use numeric fill IDs to resolve geometry.
+- Rabbita links to the T1 application and its file downloads must escape
+  local routing. Exercise entry from the library, lifting the SOM, switching
+  to an inner plane, CAN2, over-budget edits, narrow BOM and a ZIP download.

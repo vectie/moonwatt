@@ -1,0 +1,90 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "vectie/moonwatt/t1"
+
+import {
+  "moonbitlang/core/json",
+}
+
+// Values
+pub const HEIGHT : Int32 = 126000
+
+pub const WIDTH : Int32 = 172000
+
+pub fn budget(som_ma~ : Int32, controller_ma~ : Int32, phy_ma~ : Int32, imu_ma~ : Int32, radio_ma~ : Int32, fpga_ma~ : Int32, usb_ma~ : Int32, efficiency~ : Int32) -> Budget?
+
+pub fn carrier() -> Array[Part]
+
+pub fn planes() -> Array[Zone]
+
+pub fn trunks() -> Array[Bus]
+
+// Errors
+
+// Types and methods
+#derive(Eq, @json.ToJson)
+pub(all) struct Budget {
+  aux_ma : Int32
+  rt_ma : Int32
+  som_ma : Int32
+  watts : Double
+  loss_w : Double
+  margin_ma : Int32
+  within : Bool
+}
+
+#derive(Eq, @json.ToJson)
+pub(all) struct Bus {
+  role : String
+  first : Array[Int32]
+  other : Array[Int32]
+}
+
+#derive(Eq, @json.FromJson, @json.ToJson)
+pub(all) struct Pad {
+  id : String
+  name : String
+  net : String
+  x : Int32
+  y : Int32
+  w : Int32
+  h : Int32
+  drill : Int32
+}
+
+#derive(Eq, @json.FromJson, @json.ToJson)
+pub(all) struct Part {
+  id : String
+  value : String
+  mpn : String
+  footprint : String
+  group : String
+  fit : String
+  x : Int32
+  y : Int32
+  w : Int32
+  h : Int32
+  height : Int32
+  pads : Array[Pad]
+}
+
+#derive(Eq, @json.FromJson, @json.ToJson)
+pub(all) struct Track {
+  net : String
+  layer : String
+  x : Int32
+  y : Int32
+  u : Int32
+  v : Int32
+  width : Int32
+}
+
+#derive(Eq, @json.FromJson, @json.ToJson)
+pub(all) struct Zone {
+  net : String
+  layer : String
+  polygon : Array[(Int32, Int32)]
+}
+
+// Type aliases
+
+// Traits

@@ -1,0 +1,101 @@
+----
+import {
+  "moonbitlang/async",
+  "moonbitlang/async/shell",
+  "moonbitlang/core/env",
+  "moonbitlang/x/fs",
+}
+----
+
+///|
+/// Regenerate in a fresh directory. KiCad independently validates the
+/// embedded libraries, refills zones and plots the review PDF. MoonBit
+/// re-reads the saved copper before any release of preview data.
+async fn main {
+  let args = @env.args()
+  let mut name = "t1-review"
+  let mut index = 0
+  while @fs.path_exists("_build/" + name) {
+    index += 1
+    name = "t1-review-\{index}"
+  }
+  let dir = "_build/" + name
+  if !@fs.path_exists("_build") {
+    @fs.create_dir("_build")
+  }
+  @fs.create_dir(dir)
+  let output = "public/t1/"
+  let file = "T1-A"
+  @shell.Cmd("moon", ["run", "cmd/t1_export", "--target", "native", "--", dir]).run()
+  for
+    ext in [
+      "kicad_sch", "kicad_pcb", "kicad_pro", "pins.csv", "placement.csv", "bom.csv",
+      "json",
+    ] {
+    let f = file + "." + ext
+    guard @fs.read_file(dir + "/" + f) == @fs.read_file(output + f) else {
+      fail("Regenerate the public design first: " + f)
+    }
+  }
+  for
+    f in ["T1.kicad_sym", "sym-lib-table", "fp-lib-table"] +
+    @fs.read_dir(dir + "/T1.pretty").to_owned().map(n => "T1.pretty/" + n) {
+    guard @fs.read_file(dir + "/" + f) == @fs.read_file(output + f) else {
+      fail("Library differs: " + f)
+    }
+  }
+  async fn check(options : Array[String]) {
+    match args {
+      [_, "--container", id] =>
+        @shell.Cmd(
+          "docker",
+          ["exec", "-w", "/review/" + name, id, "kicad-cli"] + options,
+        ).run()
+      [_, executable] => @shell.Cmd(executable, options, cwd=dir).run()
+      _ => @shell.Cmd("kicad-cli", options, cwd=dir).run()
+    }
+  }
+  check([
+    "sch", "erc", "--exit-code-violations", "--format", "json", "-o", "erc.json",
+    "T1-A.kicad_sch",
+  ])
+  check([
+    "pcb", "drc", "--schematic-parity", "--exit-code-violations", "--refill-zones",
+    "--save-board", "--format", "json", "-o", "drc.json", "T1-A.kicad_pcb",
+  ])
+  check([
+    "sch", "export", "pdf", "--exclude-pdf-property-popups", "-o", "T1-A.pdf", "T1-A.kicad_sch",
+  ])
+  @shell.Cmd("moon", [
+    "run",
+    "cmd/t1_export",
+    "--target",
+    "native",
+    "--",
+    "--check-copper",
+    dir + "/T1-A.kicad_pcb",
+    dir + "/T1-A.copper.json",
+  ]).run()
+  @fs.write_bytes_to_file(
+    dir + "/REVIEW.md",
+    @fs.read_file("docs/T1_COMPUTE.md"),
+  )
+  @shell.Cmd(
+    "zip",
+    [
+      "-q", "-r", "T1-A.review.zip", "T1.pretty", "T1.kicad_sym", "sym-lib-table",
+      "fp-lib-table", "T1-A.kicad_sch", "T1-A.kicad_pcb", "T1-A.kicad_pro", "T1-A.pdf",
+      "T1-A.pins.csv", "T1-A.placement.csv", "T1-A.bom.csv", "T1-A.copper.json",
+      "erc.json", "drc.json", "REVIEW.md",
+    ],
+    cwd=dir,
+  ).run()
+  @shell.Cmd("zip", ["-T", "T1-A.review.zip"], cwd=dir).run()
+  for
+    f in [
+      "T1-A.review.zip", "T1-A.copper.json", "T1-A.pdf", "erc.json", "drc.json",
+    ] {
+    @fs.write_bytes_to_file(output + f, @fs.read_file(dir + "/" + f))
+  }
+  println("Reviewed files: " + dir)
+}

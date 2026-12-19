@@ -90,6 +90,10 @@ fn restore() -> Model {
 ///|
 fn main {
   defer start_browser()
+  if t1_requested() {
+    mount_t1()
+    return
+  }
   if pcb_inspector_requested() {
     mount_pcb_inspector()
     return

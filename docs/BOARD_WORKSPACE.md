@@ -4,6 +4,11 @@ The unit of work is a question about an exact board revision. The inspector runs
 locally. The lab uses a separate educational catalog. Nothing in this workflow
 connects to hardware, orders parts, waives findings or releases fabrication files.
 
+Open [T1 Compute Rev A](T1_COMPUTE.md) from the library to inspect a proposed
+design. Try U12 pin 6, switch between Copper and Circuit and find both ankle
+ports and the unpopulated R32 termination. The Power tab uses editable current
+allocations. The review download includes the refilled KiCad project and checks.
+
 Choose **Power** in any view of the ELF carrier, PRX100-D or ESP32-S3.
 The [three-board study](STAGE03_POWER.md) keeps real ELF copper, PRX100
 schematic contacts and S3 photo labels separate. Try **XADC 1.8 V** on
