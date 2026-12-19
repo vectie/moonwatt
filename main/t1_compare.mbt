@@ -35,6 +35,7 @@ struct T1Compare {
   reports : Array[T1Measured]
   delta : T1Change?
   fabrication : T1Fab?
+  standard : T1Standard?
   returns : T1Returns?
   data : T1Pair
   runs : Array[T1Run]
@@ -71,6 +72,7 @@ fn t1_comparison(
     reports: [],
     delta: None,
     fabrication: None,
+    standard: None,
     returns: None,
     data,
     runs,
@@ -97,7 +99,7 @@ async fn t1_compare_load(rev : String) -> T1Compare {
     other,
   ]
   let reports = [pair.data.b, pair.data.c]
-  for tag in ["D", "E", "F", "G", "H"] {
+  for tag in ["D", "E", "F", "G", "H", "I"] {
     let report = t1_fetch("compare.json", rev=tag)
     reports.push(@json.from_json(report))
     if tag == rev {
@@ -105,6 +107,11 @@ async fn t1_compare_load(rev : String) -> T1Compare {
         ..pair,
         earlier,
         reports,
+        standard: if rev == "I" {
+          Some(t1_standard(report))
+        } else {
+          None
+        },
         fabrication: if rev == "H" {
           Some(t1_fabrication(report))
         } else {
@@ -356,6 +363,7 @@ fn t1_compare_view(
       changes=pair.delta,
       returns=pair.returns,
       fabrication=pair.fabrication,
+      standard=pair.standard,
     )
   }
   let (b, c) = if m.rev == "C" { (pair.other, d) } else { (d, pair.other) }

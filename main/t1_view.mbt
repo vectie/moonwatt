@@ -34,7 +34,7 @@ fn t1_workspace(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
       strong("T1 Compute"),
       div(
         class="t1-revs",
-        ["B", "C", "D", "E", "F", "G", "H"].map(rev => {
+        ["B", "C", "D", "E", "F", "G", "H", "I"].map(rev => {
           a(
             escape=true,
             href=t1_plot_url({ ..m, rev, }) +

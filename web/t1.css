@@ -302,3 +302,13 @@
 .t1 .t1-seven .t1-mini:last-child {box-shadow:inset 0 0 0 2px #45b69f}
 .t1 .t1-compare .t1-h-pair svg {overflow:hidden}
 .t1 .t1-seven .t1-mini .t1-segment-note {display:none}
+.t1 .t1-eight {grid-template-columns:repeat(8,minmax(0,1fr))}
+.t1 .t1-eight .t1-mini:last-child {scroll-margin-inline-end:6px}
+@media(max-width:1350px){
+  .t1 .t1-eight {display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:680px){
+  .t1 .t1-eight {display:flex}
+  .t1.mw-desk .t1-revs {overflow-x:auto;white-space:nowrap;gap:0}
+  .t1.mw-desk .t1-revs a {padding-inline:4px;font-size:12px}
+}

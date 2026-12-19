@@ -1,0 +1,216 @@
+{
+  "selected": 3,
+  "runs": [
+    {
+      "step_um": 25,
+      "reverse": false,
+      "eligible": true,
+      "metrics": {
+        "area": 13786,
+        "total": 2904.292315128083,
+        "vias": 516,
+        "transitions": 47,
+        "largest_gap": 1.8439088914585775,
+        "remote": 0,
+        "can_io": 438.4287328817188,
+        "power": 221.68510649988588,
+        "decoupling": 21.312318194995225,
+        "slew": 2.2
+      },
+      "drills": {
+        "ground": 284,
+        "supply": 185,
+        "signal": 47,
+        "can_changes": 4,
+        "through_smd": 104,
+        "small": 0
+      },
+      "fp10_max_mm": 0.8944271909999159
+    },
+    {
+      "step_um": 25,
+      "reverse": true,
+      "eligible": true,
+      "metrics": {
+        "area": 13786,
+        "total": 2904.7411966602635,
+        "vias": 516,
+        "transitions": 47,
+        "largest_gap": 1.8439088914585775,
+        "remote": 0,
+        "can_io": 438.4287328817188,
+        "power": 221.31942107493663,
+        "decoupling": 21.312318194995225,
+        "slew": 2.2
+      },
+      "drills": {
+        "ground": 284,
+        "supply": 185,
+        "signal": 47,
+        "can_changes": 4,
+        "through_smd": 104,
+        "small": 0
+      },
+      "fp10_max_mm": 0.8944271909999159
+    },
+    {
+      "step_um": 50,
+      "reverse": false,
+      "eligible": true,
+      "metrics": {
+        "area": 13786,
+        "total": 2904.295808244821,
+        "vias": 516,
+        "transitions": 47,
+        "largest_gap": 1.8439088914585775,
+        "remote": 0,
+        "can_io": 438.4287328817188,
+        "power": 221.68510649988588,
+        "decoupling": 21.312318194995225,
+        "slew": 2.2
+      },
+      "drills": {
+        "ground": 284,
+        "supply": 185,
+        "signal": 47,
+        "can_changes": 4,
+        "through_smd": 104,
+        "small": 0
+      },
+      "fp10_max_mm": 0.8944271909999159
+    },
+    {
+      "step_um": 50,
+      "reverse": true,
+      "eligible": true,
+      "metrics": {
+        "area": 13786,
+        "total": 2905.083206257715,
+        "vias": 516,
+        "transitions": 47,
+        "largest_gap": 1.8439088914585775,
+        "remote": 0,
+        "can_io": 438.4287328817188,
+        "power": 221.65793755565008,
+        "decoupling": 21.312318194995225,
+        "slew": 2.2
+      },
+      "drills": {
+        "ground": 284,
+        "supply": 185,
+        "signal": 47,
+        "can_changes": 4,
+        "through_smd": 103,
+        "small": 0
+      },
+      "fp10_max_mm": 0.8944271909999159
+    },
+    {
+      "step_um": 100,
+      "reverse": false,
+      "eligible": true,
+      "metrics": {
+        "area": 13786,
+        "total": 2904.295808244821,
+        "vias": 516,
+        "transitions": 47,
+        "largest_gap": 1.8439088914585775,
+        "remote": 0,
+        "can_io": 438.4287328817188,
+        "power": 221.68510649988588,
+        "decoupling": 21.312318194995225,
+        "slew": 2.2
+      },
+      "drills": {
+        "ground": 284,
+        "supply": 185,
+        "signal": 47,
+        "can_changes": 4,
+        "through_smd": 104,
+        "small": 0
+      },
+      "fp10_max_mm": 0.8944271909999159
+    },
+    {
+      "step_um": 100,
+      "reverse": true,
+      "eligible": true,
+      "metrics": {
+        "area": 13786,
+        "total": 2905.083206257715,
+        "vias": 516,
+        "transitions": 47,
+        "largest_gap": 1.8439088914585775,
+        "remote": 0,
+        "can_io": 438.4287328817188,
+        "power": 221.65793755565008,
+        "decoupling": 21.312318194995225,
+        "slew": 2.2
+      },
+      "drills": {
+        "ground": 284,
+        "supply": 185,
+        "signal": 47,
+        "can_changes": 4,
+        "through_smd": 103,
+        "small": 0
+      },
+      "fp10_max_mm": 0.8944271909999159
+    },
+    {
+      "step_um": 125,
+      "reverse": false,
+      "eligible": true,
+      "metrics": {
+        "area": 13786,
+        "total": 2904.3801408415693,
+        "vias": 516,
+        "transitions": 47,
+        "largest_gap": 1.8439088914585775,
+        "remote": 0,
+        "can_io": 438.4287328817188,
+        "power": 221.74893858297312,
+        "decoupling": 21.312318194995225,
+        "slew": 2.2
+      },
+      "drills": {
+        "ground": 284,
+        "supply": 185,
+        "signal": 47,
+        "can_changes": 4,
+        "through_smd": 104,
+        "small": 0
+      },
+      "fp10_max_mm": 0.8944271909999159
+    },
+    {
+      "step_um": 125,
+      "reverse": true,
+      "eligible": true,
+      "metrics": {
+        "area": 13786,
+        "total": 2904.90572183432,
+        "vias": 516,
+        "transitions": 47,
+        "largest_gap": 1.8439088914585775,
+        "remote": 0,
+        "can_io": 438.4287328817188,
+        "power": 221.38992158859816,
+        "decoupling": 21.312318194995225,
+        "slew": 2.2
+      },
+      "drills": {
+        "ground": 284,
+        "supply": 185,
+        "signal": 47,
+        "can_changes": 4,
+        "through_smd": 104,
+        "small": 0
+      },
+      "fp10_max_mm": 0.8944271909999159
+    }
+  ],
+  "baseline": "H",
+  "layers": 6,
+  "review": "KiCad review applies to the selected geometry only"
+}

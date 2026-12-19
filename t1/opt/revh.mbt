@@ -208,17 +208,21 @@ pub fn ball_holes(
 ///|
 /// Minimum uninterrupted vertical copper span along the FP18 branch to
 /// G8. 5 µm midpoint cells over a fixed local window. Not ampacity.
-pub fn fp18_sections(path : String) -> Int32 raise {
+pub fn fp18_sections(
+  path : String,
+  top~ : Int32 = 14450,
+  bottom~ : Int32 = 15300,
+) -> Int32 raise {
   let rows = contours(path)
-  let mut worst = 1000
+  let mut worst = bottom - top
   for x in 0..<340 {
     let mut best = 0
     let mut run = 0
-    for y in 0..<170 {
+    for y in 0..<((bottom - top) / 5) {
       if covered(
           rows,
           (82700 + 5 * x).to_double() + 2.5,
-          (14450 + 5 * y).to_double() + 2.5,
+          (top + 5 * y).to_double() + 2.5,
         ) {
         run += 5
         best = best.max(run)

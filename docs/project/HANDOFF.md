@@ -671,3 +671,28 @@ The 3D view and the original desk selection use separate focus state.
   before measuring and recentering the pad. Inspect B3 and R9 as well as
   the In2 and In3 links in the production preview. A selected via on the
   other inner layer need not have a pour on the requested layer.
+
+## T1 Compute Rev I
+
+- Reproduce [Rev I](../T1_REV_I.md) with --search-i, --rev-i and the
+  --rev-i review. Preserve the H export. A 450 µm via still drills at
+  200 µm. The 135 µm pour gap keeps a 360 µm nominal antipad radius.
+  The full H enlargement screen includes the IMU_CS / GND via pair.
+  Its 42 pairs include the 14 signal-pad pairs in H's restricted screen.
+- Moving a barrel off a capacitor land must preserve the short lead to
+  the capacitor. Test the filled PCB. Widening G9 without checking the
+  new position of its antipad can pinch the G8 FP18 branch to 240 µm.
+  Compare on the common expanded window and check the core ground
+  barrels on both adjacent layers. A distance guide is not a current map.
+- Count identical DONE and TDI segments once when comparing real routing.
+  The historical H report keeps its original totals. In the calculator,
+  keep TG155 and Kelvin testing enabled on both tiers. Only the difference
+  in the small-via fee is relevant. Confirm the actual 0.20/0.45 combination
+  during factory review. Both online forms group several combinations.
+- The archived H BOM RFQ row inherited the D–G eight-layer label. The
+  H PCB has six layers. Preserve the historical files for comparison
+  and use I's corrected RFQ row when requesting six-layer quotes.
+- Return selection inside Layout also needs an after-render focus command
+  when the view and layer stay unchanged. Check the last L8 guide after
+  opening F11. Hide the rear reference text during core inspection so
+  CF06 does not obscure that pair. Footprints can be toggled back on.

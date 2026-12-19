@@ -29,7 +29,13 @@ pub fn can_control(String) -> Bool
 
 pub fn candidate(Trial) -> Array[@t1.Part]
 
+pub fn check_core_pours(Array[CoreReturn], String, String, String) -> Unit raise
+
 pub fn controls(Array[@t1.Track], Coverage) -> Array[ControlRun] raise
+
+pub fn core_max(Array[CoreReturn]) -> Double
+
+pub fn core_returns(Array[@t1.Part], Array[@t1.Track]) -> Array[CoreReturn] raise
 
 pub fn coverage(Array[@t1.Track], String, String) -> Coverage raise
 
@@ -47,9 +53,13 @@ pub fn fits(Array[@t1.Part], Int32, Int32) -> Bool
 
 pub fn fixed_conflicts(Array[@t1.Part], Array[@t1.Track], Int32) -> Array[WidthConflict]
 
-pub fn fp18_sections(String) -> Int32 raise
+pub fn fp10_feed(String) -> Int32 raise
+
+pub fn fp18_sections(String, top? : Int32, bottom? : Int32) -> Int32 raise
 
 pub fn h_planes() -> Array[@t1.Zone]
+
+pub fn i_planes() -> Array[@t1.Zone]
 
 pub fn is_signal(String) -> Bool
 
@@ -112,6 +122,13 @@ pub(all) struct ControlRun {
   mm : Double
   vias : Int32
   gap_mm : Double
+}
+
+#derive(Eq, @json.FromJson, @json.ToJson)
+pub(all) struct CoreReturn {
+  ball : String
+  supply : @t1.Track
+  ground : Transfer
 }
 
 #derive(Eq, @json.FromJson, @json.ToJson)

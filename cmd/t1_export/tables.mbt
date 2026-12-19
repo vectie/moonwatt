@@ -90,7 +90,9 @@ fn bom(
         "PCB",
         "\{width/1000} x \{height/1000} x 1.6 mm",
         "T1-" + rev,
-        if onboard(rev) {
+        if rev == "I" {
+          "HOLD 6-layer epoxy filled and capped vias 0.20 drill / 0.45 land mm / stackup TBD"
+        } else if onboard(rev) {
           "HOLD 8-layer capped vias / stackup TBD"
         } else {
           "JLC06161H-3313 / USB 90 ohm differential"

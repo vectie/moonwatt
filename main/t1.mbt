@@ -79,12 +79,12 @@ let t1_copper_layers : Array[String] = [
 
 ///|
 fn t1_onboard(rev : String) -> Bool {
-  ["D", "E", "F", "G", "H"].contains(rev)
+  ["D", "E", "F", "G", "H", "I"].contains(rev)
 }
 
 ///|
 fn t1_layers(rev : String) -> Array[String] {
-  if t1_onboard(rev) && rev != "H" {
+  if t1_onboard(rev) && rev != "H" && rev != "I" {
     ["F.Cu", "In1.Cu", "In2.Cu", "In3.Cu", "In4.Cu", "In5.Cu", "In6.Cu", "B.Cu"]
   } else {
     t1_copper_layers
@@ -130,7 +130,7 @@ fn t1_initial(
     } else {
       "board"
     },
-    selection: if rev == "H" {
+    selection: if rev == "H" || rev == "I" {
       "U22"
     } else if view == "compare" && rev == "G" {
       "U3"
@@ -141,7 +141,9 @@ fn t1_initial(
     } else {
       "P3"
     },
-    net: if rev == "H" {
+    net: if rev == "I" {
+      "FP10"
+    } else if rev == "H" {
       "FP33"
     } else if view == "compare" && rev == "G" {
       "VIO"
@@ -185,7 +187,9 @@ fn t1_initial(
 
 ///|
 fn t1_path(rev : String) -> String {
-  if rev == "H" {
+  if rev == "I" {
+    "/t1-i/T1-I."
+  } else if rev == "H" {
     "/t1-h/T1-H."
   } else if rev == "G" {
     "/t1-g/T1-G."
@@ -256,7 +260,7 @@ fn T1Desk::change(m : T1Desk, msg : T1Msg) -> T1Desk {
     SetT1("view", "pilot") if t1_onboard(m.rev) => m
     SetT1("view", view) => { ..m, view, }
     SetT1("plot", key) => { ..m, plot: m.plot.toggle(key, m.net), }
-    SetT1("escape", ball) if m.rev == "H" => {
+    SetT1("escape", ball) if m.rev == "H" || m.rev == "I" => {
       let picked = m.change(SetT1("pad", "U22:" + ball))
       guard picked.selection == "U22" && picked.plot.pad == ball && ball != "" else {
         return m
@@ -264,10 +268,16 @@ fn T1Desk::change(m : T1Desk, msg : T1Msg) -> T1Desk {
       {
         ..picked,
         view: "layout",
-        plot: { ..picked.plot, front: true, back: true, isolate: false, },
+        plot: {
+          ..picked.plot,
+          front: true,
+          back: true,
+          bodies: picked.plot.bodies && picked.net != "FP10",
+          isolate: false,
+        },
       }
     }
-    SetT1("plane", layer) if m.rev == "H" &&
+    SetT1("plane", layer) if (m.rev == "H" || m.rev == "I") &&
       ["In2.Cu", "In3.Cu"].contains(layer) => {
       guard m.design is Some(d) else { return m }
       let current = if d.planes.any(z => z.layer == layer && z.net == m.net) {
@@ -422,7 +432,12 @@ fn mount_t1() -> Unit {
         } else {
           m.change(msg)
         }
-        let cmd = if m.view != next.view ||
+        let focus_ball = msg is SetT1("escape", ball) &&
+          next.view == "layout" &&
+          next.plot.pad == ball &&
+          ball != ""
+        let cmd = if focus_ball ||
+          m.view != next.view ||
           m.layer != next.layer ||
           m.design is None {
           @commands.custom_cmd(
@@ -437,13 +452,13 @@ fn mount_t1() -> Unit {
                 v(""),
                 v(t1_plot_url(next)),
               ])
-              if msg is SetT1("escape", _) &&
+              if focus_ball &&
                 next.view == "layout" &&
                 present(by_id("t1-plot-svg")) {
                 t1_escape_focus()
               }
               let panel = query(g("document"), ".t1-scroll")
-              if present(panel) {
+              if present(panel) && m.view != next.view {
                 put(panel, "scrollTop", 0)
               }
             },

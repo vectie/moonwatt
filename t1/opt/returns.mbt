@@ -50,6 +50,11 @@ pub fn local_audit(
   top : String,
   bottom : String,
 ) -> Array[LocalReturn] raise {
+  let gap = if ts.any(t => t.layer == "via" && t.width == 450) {
+    135
+  } else {
+    160
+  }
   let upper = contours(top)
   let lower = contours(bottom)
   let rows : Array[LocalReturn] = []
@@ -109,12 +114,12 @@ pub fn local_audit(
           continue
         }
         gap_mm += step
-        // Same 160 µm gap as the exported zones, with 5 µm for
+        // Match the exported zone gap, with 5 µm for
         // polygon tessellation and µm quantization in the readback.
         if !holes.any(h => {
             let dx = x - h.0.to_double()
             let dy = y - h.1.to_double()
-            let radius = (h.2 + 165).to_double()
+            let radius = (h.2 + gap + 5).to_double()
             dx * dx + dy * dy <= radius * radius
           }) {
           outside_mm += step

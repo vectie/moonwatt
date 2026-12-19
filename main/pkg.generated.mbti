@@ -135,6 +135,12 @@ type T1Returns
 #derive(Eq, @json.FromJson)
 type T1Run
 
+#derive(Eq, @json.FromJson)
+type T1Standard
+
+#derive(Eq, @json.FromJson)
+type T1ViaReview
+
 type WorkerCall
 
 // Type aliases

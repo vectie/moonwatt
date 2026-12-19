@@ -163,7 +163,7 @@ fn t1_can_review(
             tr([
               td("Via drill / land · mm"),
               td(if m.rev != "E" { "0.20 / 0.40" } else { "0.15 / 0.35" }),
-              td("0.20 / 0.40"),
+              td(if m.rev == "I" { "0.20 / 0.45" } else { "0.20 / 0.40" }),
             ]),
             ..["SW0", "SW1", "SW2", "SW3"].mapi((i, n) => {
               tr([

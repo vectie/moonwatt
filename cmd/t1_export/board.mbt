@@ -99,7 +99,7 @@ fn board(
   height~ : Int32 = @t1.HEIGHT,
 ) -> String {
   let d = onboard(rev)
-  let layers = if d && rev != "H" {
+  let layers = if d && rev != "H" && rev != "I" {
     "(5 \"In5.Cu\" power)(6 \"In6.Cu\" power) "
   } else {
     ""
@@ -264,7 +264,7 @@ fn finish_board(
     }) {
     let xy = z.polygon.map(p => "(xy \{pos(p.0,p.1)})").join(" ")
     push(
-      "(zone (net \{nets[z.net]})(net_name \"\{z.net}\")(layer \"\{z.layer}\")(hatch edge 0.5)(connect_pads yes(clearance 0.16))(min_thickness 0.15)(fill yes(thermal_gap 0.3)(thermal_bridge_width 0.3))(polygon (pts \{xy})))",
+      "(zone (net \{nets[z.net]})(net_name \"\{z.net}\")(layer \"\{z.layer}\")(hatch edge 0.5)(connect_pads yes(clearance \{if rev == "I" { "0.135" } else { "0.16" }}))(min_thickness 0.15)(fill yes(thermal_gap 0.3)(thermal_bridge_width 0.3))(polygon (pts \{xy})))",
     )
   }
   fn silk(x : Int32, y : Int32, s : String) -> Unit {
@@ -346,7 +346,9 @@ fn finish_board(
 
 ///|
 fn dense_rules(rev : String) -> String {
-  let (diameter, drill) = if ["E", "F", "G", "H"].contains(rev) {
+  let (diameter, drill) = if rev == "I" {
+    ("0.45", "0.2")
+  } else if ["E", "F", "G", "H"].contains(rev) {
     ("0.4", "0.2")
   } else {
     ("0.35", "0.15")

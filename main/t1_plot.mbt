@@ -266,15 +266,40 @@ fn t1_plot_panel(
           },
         ),
         ..if m.design is Some(board) {
+          let labels = if m.net == "FP10" && ["H", "I"].contains(m.rev) {
+            @opt.core_returns(board.parts, board.traces).map(t => t.ball) catch {
+              _ => []
+            }
+          } else {
+            []
+          }
           t1_return_sites(m, board).mapi((i, t) => {
-            button(
-              class="t1-return-zoom",
-              attrs=attrs([("data-t1-tool", "return-\{i}")]),
-              [
-                desk_icon("find"),
-                span("Focus return \{i+1} · \{comparison_number(t.mm)} mm"),
-              ],
-            )
+            if i < labels.length() {
+              let ball = labels[i]
+              button(
+                class="t1-return-zoom",
+                attrs=attrs([
+                  (
+                    "aria-pressed",
+                    (m.selection == "U22" && m.plot.pad == ball).to_string(),
+                  ),
+                ]),
+                on_click=emit(SetT1("escape", ball)),
+                [
+                  desk_icon("find"),
+                  span("Focus \{ball} · \{comparison_number(t.mm)} mm"),
+                ],
+              )
+            } else {
+              button(
+                class="t1-return-zoom",
+                attrs=attrs([("data-t1-tool", "return-\{i}")]),
+                [
+                  desk_icon("find"),
+                  span("Focus return \{i+1} · \{comparison_number(t.mm)} mm"),
+                ],
+              )
+            }
           })
         } else {
           []
@@ -350,8 +375,11 @@ fn t1_plot_panel(
         div([swatch(t1_through_ink), span("Plated holes & vias")]),
         div([swatch(t1_edge_ink), span("Board outline")]),
         if m.design is Some(board) &&
-          @opt.local_returns().contains(m.net) &&
-          ["F", "G", "H"].contains(m.rev) {
+          (
+            @opt.local_returns().contains(m.net) ||
+            (m.net == "FP10" && ["H", "I"].contains(m.rev))
+          ) &&
+          ["F", "G", "H", "I"].contains(m.rev) {
           let sites = t1_return_sites(m, board)
           div([
             swatch(t1_return_ink),

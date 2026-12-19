@@ -1,0 +1,182 @@
+///|
+#derive(Eq, FromJson)
+struct T1ViaReview {
+  conflicts : Array[@opt.WidthConflict]
+  core : Array[@opt.CoreReturn]
+  bga : Int32
+  fp10_um : Int32
+  fp18_um : Int32
+  distinct_mm : Double
+}
+
+///|
+#derive(Eq, FromJson)
+struct T1Standard {
+  before : T1ViaReview
+  after : T1ViaReview
+}
+
+///|
+fn t1_standard(report : Json) -> T1Standard raise {
+  guard report is { "standard": raw, "returns_i": rows, .. } else {
+    fail("Missing Rev I copper review")
+  }
+  let data : T1Standard = @json.from_json(raw)
+  let returns : Array[@opt.LocalReturn] = @json.from_json(rows)
+  guard data.before.core.length() == 9 &&
+    data.before.core.map(t => t.ball) == data.after.core.map(t => t.ball) &&
+    data.after.core.all(t => t.supply.width == 450 && t.supply.net == "FP10") &&
+    data.after.conflicts.is_empty() &&
+    data.after.fp10_um > 0 &&
+    data.after.fp18_um > 0 &&
+    returns.map(r => r.net) == @opt.local_returns() else {
+    fail("Incomplete Rev I copper review")
+  }
+  data
+}
+
+///|
+fn t1_i_heading(s : T1Standard, delta : T1Change) -> Html {
+  div(class="t1-compare-title", [
+    h2("Rev I · 0.45 mm via lands"),
+    code(
+      "H → I  /  Clearance conflicts at 0.45 mm · \{s.before.conflicts.length()} → \{s.after.conflicts.length()}  /  Holes in pads · \{delta.before.drills.through_smd} → \{delta.after.drills.through_smd}",
+    ),
+  ])
+}
+
+///|
+fn t1_i_results(
+  emit : @rabbita.Emit[T1Msg],
+  s : T1Standard,
+  h : T1Layout,
+  i : T1Layout,
+) -> Html {
+  let prior = s.before
+  let b = s.after
+  fn xy(x : Int32, y : Int32) -> String {
+    pi_round3(x.to_double() / 1000) + ", " + pi_round3(y.to_double() / 1000)
+  }
+  fn mm(n : Int32) -> String {
+    pi_round3(n.to_double() / 1000)
+  }
+  div(class="t1-h-review", [
+    div(class="t1-h-split", [
+      div(class="t1-h-pair", [t1_fanout_map(h, "H"), t1_fanout_map(i, "I")]),
+      div([
+        h3("U22 · FPGA core supply"),
+        div(class="t1-h-legend", [
+          span("Drill crosses ball pad"),
+          span("Clear of ball pads"),
+        ]),
+        p(
+          "FP10 feed width · \{mm(prior.fp10_um)} → \{mm(b.fp10_um)} mm. The longest distance from a core supply via to a ground barrel falls from \{pi_round3(@opt.core_max(prior.core))} to \{pi_round3(@opt.core_max(b.core))} mm.",
+        ),
+        p(
+          "FP18 at G8 · \{prior.fp18_um} → \{b.fp18_um} µm of continuous copper in the sampled section. Verify voltage drop and transients under load.",
+        ),
+        div(class="t1-quick", [
+          button(
+            on_click=emit(SetT1("escape", "F11")),
+            "Inspect F11 return →",
+          ),
+          button(on_click=emit(SetT1("plane", "In3.Cu")), "In3 copper →"),
+          t1_download("review.zip", "KiCad review", rev="I"),
+        ]),
+      ]),
+    ]),
+    details([
+      summary("Nine core returns · FP10 and nearest ground via"),
+      p(
+        "Select a ball to see its supply and ground vias in Layout. Dashed lines measure distance. Actual current spreads through the planes.",
+      ),
+      table([
+        thead([
+          tr([
+            th("Ball"),
+            th("I · FP10 X, Y"),
+            th("I · GND X, Y"),
+            th("H · mm"),
+            th("I · mm"),
+          ]),
+        ]),
+        tbody(
+          b.core.mapi((k, t) => {
+            tr([
+              td([
+                button(on_click=emit(SetT1("escape", t.ball)), t.ball + " →"),
+              ]),
+              td(xy(t.supply.x, t.supply.y)),
+              td(xy(t.ground.gx, t.ground.gy)),
+              td(pi_round3(prior.core[k].ground.mm)),
+              td(pi_round3(t.ground.mm)),
+            ])
+          }),
+        ),
+      ]),
+      p(
+        "FP10 sums horizontal fill spans above LP0 on In3. FP18 uses the narrowest sampled vertical span near G8. Coordinates in mm from the upper left.",
+      ),
+    ]),
+    details([
+      summary(
+        "Clearance review · \{prior.conflicts.length()} pairs on H with enlarged via lands",
+      ),
+      p(
+        "The H test expands every land from 0.40 to 0.45 mm at its original centre. I keeps the 0.20 mm drill and 0.10 mm copper rule. Select a net to highlight it above.",
+      ),
+      p(
+        "Distinct signal segments · \{comparison_number(prior.distinct_mm)} → \{comparison_number(b.distinct_mm)} mm. Five duplicate segments in H count once here.",
+      ),
+      table([
+        thead([
+          tr([
+            th("Net"),
+            th("H · X, Y in mm"),
+            th("Obstacle"),
+            th("Gap · µm"),
+          ]),
+        ]),
+        tbody(
+          prior.conflicts.map(c => {
+            tr([
+              td([button(on_click=emit(SetT1("net", c.net)), c.net)]),
+              td(xy(c.x, c.y)),
+              td(c.pad),
+              td(c.gap_um.to_string()),
+            ])
+          }),
+        ),
+      ]),
+    ]),
+    details([
+      summary("JLCPCB · estimated saving of ¥110.34 for five bare boards"),
+      p(
+        "China · ¥499.62 with the small-via fee and ¥389.28 without it. International · USD 81.25 and USD 63.00. The forms group sizes into tiers. Neither file has a factory quote.",
+      ),
+      p(
+        "The international calculator exempts 0.20 mm holes on multilayer boards with lands ≥ 0.45 mm. Confirm domestic eligibility during file review.",
+      ),
+      p(
+        "122 × 113 mm · 6 layers · 1.6 mm TG155 · 1 / 0.5 oz · green OSP · epoxy filled and capped · Kelvin test. China includes ¥10 quality coverage. Shipping and assembly excluded. Filled vias are still required.",
+      ),
+      div(class="t1-quick", [
+        a(
+          escape=true,
+          href="https://pcb.jlc.com/newOrder/",
+          "China calculator ↗",
+        ),
+        a(
+          escape=true,
+          href="https://cart.jlcpcb.com/quote?stencilLayer=6",
+          "International calculator ↗",
+        ),
+        a(
+          escape=true,
+          href="https://jlcpcb.com/capabilities/pcb-capabilities",
+          "Process limits ↗",
+        ),
+      ]),
+    ]),
+  ])
+}

@@ -1,5 +1,8 @@
 ///|
 fn dense_planes(rev : String) -> Array[@t1.Zone] {
+  if rev == "I" {
+    return @opt.i_planes()
+  }
   if rev == "H" {
     @opt.h_planes()
   } else {
@@ -119,7 +122,7 @@ fn Router::dogbone(
   if p.group == "Buck" {
     return 0.0
   }
-  if v.x >= 81500 && v.x <= 86300 && v.y >= 13700 && v.y <= 15800 {
+  if r.mode == 7 && v.x >= 81500 && v.x <= 86300 && v.y >= 13700 && v.y <= 15800 {
     return 0.0
   }
   let face = if @opt.rear(p) { "B.Cu" } else { "F.Cu" }
@@ -209,7 +212,9 @@ fn Router::dogbone(
   let mut pick = None
   for (dx, dy) in dirs {
     for
-      (sx, sy) in (if ball {
+      (sx, sy) in (if ball && r.mode == 8 {
+        i_sites(angle)
+      } else if ball {
         [
           (angle, angle),
           (450, 450),
@@ -243,7 +248,7 @@ fn Router::dogbone(
         (v.net == "FP18" && x < 84400) {
         continue
       }
-      if !h_clear(other, v.net, "via", x, y, 200) {
+      if !h_clear(other, v.net, "via", x, y, v.width / 2) {
         continue
       }
       if guard_vias.any(q => @opt.distance(q.0.x, q.0.y, x, y) > q.1) {
