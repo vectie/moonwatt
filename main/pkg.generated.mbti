@@ -18,6 +18,11 @@ type BoardDesk
 type CircuitStudy
 
 #derive(Eq)
+type Dial
+
+type FrameStats
+
+#derive(Eq)
 type Journal
 
 #derive(Eq, @json.FromJson, @json.ToJson)
@@ -58,6 +63,9 @@ type ReferenceDisplay
 
 #derive(Eq)
 type Review
+
+#derive(Eq)
+type ScopeDesk
 
 type StickPointer
 

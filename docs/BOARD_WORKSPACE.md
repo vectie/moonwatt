@@ -6,6 +6,10 @@ connects to hardware, orders parts, waives findings or releases fabrication file
 
 For the ELF carrier, choose **Power** in any board view. Start with C9,
 follow its two paths in Copper and select the next stage in Circuit.
+Open **Oscilloscope** to [simulate a load step](ELF_SIMULATION.md).
+Use **Hold trace**, remove C9, then **Run**. **Locate C9 in power tree**
+returns to the original pad pair. The scope keeps experiments in memory
+and exports simulations separately from observed readings.
 See the [ELF power study](ELF_POWER.md) and [T1 power plan](POWER_PLAN.md).
 
 ## Start with one route

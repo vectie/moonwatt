@@ -85,6 +85,16 @@ fn read_circuit(req : Json) -> Json raise {
 fn run(request : String, bytes : Bytes, pixels : Bytes) -> Json raise {
   let req = @json.parse(request)
   match text(req, "command") {
+    "power-scope" => {
+      let mode = text(req, "mode")
+      let values : Map[String, Double] = @json.from_json(field(req, "values"))
+      let trace = @power.simulate(mode, values) catch {
+        @power.Invalid(reason) =>
+          return { "command": "power-scope", "error": reason }
+        err => return { "command": "power-scope", "error": err.to_string() }
+      }
+      { "command": "power-scope", "capture": @json.to_json(trace) }
+    }
     "digest" =>
       {
         "command": "digest",

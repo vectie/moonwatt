@@ -381,6 +381,10 @@ fn desk_step(
   }
   match msg {
     Action("elf-power") if m.is_elf() && !m.busy => m.toggle_power(emit)
+    Field(key, value) if key.has_prefix("scope-") &&
+      m.is_elf() &&
+      d.power.active &&
+      !m.busy => m.scope_step(key, value, emit)
     Field("power", value) if m.is_elf() && d.power.active => {
       let study = d.power.choose(value)
       show({
@@ -683,6 +687,7 @@ fn desk_step(
       let reply = pj(raw)
       match ps(reply, "command") {
         "elf-power" if m.is_elf() => (m.receive_power(reply), @rabbita.none)
+        "power-scope" => (m.receive_scope(reply), @rabbita.none)
         "backdrop" => {
           let ready = { ..m, busy: false, }
           if m.loaded && pg(reply, "request") == m.background_request() {

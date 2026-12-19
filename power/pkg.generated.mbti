@@ -1,0 +1,29 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "vectie/moonwatt/power"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+}
+
+// Values
+pub fn simulate(String, Map[String, Double], rate? : Int32) -> Capture raise
+
+// Errors
+#derive(@debug.Debug)
+pub(all) suberror SimulationError {
+  Invalid(String)
+}
+
+// Types and methods
+#derive(Eq, @json.FromJson, @json.ToJson)
+pub(all) struct Capture {
+  rate : Int32
+  start : Double
+  stop : Double
+  signals : Map[String, Array[Double]]
+}
+
+// Type aliases
+
+// Traits

@@ -1,4 +1,5 @@
 import {
+  "vectie/moonwatt/power",
   "vectie/moonwatt/web/host",
   "moonbit-community/rabbita/js",
   "vectie/moonwatt/pcb" @investigation,

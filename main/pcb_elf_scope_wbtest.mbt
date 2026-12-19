@@ -1,14 +1,17 @@
 ///|
 test "local ELF review checks P26 scope, storage, R37 chain and lab identity" {
   guard @env.get_env_var("MOONWATT_ELF_REVIEW") is Some(file) else { return }
-  let copper = @investigation.Copper::new(
-    @investigation.Board::parse(@fs.read_file_to_string(file), path=file),
+  let board = @investigation.Board::parse(
+    @fs.read_file_to_string(file),
+    path=file,
   )
+  let copper = @investigation.Copper::new(board)
   let catalog = copper.catalog()
   assert_eq(
     pcb_digest(catalog),
     "88d1d355e00f98e0229e377a48d6b95bfea8fbecf3a297ea4e008cce1b5ca65d",
   )
+  check_scope_footprints(board)
   let w = copper.workspace()
   let counts : Map[String, Int32] = Map([])
   let report = w.circuit(["P26"])

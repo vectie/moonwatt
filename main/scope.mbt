@@ -1,0 +1,259 @@
+///|
+#derive(Eq)
+struct ScopeDesk {
+  open : Bool
+  mode : String
+  parts : Array[Dial]
+  part : String
+  edits : Map[String, String]
+  target : Int32
+  first : String
+  second : String
+  trace : @power.Capture?
+  held : @power.Capture?
+  dirty : Bool
+  error : String
+  span : Int32
+  cursor : Int32
+}
+
+///|
+fn ScopeDesk::new(mode : String, s : PowerStudy) -> ScopeDesk {
+  let parts = scope_parts(mode)
+  let rail = ps(s.rail, "net")
+  let mut target = 1
+  for i, name in scope_rails {
+    if rail == name && i > 0 {
+      target = i
+    }
+  }
+  let cap = ps(s.site, "cap")
+  let part = if mode == "elf" && parts.any(d => d.id == cap) {
+    cap
+  } else {
+    parts[0].id
+  }
+  let first = if mode == "elf" {
+    if scope_rails.contains(rail) {
+      rail
+    } else {
+      "VCC_5V"
+    }
+  } else {
+    "Out"
+  }
+  let second = if mode == "elf" {
+    ["P5", "L1", "L2", "U1"][target]
+  } else {
+    "L"
+  }
+  {
+    open: true,
+    mode,
+    parts,
+    part,
+    edits: {},
+    target,
+    first,
+    second,
+    trace: None,
+    held: None,
+    dirty: true,
+    error: "",
+    span: 180,
+    cursor: 2400,
+  }
+}
+
+///|
+fn ScopeDesk::values(self : ScopeDesk) -> Map[String, Double] raise {
+  scope_values(
+    self.parts + scope_loads(self.mode, self.target),
+    self.edits,
+    self.target,
+  )
+}
+
+///|
+fn PcbInspector::scope_state(
+  m : PcbInspector,
+  scope : ScopeDesk,
+) -> PcbInspector {
+  {
+    ..m,
+    desk: {
+      ..m.desk,
+      power: { ..m.desk.power, scope: Some(scope), },
+      popup: "",
+    },
+  }
+}
+
+///|
+fn PcbInspector::receive_scope(m : PcbInspector, reply : Json) -> PcbInspector {
+  let ready = { ..m, busy: false, }
+  guard m.desk.power.scope is Some(lab) else { return ready }
+  if ps(reply, "error") != "" {
+    return ready.scope_state({ ..lab, error: ps(reply, "error"), dirty: true, })
+  }
+  let trace : @power.Capture = @json.from_json(pg(reply, "capture")) catch {
+    _ =>
+      return ready.scope_state({
+        ..lab,
+        error: "Could not read samples. Run again.",
+        dirty: true,
+      })
+  }
+  ready.scope_state({
+    ..lab,
+    trace: Some(trace),
+    dirty: false,
+    error: "",
+    cursor: (trace.start * trace.rate.to_double()).round().to_int(),
+  })
+}
+
+///|
+fn PcbInspector::scope_run(
+  m : PcbInspector,
+  lab : ScopeDesk,
+  emit : @rabbita.Emit[PcbMsg],
+) -> (PcbInspector, @rabbita.Cmd) {
+  let values = lab.values() catch {
+    @power.Invalid(s) =>
+      return (m.scope_state({ ..lab, error: s, }), @rabbita.none)
+    e => return (m.scope_state({ ..lab, error: e.to_string(), }), @rabbita.none)
+  }
+  let next = m.scope_state({ ..lab, error: "", })
+  (
+    { ..next, busy: true, },
+    pcb_effect(
+      {
+        "command": "power-scope",
+        "mode": lab.mode,
+        "values": @json.to_json(values),
+      },
+      emit,
+    ),
+  )
+}
+
+///|
+fn PcbInspector::scope_step(
+  m : PcbInspector,
+  key : String,
+  value : String,
+  emit : @rabbita.Emit[PcbMsg],
+) -> (PcbInspector, @rabbita.Cmd) {
+  let s = m.desk.power
+  if key == "scope-open" {
+    let (next, _) = m.move_view("circuit", true, emit)
+    let desk = { ..next, desk: { ..next.desk, collapsed: false, }, }
+    if s.scope is Some(lab) && lab.mode == "elf" {
+      let net = ps(s.rail, "net")
+      let cap = ps(s.site, "cap")
+      let part = if lab.parts.any(d => d.id == cap) { cap } else { lab.part }
+      let first = if scope_rails.contains(net) { net } else { lab.first }
+      return (
+        desk.scope_state({ ..lab, open: true, part, first, }),
+        @rabbita.none,
+      )
+    }
+    return desk.scope_run(ScopeDesk::new("elf", s), emit)
+  }
+  guard s.scope is Some(lab) && lab.open else { return (m, @rabbita.none) }
+  let updated = match key {
+    "scope-close" => { ..lab, open: false, }
+    "scope-locate" => {
+      if s.locate(lab.part) is Some(study) {
+        return (
+          { ..m, desk: { ..m.desk, power: study, fit: m.desk.fit + 1, }, },
+          @rabbita.none,
+        )
+      }
+      lab
+    }
+    "scope-mode" => return m.scope_run(ScopeDesk::new(value, s), emit)
+    "scope-reset" => return m.scope_run(ScopeDesk::new(lab.mode, s), emit)
+    "scope-run" => return m.scope_run(lab, emit)
+    "scope-part" => { ..lab, part: value, }
+    "scope-first" => { ..lab, first: value, }
+    "scope-second" => { ..lab, second: value, }
+    "scope-span" =>
+      { ..lab, span: @string.parse_int(value) catch { _ => 180 }, }
+    "scope-cursor" =>
+      { ..lab, cursor: @string.parse_int(value) catch { _ => 0 }, }
+    "scope-hold" =>
+      { ..lab, held: if lab.held is Some(_) { None } else { lab.trace }, }
+    "scope-target" => {
+      let edits = lab.edits.copy()
+      edits.remove("pulse")
+      let target = @string.parse_int(value) catch { _ => 1 }
+      // "Load" changes meaning with the stepped rail. Never relabel samples
+      // from the previous rail with a new rail's current.
+      return m.scope_run(
+        {
+          ..lab,
+          edits,
+          target,
+          dirty: true,
+          error: "",
+          first: scope_rails[target],
+          second: "Load",
+          trace: None,
+          held: None,
+        },
+        emit,
+      )
+    }
+    "scope-csv" => {
+      if lab.trace is Some(trace) {
+        pcb_download(
+          "moonwatt-" + lab.mode + "-simulation.csv",
+          scope_csv(trace),
+          "text/csv",
+        )
+      }
+      lab
+    }
+    _ if key.has_prefix("scope-edit-") => {
+      let edits = lab.edits.copy()
+      let id = key[11:].to_owned()
+      if lab.parts.any(d => d.id == id && d.value.to_string() == value) {
+        edits.remove(id)
+      } else {
+        edits[id] = value
+      }
+      { ..lab, edits, dirty: true, error: "", }
+    }
+    _ => lab
+  }
+  (m.scope_state(updated), @rabbita.none)
+}
+
+///|
+fn scope_unit(name : String) -> String {
+  match name {
+    "L" | "L1" | "L2" | "U1" | "P5" | "Load" | "Cap" | "C9" | "C6" => "A"
+    "FET loss" | "U1 loss" => "W"
+    _ => "V"
+  }
+}
+
+///|
+fn scope_csv(trace : @power.Capture) -> String {
+  let buf = StringBuilder()
+  buf.write_string("simulation_us")
+  let names = trace.signals.keys().to_array()
+  for n in names {
+    buf.write_string(",\{n} (\{scope_unit(n)})")
+  }
+  let series = names.map(n => trace.signals[n])
+  for i = 0; i < series[0].length(); i = i + 1 {
+    buf.write_string("\n\{i.to_double()/trace.rate.to_double()}")
+    for ys in series {
+      buf.write_string(",\{ys[i]}")
+    }
+  }
+  buf.to_string()
+}

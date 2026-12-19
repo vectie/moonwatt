@@ -3,6 +3,7 @@
 /// for the inspector's open file (the built-in example has just two nets).
 #derive(Eq)
 struct PowerStudy {
+  scope : ScopeDesk?
   active : Bool
   rails : Array[Json]
   copper : Json
@@ -18,6 +19,7 @@ struct PowerStudy {
 ///|
 fn PowerStudy::new() -> PowerStudy {
   {
+    scope: None,
     active: false,
     rails: [],
     copper: @json.null,
@@ -79,7 +81,15 @@ fn PowerStudy::regions(s : PowerStudy, returning : Bool) -> Array[Json] {
 
 ///|
 fn PowerStudy::select(s : PowerStudy, row : Json, site : Json) -> PowerStudy {
-  { ..s, rail: row, site, focus: ps(site, "a"), layer: "All", leg: "Loop", }
+  {
+    ..s,
+    rail: row,
+    site,
+    focus: ps(site, "a"),
+    layer: "All",
+    leg: "Loop",
+    scope: s.scope.map(lab => { ..lab, open: false, }),
+  }
 }
 
 ///|

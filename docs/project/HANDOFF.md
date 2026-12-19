@@ -433,3 +433,18 @@ A fresh import can have new identifiers and offsets. Compare against the
 originals again before adopting another digest. Verify the built-in view,
 a return on In1.Cu, C9 focus, changing the rail in Circuit, and closing
 Power to recover the original P26 selection.
+
+## ELF scope
+
+[Stage 01 and 02](../ELF_SIMULATION.md) run in the inspection worker. Keep
+the simulated samples separate from observed node trials, source edits and
+hardware. The full-file check uses MOONWATT_ELF_REVIEW and the existing
+review digest. The shipped UART excerpt does not contain the power chain.
+
+Each populated shunt gets its own branch. Assigning one part's ESL to an
+entire bank made U4 switch edges distort U3 feedback and gave step-size
+dependent peaks. Check at 60 and 120 MS/s. U3 needs R21 and C16 in the
+feedback solve. U4 needs average feedback control as well as ramp sensing.
+A load channel changes meaning when the stepped rail changes. Recompute it
+and clear the held trace at that transition. Preserve extrema for rendering
+and use raw samples for the cursor, statistics and CSV.

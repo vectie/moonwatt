@@ -108,6 +108,18 @@ fn power_panel(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
         h3("Power tree"),
         desk_btn(
           emit,
+          Field("scope-open", ""),
+          if scope_rails.contains(net) {
+            "Oscilloscope"
+          } else {
+            "Main rail scope"
+          },
+          "",
+          primary=true,
+          disabled=m.busy,
+        ),
+        desk_btn(
+          emit,
           Action("elf-power"),
           "Close power study",
           "close",
@@ -258,6 +270,9 @@ fn power_panel(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
 ///|
 fn power_view(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
   let s = m.desk.power
+  if m.desk.page == "circuit" && s.scope is Some(lab) && lab.open {
+    return scope_view(emit, lab, m.busy)
+  }
   let panel = power_panel(emit, m)
   match m.desk.page {
     "circuit" => div(class="mw-study ep-study", [panel, power_circuit(emit, s)])
