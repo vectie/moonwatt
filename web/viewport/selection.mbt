@@ -132,5 +132,6 @@ fn Viewport::highlight(self : Viewport, waiting : Bool) -> Unit {
       self.outline(model, 0xbd8a35)
     }
     self.show_nets(data(model))
+    self.power_paths(model)
   }
 }

@@ -55,6 +55,10 @@ fn reveal_pin(pin : V) -> Unit {
 fn bind_board_views(load_scene : () -> Unit) -> Unit {
   let app = by_id("app")
   on(app, "click", event => {
+    let pad = closest(@host.p(event, "target"), "[data-power-site]")
+    if present(pad) {
+      dispatch_input(by_id("ep-pick"), s(@host.p(pad, "dataset"), "powerSite"))
+    }
     let hit = closest(@host.p(event, "target"), "[data-pp-select]")
     if present(hit) {
       dispatch_input(by_id("pp-pick"), s(@host.p(hit, "dataset"), "ppSelect"))

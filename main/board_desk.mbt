@@ -3,6 +3,7 @@
 /// history, URLs or persistent storage.
 #derive(Eq)
 struct BoardDesk {
+  power : PowerStudy
   page : String
   family : String
   collapsed : Bool
@@ -26,6 +27,7 @@ struct BoardDesk {
 ///|
 fn BoardDesk::new(page : String) -> BoardDesk {
   {
+    power: PowerStudy::new(),
     page: if page == "" {
       ""
     } else {
@@ -352,6 +354,7 @@ fn desk_update(
 ) -> (PcbInspector, @rabbita.Cmd) {
   let (next, cmd) = desk_step(m, msg, emit)
   if next.desk.page == "copper" &&
+    !next.desk.power.active &&
     next.loaded &&
     !next.busy &&
     next.error == "" &&
@@ -377,6 +380,32 @@ fn desk_step(
     ({ ..m, desk, }, @rabbita.none)
   }
   match msg {
+    Action("elf-power") if m.is_elf() && !m.busy => m.toggle_power(emit)
+    Field("power", value) if m.is_elf() && d.power.active => {
+      let study = d.power.choose(value)
+      show({
+        ..d,
+        power: study,
+        collapsed: false,
+        popup: "",
+        fit: d.fit + 1,
+        zoom: 0,
+      })
+    }
+    Field("desk-part", value) if m.is_elf() && d.power.active => {
+      if d.power.locate(value) is Some(study) {
+        return show({
+          ..d,
+          power: study,
+          collapsed: false,
+          popup: "",
+          fit: d.fit + 1,
+          zoom: 0,
+        })
+      }
+      let next = { ..m, desk: { ..d, power: { ..d.power, active: false, }, }, }
+      desk_step(next, msg, emit)
+    }
     Field("desk-node", id) => {
       if m.busy || !m.loaded {
         return (m, @rabbita.none)
@@ -653,6 +682,7 @@ fn desk_step(
     Reply(raw) => {
       let reply = pj(raw)
       match ps(reply, "command") {
+        "elf-power" if m.is_elf() => (m.receive_power(reply), @rabbita.none)
         "backdrop" => {
           let ready = { ..m, busy: false, }
           if m.loaded && pg(reply, "request") == m.background_request() {

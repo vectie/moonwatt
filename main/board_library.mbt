@@ -126,7 +126,7 @@ fn desk_library(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
       },
       div(class="mw-collection", [
         desk_card(
-          emit, m, "elf", "ELF 2 V1.2", "RK3588", "468 footprints", "3D assembly · UART copper excerpt",
+          emit, m, "elf", "ELF 2 V1.2", "RK3588", "468 footprints", "Power tree · 3D assembly · UART excerpt",
         ),
         desk_card(
           emit,

@@ -4,6 +4,10 @@ The unit of work is a question about an exact board revision. The inspector runs
 locally. The lab uses a separate educational catalog. Nothing in this workflow
 connects to hardware, orders parts, waives findings or releases fabrication files.
 
+For the ELF carrier, choose **Power** in any board view. Start with C9,
+follow its two paths in Copper and select the next stage in Circuit.
+See the [ELF power study](ELF_POWER.md) and [T1 power plan](POWER_PLAN.md).
+
 ## Start with one route
 
 In the **Board library**, select **ELF 2 V1.2** to open **3D Board** at

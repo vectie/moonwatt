@@ -350,6 +350,18 @@ async fn PcbChannel::request(
           )
       }
     }
+    "elf-power" => {
+      let response = wait_for(
+        checked(@js.globalThis, "fetch", [v("/elf-power.json")]),
+      )
+      guard yes(response, "ok") else {
+        fail("ELF power data unavailable. Retry Power.")
+      }
+      let bytes = construct("Uint8Array", [read_buffer(response)])
+      if epoch == self.generation {
+        reply(utf8_text(bytes))
+      }
+    }
     "demo" => {
       let rc = ps(request, "example") == "rc"
       let url = if rc {

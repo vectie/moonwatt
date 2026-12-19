@@ -413,3 +413,23 @@ each change, and keep them out of Verified and the solver. Local storage
 depends on the port. Test reload, deletion, missing-only import and a
 one-direction custom entry. A custom entry has no preset route ID, so its
 editor must restore both site IDs directly.
+
+## ELF power study
+
+The built-in board uses a small UART file. [Power](../ELF_POWER.md) has a
+separate, lazily loaded reviewed carrier bundle. Keep the two digests,
+offset spaces and selections independent. A cap's supply pad can be 1 (C35)
+or 2 (C9). U4:8 is repeated, so the nearby C22 has the unique VIN probe.
+GND anchors at beads and fuses are chosen references. The copper walk
+proves one geometric connection, without establishing current distribution.
+DNP pads can have real copper. Exclude C142/C143 from nominal capacitance.
+The PHY and codec internal sources are hypotheses even when their bypass
+paths are complete. Check the RTC alternate input when suppressing them.
+The 3D overlay follows the carrier rotation and uses the same front datum
+as the pad projection. Avoid using footprint centres in place of lands.
+
+Regeneration needs the exact review file and matching assembly ledger.
+A fresh import can have new identifiers and offsets. Compare against the
+originals again before adopting another digest. Verify the built-in view,
+a return on In1.Cu, C9 focus, changing the rail in Circuit, and closing
+Power to recover the original P26 selection.

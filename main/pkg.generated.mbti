@@ -39,6 +39,9 @@ type PcbMsg
 type PhotoSlot
 
 #derive(Eq)
+type PowerStudy
+
+#derive(Eq)
 type ProbeBook
 
 #derive(Eq)

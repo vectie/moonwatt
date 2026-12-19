@@ -84,6 +84,7 @@ fn desk_canvas(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
     "zoom": d.zoom,
     "hardware_id": m.reference,
     "hardware_net": "",
+    "elf_power": d.power.overlay(),
     "core_visible": d.core,
     "pin": if m.is_pp() || m.desk_choice() is Some(_) {
       d.pin

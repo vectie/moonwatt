@@ -1,6 +1,7 @@
 ///|
 fn desk_icon(name : String) -> Html {
   let path = match name {
+    "power" => "M13 2L4 14h7l-1 8 10-12h-8z"
     "photo" => "M3 6h5l2-3h4l2 3h5v14H3zM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"
     "case" => "M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h5"
     "panel" => "M3 4h18v16H3zM15 4v16"
@@ -103,6 +104,9 @@ fn PcbInspector::desk_board_name(m : PcbInspector) -> String {
 
 ///|
 fn PcbInspector::desk_source(m : PcbInspector) -> String {
+  if m.is_elf() && m.desk.power.active {
+    return "ELF 2 V1.2 · power"
+  }
   if m.is_pp() {
     return "PP002111.02 · two photos"
   }
@@ -168,6 +172,21 @@ fn desk_header(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
         "find",
       ),
       desk_btn(emit, Field("desk-popup", "open"), "Open PCB", "open"),
+      if m.is_elf() {
+        button(
+          class="mw-btn ep-toggle",
+          title="ELF power study",
+          disabled=m.busy,
+          attrs=attrs([
+            ("aria-pressed", if d.power.active { "true" } else { "false" }),
+            ("aria-label", "Power"),
+          ]),
+          on_click=emit(Action("elf-power")),
+          [desk_icon("power"), span("Power")],
+        )
+      } else {
+        span("")
+      },
       desk_btn(
         emit,
         Action("desk-toggle"),
@@ -435,6 +454,7 @@ fn desk_popup(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
               ),
             ])
           _ if m.is_pp() => pp_sources(emit)
+          _ if m.is_elf() && m.desk.power.active => power_sources(m.desk.power)
           _ =>
             div(class="mw-open", [
               strong(m.desk_source()),
@@ -490,6 +510,7 @@ fn desk_view(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
             "library" => desk_library(emit, m)
             "investigations" => desk_investigations(emit, m)
             _ if m.is_pp() => pp_view(emit, m)
+            _ if m.is_elf() && d.power.active => power_view(emit, m)
             "copper" => desk_copper(emit, m)
             "circuit" => desk_circuit(emit, m)
             _ => desk_board(emit, m)
@@ -527,6 +548,8 @@ fn desk_view(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
           attrs=attrs([("role", "status")]),
           if m.busy {
             "Reading board…"
+          } else if m.is_elf() && d.power.active {
+            "Carrier design · no bench readings"
           } else {
             m.evidence_note()
           },
