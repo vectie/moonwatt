@@ -1,5 +1,6 @@
 ///|
 priv struct Session {
+  mut wave : (String, @power.WaveTable)?
   mut board : @investigation.Board?
   mut copper : @investigation.Copper?
   mut workspace : @investigation.NetWorkspace?
@@ -10,6 +11,7 @@ priv struct Session {
 
 ///|
 let session : Session = {
+  wave: None,
   board: None,
   copper: None,
   workspace: None,
@@ -85,6 +87,15 @@ fn read_circuit(req : Json) -> Json raise {
 fn run(request : String, bytes : Bytes, pixels : Bytes) -> Json raise {
   let req = @json.parse(request)
   match text(req, "command") {
+    "wave-open" | "wave-align" | "wave-fit" | "wave-drive" =>
+      wave_request(req, bytes) catch {
+        @power.Invalid(reason) => { "command": "wave-error", "error": reason }
+        _ =>
+          {
+            "command": "wave-error",
+            "error": "Could not read the capture. Use a UTF-8 waveform CSV.",
+          }
+      }
     "power-scope" => {
       let mode = text(req, "mode")
       let values : Map[String, Double] = @json.from_json(field(req, "values"))

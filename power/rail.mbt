@@ -6,6 +6,7 @@ fn Capture::rail(
   self : Capture,
   read : (String) -> Double raise,
   values : Map[String, Double],
+  measured~ : Array[Double] = [],
 ) -> Unit raise {
   let v = read("drive")
   let rf = read("rf") * 1.0e-3
@@ -77,7 +78,11 @@ fn Capture::rail(
       } else {
         0.0
       }
-      let load = idle + (peak - idle) * factor
+      let load = if measured.is_empty() {
+        idle + (peak - idle) * factor
+      } else {
+        measured[k]
+      }
       net.step([(2, 3, load)])
       let mut charging = 0.0
       for cap in caps {

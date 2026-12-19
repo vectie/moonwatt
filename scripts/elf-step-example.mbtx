@@ -1,0 +1,36 @@
+----
+import {
+  "moonbitlang/x/fs",
+}
+----
+
+///|
+/// Offline CSV example. Closed-form low-frequency test fixture with a
+/// known operating point, independent of the network integration code.
+fn main raise {
+  let csv = StringBuilder()
+  csv.write_string(
+    "# MoonWatt synthetic fixture, not bench data\nTime(s),CH1(V),CH2(V)\n",
+  )
+  for k in 0..<1001 {
+    let us = k.to_double() * 0.2 - 50
+    let factor = if us < 0 {
+      0.0
+    } else if us < 10 {
+      us / 10
+    } else if us < 80 {
+      1.0
+    } else if us < 90 {
+      (90 - us) / 10
+    } else {
+      0.0
+    }
+    let amps = 0.02 + 0.08 * factor
+    let volts = 5.025 - 0.12 * amps
+    csv.write_string("\{us/1000000},\{volts},\{amps*0.5}\n")
+  }
+  @fs.write_string_to_file(
+    "public/examples/elf-5v-synthetic.csv",
+    csv.to_string(),
+  )
+}

@@ -7,7 +7,15 @@ import {
 }
 
 // Values
+pub fn fit_rail(Map[String, Double], WaveWindow) -> Replay raise
+
+pub fn read_wave(String) -> WaveTable raise SimulationError
+
+pub fn replay_current(Map[String, Double], WaveWindow) -> Capture raise
+
 pub fn simulate(String, Map[String, Double], rate? : Int32) -> Capture raise
+
+pub fn waveform_rmse(Array[Double], Array[Double], Int32) -> Double?
 
 // Errors
 #derive(@debug.Debug)
@@ -22,6 +30,63 @@ pub(all) struct Capture {
   start : Double
   stop : Double
   signals : Map[String, Array[Double]]
+}
+
+#derive(Eq, @json.FromJson, @json.ToJson)
+pub(all) struct RailFit {
+  drive : Double
+  rf : Double
+  rr : Double
+  before : Double
+  after : Double
+  check_before : Double
+  check_after : Double
+  idle : Double
+  high : Double
+  v_idle : Double
+  v_high : Double
+  train_times : Array[Double]
+}
+
+#derive(Eq, @json.FromJson, @json.ToJson)
+pub(all) struct Replay {
+  fit : RailFit
+  baseline : Capture
+  candidate : Capture
+}
+
+#derive(Eq, @json.FromJson, @json.ToJson)
+pub(all) struct WaveMap {
+  time : Int32
+  voltage : Int32
+  current : Int32
+  us_per_unit : Double
+  volts_per_unit : Double
+  amps_per_unit : Double
+  trigger_us : Double
+}
+
+pub struct WaveTable {
+  columns : Array[String]
+  data : Array[Array[Double]]
+  generated : Bool
+}
+pub fn WaveTable::align(Self, WaveMap, Double) -> WaveWindow raise SimulationError
+
+#derive(Eq, @json.FromJson, @json.ToJson)
+pub(all) struct WaveWindow {
+  offset : Int32
+  voltage : Array[Double]
+  current : Array[Double]
+  first_us : Double
+  last_us : Double
+  largest_gap_us : Double
+  raw_min : Double
+  raw_max : Double
+  raw_mean : Double
+  mean_watts : Double?
+  joules : Double?
+  overview : Array[(Double, Double)]
 }
 
 // Type aliases

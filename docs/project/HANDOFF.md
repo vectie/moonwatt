@@ -463,3 +463,16 @@ A positive header can have several suggested returns. Use the full pair
 to select a comparison. S3.MODULE mirrors header labels and has no verified
 physical supply pin. Never draw catalog overlays as measured copper.
 The 3D view and the original desk selection use separate focus state.
+
+## ELF scope imports
+
+- Read [the bench guide](../ELF_BENCH.md) before interpreting a waveform.
+  The P26 pin map does not establish available current. The sample is synthetic.
+  Never mark a board or a rail verified from a file declaration or a fit.
+- Scope data belongs to a pad pair. Changing either pad invalidates its
+  alignment and fit, even on the same rail. Only simultaneous current from
+  the actual branch can drive its replay. A second voltage record should
+  remain independent of parameter estimation.
+- MoonBit serializes a present optional value as a one-element array.
+  Use the ordinary worker encoding internally and scalar-or-null fields
+  in the portable comparison report. Keep both file hashes on a second run.

@@ -1,6 +1,7 @@
 ///|
 #derive(Eq)
 struct ScopeDesk {
+  bench : Bench
   rail : String
   title : String
   open : Bool
@@ -63,6 +64,7 @@ fn ScopeDesk::new(mode : String, s : PowerStudy) -> ScopeDesk {
     "L"
   }
   {
+    bench: Bench::new(s),
     rail,
     title: ps(s.rail, "name"),
     open: true,
@@ -143,8 +145,36 @@ fn PcbInspector::receive_scope(m : PcbInspector, reply : Json) -> PcbInspector {
         dirty: true,
       })
   }
+  let b = lab.bench
+  let prior_fit : Json? = if b.undo is Some(_) && b.replay is Some(run) {
+    Some({
+      "file": report_value(b.file),
+      "mapping_and_conditions": @json.to_json(b.settings),
+      "fit": @json.to_json(run.fit),
+    })
+  } else {
+    b.prior_fit
+  }
+  let bench = if lab.trace is Some(t) && t.start != trace.start {
+    b.new_run()
+  } else {
+    b
+  }
   ready.scope_state({
     ..lab,
+    bench: {
+      ..bench,
+      prior_fit,
+      driven: false,
+      replay: None,
+      undo: None,
+      error: "",
+    },
+    held: if b.driven {
+      None
+    } else {
+      lab.held
+    },
     trace: Some(trace),
     dirty: false,
     error: "",
@@ -193,10 +223,14 @@ fn PcbInspector::scope_step(
       !scope_rails.contains(net) ||
       (s.scope is Some(prior) && prior.mode == "rail" && prior.rail == net) {
       let initial = ScopeDesk::new("rail", s)
-      if s.scope is Some(lab) && lab.mode == "rail" && lab.rail == net {
+      if s.scope is Some(lab) &&
+        lab.mode == "rail" &&
+        lab.rail == net &&
+        lab.bench.same_probe(initial.bench) {
         return (
           desk.scope_state({
             ..lab,
+            bench: lab.bench.for_probe(s),
             open: true,
             part: initial.part,
             first: initial.first,
@@ -211,13 +245,30 @@ fn PcbInspector::scope_step(
       let part = if lab.parts.any(d => d.id == cap) { cap } else { lab.part }
       let first = if scope_rails.contains(net) { net } else { lab.first }
       return (
-        desk.scope_state({ ..lab, rail: net, open: true, part, first, }),
+        desk.scope_state({
+          ..lab,
+          rail: net,
+          open: true,
+          part,
+          first,
+          bench: lab.bench.for_probe(s),
+        }),
         @rabbita.none,
       )
     }
     return desk.scope_run(ScopeDesk::new("elf", s), emit)
   }
   guard s.scope is Some(lab) && lab.open else { return (m, @rabbita.none) }
+  if key.has_prefix("scope-bench-") &&
+    m.is_elf() &&
+    lab.mode is ("rail" | "elf") {
+    return m.bench_step(
+      lab,
+      key["scope-bench-".length():].to_owned(),
+      value,
+      emit,
+    )
+  }
   let updated = match key {
     "scope-close" => { ..lab, open: false, }
     "scope-locate" => {
@@ -229,7 +280,16 @@ fn PcbInspector::scope_step(
       }
       lab
     }
-    "scope-mode" => return m.scope_run(ScopeDesk::new(value, s), emit)
+    "scope-mode" => {
+      let fresh = ScopeDesk::new(value, s)
+      return m.scope_run(
+        {
+          ..fresh,
+          bench: { ..lab.bench.for_probe(s).new_run(), prior_fit: None, },
+        },
+        emit,
+      )
+    }
     "scope-reset" => return m.scope_run(ScopeDesk::new(lab.mode, s), emit)
     "scope-run" => return m.scope_run(lab, emit)
     "scope-part" => { ..lab, part: value, }
@@ -250,6 +310,7 @@ fn PcbInspector::scope_step(
       return m.scope_run(
         {
           ..lab,
+          bench: lab.bench.new_run(),
           edits,
           target,
           dirty: true,
@@ -282,7 +343,7 @@ fn PcbInspector::scope_step(
       } else {
         edits[id] = value
       }
-      { ..lab, edits, dirty: true, error: "", }
+      { ..lab, edits, dirty: true, error: "", bench: lab.bench.edited(id), }
     }
     _ => lab
   }

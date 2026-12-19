@@ -350,6 +350,22 @@ async fn PcbChannel::request(
           )
       }
     }
+    "wave-example" => {
+      let response = wait_for(
+        checked(@js.globalThis, "fetch", [v("/examples/elf-5v-synthetic.csv")]),
+      )
+      guard yes(response, "ok") else {
+        fail("Example unavailable. Choose a local CSV.")
+      }
+      let bytes = construct("Uint8Array", [read_buffer(response)])
+      if epoch == self.generation {
+        self.send(
+          { "command": "wave-open", "name": "elf-5v-synthetic.csv" },
+          reply,
+          bytes~,
+        )
+      }
+    }
     "elf-power" => {
       let response = wait_for(
         checked(@js.globalThis, "fetch", [v("/elf-power.json")]),
@@ -393,8 +409,19 @@ async fn PcbChannel::request(
 fn pcb_request(value : String, reply : (String) -> Unit) -> Unit {
   ignore(
     @js.Promise::from_async(() => {
-      pcb_channel.request(@json.parse(value), reply) catch {
-        err => reply(error_reply(err.to_string(), reset=false))
+      let request = @json.parse(value) catch { _ => @json.null }
+      pcb_channel.request(request, reply) catch {
+        err =>
+          if ps(request, "kind") == "wave-open" ||
+            ps(request, "command") == "wave-example" {
+            let failure : Json = {
+              "command": "wave-error",
+              "error": err.to_string(),
+            }
+            reply(failure.stringify())
+          } else {
+            reply(error_reply(err.to_string(), reset=false))
+          }
       }
     }),
   )

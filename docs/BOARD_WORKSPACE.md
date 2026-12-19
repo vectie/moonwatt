@@ -16,7 +16,10 @@ follow its two paths in Copper and select the next stage in Circuit.
 Open **Oscilloscope** to [simulate a load step](ELF_SIMULATION.md).
 Use **Hold trace**, remove C9, then **Run**. **Locate C9 in power tree**
 returns to the original pad pair. The scope keeps experiments in memory
-and exports simulations separately from observed readings.
+and exports simulations separately from observed readings. On ELF choose
+**Compare CSV** for [instrument setup and waveform comparison](ELF_BENCH.md).
+At P26:2 and P26:6 on VCC_5V choose **Feed and return** to preview a
+calibration or replay the current from an independent capture.
 See the [ELF power study](ELF_POWER.md) and [T1 power plan](POWER_PLAN.md).
 
 ## Start with one route

@@ -51,3 +51,14 @@
   .sc-ch {min-height:210px}
   .sc-stage .sc-tools {position:static}
 }
+.sc-csv {color:#ff90c3}
+.sc-overview {background:#101e2d;padding:9px;border-radius:7px;color:#bdcddd;font:11px ui-monospace,monospace}
+.sc-overview svg {width:100%;display:block}
+.sc-overview .mw-row {justify-content:space-between;gap:5px}
+.sc-panel .sc-pair {display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:8px}
+.sc-panel .sc-pair label {min-width:0}
+.sc-panel .sc-file {overflow-wrap:anywhere}
+.sc-panel :is(.sc-notes,input[type=file]) {width:100%;min-width:0;font:inherit;color:inherit}
+.sc-panel .sc-notes {background:var(--paper);padding:8px;border:1px solid var(--border);border-radius:6px}
+.sc-load {display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+.sc-summary {padding:10px 12px;background:var(--hover);border-left:3px solid var(--action);border-radius:4px}

@@ -709,6 +709,8 @@ fn desk_step(
       match ps(reply, "command") {
         "elf-power" if m.is_elf() => (m.receive_power(reply), @rabbita.none)
         "power-scope" => (m.receive_scope(reply), @rabbita.none)
+        "wave-open" | "wave-align" | "wave-fit" | "wave-drive" | "wave-error" if m.is_elf() =>
+          (m.receive_wave(reply), @rabbita.none)
         "backdrop" => {
           let ready = { ..m, busy: false, }
           if m.loaded && pg(reply, "request") == m.background_request() {

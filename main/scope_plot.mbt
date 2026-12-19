@@ -67,8 +67,18 @@ fn scope_channel(
   let stats = scope_stats(ys, a, b)
   let held = lab.held.map(t => t.signals[name])
   let other = held.map(data => scope_stats(data, a, b)).unwrap_or(stats)
-  let top = stats.high.max(other.high)
-  let bottom = stats.low.min(other.low)
+  let mut top = stats.high.max(other.high)
+  let mut bottom = stats.low.min(other.low)
+  let observed = lab.observed(name)
+  if observed is Some((offset, samples)) {
+    let lo = (a - offset).max(0)
+    let hi = (b - offset).min(samples.length() - 1)
+    if hi >= lo {
+      let limits = scope_stats(samples, lo, hi)
+      top = top.max(limits.high)
+      bottom = bottom.min(limits.low)
+    }
+  }
   let mid = (top + bottom) * 0.5
   let half = ((top - bottom) * 0.58).max(0.0005)
   fn x(i : Int32) -> Int32 {
@@ -111,6 +121,44 @@ fn scope_channel(
     )
   }
   objects.push(@svg.path(d=line(ys), stroke=tint, stroke_width=2, fill="none"))
+  let mut csv_value = ""
+  if observed is Some((offset, samples)) {
+    let lo = (a - offset).max(0)
+    let hi = (b - offset).min(samples.length() - 1)
+    if hi > lo {
+      let path = StringBuilder()
+      path.write_string("M")
+      for k in scope_vertices(samples, lo, hi) {
+        path.write_string("\{x(k+offset)} \{y(samples[k])} ")
+      }
+      objects.push(
+        @svg.path(
+          d=path.to_string(),
+          stroke="#ff90c3",
+          fill="none",
+          stroke_width=2,
+          attrs=@svg.Attrs::build().stroke_dasharray("3 3"),
+        ),
+      )
+    }
+    let index = lab.cursor - offset
+    if index >= 0 && index < samples.length() {
+      let value = samples[index]
+      csv_value = "CSV \{scope_text(value)} \{unit} · Δ \{scope_text(value-ys[lab.cursor])}"
+      objects.push(
+        @svg.circle(
+          cx=x(lab.cursor),
+          cy=y(value),
+          r=5,
+          fill="#ff90c3",
+          stroke="#101d29",
+          stroke_width=2,
+        ),
+      )
+    } else {
+      csv_value = "Outside CSV"
+    }
+  }
   objects.push(
     @svg.path(d="M\{x(lab.cursor)} 0v240", stroke="#f1f7ff", stroke_width=2),
   )
@@ -131,7 +179,7 @@ fn scope_channel(
     "\{scope_text(pp)} \{unit}"
   }
   let readout = if held is Some(data) {
-    "Δ \{scope_text(ys[lab.cursor]-data[lab.cursor])} \{unit}"
+    "Held Δ \{scope_text(ys[lab.cursor]-data[lab.cursor])} \{unit}"
   } else {
     ""
   }
@@ -149,6 +197,11 @@ fn scope_channel(
         .map(n => (n, n + " · " + scope_unit(n))),
       ),
       strong("\{scope_text(ys[lab.cursor])} \{unit}"),
+      if csv_value != "" {
+        span(class="sc-csv", csv_value)
+      } else {
+        span("")
+      },
       span(readout),
     ]),
     div(class="sc-graph", [
@@ -210,6 +263,11 @@ fn scope_screen(
       ]),
       edge(trace.start, "Start"),
       edge(trace.stop, "End"),
+      if lab.bench.window is Some(w) && !w.voltage.is_empty() {
+        span(class="sc-csv", "Dotted · " + lab.bench.get("origin") + " CSV")
+      } else {
+        span("")
+      },
       span(
         if lab.held is Some(_) {
           "Dashed · held run"

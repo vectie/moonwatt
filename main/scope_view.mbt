@@ -301,7 +301,11 @@ fn scope_view(
   busy : Bool,
 ) -> Html {
   let msg = if busy {
-    "Solving…"
+    if lab.bench.open {
+      "Processing…"
+    } else {
+      "Solving…"
+    }
   } else if lab.error != "" {
     lab.error + (if lab.trace is Some(_) { " Showing last run." } else { "" })
   } else if lab.dirty {
@@ -310,6 +314,8 @@ fn scope_view(
     } else {
       "Run to capture samples"
     }
+  } else if lab.bench.driven {
+    "Model · CSV current replay"
   } else if lab.mode == "elf" &&
     lab.trace is Some(t) &&
     (
@@ -331,6 +337,22 @@ fn scope_view(
       disabled=busy,
     ),
     desk_btn(emit, Field("scope-reset", ""), "Reset", "", disabled=busy),
+    if lab.bench.enabled && lab.mode is ("rail" | "elf") {
+      desk_btn(
+        emit,
+        Field("scope-bench-toggle", ""),
+        if lab.bench.open {
+          "Model"
+        } else {
+          "Compare CSV"
+        },
+        "",
+        active=lab.bench.window is Some(_),
+        disabled=busy,
+      )
+    } else {
+      span("")
+    },
     span(
       class=if (lab.dirty || msg.has_prefix("Large excursion")) && !busy {
         "sc-alert"
@@ -361,7 +383,11 @@ fn scope_view(
     ),
   ])
   div(class="mw-study ep-study sc-work", [
-    scope_panel(emit, lab, busy),
+    if lab.bench.open && lab.mode is ("rail" | "elf") {
+      bench_panel(emit, lab, busy)
+    } else {
+      scope_panel(emit, lab, busy)
+    },
     section(class="sc-stage", [
       bar,
       if lab.trace is Some(trace) {
