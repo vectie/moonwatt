@@ -86,6 +86,11 @@ type T1Layout
 
 type T1Msg
 
+type T1NetInk
+
+#derive(Eq)
+type T1Plot
+
 type WorkerCall
 
 // Type aliases

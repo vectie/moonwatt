@@ -33,6 +33,7 @@ struct T1Desk {
   selection : String
   net : String
   layer : String
+  plot : T1Plot
   zoomed : Bool
   lifted : Bool
   error : Bool
@@ -51,19 +52,39 @@ fn t1_requested() -> Bool {
 }
 
 ///|
-fn t1_initial(view : String) -> T1Desk {
+let t1_copper_layers : Array[String] = [
+  "F.Cu", "In1.Cu", "In2.Cu", "In3.Cu", "In4.Cu", "B.Cu",
+]
+
+///|
+fn t1_initial(view : String, layer~ : String = "All") -> T1Desk {
   {
     design: None,
     fills: None,
     pending: false,
-    view: if ["copper", "circuit", "power", "bom", "pilot"].contains(view) {
+    view: if ["copper", "nets", "layout", "circuit", "power", "bom", "pilot"].contains(
+        view,
+      ) {
       view
     } else {
       "board"
     },
     selection: "P3",
     net: "SOM12",
-    layer: "All",
+    layer: if view == "nets" && t1_copper_layers.contains(layer) {
+      layer
+    } else {
+      "All"
+    },
+    plot: {
+      front: true,
+      back: true,
+      bodies: true,
+      pins: false,
+      isolate: false,
+      pad: "",
+      enhance: true,
+    },
     zoomed: false,
     lifted: false,
     error: false,
@@ -116,7 +137,23 @@ fn T1Desk::change(m : T1Desk, msg : T1Msg) -> T1Desk {
       { ..m, loads, }
     }
     SetT1("view", view) => { ..m, view, }
-    SetT1("layer", layer) => { ..m, layer, }
+    SetT1("plot", key) => { ..m, plot: m.plot.toggle(key, m.net), }
+    SetT1("pad", address) => {
+      guard address.split(":").to_array() is [id, pad] &&
+        m.design is Some(d) &&
+        d.parts.iter().find_first(c => c.id == id.to_owned()) is Some(c) &&
+        c.pads.iter().find_first(a => a.id == pad.to_owned()) is Some(a) else {
+        return m
+      }
+      {
+        ..m,
+        selection: c.id,
+        net: a.net,
+        plot: { ..m.plot, pad: a.id, isolate: m.plot.isolate && a.net != "", },
+      }
+    }
+    SetT1("layer", layer) if layer == "All" || t1_copper_layers.contains(layer) =>
+      { ..m, layer, }
     SetT1("mode", "zoom") => { ..m, zoomed: !m.zoomed, }
     SetT1("mode", "lift") => { ..m, lifted: !m.lifted, }
     SetT1("mode", "reset") => { ..m, loads: t1_initial("power").loads, }
@@ -138,7 +175,12 @@ fn T1Desk::change(m : T1Desk, msg : T1Msg) -> T1Desk {
         } else {
           first.id
         },
-        layer: "All",
+        plot: { ..m.plot, pad: "", },
+        layer: if m.view == "copper" {
+          "All"
+        } else {
+          m.layer
+        },
       }
     }
     SetT1(_, _) => m
@@ -159,7 +201,12 @@ fn T1Desk::change(m : T1Desk, msg : T1Msg) -> T1Desk {
         ..m,
         selection: id,
         net,
-        layer: "All",
+        plot: { ..m.plot, pad: "", isolate: m.plot.isolate && net != "", },
+        layer: if m.view == "copper" {
+          "All"
+        } else {
+          m.layer
+        },
         view: if m.view == "bom" || m.view == "power" || m.view == "pilot" {
           "board"
         } else {
@@ -171,12 +218,22 @@ fn T1Desk::change(m : T1Desk, msg : T1Msg) -> T1Desk {
 }
 
 ///|
+fn t1_plot_url(m : T1Desk) -> String {
+  let url = "/?source=t1&view=" + m.view
+  if m.view == "nets" {
+    url + "&layer=" + t1_plot_layers(m)[0]
+  } else {
+    url
+  }
+}
+
+///|
 fn mount_t1() -> Unit {
   @rabbita.new(() => {
     let (model, emit) = @rabbita.create_state_with_init(
       init=fn(emit) {
         (
-          t1_initial(desk_route()),
+          t1_initial(desk_route(), layer=route_param("layer")),
           @commands.batch([
             @commands.perform(emit.0, async fn() noraise {
               HostRun(Some(@json.from_json(t1_fetch("host.json")))) catch {
@@ -193,22 +250,9 @@ fn mount_t1() -> Unit {
       },
       update=fn(m, msg, emit) {
         let next = m.change(msg)
-        if msg is SetT1("layer", layer) &&
-          layer.has_prefix("In") &&
-          !m.pending &&
-          m.fills is None {
-          return (
-            { ..next, pending: true, },
-            @commands.perform(emit.0, async fn() noraise {
-              T1Fills(
-                Some(@json.from_json(pg(t1_fetch("copper.json"), "contours"))),
-              ) catch {
-                _ => T1Fills(None)
-              }
-            }),
-          )
-        }
-        let cmd = if m.view != next.view || m.design is None {
+        let cmd = if m.view != next.view ||
+          m.layer != next.layer ||
+          m.design is None {
           @commands.custom_cmd(
             _ => {
               put(
@@ -219,7 +263,7 @@ fn mount_t1() -> Unit {
               run(g("history"), "replaceState", [
                 g("undefined"),
                 v(""),
-                v("/?source=t1&view=" + next.view),
+                v(t1_plot_url(next)),
               ])
               let panel = query(g("document"), ".t1-scroll")
               if present(panel) {
@@ -230,6 +274,24 @@ fn mount_t1() -> Unit {
           )
         } else {
           @rabbita.none
+        }
+        if (msg is SetT1("layer", _) || msg is OpenT1(Some(_))) &&
+          next.layer.has_prefix("In") &&
+          !m.pending &&
+          m.fills is None {
+          return (
+            { ..next, pending: true, },
+            @commands.batch([
+              cmd,
+              @commands.perform(emit.0, async fn() noraise {
+                T1Fills(
+                  Some(@json.from_json(pg(t1_fetch("copper.json"), "contours"))),
+                ) catch {
+                  _ => T1Fills(None)
+                }
+              }),
+            ]),
+          )
         }
         (next, cmd)
       },

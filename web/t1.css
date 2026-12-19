@@ -96,3 +96,74 @@
   .t1 .mw-header nav {flex-wrap:wrap}
   .t1-pilot {max-height:none}
 }
+
+/* T1 inspection sheets share a board datum and a fixed-size navigation bar. */
+.t1-plot-tools,.t1-selection-actions {display:flex;align-items:center;gap:4px}
+.t1-plot-tools {margin-left:auto}
+.t1.mw-desk .t1-plot-tools button {display:inline-flex;align-items:center;padding:8px;border:1px solid var(--border)}
+.t1.mw-desk .t1-plot-tools button:disabled {cursor:default;opacity:.48;background:transparent;color:var(--hint)}
+.t1-plot-tools .mw-icon {width:18px;height:18px}
+.t1-plot,.t1-plot-message {display:flex;flex:1;flex-direction:column;min-height:0}
+.t1-plot-message {align-items:center;justify-content:center;padding:30px;color:var(--hint)}
+.t1-eda {background:#080b11}
+.t1-map {background:#fff}
+#t1-pan {flex:1;min-height:0;overflow:auto;scrollbar-width:none;user-select:none;cursor:grab;overscroll-behavior:contain}
+#t1-pan:active {cursor:grabbing}
+#t1-plot-svg {display:block;width:100%;height:100%}
+.t1-bold .t1-track {stroke-width:max(var(--track),var(--hairline,420px))}
+.t1-bold .t1-fab {stroke-width:max(145px,calc(var(--hairline,420px) * .62))}
+.t1-plot-selection>span:empty {display:none}
+#t1-plot-svg :is([data-t1-part],[data-t1-net],[data-t1-pad]) {cursor:pointer}
+#t1-plot-svg :is([data-t1-part],[data-t1-net],[data-t1-pad]):hover {filter:brightness(1.2) saturate(1.35)}
+.t1-plot-readout,.t1-plot-head,.t1-plot-selection>div,.t1-layout-layers>div {
+  display:flex;align-items:center;gap:9px
+}
+.t1-plot-readout {height:36px;padding:0 18px;border-top:1px solid var(--border);background:var(--paper);color:var(--hint);justify-content:space-between;font-size:12px}
+.t1 .t1-plot-readout code {font-size:12px}
+.t1-plot-head {justify-content:space-between;color:var(--hint);font-size:13px;font-weight:550}
+.t1-plot-panel {display:flex;flex-direction:column;padding:18px 16px;gap:14px}
+.t1-plot-selection {padding:13px 14px;background:var(--plane);border-radius:9px;display:grid;gap:7px}
+.t1-plot-selection strong {font-size:16px;overflow-wrap:anywhere}
+.t1-plot-selection>span {font-size:12px;color:var(--hint)}
+.t1-plot-selection code {margin-left:auto}
+.t1.mw-desk .t1-selection-actions button {display:flex;align-items:center;justify-content:center;gap:5px;border:1px solid var(--border);font-size:13px;padding:7px 12px;flex:1}
+.t1-selection-actions .mw-icon {width:15px;height:15px}
+.t1-plot-index {display:flex;flex-direction:column;gap:8px;min-height:160px;flex:1}
+.t1-net-list {overflow:auto;min-height:0;scrollbar-width:thin}
+.t1-plot-index .t1-plot-head,.t1-layout-layers .t1-plot-head {padding:2px 8px 9px;border-bottom:1px solid var(--border)}
+.t1.mw-desk :is(.t1-net-list,.t1-layout-layers) button {
+  display:grid;grid-template-columns:18px 1fr auto;align-items:center;gap:10px;text-align:left;
+  width:100%;padding:7px 8px;font-size:13px;line-height:1.25;overflow-wrap:anywhere
+}
+.t1-net-list button span,.t1-net-list button code {font:500 12px/1.3 ui-monospace,monospace}
+.t1-net-list button code,.t1-layout-layers button code {color:var(--hint);font-size:12px}
+.t1-swatch {display:inline-block;width:18px;height:10px;flex:none;border-radius:2px;box-shadow:inset 0 0 0 1px #10204012}
+.t1-layout-layers {display:grid;gap:6px}
+.t1-layout-layers .t1-plot-head:not(:first-child) {margin-top:20px}
+.t1-layout-layers>div:not(.t1-plot-head) {padding:7px 8px;font-size:13px}
+.t1.mw-desk .t1-layout-layers button[aria-pressed=true] {background:var(--plane);color:inherit}
+.t1.mw-desk .t1-layout-layers button[aria-pressed=false] .t1-swatch {opacity:.3}
+.t1.mw-desk .t1-plot-panel button:disabled {cursor:default;opacity:.6}
+.t1.mw-desk .t1-layout-layers p {padding:0 8px;font-size:13px}
+@media(max-width:1190px) {
+  .t1-state {display:none}
+  .t1.mw-desk .mw-header {gap:10px;padding:10px 14px;flex-wrap:wrap;height:auto}
+  .t1.mw-desk .mw-header nav button {padding:8px}
+}
+@media(max-width:1010px) {
+  .t1 .mw-header nav {margin:auto}
+  .t1-plot-readout>span {display:none}
+}
+@media(max-width:750px) {
+  .t1 .mw-header nav {display:grid;grid-template-columns:repeat(4,1fr)}
+  .t1.mw-desk .mw-header nav button {font-size:12px;padding:7px 2px;white-space:nowrap}
+  .t1-plot {height:clamp(280px,80vw,500px);flex:none}
+  .t1-net-list {max-height:50vh}
+  .t1-plot-panel {border-top:1px solid var(--border)}
+  .t1-plot-tools {margin-left:0;flex-wrap:wrap;gap:3px}
+  .t1.mw-desk .t1-plot-tools button {padding:6px;font-size:12px}
+  .t1-plot-tools .mw-icon {width:16px;height:16px}
+  .t1-tools:has(.t1-plot-tools) select:nth-child(3) {font-size:12px;padding:7px 4px}
+  .t1-tools:has(.t1-plot-tools) select:nth-child(-n+2) {flex:1 1 47%;max-width:50%}
+  .t1-plot-readout {padding:0 12px}
+}

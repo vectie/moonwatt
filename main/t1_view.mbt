@@ -38,6 +38,8 @@ fn t1_workspace(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
           ..[
             ("board", "3D Board"),
             ("copper", "Copper"),
+            ("nets", "Net map"),
+            ("layout", "PCB layout"),
             ("circuit", "Circuit"),
             ("power", "Power"),
             ("bom", "BOM"),
@@ -48,6 +50,8 @@ fn t1_workspace(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
       span(class="t1-state", "Awaiting bench tests"),
     ]),
     input(hidden=true, id="t1-pick", on_input=s => emit(PickT1(s))),
+    input(hidden=true, id="t1-net", on_input=s => emit(SetT1("net", s))),
+    input(hidden=true, id="t1-pad", on_input=s => emit(SetT1("pad", s))),
     if m.design is Some(d) &&
       d.parts.iter().find_first(p => p.id == m.selection) is Some(current) {
       let nets : Set[String] = Set([])
@@ -60,6 +64,10 @@ fn t1_workspace(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
       }
       let choices = nets.to_array()
       choices.sort()
+      let plot = m.view == "nets" || m.view == "layout"
+      let layers = t1_plot_layers(m)
+      let colors = t1_net_colors(choices)
+      let visible = if plot { t1_plot_nets(d, layers, m.fills) } else { [] }
       div(class="t1-body", [
         div(class="t1-work", [
           div(class="t1-tools", [
@@ -86,22 +94,29 @@ fn t1_workspace(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
                 ..choices.map(n => option(value=n, selected=n == m.net, n)),
               ],
             ),
-            if m.view == "copper" {
+            if m.view == "nets" {
               select(
                 attrs=attrs([("aria-label", "Copper layer")]),
                 on_change=emit.map(n => SetT1("layer", n)),
-                ["All", "F.Cu", "In1.Cu", "In2.Cu", "In3.Cu", "In4.Cu", "B.Cu"].map(n => {
-                    option(
-                      value=n,
-                      selected=n == m.layer,
-                      if n == "All" {
-                        "Both sides"
-                      } else {
-                        n
-                      },
-                    )
-                  },
-                ),
+                t1_copper_layers.map(n => {
+                  option(value=n, selected=n == layers[0], t1_layer_title(n))
+                }),
+              )
+            } else if m.view == "copper" {
+              select(
+                attrs=attrs([("aria-label", "Copper layer")]),
+                on_change=emit.map(n => SetT1("layer", n)),
+                ["All", ..t1_copper_layers].map(n => {
+                  option(
+                    value=n,
+                    selected=n == m.layer,
+                    if n == "All" {
+                      "Both sides"
+                    } else {
+                      n
+                    },
+                  )
+                }),
               )
             } else if m.view == "board" {
               t1_switch(
@@ -118,7 +133,9 @@ fn t1_workspace(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
             } else {
               span("")
             },
-            if m.view == "board" || m.view == "copper" {
+            if plot {
+              t1_plot_tools(emit, m)
+            } else if m.view == "board" || m.view == "copper" {
               t1_switch(
                 emit,
                 "mode",
@@ -135,6 +152,8 @@ fn t1_workspace(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
             },
           ]),
           match m.view {
+            "nets" | "layout" =>
+              t1_plot_view(d, m, current, layers, visible, colors)
             "pilot" => t1_pilot(emit, m)
             "bom" => t1_table(emit, d)
             "power" => t1_power(emit, m)
@@ -168,7 +187,11 @@ fn t1_workspace(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
               ])
           },
         ]),
-        t1_sidebar(emit, d, m, current),
+        if plot {
+          t1_plot_panel(emit, m, current, layers, visible, colors)
+        } else {
+          t1_sidebar(emit, d, m, current)
+        },
       ])
     } else {
       section(class="t1-body", [

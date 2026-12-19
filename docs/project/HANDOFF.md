@@ -527,3 +527,15 @@ The 3D view and the original desk selection use separate focus state.
   repackaging firmware changes. Retain the original host timing failures.
   A virtual CPU has no real UART/FlexCAN or hard real-time guarantees.
   Re-run the PCB review after editing the guide, since it is bundled.
+
+## T1 inspection sheets
+
+- The six-layer net map and the outer-layer layout share the same front
+  datum. Load actual even-odd refill paths on inner-layer deep links and
+  layer changes. Neither SMD lands nor outer traces belong on inner sheets.
+  Count plated through features once in the combined view, exclude NPTH
+  holes from copper counts, and keep J3 pin S1 circular.
+- Keep low-zoom stroke enhancement in the viewer only. The exported SVG
+  must drop interactive highlights and include its own legend. Exercise
+  the U12.6 to CAN2_L selection across tabs and verify the layer split in
+  [the workspace guide](../BOARD_WORKSPACE.md).

@@ -77,6 +77,7 @@ fn start_browser() -> Unit {
     put(theme, "theme", "dark")
   }
   if t1_requested() {
+    bind_t1_plot(doc)
     on(doc, "click", event => {
       let selected = closest(@host.p(event, "target"), "[data-t1-part]")
       if present(selected) {

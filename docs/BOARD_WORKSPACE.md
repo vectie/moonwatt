@@ -11,6 +11,29 @@ allocations. Select Pilot to inject frame faults, check a timing CSV, and
 compare the thermal and USB estimates with the actual desktop timing report.
 The review package includes the refilled KiCad project, supplier files and checks.
 
+### T1 copper drawings
+
+Open **Net map** for one layer at a time. The origin is the top-left corner
+of the carrier, in millimetres, with Y increasing down the page. All layers
+use the same front projection. For example, open
+`/?source=t1&view=nets&layer=B.Cu`
+for bottom copper. In2.Cu shows the SOM12 and CTRL12 pours. Read the length
+column as the sum of planar track segments on the visible layer. It excludes
+via barrels, pads and filled area. An entry with only pads or vias has a dash.
+
+Open **PCB layout** to compare front and back routing. Toggle either face,
+the footprint drawings or pad labels. Click a pad, via, trace, poured region
+or legend entry to follow its net. For example, select U12, use **Focus
+selection**, enable **Pad numbers & nets**, and click pad 6. Use **Isolate
+net** to follow CAN2_L. Switch to Net map to see 18.520 mm on F.Cu and
+11.794 mm on B.Cu, or choose Circuit to trace the terminals.
+
+Use the wheel to zoom under the pointer and drag to pan. On touchscreens
+use the zoom buttons and swipe. Turn off **Bold traces** to inspect drawn
+widths. **Save SVG** always exports the complete drawing at design widths
+with the current layer choices and a printable key. The drawing is an
+inspection aid. Use the pilot package for KiCad and manufacturing review.
+
 Choose **Power** in any view of the ELF carrier, PRX100-D or ESP32-S3.
 The [three-board study](STAGE03_POWER.md) keeps real ELF copper, PRX100
 schematic contacts and S3 photo labels separate. Try **XADC 1.8 V** on
