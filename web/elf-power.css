@@ -84,3 +84,15 @@
 .ep-panel .ep-caps .ep-option[aria-pressed=true] {border-color:var(--action)}
 .ep-node span:empty {display:none}
 .ep-node span.ep-infer {grid-column:1/-1;text-align:left;font-size:12px;color:var(--hint);border-left:3px dashed var(--wire);padding-left:7px}
+.pi-circuit {margin-top:14px;border-top:1px solid var(--border);padding-top:12px;font-size:13px}
+.pi-circuit button {margin:6px 8px 0 0}
+.sc-screen .pi-grid {background:#0a1826}
+.pi-screen .sc-ch {min-height:230px}
+.pi-screen .sc-axis span {display:inline}
+.pi-screen strong {color:#f2f7ff}
+.pi-screen .sc-time span {margin-left:0}
+.pi-screen .sc-time {justify-content:space-between}
+.pi-screen .pi-results {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:12px;border-top:1px solid #39516a;padding-top:12px}
+.mw-desk .pi-screen p {margin:5px 0;line-height:1.5;color:#c5d6e9}
+.sc-input:has(input[aria-label="Added loop ESL (nH/mm)"]) {grid-template-columns:1fr minmax(62px,29%) 48px}
+.pi-screen details summary {cursor:pointer;color:#c8ddf3}

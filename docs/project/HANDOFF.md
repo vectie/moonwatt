@@ -476,3 +476,17 @@ The 3D view and the original desk selection use separate focus state.
 - MoonBit serializes a present optional value as a one-element array.
   Use the ordinary worker encoding internally and scalar-or-null fields
   in the portable comparison report. Keep both file hashes on a second run.
+
+## ELF power integrity
+
+- Build the reference plane before serializing the path bundle. Map to JSON
+  conversion copies its entries. Otherwise fills outside the selected paths
+  disappear. Projection tests cover overlapping fills and sub-sample slots.
+- Position P26 power markers at the PCB pad. The raised 3D pin tip causes
+  visible parallax when comparing the projection to the copper view.
+- Recompute capacitor spans for both pads whenever the scope changes pairs,
+  even before a CSV is loaded. Keep XY distance, capacitance retention and
+  added ESL explicit as modeling assumptions. A gap near P26:2 can be normal
+  through-hole clearance. It cannot establish a broken return.
+- Compare only within the aligned capture window. Preserve CSV provenance
+  separately from simulated impedance and leave missing readings unknown.

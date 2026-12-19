@@ -12,27 +12,43 @@ fn Viewport::power_paths(self : Viewport, model : V) -> Unit {
   if !present(overlay) || !yes(data(model), "elfCad") {
     return
   }
+  fn spot(position : V, color : Int32, size : Double) {
+    if !present(position) {
+      return
+    }
+    let marker = make("Mesh", [
+      make("SphereGeometry", [v(size), v(12), v(8)]),
+      make("MeshBasicMaterial", [
+        obj({ "color": v(color), "depthTest": v(false), "depthWrite": v(false) }),
+      ]),
+    ])
+    run(p(marker, "position"), "copy", [position])
+    put(marker, "renderOrder", 9)
+    add(self.selection, marker)
+  }
+  for pad in strings(overlay, "local") {
+    spot(c(data(model), "padPosition", [v(pad)]), 0xffed99, 0.021)
+  }
+  // Projected gaps live on the reference plane. They are not breaks in
+  // the power conductor or a suggested jumper between layers.
+  for gap in items(p(overlay, "gaps")) {
+    let (x, z) = carrier_xy(
+      (n(gap, "x") + n(gap, "u")) / 2,
+      (n(gap, "y") + n(gap, "v")) / 2,
+    )
+    spot(c(model, "localToWorld", [vec(x, 0.144, z)]), 0xff5899, 0.016)
+  }
+  for barrel in items(p(overlay, "barrels")) {
+    let (x, z) = carrier_xy(n(barrel, "x"), n(barrel, "y"))
+    spot(c(model, "localToWorld", [vec(x, 0.144, z)]), 0x7aaaff, 0.019)
+  }
   for
     (leg, probe, color) in [
       ("supply", "a", 0xffaf28),
       ("return", "b", 0x15efdc),
     ] {
     let pad = c(data(model), "padPosition", [p(overlay, probe)])
-    if present(pad) {
-      let marker = make("Mesh", [
-        make("SphereGeometry", [v(0.026), v(14), v(10)]),
-        make("MeshBasicMaterial", [
-          obj({
-            "color": v(color),
-            "depthTest": v(false),
-            "depthWrite": v(false),
-          }),
-        ]),
-      ])
-      run(p(marker, "position"), "copy", [pad])
-      put(marker, "renderOrder", 9)
-      add(self.selection, marker)
-    }
+    spot(pad, color, 0.026)
     for region in items(p(overlay, leg)) {
       let height = match s(region, "layer") {
         "F.Cu" => 0.158

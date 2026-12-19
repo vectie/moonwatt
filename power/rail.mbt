@@ -14,7 +14,6 @@ fn Capture::rail(
   let lf = read("lf") * 1.0e-9
   let lr = read("lr") * 1.0e-9
   let esr = read("esr") * 1.0e-3
-  let esl = read("esl") * 1.0e-9
   let idle = read("base")
   let peak = read("pulse")
   let edge = read("edge")
@@ -38,27 +37,24 @@ fn Capture::rail(
   let feed = net.branch(1, 2, rf, l=lf, current=idle)
   let back = net.branch(3, 0, rr, l=lr, current=idle)
   let caps : Array[Branch] = []
-  for key, _ in values {
-    let remote = key.has_prefix("remote/")
-    guard remote || key.has_prefix("shunt/") else { continue }
-    let c = read(key) * 1.0e-6
-    if c > 0 {
-      let initial = v - idle * (rf + (if remote { 0.0 } else { rr }))
-      caps.push(
-        net.branch(
-          2,
-          if remote {
-            0
-          } else {
-            3
-          },
-          esr,
-          c~,
-          l=esl,
-          voltage=initial,
-        ),
-      )
-    }
+  for part in shunts(values) {
+    let remote = part.remote
+    let c = part.uf * 1.0e-6
+    let initial = v - idle * (rf + (if remote { 0.0 } else { rr }))
+    caps.push(
+      net.branch(
+        2,
+        if remote {
+          0
+        } else {
+          3
+        },
+        esr,
+        c~,
+        l=part.nh * 1.0e-9,
+        voltage=initial,
+      ),
+    )
   }
   self.record(
     [

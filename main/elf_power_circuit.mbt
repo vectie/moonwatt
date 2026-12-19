@@ -89,7 +89,11 @@ fn power_circuit_head(emit : @rabbita.Emit[PcbMsg], s : PowerStudy) -> Html {
       code(net),
     ]),
     div(class="ep-loop", [
-      div([lead(a), span("Source"), lead(r)]),
+      div([
+        lead(a),
+        span(if s.bypass != "" { s.bypass + " · bypass" } else { "Source" }),
+        lead(r),
+      ]),
       div(class="ep-rails", [
         span(
           class=if s.regions(false).is_empty() { "ep-open" } else { "ep-flow" },
@@ -101,7 +105,7 @@ fn power_circuit_head(emit : @rabbita.Emit[PcbMsg], s : PowerStudy) -> Html {
           strong("Probe pair")
         },
         span(
-          class=if s.regions(true).is_empty() {
+          class=if g != r && s.regions(true).is_empty() {
             "ep-open"
           } else {
             "ep-flow ep-return"
@@ -115,6 +119,32 @@ fn power_circuit_head(emit : @rabbita.Emit[PcbMsg], s : PowerStudy) -> Html {
         lead(g),
       ]),
     ]),
+    if s.plane() != @json.null {
+      div(class="pi-circuit", [
+        strong(
+          if s.bypass == "" {
+            "Source loop"
+          } else {
+            "Local discharge loop · " + s.bypass
+          },
+        ),
+        p(a + " → " + b + "   /   " + g + " → " + r),
+        p(s.projection_note()),
+        if s.bypass != "" {
+          power_btn(emit, "loop/", "Trace from source")
+        } else {
+          span("")
+        },
+        desk_btn(
+          emit,
+          Field("scope-integrity", ""),
+          "Simulate rail impedance",
+          "",
+        ),
+      ])
+    } else {
+      span("")
+    },
     if cap == "" {
       p("The ground contact is a suggested voltage reference.")
     } else {

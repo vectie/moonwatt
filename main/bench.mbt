@@ -340,7 +340,7 @@ fn PcbInspector::bench_step(
   let b = lab.bench
   guard b.enabled else { return (m, @rabbita.none) }
   fn show(x : Bench) -> (PcbInspector, @rabbita.Cmd) {
-    (m.scope_state({ ..lab, bench: x, }), @rabbita.none)
+    (m.scope_state({ ..lab, bench: x, integrity: false, }), @rabbita.none)
   }
   fn send(packet : Json) -> (PcbInspector, @rabbita.Cmd) {
     (

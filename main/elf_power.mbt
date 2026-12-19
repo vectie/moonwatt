@@ -3,6 +3,9 @@
 /// for the inspector's open file (the built-in example has just two nets).
 #derive(Eq)
 struct PowerStudy {
+  bypass : String
+  project : Bool
+  scan : Bool
   choices : Map[String, String]
   scope : ScopeDesk?
   active : Bool
@@ -20,6 +23,9 @@ struct PowerStudy {
 ///|
 fn PowerStudy::new() -> PowerStudy {
   {
+    bypass: "",
+    project: false,
+    scan: false,
     scope: None,
     choices: Map([]),
     active: false,
@@ -60,9 +66,9 @@ fn PowerStudy::face(s : PowerStudy) -> String {
 ///|
 fn PowerStudy::ends(s : PowerStudy, returning : Bool) -> (String, String) {
   if returning {
-    (ps(s.site, "b"), ps(s.rail, "ground"))
+    (ps(s.site, "b"), s.loop_source(true))
   } else {
-    (ps(s.rail, "source"), ps(s.site, "a"))
+    (s.loop_source(false), ps(s.site, "a"))
   }
 }
 
@@ -85,6 +91,8 @@ fn PowerStudy::regions(s : PowerStudy, returning : Bool) -> Array[Json] {
 fn PowerStudy::select(s : PowerStudy, row : Json, site : Json) -> PowerStudy {
   {
     ..s,
+    bypass: "",
+    scan: false,
     rail: row,
     site,
     focus: ps(site, "a"),
@@ -96,7 +104,29 @@ fn PowerStudy::select(s : PowerStudy, row : Json, site : Json) -> PowerStudy {
 
 ///|
 fn PowerStudy::choose(s : PowerStudy, key : String) -> PowerStudy {
+  if key.has_prefix("loop/") {
+    let id = key[5:].to_owned()
+    if id == "" {
+      return { ..s, bypass: "", focus: ps(s.site, "a"), }
+    }
+    for c in s.near_caps() {
+      if ps(c, "cap") == id {
+        return { ..s, bypass: id, focus: ps(c, "a"), }
+      }
+    }
+    return s
+  }
   match key {
+    "projection" => return { ..s, project: !s.project, scan: false, }
+    "rail-scan" =>
+      return {
+        ..s,
+        project: true,
+        scan: !s.scan,
+        detail: false,
+        layer: "All",
+        leg: "Loop",
+      }
     "detail" => return { ..s, detail: !s.detail, }
     "verified" => return { ..s, verified_only: !s.verified_only, }
     "Loop" | "Supply" | "Return" => return { ..s, leg: key, }
@@ -110,6 +140,9 @@ fn PowerStudy::choose(s : PowerStudy, key : String) -> PowerStudy {
   }
   for site in s.sites() {
     if ps(site, "a") == key || power_site_id(site) == key {
+      if site == s.site && s.bypass != "" {
+        return { ..s, focus: ps(site, "a"), }
+      }
       return s.select(s.rail, site)
     }
   }

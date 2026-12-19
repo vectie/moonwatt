@@ -261,6 +261,20 @@ fn scope_panel(
           span("")
         },
       ]),
+      if lab.elf_rail {
+        div(
+          [
+            h3("Integrity assumptions"),
+            ..lab.study_dials().map(d => scope_field(emit, lab, d)),
+            p(
+              class="ep-note",
+              "Budget defaults to 1% of the nominal rail. Set 0 to omit. Retention scales drawing capacitors. Added ESL uses the XY span of both legs, not routed length.",
+            ),
+          ],
+        )
+      } else {
+        span("")
+      },
       div(fields),
       div([
         details([
@@ -316,6 +330,8 @@ fn scope_view(
     }
   } else if lab.bench.driven {
     "Model · CSV current replay"
+  } else if lab.integrity {
+    "AC simulation · 241 points"
   } else if lab.mode == "elf" &&
     lab.trace is Some(t) &&
     (
@@ -337,6 +353,22 @@ fn scope_view(
       disabled=busy,
     ),
     desk_btn(emit, Field("scope-reset", ""), "Reset", "", disabled=busy),
+    if lab.elf_rail {
+      desk_btn(
+        emit,
+        Field("scope-pi", ""),
+        if lab.integrity {
+          "Waveforms"
+        } else {
+          "Impedance"
+        },
+        "",
+        active=lab.integrity,
+        disabled=busy,
+      )
+    } else {
+      span("")
+    },
     if lab.bench.enabled && lab.mode is ("rail" | "elf") {
       desk_btn(
         emit,
@@ -374,13 +406,23 @@ fn scope_view(
       active=lab.held is Some(_),
       disabled=busy || lab.trace is None,
     ),
-    desk_btn(
-      emit,
-      Field("scope-csv", ""),
-      "CSV",
-      "export",
-      disabled=busy || lab.trace is None,
-    ),
+    if lab.integrity {
+      desk_btn(
+        emit,
+        Field("scope-report", ""),
+        "Report",
+        "export",
+        disabled=busy || lab.trace is None || lab.dirty,
+      )
+    } else {
+      desk_btn(
+        emit,
+        Field("scope-csv", ""),
+        "CSV",
+        "export",
+        disabled=busy || lab.trace is None,
+      )
+    },
   ])
   div(class="mw-study ep-study sc-work", [
     if lab.bench.open && lab.mode is ("rail" | "elf") {
@@ -391,7 +433,11 @@ fn scope_view(
     section(class="sc-stage", [
       bar,
       if lab.trace is Some(trace) {
-        scope_screen(emit, lab, trace)
+        if lab.integrity {
+          integrity_screen(emit, lab, trace)
+        } else {
+          scope_screen(emit, lab, trace)
+        }
       } else {
         div(
           class="sc-wait",

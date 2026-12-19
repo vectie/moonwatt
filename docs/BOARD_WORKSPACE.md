@@ -21,6 +21,9 @@ and exports simulations separately from observed readings. On ELF choose
 At P26:2 and P26:6 on VCC_5V choose **Feed and return** to preview a
 calibration or replay the current from an independent capture.
 See the [ELF power study](ELF_POWER.md) and [T1 power plan](POWER_PLAN.md).
+For [ELF power integrity](ELF_INTEGRITY.md), select the 5 V carrier rail and
+P26:2 / P26:6. Trace C74 in any view, inspect the In1.Cu projection in Copper,
+then open Impedance to compare the simulated rail with and without C74.
 
 ## Start with one route
 

@@ -23,11 +23,51 @@ fn power_copper(emit : @rabbita.Emit[PcbMsg], s : PowerStudy) -> Html {
     ),
   ]
   let mut count = 0
+  let projection = s.project &&
+    (s.layer == "All" || s.layer == ps(s.plane(), "layer"))
+  if projection {
+    for plane in s.plane_regions() {
+      objects.push(
+        @svg.path(
+          d=ps(plane, "d"),
+          fill="#2a928a",
+          attrs=@svg.Attrs::build().fill_rule("evenodd").opacity("0.36"),
+        ),
+      )
+      count += 1
+    }
+  }
+  if s.scan && s.leg != "Return" {
+    for t in s.rail_tracks() {
+      if s.layer != "All" && s.layer != ps(t, "layer") {
+        continue
+      }
+      let x = power_um(t, "x")
+      let y = power_um(t, "y")
+      let u = power_um(t, "u")
+      let v = power_um(t, "v")
+      objects.push(
+        @svg.path(
+          d="M\{x} \{y} L\{u} \{v}",
+          stroke="#eabf73",
+          stroke_width=power_um(t, "width"),
+          attrs=@svg.Attrs::build().stroke_linecap("round").opacity("0.7"),
+        ),
+      )
+      count += 1
+    }
+  }
   for returning in [true, false] {
     if (returning && s.leg == "Supply") || (!returning && s.leg == "Return") {
       continue
     }
     for r in s.regions(returning) {
+      if returning &&
+        projection &&
+        ps(r, "layer") == ps(s.plane(), "layer") &&
+        ps(r, "kind") == "filled_polygon" {
+        continue
+      }
       if s.layer != "All" && ps(r, "layer") != s.layer {
         continue
       }
@@ -71,6 +111,36 @@ fn power_copper(emit : @rabbita.Emit[PcbMsg], s : PowerStudy) -> Html {
     "-212000 -146000 127000 82000"
   }
   let marks : Array[@svg.Svg] = []
+  if s.project {
+    for gap in (if s.leg == "Return" { [] } else { s.gaps() }) {
+      let x1 = -power_um(gap, "x")
+      let y1 = -power_um(gap, "y")
+      let x2 = -power_um(gap, "u")
+      let y2 = -power_um(gap, "v")
+      marks.push(
+        @svg.path(
+          d="M\{x1} \{y1} L\{x2} \{y2}",
+          stroke="#ff5899",
+          stroke_width=if s.detail { 125 } else { 700 },
+          attrs=@svg.Attrs::build().stroke_linecap("round"),
+        ),
+      )
+    }
+    if projection {
+      for (_, p) in s.barrels() {
+        marks.push(
+          @svg.circle(
+            cx=-power_um(p, "x"),
+            cy=-power_um(p, "y"),
+            r=if s.detail { 180 } else { 680 },
+            stroke="#7aaaff",
+            stroke_width=if s.detail { 65 } else { 230 },
+            fill="none",
+          ),
+        )
+      }
+    }
+  }
   for site in s.sites() {
     if ps(site, "cap") == "" ||
       pg(site, "dnp") == Json::boolean(true) ||
@@ -98,7 +168,7 @@ fn power_copper(emit : @rabbita.Emit[PcbMsg], s : PowerStudy) -> Html {
     )
   }
   for (field, color) in [("source", "#ffb64a"), ("ground", "#43d9d0")] {
-    let pad = s.pad(ps(s.rail, field))
+    let pad = s.pad(s.loop_source(field == "ground"))
     let px = -power_um(pad, "x")
     let py = -power_um(pad, "y")
     let size = if s.detail { 360 } else { 1400 }
@@ -165,6 +235,7 @@ fn power_copper(emit : @rabbita.Emit[PcbMsg], s : PowerStudy) -> Html {
         ..["Loop", "Supply", "Return"].map(k => {
           power_btn(emit, k, k, selected=s.leg == k)
         }),
+        power_btn(emit, "rail-scan", "Rail scan", selected=s.scan),
         desk_btn(
           emit,
           Field("power", "detail"),
@@ -200,8 +271,22 @@ fn power_copper(emit : @rabbita.Emit[PcbMsg], s : PowerStudy) -> Html {
     div(class="ep-legend", [
       strong("+  " + ps(s.site, "a")),
       strong("GND  " + ps(s.site, "b")),
-      span("□ Source pair · ○ Probes · ● Other capacitors"),
-      span("Front projection · " + count.to_string() + " regions"),
+      span(
+        if s.project {
+          "Pink · outside In1 GND   Blue · GND barrel"
+        } else if s.bypass != "" {
+          "□ " + s.bypass + " · ○ Probes"
+        } else {
+          "□ Source pair · ○ Probes · ● Other capacitors"
+        },
+      ),
+      span(
+        if s.scan {
+          "All straight tracks · " + ps(s.rail, "net")
+        } else {
+          "Front projection · " + count.to_string() + " regions"
+        },
+      ),
     ]),
   ])
 }
@@ -236,6 +321,21 @@ fn PowerStudy::overlay(s : PowerStudy) -> Json {
   {
     "supply": contours(false),
     "return": contours(true),
+    "local": if s.bypass != "" {
+      [s.loop_source(false), s.loop_source(true)]
+    } else {
+      []
+    },
+    "gaps": if s.project {
+      { ..s, layer: "All", scan: false, }.gaps()
+    } else {
+      []
+    },
+    "barrels": if s.project {
+      s.barrels().map(p => p.1)
+    } else {
+      []
+    },
     "a": ps(s.site, "a"),
     "b": ps(s.site, "b"),
   }

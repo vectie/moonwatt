@@ -43,7 +43,9 @@ fn power_path(s : PowerStudy, back : Bool) -> Html {
         code(a + " → " + b),
       ]),
       p(
-        if steps.is_empty() {
+        if a == b {
+          "Shared pad · no intervening track"
+        } else if steps.is_empty() {
           "No copper path established."
         } else {
           "\{steps.length()} copper regions · net " + ps(report, "status")
@@ -158,6 +160,7 @@ fn power_panel(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
         "One copper path per leg. Current distribution is unknown.",
       ),
     ]),
+    integrity_panel(emit, m),
     div([
       h3("Suggested probe pair"),
       select(
@@ -198,7 +201,7 @@ fn power_panel(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
       details([
         summary("Measurement limits"),
         p(
-          "Pad centres are design coordinates. Socket contacts may be covered. Check physical access and the reference first. Use resistance or continuity only on a disconnected, discharged board. No bench readings recorded.",
+          "Pad centres are design coordinates. Socket contacts may be covered. Check physical access and the reference first. Use resistance or continuity only on a disconnected, discharged board.",
         ),
       ]),
     ]),

@@ -551,7 +551,7 @@ fn desk_view(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
           if m.busy {
             "Reading board…"
           } else if m.is_elf() && d.power.active {
-            "Carrier design · no bench readings"
+            d.power.scope_evidence()
           } else {
             m.evidence_note()
           },

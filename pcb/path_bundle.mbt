@@ -3,6 +3,7 @@
 /// contours across paths. Each request is (net, from ref:pin, to ref:pin).
 /// Labels must identify one physical land. No-route results stay empty.
 /// The display contours are rounded to 1 µm only AFTER the contact search.
+/// Pass reference=(net,layer) for a projection review of the requested nets.
 ///
 /// ```mbt check
 /// test {
@@ -15,6 +16,7 @@
 pub fn Copper::path_bundle(
   self : Copper,
   requests : Array[(String, String, String)],
+  reference~ : (String, String)? = None,
 ) -> Json raise InvestigationError {
   let workspace = self.workspace()
   let pads : Map[String, Json] = Map([])
@@ -102,23 +104,7 @@ pub fn Copper::path_bundle(
           if geometry.contains(k) {
             continue
           }
-          let region = self.regions[id]
-          let d = StringBuilder()
-          for contour in [region.polygon] + region.holes {
-            for i, point in contour {
-              let x = (point.x * 1000).round().to_int()
-              let y = (point.y * 1000).round().to_int()
-              d.write_string("\{if i == 0 {"M"} else {" "}}\{x} \{y}")
-            }
-            d.write_string("Z")
-          }
-          geometry[k] = {
-            "net": net,
-            "layer": region.layer,
-            "line": region.span.line,
-            "kind": region.kind,
-            "d": d.to_string(),
-          }
+          geometry[k] = self.regions[id].path_contour(net)
         }
       }
       paths[key] = @json.to_json(ids)
@@ -136,7 +122,12 @@ pub fn Copper::path_bundle(
       )
     }
   }
-  {
+  let review = if reference is Some((net, layer)) {
+    Some(self.plane_review(net, layer, groups.keys().to_array(), geometry))
+  } else {
+    None
+  }
+  let bundle : Json = {
     "sha256": self.board.sha256,
     "layers": self.layers,
     "outline": outline,
@@ -146,4 +137,8 @@ pub fn Copper::path_bundle(
     "geometry": geometry,
     "reports": reports,
   }
+  if review is Some(data) && bundle is Object(fields) {
+    fields["reference"] = data
+  }
+  bundle
 }

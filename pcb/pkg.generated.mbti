@@ -76,7 +76,7 @@ pub fn Copper::inspect(Self, String, String, start? : Int32, finish? : Int32) ->
 pub fn Copper::locate(Self, String, Array[@json.Json], draw? : Bool) -> @json.Json raise InvestigationError
 pub fn Copper::neighborhood(Self, Array[String], expanded? : Array[Int32]) -> @json.Json raise InvestigationError
 pub fn Copper::new(Board) -> Self raise InvestigationError
-pub fn Copper::path_bundle(Self, Array[(String, String, String)]) -> @json.Json raise InvestigationError
+pub fn Copper::path_bundle(Self, Array[(String, String, String)], reference? : (String, String)?) -> @json.Json raise InvestigationError
 pub fn Copper::review_index(Self, @json.Json) -> @json.Json raise InvestigationError
 pub fn Copper::revision_region(Self, Self, Int32) -> @json.Json raise InvestigationError
 pub fn Copper::schematic(Self, String) -> @json.Json raise InvestigationError

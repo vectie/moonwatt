@@ -19,7 +19,9 @@ fn Viewport::mark_pin(self : Viewport, model : V, id : String) -> Unit {
   let num = s(self.state, "pin")
   let pad = id + ":" + num
   let info = data(model)
-  self.marker = if id == "P26" &&
+  // On the power desk label the land, not the projecting pin tip.
+  self.marker = if !present(p(self.state, "elf_power")) &&
+    id == "P26" &&
     self.endpoints.get("hero.P" + num) is Some(pin) {
     c(pin, "getWorldPosition", [blank("Vector3")])
   } else if num != "" && yes(info, "padPosition") {

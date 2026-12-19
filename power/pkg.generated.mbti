@@ -9,6 +9,8 @@ import {
 // Values
 pub fn fit_rail(Map[String, Double], WaveWindow) -> Replay raise
 
+pub fn rail_impedance(Map[String, Double], Double, Double) -> ImpedanceSweep raise SimulationError
+
 pub fn read_wave(String) -> WaveTable raise SimulationError
 
 pub fn replay_current(Map[String, Double], WaveWindow) -> Capture raise
@@ -30,6 +32,27 @@ pub(all) struct Capture {
   start : Double
   stop : Double
   signals : Map[String, Array[Double]]
+}
+pub fn Capture::excursion(Self, Array[Double], Double) -> Excursion?
+
+#derive(Eq, @json.ToJson)
+pub(all) struct Excursion {
+  idle_v : Double
+  dip_mv : Double
+  overshoot_mv : Double
+  recovery_us : Double?
+}
+
+#derive(Eq, @json.ToJson)
+pub(all) struct ImpedanceSweep {
+  hz : Array[Double]
+  milliohms : Array[Double]
+  target : Double?
+  first_over : Int32?
+  peak : Int32
+  peaks : Array[Int32]
+  effective_uf : Double
+  resonances : Map[String, Double]
 }
 
 #derive(Eq, @json.FromJson, @json.ToJson)

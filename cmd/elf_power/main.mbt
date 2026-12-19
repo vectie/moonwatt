@@ -63,6 +63,7 @@ fn main {
     }
     known[name] = true
     let sites : Array[Json] = []
+    let loads : Array[(String, String)] = []
     fn add(a : String, b : String, cap : String, value : String) -> Unit raise {
       guard net(a) == name && net(b) == "GND" else {
         fail("Bad pair \{a}/\{b} on \{name}")
@@ -96,6 +97,19 @@ fn main {
       })
       plan.push((name, r.source, a))
       plan.push(("GND", b, r.ground))
+      if cap == "" {
+        loads.push((a, b))
+      } else if !value.contains("DNP") {
+        // Keep both lands, including shared references at filters and fuses.
+        for (v, g) in loads {
+          if v != a {
+            plan.push((name, a, v))
+          }
+          if g != b {
+            plan.push(("GND", g, b))
+          }
+        }
+      }
     }
     for (a, b) in r.loads {
       add(a, b, "", "")
@@ -141,7 +155,7 @@ fn main {
       "sites": sites,
     })
   }
-  let bundle = copper.path_bundle(plan)
+  let bundle = copper.path_bundle(plan, reference=Some(("GND", "In1.Cu")))
   guard bundle
     is {
       "sha256": String(hash),

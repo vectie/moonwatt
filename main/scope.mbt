@@ -1,6 +1,10 @@
 ///|
 #derive(Eq)
 struct ScopeDesk {
+  integrity : Bool
+  elf_rail : Bool
+  frequency : Int32
+  spans : Map[String, Double]
   bench : Bench
   rail : String
   title : String
@@ -23,6 +27,14 @@ struct ScopeDesk {
 ///|
 fn ScopeDesk::new(mode : String, s : PowerStudy) -> ScopeDesk {
   let equivalent = mode == "rail"
+  let spans : Map[String, Double] = Map([])
+  if equivalent && s.plane() != @json.null {
+    for cap in s.sites() {
+      if ps(cap, "cap") != "" && !power_excluded(cap) {
+        spans[ps(cap, "cap")] = s.pad_span(cap)
+      }
+    }
+  }
   let parts = if equivalent { rail_parts(s) } else { scope_parts(mode) }
   let rail = ps(s.rail, "net")
   let mut target = 1
@@ -34,6 +46,8 @@ fn ScopeDesk::new(mode : String, s : PowerStudy) -> ScopeDesk {
   let cap = ps(s.site, "cap")
   let part = if equivalent && rail_drive(s.rail) == 0 {
     "drive"
+  } else if equivalent && s.bypass != "" && parts.any(d => d.id == s.bypass) {
+    s.bypass
   } else if (mode == "elf" || equivalent) && parts.any(d => d.id == cap) {
     cap
   } else if equivalent && parts.any(d => d.id == "extra" && d.value > 0) {
@@ -65,6 +79,10 @@ fn ScopeDesk::new(mode : String, s : PowerStudy) -> ScopeDesk {
   }
   {
     bench: Bench::new(s),
+    integrity: false,
+    elf_rail: equivalent && s.plane() != @json.null,
+    frequency: 144,
+    spans,
     rail,
     title: ps(s.rail, "name"),
     open: true,
@@ -102,6 +120,15 @@ fn ScopeDesk::values(self : ScopeDesk) -> Map[String, Double] raise {
     self.edits,
     self.target,
   )
+  if self.elf_rail {
+    let settings = scope_values(self.study_dials(), self.edits, self.target)
+    for id, v in settings {
+      values[id] = v
+    }
+    for id, span in self.spans {
+      values["span/" + id] = span
+    }
+  }
   if self.mode == "rail" && prx_divider(self.rail) is Some((upper, lower, _)) {
     let target = values["feedback"] *
       (1.0 + values["PRX100." + upper] / values["PRX100." + lower])
@@ -215,27 +242,50 @@ fn PcbInspector::scope_step(
   emit : @rabbita.Emit[PcbMsg],
 ) -> (PcbInspector, @rabbita.Cmd) {
   let s = m.desk.power
-  if key == "scope-open" {
+  if key == "scope-open" || key == "scope-integrity" {
+    let integrity = key == "scope-integrity" && m.is_elf()
     let (next, _) = m.move_view("circuit", true, emit)
     let desk = { ..next, desk: { ..next.desk, collapsed: false, }, }
     let net = ps(s.rail, "net")
-    if m.catalog_only() ||
+    if integrity ||
+      m.catalog_only() ||
       !scope_rails.contains(net) ||
       (s.scope is Some(prior) && prior.mode == "rail" && prior.rail == net) {
-      let initial = ScopeDesk::new("rail", s)
+      let initial = { ..ScopeDesk::new("rail", s), integrity, }
       if s.scope is Some(lab) &&
         lab.mode == "rail" &&
         lab.rail == net &&
-        lab.bench.same_probe(initial.bench) {
+        lab.bench.same_probe(initial.bench) &&
+        (s.plane() == @json.null || lab.bench.pair == initial.bench.pair) {
         return (
           desk.scope_state({
             ..lab,
-            bench: lab.bench.for_probe(s),
+            bench: if integrity {
+              { ..lab.bench, open: false, }
+            } else {
+              lab.bench.for_probe(s)
+            },
+            integrity,
             open: true,
             part: initial.part,
             first: initial.first,
           }),
           @rabbita.none,
+        )
+      }
+      if integrity &&
+        s.scope is Some(prior) &&
+        prior.mode == "elf" &&
+        prior.rail == net &&
+        prior.bench.pair == initial.bench.pair {
+        let bench = if prior.trace is Some(t) && t.start == 40 && !prior.dirty {
+          prior.bench
+        } else {
+          prior.bench.new_run()
+        }
+        return desk.scope_run(
+          { ..initial, bench: { ..bench, open: false, }, },
+          emit,
         )
       }
       return desk.scope_run(initial, emit)
@@ -270,6 +320,30 @@ fn PcbInspector::scope_step(
     )
   }
   let updated = match key {
+    "scope-pi" if lab.elf_rail =>
+      {
+        ..lab,
+        integrity: !lab.integrity,
+        bench: { ..lab.bench, open: false, },
+      }
+    "scope-frequency" =>
+      {
+        ..lab,
+        frequency: (@string.parse_int(value) catch { _ => 144 }).clamp(
+          min=0,
+          max=240,
+        ),
+      }
+    "scope-report" if lab.integrity && !lab.dirty => {
+      if lab.integrity_report(s) is Some(data) {
+        pcb_download(
+          "moonwatt-" + lab.rail + "-integrity.json",
+          data.stringify(),
+          "application/json",
+        )
+      }
+      lab
+    }
     "scope-close" => { ..lab, open: false, }
     "scope-locate" => {
       if s.locate(lab.part) is Some(study) {
@@ -290,7 +364,11 @@ fn PcbInspector::scope_step(
         emit,
       )
     }
-    "scope-reset" => return m.scope_run(ScopeDesk::new(lab.mode, s), emit)
+    "scope-reset" =>
+      return m.scope_run(
+        { ..ScopeDesk::new(lab.mode, s), integrity: lab.integrity, },
+        emit,
+      )
     "scope-run" => return m.scope_run(lab, emit)
     "scope-part" => { ..lab, part: value, }
     "scope-first" => { ..lab, first: value, }
