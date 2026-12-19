@@ -11,15 +11,22 @@ fn compare_packet(prefix : String, copper_file : String) -> Json raise {
   let g : Geometry = @json.from_json(
     @json.parse(@fs.read_file_to_string(prefix + "json")),
   )
+  let dense = g.planes.any(z => z.layer == "In6.Cu")
   let copper = @json.parse(@fs.read_file_to_string(copper_file))
   guard copper
     is {
       "refilled_sha256": String(hash),
       "contours": Array(fills),
-      "connections": 376,
+      "connections": Number(count, ..),
       ..
     } else {
     fail("Missing reviewed geometry")
+  }
+  let pins = g.parts.fold(init=0, fn(n, p) {
+    n + p.pads.filter(a => a.net != "").length()
+  })
+  guard count.to_int() == pins - net_ids(g.parts).length() else {
+    fail("Missing connections")
   }
   let ground : Map[String, String] = Map([])
   for f in fills {
@@ -31,7 +38,7 @@ fn compare_packet(prefix : String, copper_file : String) -> Json raise {
     }
   }
   guard ground.get("In1.Cu") is Some(top) &&
-    ground.get("In4.Cu") is Some(bottom) else {
+    ground.get(if dense { "In6.Cu" } else { "In4.Cu" }) is Some(bottom) else {
     fail("Missing reference planes")
   }
   let coverage = @opt.coverage(g.traces, top, bottom)
@@ -44,7 +51,15 @@ fn compare_packet(prefix : String, copper_file : String) -> Json raise {
 }
 
 ///|
-fn compare_files(dir : String) -> Unit raise {
+fn compare_files(dir : String, d~ : Bool = false) -> Unit raise {
+  if d {
+    let report = compare_packet(dir + "/T1-D.", dir + "/T1-D.copper.json")
+    @fs.write_string_to_file(
+      dir + "/T1-D.compare.json",
+      report.stringify(indent=2) + "\n",
+    )
+    return
+  }
   let baseline = compare_packet("public/t1/T1-B.", "public/t1/T1-B.copper.json")
   let candidate = compare_packet(dir + "/T1-C.", dir + "/T1-C.copper.json")
   let data : Json = { "b": baseline, "c": candidate }

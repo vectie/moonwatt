@@ -24,6 +24,7 @@ struct T1Run {
 #derive(Eq)
 struct T1Compare {
   other : T1Layout
+  dense : (T1Layout, T1Measured)?
   data : T1Pair
   runs : Array[T1Run]
   tried : Int32
@@ -53,7 +54,14 @@ fn t1_comparison(
     }
   }
   guard !runs.is_empty() else { fail("No routed candidates") }
-  { other, data, runs, tried: total.to_int(), legal: legal.to_int(), }
+  {
+    other,
+    dense: None,
+    data,
+    runs,
+    tried: total.to_int(),
+    legal: legal.to_int(),
+  }
 }
 
 ///|
@@ -61,11 +69,24 @@ async fn t1_compare_load(rev : String) -> T1Compare {
   let other : T1Layout = @json.from_json(
     t1_fetch("json", rev=if rev == "C" { "B" } else { "C" }),
   )
-  t1_comparison(
+  let pair = t1_comparison(
     other,
     t1_fetch("compare.json", rev="C"),
     t1_fetch("search.json", rev="C"),
   )
+  if rev == "D" {
+    {
+      ..pair,
+      dense: Some(
+        (
+          @json.from_json(t1_fetch("json", rev="B")),
+          @json.from_json(t1_fetch("compare.json", rev="D")),
+        ),
+      ),
+    }
+  } else {
+    pair
+  }
 }
 
 ///|
@@ -185,7 +206,10 @@ fn t1_minimap(
         stroke_width=270,
       ),
     )
-    if p.id.has_prefix("M") || p.footprint == "SOIC8" || (on && p.w > 8000) {
+    if ["U20", "U21", "U22", "U23"].contains(p.id) ||
+      p.id.has_prefix("M") ||
+      p.footprint == "SOIC8" ||
+      (on && p.w > 8000) {
       nodes.push(
         t1_plot_label(
           p.x,
@@ -214,7 +238,15 @@ fn t1_minimap(
     div([strong("Rev " + rev), code(d.size())]),
     @svg.svg(view_box="-2000 -2000 176000 130000", nodes),
     div([
-      strong(if net == "" { "No net" } else { net }),
+      strong(
+        if net == "" {
+          "No net"
+        } else if !d.parts.any(p => p.pads.any(a => a.net == net)) {
+          "Not present"
+        } else {
+          net
+        },
+      ),
       code(
         "\{comparison_number(l)} mm · \{vias} " +
         (if vias == 1 { "via" } else { "vias" }),
@@ -275,7 +307,14 @@ fn t1_compare_view(
         button(on_click=emit(SetT1("retry", "")), "Retry"),
       ])
     }
-    return section(class="t1-scroll", [p("Loading both revisions…")])
+    return section(class="t1-scroll", [p("Loading revisions…")])
+  }
+  if pair.dense is Some((b, report)) {
+    return t1_compare_d(emit, m, [b, pair.other, d], [
+      pair.data.b,
+      pair.data.c,
+      report,
+    ])
   }
   let (b, c) = if m.rev == "C" { (pair.other, d) } else { (d, pair.other) }
   let old = pair.data.b.metrics

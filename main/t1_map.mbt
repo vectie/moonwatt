@@ -4,7 +4,8 @@
 fn t1_assembly(d : T1Layout, m : T1Desk, p : @t1.Part) -> Html {
   let nodes : Array[@svg.Svg] = []
   fn point(x : Int32, y : Int32, z : Int32) -> (Int32, Int32) {
-    (x + (d.height() - y) / 5, y * 4 / 5 + x / 10 - z * 3 / 5)
+    let u = if m.rear { d.width() - x } else { x }
+    (u + (d.height() - y) / 5, y * 4 / 5 + u / 10 - z * 3 / 5)
   }
   fn face(corners : Array[(Int32, Int32)], color : String) -> @svg.Svg {
     @svg.path(d=pp_line(corners) + "Z", fill=color)
@@ -18,8 +19,9 @@ fn t1_assembly(d : T1Layout, m : T1Desk, p : @t1.Part) -> Html {
     t : Int32,
     c : String,
   ) -> Array[@svg.Svg] {
-    let a = x - w / 2
-    let b = x + w / 2
+    let half = if m.rear { -w / 2 } else { w / 2 }
+    let a = x - half
+    let b = x + half
     let u = y - h / 2
     let v = y + h / 2
     [
@@ -65,7 +67,7 @@ fn t1_assembly(d : T1Layout, m : T1Desk, p : @t1.Part) -> Html {
     ),
   )
   for path in d.traces {
-    if path.layer == "F.Cu" {
+    if path.layer == (if m.rear { "B.Cu" } else { "F.Cu" }) {
       nodes.push(
         @svg.path(
           d=pp_line([point(path.x, path.y, 0), point(path.u, path.v, 0)]),
@@ -78,6 +80,26 @@ fn t1_assembly(d : T1Layout, m : T1Desk, p : @t1.Part) -> Html {
   let ordered = d.parts.copy()
   ordered.sort_by((a, b) => compare(a.y + a.h / 2, b.y + b.h / 2))
   for c in ordered {
+    if @opt.rear(c) != m.rear && c.footprint != "NPTH" {
+      if m.rear {
+        for a in c.pads {
+          if a.drill > 0 {
+            let (x, y) = point(a.x, a.y, 0)
+            nodes.push(
+              @svg.circle(
+                cx=x,
+                cy=y,
+                r=a.w / 2,
+                fill="#d6b270",
+                stroke="#243634",
+                stroke_width=120,
+              ),
+            )
+          }
+        }
+      }
+      continue
+    }
     let selected = c.id == m.selection
     let active = m.net != "" && c.pads.any(a => a.net == m.net)
     let fill = if selected {
@@ -115,6 +137,24 @@ fn t1_assembly(d : T1Layout, m : T1Desk, p : @t1.Part) -> Html {
           ),
         )
       }
+    } else if ["U20", "U21", "U22", "U23"].contains(c.id) {
+      group.push(label(c.x, c.y, c.height, c.id, 1900, "white"))
+      group.push(
+        label(
+          c.x,
+          c.y + 1900,
+          c.height,
+          if c.id == "U22" {
+            "ARTIX-7"
+          } else if c.id == "U23" {
+            "S3"
+          } else {
+            "G474"
+          },
+          1300,
+          "#bad9ed",
+        ),
+      )
     } else if c.id.has_prefix("J") ||
       c.footprint == "SIP3" ||
       c.footprint == "SOIC8" {
@@ -188,7 +228,7 @@ fn t1_assembly(d : T1Layout, m : T1Desk, p : @t1.Part) -> Html {
       ),
     )
   }
-  if !m.lifted {
+  if !m.lifted && !m.rear {
     let card = body(36500, 63000, 50000, 68000, 1500, 3100, "#254761")
     card.append(body(36500, 59500, 23000, 23000, 3100, 5000, "#192b3c"))
     card.push(label(36500, 59500, 5100, "RK3588", 3800, "#e5edf8"))
@@ -218,7 +258,22 @@ fn t1_assembly(d : T1Layout, m : T1Desk, p : @t1.Part) -> Html {
     )
   }
   nodes.push(
-    label(33000, d.height() - 6500, 0, "T1   /   REV " + m.rev, 3000, "#c0e4d8"),
+    label(
+      if m.rev == "D" {
+        15500
+      } else {
+        33000
+      },
+      if m.rev == "D" {
+        25200
+      } else {
+        d.height() - 6500
+      },
+      0,
+      "T1   /   REV " + m.rev,
+      3000,
+      "#c0e4d8",
+    ),
   )
   let (x, y) = point(p.x, p.y, p.height)
   let box = if m.zoomed {
@@ -281,7 +336,7 @@ fn t1_copper(d : T1Layout, m : T1Desk, p : @t1.Part) -> Html {
           @svg.circle(
             cx=t.x,
             cy=t.y,
-            r=250,
+            r=t.width / 2,
             fill=c,
             stroke="#233341",
             stroke_width=60,
@@ -302,7 +357,7 @@ fn t1_copper(d : T1Layout, m : T1Desk, p : @t1.Part) -> Html {
   for c in d.parts {
     let lands : Array[@svg.Svg] = []
     for a in c.pads {
-      if a.drill == 0 && m.layer != "All" && m.layer != "F.Cu" {
+      if a.drill == 0 && m.layer != "All" && m.layer != t1_face(c) {
         continue
       }
       let on = a.net != "" && a.net == m.net

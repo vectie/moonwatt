@@ -20,6 +20,12 @@
 .t1-compare details {margin-bottom:22px}
 .t1-compare summary {cursor:pointer;color:var(--action);font-weight:600}
 .t1-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.t1-trio {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.t1-tools .t1-quick {margin:0}
+@media(max-width:760px) {
+  .t1-trio {grid-template-columns:1fr}
+  .t1-trio .t1-mini svg {max-height:24vh}
+}
 .t1-mini {background:#0e232b;color:#f3f9fb;border-radius:8px;padding:14px}
 .t1-mini svg {width:100%;margin:8px 0;display:block;max-height:33vh}
 .t1-mini>div {flex-wrap:wrap;font-size:14px}

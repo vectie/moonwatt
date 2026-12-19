@@ -1,0 +1,208 @@
+///|
+fn d_allocations() -> Array[String] {
+  ["3000", "160", "500", "180", "100", "50", "500", "1000", "250", "200", "88"]
+}
+
+///|
+fn t1_power_d(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
+  let loads = m.loads.map(s => @string.parse_int(s) catch { _ => -1 })
+  let parts = m.design.unwrap().parts
+  fn net(n : String) -> Html {
+    t1_switch(emit, "net", n, n, m.net == n)
+  }
+  section(
+    class="t1-scroll",
+    [
+      h2("Rev D · rail budget"),
+      p(
+        "Illustrative DC loads. J1 feeds the SOM separately. J2 feeds U6, then two 5 V converters. Motors and stop circuitry are external.",
+      ),
+      if @opt.budget_d(loads) is Some(b) {
+        div(
+          class="t1-budget",
+          [
+            h2("\{comparison_number(b.input_w)} W at 12 V"),
+            strong(
+              if b.within {
+                "Within DC allocations"
+              } else {
+                "Allocation exceeded"
+              },
+            ),
+            p(
+              "\{comparison_number(b.losses_w)} W estimated buck losses · efficiency applied per stage",
+            ),
+            ..[
+              ("CTRL12", "U6 · switched", b.switched),
+              ("AUX5", "U1 · USB + FPGA", b.aux),
+              ("RT5", "U2 · PHY + host + U33", b.rt),
+              ("LOGIC33", "U33 · G474 + S3 + IMU", b.logic),
+            ].map(r => {
+              div([
+                net(r.0),
+                span(r.1),
+                code(comparison_number(r.2) + " / 2000 mA"),
+                div(class="t1-meter", [
+                  span(
+                    style=[
+                      "width:" + comparison_number((r.2 / 20).min(100.0)) + "%",
+                    ],
+                    "",
+                  ),
+                ]),
+              ])
+            }),
+          ],
+        )
+      } else {
+        p("Enter non-negative mA and efficiency from 1 to 100%.")
+      },
+      h3("Buck sequence"),
+      p(
+        "PG0 enables U31. PG1 enables U32. U33 starts with RT5. Check ramps, discharge and cross-domain backfeed on hardware.",
+      ),
+      table([
+        thead([
+          tr([
+            th("Part"),
+            th("Input / EN"),
+            th("Output"),
+            th("Switch / sense"),
+            th("Probe"),
+          ]),
+        ]),
+        tbody(
+          @opt.supplies_d().mapi((i, s) => {
+            tr([
+              td([button(on_click=emit(PickT1("U\{30+i}")), "U\{30+i}")]),
+              td([net(s.input), net(s.enable)]),
+              td([
+                net(s.rail),
+                span(
+                  comparison_number(
+                    0.6 * (1 + s.top.to_double() / s.bottom.to_double()),
+                  ) +
+                  " V",
+                ),
+              ]),
+              td([net("SW\{i}"), net("FB\{i}")]),
+              td([
+                net("PG\{i}"),
+                button(on_click=emit(PickT1("TP_OUT\{i}")), "TP_OUT\{i}"),
+              ]),
+            ])
+          }),
+        ),
+      ]),
+      h3("Local bypass · projected spans"),
+      p(
+        "Nearest same-rail shunt capacitor by pad centre. Select a capacitor to locate it. The XY span excludes barrel depth and plane spreading.",
+      ),
+      ..["U20", "U21", "U22", "U23"].map(id => {
+        let spans = @opt.bypass_spans(parts, id)
+        let worst = spans.fold(init=0.0, fn(v, s) { v.max(s.2) })
+        details([
+          summary(
+            "\{id} · \{spans.length()} supply pins · max \{comparison_number(worst)} mm",
+          ),
+          div(
+            class="t1-quick",
+            spans.map(s => {
+              button(
+                on_click=emit(PickT1(s.1)),
+                "\{id}.\{s.0} → \{s.1} · \{comparison_number(s.2)} mm",
+              )
+            }),
+          ),
+        ])
+      }),
+      div(
+        class="t1-loads",
+        [
+          "SOM", "Each G474", "ESP32-S3", "IMU + logic I/O", "Each CAN PHY", "Host LDO input",
+          "USB port", "FP10 · core", "FP18 · AUX", "FP33 · I/O", "Per-stage efficiency",
+        ].mapi((i, name) => {
+          label([
+            span(name),
+            input(
+              value=m.loads[i],
+              inputmode="numeric",
+              on_input=emit.map(s => LoadT1(i, s)),
+            ),
+            code(if i == 10 { "%" } else { "mA" }),
+          ])
+        }),
+      ),
+      button(on_click=emit(SetT1("mode", "reset")), "Restore allocations"),
+    ],
+  )
+}
+
+///|
+fn t1_compare_d(
+  emit : @rabbita.Emit[T1Msg],
+  m : T1Desk,
+  boards : Array[T1Layout],
+  reports : Array[T1Measured],
+) -> Html {
+  let a = reports.map(r => r.metrics.area.to_double())
+  fn saving(i : Int32) -> String {
+    comparison_number((1.0 - a[2] / a[i]) * 100) + "%"
+  }
+  fn line(label : String, metric : (T1Measured) -> Double) -> Html {
+    tr([td(label), ..reports.map(r => td(comparison_number(metric(r))))])
+  }
+  let back = boards[2].parts.filter(p => @opt.rear(p)).length()
+  section(class="t1-scroll t1-compare", [
+    div(class="t1-compare-title", [
+      h2("Rev D · \{saving(1)} smaller than C"),
+      code("\{saving(0)} smaller than B · same scale"),
+    ]),
+    div(
+      class="t1-trio",
+      ["B", "C", "D"].mapi((i, rev) => {
+        t1_minimap(boards[i], rev, m.net, reports[i].coverage)
+      }),
+    ),
+    div(
+      class="t1-quick",
+      [
+        ..["RX0", "TX5", "IMU_CS", "TICK", "RT5", "FP10", "LOGIC33"].map(n => {
+          t1_switch(emit, "net", n, n, n == m.net)
+        }),
+        button(on_click=emit(SetT1("view", "layout")), "Inspect D →"),
+      ],
+    ),
+    table([
+      thead([
+        tr([th("Carrier geometry"), th("Rev B"), th("Rev C"), th("Rev D")]),
+      ]),
+      tbody([
+        line("Area · mm²", r => r.metrics.area.to_double()),
+        line("Tracks · mm", r => r.metrics.total),
+        line("CAN logic · mm", r => r.metrics.can_io),
+        line("Vias incl. GND", r => r.metrics.vias.to_double()),
+        line("Supply traces · mm", r => r.metrics.power),
+        line("12 PHY bypass spans · mm", r => r.metrics.decoupling),
+        line("Signal vias", r => r.metrics.transitions.to_double()),
+        line("Farthest GND barrel · mm", r => r.metrics.largest_gap),
+        line("Beyond 2.5 mm", r => r.metrics.remote.to_double()),
+        line("Missing GND · mm", r => r.coverage.uncovered_mm),
+        line("Missing GND · %", r => {
+          100.0 * r.coverage.uncovered_mm / r.coverage.signal_mm
+        }),
+      ]),
+    ]),
+    p(
+      "D places \{back} footprints on the rear, including six CAN transceivers. Two STM32G474s, ESP32-S3FN8 and Artix-7 replace four modules. FET3588-C stays socketed.",
+    ),
+    p(
+      "The carrier now includes the modules’ support circuitry. Counts exclude tracks inside modules, plane lengths and barrel depth. Ground gaps sample the refilled adjacent layers at ≤ 0.2 mm. These are geometry checks, with no measured impedance or timing.",
+    ),
+    div(class="t1-quick", [
+      button(on_click=emit(SetT1("view", "power")), "Explore power rails"),
+      t1_download("compare.json", "Rev D audit", rev="D"),
+      t1_download("search.json", "Placement trials", rev="D"),
+    ]),
+  ])
+}

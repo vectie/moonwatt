@@ -2,14 +2,21 @@
 fn main {
   let args = @env.args()
   let c = args.contains("--rev-c")
-  let rev = if c { "C" } else { "B" }
+  let d = args.contains("--rev-d")
+  let rev = if d { "D" } else if c { "C" } else { "B" }
   let name = "T1-" + rev + "."
-  let options = args.filter(s => s != "--rev-c")
+  let options = args.filter(s => s != "--rev-c" && s != "--rev-d")
+  guard !(d && c) else { fail("Choose one revision") }
+  if options is [_, "--search-d", dir] {
+    search_d(dir)
+    return
+  }
   if options is [_, "--compare", dir] {
-    compare_files(dir)
+    compare_files(dir, d~)
     return
   }
   if options is [_, "--check-cam", dir] {
+    guard !d else { fail("Six-layer CAM checks do not apply to D") }
     let pcb = dir + "/" + name + "kicad_pcb"
     let board = @pcb.Board::parse(
       @fs.read_file_to_string(pcb),
@@ -41,14 +48,22 @@ fn main {
     return
   }
   if options is [_, "--check-copper", file, output] {
-    readback(file, output)
+    readback(file, output, d~)
     return
   }
   guard options is [_, dir] else { fail("Supply an existing output directory") }
   fn write(ext : String, data : String) -> Unit raise {
     @fs.write_string_to_file(dir + "/" + name + ext, data)
   }
-  let (ps, traces, width, height) = if c {
+  let (ps, traces, width, height) = if d {
+    let ps = @opt.rev_d()
+    (
+      ps,
+      route(ps, width=@opt.D_WIDTH, height=@opt.D_HEIGHT, mode=3),
+      @opt.D_WIDTH,
+      @opt.D_HEIGHT,
+    )
+  } else if c {
     let (w, report) = optimized()
     println("Winner: " + @json.to_json(w.metrics).stringify())
     write("search.json", report.stringify(indent=2) + "\n")
@@ -57,21 +72,32 @@ fn main {
     let ps = @t1.carrier()
     (ps, route(ps), @t1.WIDTH, @t1.HEIGHT)
   }
-  write("kicad_pro", rules.replace_all(old="T1-B.", new=name))
+  write(
+    "kicad_pro",
+    (if d { dense_rules } else { rules }).replace_all(old="T1-B.", new=name),
+  )
   write("bom.csv", bom(ps, rev~, width~, height~))
-  let (parts, place) = assembly(ps)
-  write("JLC-BOM.csv", parts)
-  write("JLC-CPL.csv", place)
+  if !d {
+    let (parts, place) = assembly(ps)
+    write("JLC-BOM.csv", parts)
+    write("JLC-CPL.csv", place)
+  }
   write("pins.csv", pinmap(ps))
   write("placement.csv", positions(ps))
-  write("fit.svg", template(ps, rev~, width~, height~))
+  if !d {
+    write("fit.svg", template(ps, rev~, width~, height~))
+  }
   write("kicad_sch", schematic(ps, rev~))
   libraries(dir, ps, rev~)
   write("kicad_pcb", board(ps, traces, rev~, width~, height~))
   let packet : Json = {
     "parts": ps,
     "traces": traces,
-    "planes": @opt.zones(width, height),
+    "planes": if d {
+      @opt.d_planes()
+    } else {
+      @opt.zones(width, height)
+    },
     "buses": @t1.trunks(),
   }
   write("json", packet.stringify())

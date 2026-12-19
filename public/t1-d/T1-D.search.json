@@ -1,0 +1,284 @@
+{
+  "runs": [
+    {
+      "trial": {
+        "ax": 78500,
+        "ay": 52750,
+        "bx": 104500,
+        "by": 52750
+      },
+      "index": 0,
+      "status": "routed",
+      "metrics": {
+        "area": 13786,
+        "total": 3141.015852909897,
+        "vias": 621,
+        "transitions": 77,
+        "largest_gap": 2.340939982143925,
+        "remote": 0,
+        "can_io": 1077.4984550744794,
+        "power": 114.51051224213833,
+        "decoupling": 23.110360633484255,
+        "slew": 2.2
+      },
+      "score": 6543.347086419004
+    },
+    {
+      "trial": {
+        "ax": 78500,
+        "ay": 52750,
+        "bx": 101000,
+        "by": 57150
+      },
+      "index": 1,
+      "status": "routed",
+      "metrics": {
+        "area": 13786,
+        "total": 3100.002649474298,
+        "vias": 630,
+        "transitions": 81,
+        "largest_gap": 2.4,
+        "remote": 0,
+        "can_io": 1027.8352949664716,
+        "power": 114.02766952966373,
+        "decoupling": 23.110360633484255,
+        "slew": 2.2
+      },
+      "score": 6528.85104027093
+    },
+    {
+      "trial": {
+        "ax": 78500,
+        "ay": 52750,
+        "bx": 101000,
+        "by": 60550
+      },
+      "index": 2,
+      "status": "routed",
+      "metrics": {
+        "area": 13786,
+        "total": 3057.807108389611,
+        "vias": 621,
+        "transitions": 75,
+        "largest_gap": 2.4,
+        "remote": 0,
+        "can_io": 1005.2137654188076,
+        "power": 114.02766952966373,
+        "decoupling": 23.110360633484255,
+        "slew": 2.2
+      },
+      "score": 6459.655499186243
+    },
+    {
+      "trial": {
+        "ax": 78500,
+        "ay": 52750,
+        "bx": 103000,
+        "by": 60550
+      },
+      "index": 3,
+      "status": "overlap"
+    },
+    {
+      "trial": {
+        "ax": 76500,
+        "ay": 55550,
+        "bx": 104500,
+        "by": 52750
+      },
+      "index": 4,
+      "status": "routed",
+      "metrics": {
+        "area": 13786,
+        "total": 3063.9683348992467,
+        "vias": 619,
+        "transitions": 76,
+        "largest_gap": 2.340939982143925,
+        "remote": 0,
+        "can_io": 1023.868599414746,
+        "power": 114.51051224213833,
+        "decoupling": 23.110360633484255,
+        "slew": 2.2
+      },
+      "score": 6460.2995684083535
+    },
+    {
+      "trial": {
+        "ax": 76500,
+        "ay": 55550,
+        "bx": 101000,
+        "by": 57150
+      },
+      "index": 5,
+      "status": "routed",
+      "metrics": {
+        "area": 13786,
+        "total": 3064.96690636426,
+        "vias": 618,
+        "transitions": 75,
+        "largest_gap": 2.340939982143925,
+        "remote": 0,
+        "can_io": 1008.1250352560274,
+        "power": 114.02766952966373,
+        "decoupling": 23.110360633484255,
+        "slew": 2.2
+      },
+      "score": 6457.8152971608915
+    },
+    {
+      "trial": {
+        "ax": 76500,
+        "ay": 55550,
+        "bx": 101000,
+        "by": 60550
+      },
+      "index": 6,
+      "status": "routed",
+      "metrics": {
+        "area": 13786,
+        "total": 3050.3963436157806,
+        "vias": 619,
+        "transitions": 75,
+        "largest_gap": 2.340939982143925,
+        "remote": 0,
+        "can_io": 986.0490901206348,
+        "power": 114.02766952966373,
+        "decoupling": 23.110360633484255,
+        "slew": 2.2
+      },
+      "score": 6446.244734412413
+    },
+    {
+      "trial": {
+        "ax": 76500,
+        "ay": 55550,
+        "bx": 103000,
+        "by": 60550
+      },
+      "index": 7,
+      "status": "overlap"
+    },
+    {
+      "trial": {
+        "ax": 76500,
+        "ay": 56550,
+        "bx": 104500,
+        "by": 52750
+      },
+      "index": 8,
+      "status": "routed",
+      "metrics": {
+        "area": 13786,
+        "total": 3071.39777215077,
+        "vias": 618,
+        "transitions": 76,
+        "largest_gap": 2.416609194718914,
+        "remote": 0,
+        "can_io": 1031.800980391421,
+        "power": 114.51051224213833,
+        "decoupling": 23.110360633484255,
+        "slew": 2.2
+      },
+      "score": 6464.729005659877
+    },
+    {
+      "trial": {
+        "ax": 76500,
+        "ay": 56550,
+        "bx": 101000,
+        "by": 57150
+      },
+      "index": 9,
+      "status": "routed",
+      "metrics": {
+        "area": 13786,
+        "total": 3061.2046697278524,
+        "vias": 625,
+        "transitions": 79,
+        "largest_gap": 2.4083189157584592,
+        "remote": 0,
+        "can_io": 1005.1368101566366,
+        "power": 114.02766952966373,
+        "decoupling": 23.110360633484255,
+        "slew": 2.2
+      },
+      "score": 6475.053060524485
+    },
+    {
+      "trial": {
+        "ax": 76500,
+        "ay": 56550,
+        "bx": 101000,
+        "by": 60550
+      },
+      "index": 10,
+      "status": "routed",
+      "metrics": {
+        "area": 13786,
+        "total": 3042.751264266898,
+        "vias": 636,
+        "transitions": 86,
+        "largest_gap": 2.4413111231467406,
+        "remote": 0,
+        "can_io": 983.0608650212438,
+        "power": 114.02766952966373,
+        "decoupling": 23.110360633484255,
+        "slew": 2.2
+      },
+      "score": 6489.59965506353
+    },
+    {
+      "trial": {
+        "ax": 76500,
+        "ay": 56550,
+        "bx": 103000,
+        "by": 60550
+      },
+      "index": 11,
+      "status": "overlap"
+    },
+    {
+      "trial": {
+        "ax": 79300,
+        "ay": 56550,
+        "bx": 104500,
+        "by": 52750
+      },
+      "index": 12,
+      "status": "unrouted"
+    },
+    {
+      "trial": {
+        "ax": 79300,
+        "ay": 56550,
+        "bx": 101000,
+        "by": 57150
+      },
+      "index": 13,
+      "status": "unrouted"
+    },
+    {
+      "trial": {
+        "ax": 79300,
+        "ay": 56550,
+        "bx": 101000,
+        "by": 60550
+      },
+      "index": 14,
+      "status": "unrouted"
+    },
+    {
+      "trial": {
+        "ax": 79300,
+        "ay": 56550,
+        "bx": 103000,
+        "by": 60550
+      },
+      "index": 15,
+      "status": "overlap"
+    }
+  ],
+  "selected": 6,
+  "width": 122000,
+  "height": 113000
+}

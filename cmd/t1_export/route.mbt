@@ -27,7 +27,7 @@ fn Router::line(
 
 ///|
 fn Router::via(r : Router, n : String, a : XY) -> Unit {
-  r.line(n, "via", a, a, 500)
+  r.line(n, "via", a, a, if r.mode == 3 { 350 } else { 500 })
 }
 
 ///|
@@ -180,7 +180,8 @@ fn Router::block(r : Router, n : String, width : Int32) -> Block {
     trace: FixedArray::make(CELLS * 2, false),
     drill: FixedArray::make(CELLS, false),
   }
-  let clearance = 168 + width / 2
+  let dense = r.mode == 3
+  let clearance = (if dense { 105 } else { 168 }) + width / 2
   for p in r.parts {
     for a in p.pads {
       let smd = a.drill == 0
@@ -193,7 +194,11 @@ fn Router::block(r : Router, n : String, width : Int32) -> Block {
         a.w,
         a.h,
         if smd {
-          0
+          if @opt.rear(p) {
+            1
+          } else {
+            0
+          }
         } else {
           2
         },
@@ -202,7 +207,13 @@ fn Router::block(r : Router, n : String, width : Int32) -> Block {
         } else {
           clearance + extra
         },
-        410 + extra,
+        if dense && smd && n == a.net {
+          -5000
+        } else if dense {
+          285 + extra
+        } else {
+          410 + extra
+        },
       )
     }
   }
@@ -231,7 +242,11 @@ fn Router::block(r : Router, n : String, width : Int32) -> Block {
         } else {
           clearance
         },
-        420,
+        if dense {
+          285
+        } else {
+          420
+        },
       )
     }
   }
@@ -253,11 +268,29 @@ fn Router::join(r : Router, a : @t1.Pad, b : @t1.Pad, w : Int32) -> Unit raise {
   let queue : @pq.PriorityQueue[Step] = @pq.PriorityQueue([])
   let cost = FixedArray::make(2 * CELLS, 10000000)
   let from = FixedArray::make(2 * CELLS, -1)
+  fn barrel(q : @t1.Pad) -> Bool {
+    return q.drill > 0 ||
+      (
+        r.mode == 3 &&
+        r.traces
+        .iter()
+        .any(t => {
+          t.net == net &&
+          t.layer == "via" &&
+          t.x == near(q.x) * STEP &&
+          t.y == near(q.y) * STEP
+        })
+      )
+  }
+  let through_a = barrel(a)
+  let through_b = barrel(b)
+  let face_a = r.side(a)
+  let face_b = r.side(b)
   let tx = near(b.x)
   let ty = near(b.y)
   for l in 0..<2 {
     let cell = index(near(a.x), near(a.y), l)
-    if (l == 0 || a.drill > 0) && !block.trace[cell] {
+    if (l == face_a || through_a) && !block.trace[cell] {
       cost[cell] = 0
       queue.push({ cell, cost: 0, score: 0, })
     }
@@ -270,7 +303,7 @@ fn Router::join(r : Router, a : @t1.Pad, b : @t1.Pad, w : Int32) -> Unit raise {
     let x = k % NX
     let y = k / NX % NY
     let l = k / CELLS
-    if x == tx && y == ty && (b.drill > 0 || l == 0) {
+    if x == tx && y == ty && (through_b || l == face_b) {
       let mut end = k
       for j = k; from[j] >= 0; {
         let prev = from[j]
@@ -495,7 +528,9 @@ fn route(
     r.path("CTRL12", "F.Cu", [(97800, 73400), (x, 72500)], w=520)
     r.via("CTRL12", (x, 72500))
   }
-  let planes = @t1.planes().map(p => p.net)
+  let planes = (if mode == 3 { @opt.d_planes() } else { @t1.planes() }).map(p => {
+    p.net
+  })
   for p in parts {
     for a in p.pads {
       if a.net == "" ||
@@ -507,6 +542,10 @@ fn route(
         if a.drill == 0 {
           // Short direct VCC/GND bypass on the CAN cell. Use the two
           // capacitor-end plane barrels, one per rail, without a stub.
+          if mode == 3 && p.footprint != "ELF_100" {
+            r.escape_dense(p, a)
+            continue
+          }
           if mode > 0 && p.group.has_prefix("CAN") && p.footprint == "SOIC8" {
             let c = parts
               .iter()
@@ -533,9 +572,22 @@ fn route(
       }
     }
   }
-  for priority in -1..<4 {
+  for priority in -2..<4 {
     for n, pads in r.pads {
-      let group = if mode > 0 && n == "SLEW" {
+      let group = if mode == 3 &&
+        (
+          n.has_suffix("_HSE") ||
+          n == "FP_CLK" ||
+          n.has_prefix("SW") ||
+          n.has_prefix("FB") ||
+          n.has_prefix("RF_") ||
+          n == "XP" ||
+          n == "XN" ||
+          n == "VDD_SPI" ||
+          n == "VBUS"
+        ) {
+        -2
+      } else if mode > 0 && n == "SLEW" {
         -1
       } else if mode == 2 && (n.has_prefix("IMU") || n.has_prefix("STB")) {
         0
@@ -559,10 +611,19 @@ fn route(
       if priority != group {
         continue
       }
-      let w = match n {
-        "VBUS" | "FPGA5" | "FPGA_FEED" | "RADIO5" => 450
-        "A33" | "B33" | "VIO" | "HOST33" => 280
-        _ => 160
+      let w = if mode == 3 {
+        match n {
+          "VBUS" => 450
+          "SW0" | "SW1" | "SW2" | "SW3" => 400
+          "VIO" | "HOST33" => 240
+          _ => 120
+        }
+      } else {
+        match n {
+          "VBUS" | "FPGA5" | "FPGA_FEED" | "RADIO5" => 450
+          "A33" | "B33" | "VIO" | "HOST33" => 280
+          _ => 160
+        }
       }
       let tree = [pads[0]]
       let pending = pads[1:].to_owned()

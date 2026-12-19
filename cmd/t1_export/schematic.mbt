@@ -105,20 +105,30 @@ fn schematic(parts : Array[@t1.Part], rev~ : String = "B") -> String {
   fn push(s : String) -> Unit {
     out.write_string(s + "\n")
   }
+  let dense = rev == "D"
+  let paper = if dense { "A0" } else { "A1" }
   push(
-    "(kicad_sch (version 20231120) (generator \"moonwatt\")(uuid \"\{uid(0)}\")(paper \"A1\")(title_block(title \"T1 Compute / pilot\")(rev \"\{rev}\"))",
+    "(kicad_sch (version 20231120) (generator \"moonwatt\")(uuid \"\{uid(0)}\")(paper \"\{paper}\")(title_block(title \"T1 Compute / pilot\")(rev \"\{rev}\"))",
   )
   push("(lib_symbols")
   for p in parts {
     push(symbol(p, false))
   }
   push(")")
-  let positions = Array::make(8, 49530)
-  for
-    i, heading in [
+  let headings = if dense {
+    [
+      "HOST / VISION", "SOM / BOOT", "INPUTS / 5 V", "DUAL RT / IMU", "UART / CLOCK",
+      "CAN 0 / 1 / 2", "CAN 3 / 4 / 5", "ARTIX / JTAG", "BYPASS / RF", "BUCK / PG",
+      "TEST PADS",
+    ]
+  } else {
+    [
       "HOST / VISION", "SOM / BOOT", "12 V / 5 V", "REAL TIME / SPI", "UART / TIMING",
       "CAN 0 + 1", "CAN 2 + 3", "CAN 4 + 5",
-    ] {
+    ]
+  }
+  let positions = Array::make(headings.length(), 49530)
+  for i, heading in headings {
     push(
       "(text \"0\{i+1}   \{heading}\"(exclude_from_sim no)(at \{pos(63500+i*101600,25400)} 0)(effects(font(size 3 3)(thickness 0.45)))(uuid \"\{uid(800+i)}\"))",
     )
@@ -131,20 +141,36 @@ fn schematic(parts : Array[@t1.Part], rev~ : String = "B") -> String {
       "CAN port pin order 1 L, 2 H, 3 reference. J4 is raw debug. No motion or stop authority.",
     ] {
     push(
-      "(text \"\{note}\"(exclude_from_sim no)(at \{pos(26000,539000+8000*i)} 0)(effects(font(size 2 2))(justify left))(uuid \"\{uid(820+i)}\"))",
+      "(text \"\{note}\"(exclude_from_sim no)(at \{pos(26000,(if dense {767000} else {539000})+8000*i)} 0)(effects(font(size 2 2))(justify left))(uuid \"\{uid(820+i)}\"))",
     )
   }
   for i, p in parts {
     let height = ((p.pads.length() + 1) / 2 + 6) * 2540
-    let col = match p.group {
-      "Vision" => 0
-      "Compute" => if ["P1", "P2", "J4"].contains(p.id) { 0 } else { 1 }
-      "Input" | "RT5" | "AUX5" | "Mount" => 2
-      "Control" | "Telemetry" => 3
-      "Link" | "Timing" => 4
-      "CAN0" | "CAN1" => 5
-      "CAN2" | "CAN3" => 6
-      _ => 7
+    let col = if dense {
+      match p.group.replace_all(old="Rear ", new="") {
+        "Vision" => 0
+        "Compute" => if ["P1", "P2", "J4"].contains(p.id) { 0 } else { 1 }
+        "Input" | "RT5" | "AUX5" | "Mount" => 2
+        "Control" | "Realtime" | "MCU bypass" | "VDDA" | "Reset" => 3
+        "Link" | "Timing" | "Clock" | "Boot" | "Telemetry" => 4
+        "CAN0" | "CAN1" | "CAN2" => 5
+        "CAN3" | "CAN4" | "CAN5" => 6
+        "Fabric" | "Config" | "Radio" | "Crystal" | "Match" => 7
+        "FPGA bulk" | "FPGA bypass" | "RF bypass" | "RF feed" => 8
+        "Buck" | "Sequence" | "Sense" => 9
+        _ => 10
+      }
+    } else {
+      match p.group {
+        "Vision" => 0
+        "Compute" => if ["P1", "P2", "J4"].contains(p.id) { 0 } else { 1 }
+        "Input" | "RT5" | "AUX5" | "Mount" => 2
+        "Control" | "Telemetry" => 3
+        "Link" | "Timing" => 4
+        "CAN0" | "CAN1" => 5
+        "CAN2" | "CAN3" => 6
+        _ => 7
+      }
     }
     let x = 63500 + 101600 * col
     let y = positions[col]
@@ -159,7 +185,9 @@ fn schematic(parts : Array[@t1.Part], rev~ : String = "B") -> String {
       if p.footprint == "NPTH" {
         continue
       }
-      push("(pin \"\{a.id}\" (uuid \"\{uid(1000+i*200+j)}\"))")
+      push(
+        "(pin \"\{a.id}\" (uuid \"\{uid(1000+i*(if dense {300} else {200})+j)}\"))",
+      )
     }
     push(
       "(instances (project \"T1-\{rev}\" (path \"/\{uid(0)}\"(reference \"\{p.id}\")(unit 1)))))",
@@ -170,7 +198,7 @@ fn schematic(parts : Array[@t1.Part], rev~ : String = "B") -> String {
       }
       let (dx, dy, _) = pinloc(p, j)
       let here = pos(x + dx, y + dy)
-      let pt = 100000 + i * 500 + j * 2
+      let pt = 100000 + i * (if dense { 600 } else { 500 }) + j * 2
       if a.net == "" {
         push("(no_connect(at \{here})(uuid \"\{uid(pt)}\"))")
       } else {

@@ -109,7 +109,7 @@ fn t1_plot_nets(
       continue
     }
     for a in part.pads {
-      if a.drill > 0 || layers.contains("F.Cu") {
+      if a.drill > 0 || layers.contains(t1_face(part)) {
         row(a.net).pads += 1
       }
     }
@@ -247,10 +247,10 @@ fn t1_plot_panel(
         strong(name),
         code(part.id + (if m.plot.pad == "" { "" } else { "." + m.plot.pad })),
       ]),
-      if !layers.contains("F.Cu") &&
+      if !layers.contains(t1_face(part)) &&
         m.plot.pad != "" &&
         part.pads.any(a => a.id == m.plot.pad && a.drill == 0) {
-        span("Selected pad is on F.Cu")
+        span("Selected pad is on " + t1_face(part))
       } else {
         span("")
       },

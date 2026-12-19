@@ -7,9 +7,21 @@ import {
 }
 
 // Values
+pub const D_HEIGHT : Int32 = 113000
+
+pub const D_SELECTED : Int32 = 6
+
+pub const D_WIDTH : Int32 = 122000
+
+pub fn budget_d(Array[Int32]) -> RailBudget?
+
+pub fn bypass_spans(Array[@t1.Part], String) -> Array[(String, String, Double)]
+
 pub fn candidate(Trial) -> Array[@t1.Part]
 
 pub fn coverage(Array[@t1.Track], String, String) -> Coverage raise
+
+pub fn d_planes() -> Array[@t1.Zone]
 
 pub fn distance(Int32, Int32, Int32, Int32) -> Double
 
@@ -25,11 +37,19 @@ pub fn nearest_ground(@t1.Track, Array[@t1.Part], Array[@t1.Track]) -> (Int32, I
 
 pub fn place(@t1.Part, Int32, Int32, turns? : Int32) -> @t1.Part
 
+pub fn placements_d() -> Array[DPlacement]
+
 pub fn rank(Metrics, String) -> Double
+
+pub fn rear(@t1.Part) -> Bool
 
 pub fn reference_gap(@t1.Track, Array[@t1.Part], Array[@t1.Track]) -> Double?
 
+pub fn rev_d(index? : Int32) -> Array[@t1.Part]
+
 pub fn search() -> (Array[Trial], Int32, Int32)
+
+pub fn supplies_d() -> Array[Supply]
 
 pub fn wire_cost(Array[@t1.Part], Array[String]) -> Int32
 
@@ -45,6 +65,14 @@ pub(all) struct Coverage {
   by_net : Map[String, Double]
 }
 
+#derive(Eq, @json.ToJson)
+pub(all) struct DPlacement {
+  ax : Int32
+  ay : Int32
+  bx : Int32
+  by : Int32
+}
+
 #derive(Eq, @json.FromJson, @json.ToJson)
 pub(all) struct Metrics {
   area : Int32
@@ -57,6 +85,28 @@ pub(all) struct Metrics {
   power : Double
   decoupling : Double
   slew : Double
+}
+
+#derive(Eq, @json.ToJson)
+pub(all) struct RailBudget {
+  aux : Double
+  rt : Double
+  logic : Double
+  switched : Double
+  input_w : Double
+  losses_w : Double
+  within : Bool
+}
+
+#derive(Eq, @json.ToJson)
+pub(all) struct Supply {
+  rail : String
+  input : String
+  enable : String
+  top : Int32
+  bottom : Int32
+  x : Int32
+  y : Int32
 }
 
 #derive(Eq, @json.FromJson, @json.ToJson)

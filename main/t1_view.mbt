@@ -34,7 +34,7 @@ fn t1_workspace(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
       strong("T1 Compute"),
       div(
         class="t1-revs",
-        ["B", "C"].map(rev => {
+        ["B", "C", "D"].map(rev => {
           a(
             escape=true,
             href=t1_plot_url({ ..m, rev, }) +
@@ -62,10 +62,19 @@ fn t1_workspace(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
             ("power", "Power"),
             ("bom", "BOM"),
             ("pilot", "Pilot"),
-          ].map(k => t1_switch(emit, "view", k.0, k.1, k.0 == m.view)),
+          ]
+          .filter(k => m.rev != "D" || k.0 != "pilot")
+          .map(k => t1_switch(emit, "view", k.0, k.1, k.0 == m.view)),
         ],
       ),
-      span(class="t1-state", "Awaiting bench tests"),
+      span(
+        class="t1-state",
+        if m.rev == "D" {
+          "Engineering review"
+        } else {
+          "Awaiting bench tests"
+        },
+      ),
     ]),
     input(hidden=true, id="t1-pick", on_input=s => emit(PickT1(s))),
     input(hidden=true, id="t1-net", on_input=s => emit(SetT1("net", s))),
@@ -116,7 +125,7 @@ fn t1_workspace(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
               select(
                 attrs=attrs([("aria-label", "Copper layer")]),
                 on_change=emit.map(n => SetT1("layer", n)),
-                t1_copper_layers.map(n => {
+                t1_layers(m.rev).map(n => {
                   option(value=n, selected=n == layers[0], t1_layer_title(n))
                 }),
               )
@@ -124,7 +133,7 @@ fn t1_workspace(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
               select(
                 attrs=attrs([("aria-label", "Copper layer")]),
                 on_change=emit.map(n => SetT1("layer", n)),
-                ["All", ..t1_copper_layers].map(n => {
+                ["All", ..t1_layers(m.rev)].map(n => {
                   option(
                     value=n,
                     selected=n == m.layer,
@@ -136,6 +145,35 @@ fn t1_workspace(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
                   )
                 }),
               )
+            } else if m.view == "board" && m.rev == "D" {
+              div(class="t1-quick", [
+                t1_switch(
+                  emit,
+                  "mode",
+                  "rear",
+                  if m.rear {
+                    "Show front"
+                  } else {
+                    "Show back"
+                  },
+                  m.rear,
+                ),
+                if m.rear {
+                  span("")
+                } else {
+                  t1_switch(
+                    emit,
+                    "mode",
+                    "lift",
+                    if m.lifted {
+                      "Fit SOM"
+                    } else {
+                      "Lift SOM"
+                    },
+                    m.lifted,
+                  )
+                },
+              ])
             } else if m.view == "board" {
               t1_switch(
                 emit,
@@ -175,7 +213,12 @@ fn t1_workspace(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
               t1_plot_view(d, m, current, layers, visible, colors)
             "pilot" => t1_pilot(emit, m)
             "bom" => t1_table(emit, d)
-            "power" => t1_power(emit, m)
+            "power" =>
+              if m.rev == "D" {
+                t1_power_d(emit, m)
+              } else {
+                t1_power(emit, m)
+              }
             "circuit" => t1_circuit(emit, d, m)
             _ =>
               div(class="t1-stage", [
@@ -186,7 +229,12 @@ fn t1_workspace(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
                 },
                 span(
                   if m.view == "board" {
-                    d.size() + "   /   6 layers   /   Estimated body heights"
+                    d.size() +
+                    "   /   " +
+                    t1_layers(m.rev).length().to_string() +
+                    " layers   /   " +
+                    (if m.rear { "Rear · mirrored" } else { "Front" }) +
+                    " · estimated heights"
                   } else if m.layer.has_prefix("In") {
                     if m.pending {
                       "Loading copper fills…"
@@ -226,6 +274,9 @@ fn t1_workspace(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
 
 ///|
 fn t1_context(p : @t1.Part) -> String {
+  if @opt.rear(p) {
+    return t1_context({ ..p, group: p.group[5:].to_owned(), })
+  }
   if p.group.has_prefix("CAN") {
     let b = @t1.trunks()[@string.parse_int(p.group[3:]) catch {
         _ => return "Unknown bus"
@@ -245,6 +296,14 @@ fn t1_context(p : @t1.Part) -> String {
   match p.group {
     "Compute" =>
       "ELF socket geometry. Confirm the mate, 12 V window, boot and I/O levels on the installed SOM."
+    "Realtime" =>
+      "Three FDCAN buses per G474. SWD bring-up and the 400 Hz port are pending."
+    "Fabric" =>
+      "JTAG-only observer · M[2:0] 101. Load the bitstream after power-up."
+    "Radio" =>
+      "Receive-only telemetry · external antenna. RF matching is open until tuned."
+    "Buck" | "Sense" | "Sequence" =>
+      "Review EN, PG, feedback and switch loops in Power. Load and thermal tests pending."
     "Control" =>
       "Two RT controllers, three classic CAN buses each. See Pilot for timing and fault tests. No motion or stop authority."
     "Telemetry" =>
@@ -280,10 +339,23 @@ fn t1_sidebar(
     length += (x * x + y * y).sqrt() / 1000
   }
   aside(class="t1-side", [
-    code(p.group + "  /  " + p.fit),
+    code(
+      (if m.rev == "D" && !@opt.rear(p) { "Front · " } else { "" }) +
+      p.group +
+      "  /  " +
+      p.fit,
+    ),
     h2(p.id + " · " + p.value),
     code(p.mpn),
-    @html.p(t1_context(p)),
+    @html.p(
+      if m.rev == "D" && p.group == "Control" {
+        "3.3 V IMU interface on STM32 A."
+      } else if m.rev == "D" && (p.group == "Timing" || p.group == "Telemetry") {
+        "Series isolation for passive monitoring."
+      } else {
+        t1_context(p)
+      },
+    ),
     if m.net != "" {
       div(class="t1-stat", [
         strong(m.net),
@@ -336,32 +408,50 @@ fn t1_sidebar(
     } else {
       span("")
     },
-    div(
-      class="t1-files",
-      [
-        h3("Design files"),
-        ..[
-          ("review.zip", "Rev " + m.rev + " · review package"),
-          ("Gerber.zip", "Gerbers + drills · DFM review"),
-          ("JLC-BOM.csv", "JLC top SMT · BOM"),
-          ("JLC-CPL.csv", "JLC top SMT · placement"),
-          ("pdf", "Schematic PDF"),
-          ("fit.svg", "1:1 mechanical check"),
-          ("kicad_sch", "Schematic"),
-          ("kicad_pcb", "PCB layout"),
-          ("pins.csv", "Pin map"),
-          ("bom.csv", "Bill of materials"),
-        ].map(f => t1_download(f.0, f.1, rev=m.rev)),
-        t1_download("M7.zip", "Rev B · shared Cortex-M7 core"),
-        a(
-          escape=true,
-          href="https://github.com/vectie/moonwatt/tree/main/public/t1" +
-            (if m.rev == "C" { "-c" } else { "" }),
-          attrs=attrs([("target", "_blank"), ("rel", "noopener")]),
-          [desk_icon("external"), span("Project and libraries")],
-        ),
-      ],
-    ),
+    if m.rev == "D" {
+      div(
+        class="t1-files",
+        [
+          h3("Rev D · review only"),
+          ..[
+            ("review.zip", "KiCad project + libraries"),
+            ("kicad_pcb", "PCB layout"),
+            ("kicad_sch", "Schematic"),
+            ("bom.csv", "Candidate BOM"),
+            ("pins.csv", "Pin assignments"),
+            ("placement.csv", "Two-sided placement"),
+            ("compare.json", "Routing audit"),
+          ].map(f => t1_download(f.0, f.1, rev="D")),
+        ],
+      )
+    } else {
+      div(
+        class="t1-files",
+        [
+          h3("Design files"),
+          ..[
+            ("review.zip", "Rev " + m.rev + " · review package"),
+            ("Gerber.zip", "Gerbers + drills · DFM review"),
+            ("JLC-BOM.csv", "JLC top SMT · BOM"),
+            ("JLC-CPL.csv", "JLC top SMT · placement"),
+            ("pdf", "Schematic PDF"),
+            ("fit.svg", "1:1 mechanical check"),
+            ("kicad_sch", "Schematic"),
+            ("kicad_pcb", "PCB layout"),
+            ("pins.csv", "Pin map"),
+            ("bom.csv", "Bill of materials"),
+          ].map(f => t1_download(f.0, f.1, rev=m.rev)),
+          t1_download("M7.zip", "Rev B · shared Cortex-M7 core"),
+          a(
+            escape=true,
+            href="https://github.com/vectie/moonwatt/tree/main/public/t1" +
+              (if m.rev == "C" { "-c" } else { "" }),
+            attrs=attrs([("target", "_blank"), ("rel", "noopener")]),
+            [desk_icon("external"), span("Project and libraries")],
+          ),
+        ],
+      )
+    },
     @html.p(
       "Ordering on hold. Confirm P1–P4, J3, impedance and assembly with the supplier.",
     ),
@@ -424,14 +514,17 @@ fn t1_table(emit : @rabbita.Emit[T1Msg], d : T1Layout) -> Html {
   section(class="t1-scroll", [
     h2("Assembly · \{d.parts.length()} footprints"),
     p(
-      "HOLD needs part confirmation. DNP stays open. BARE is a PCB feature. Download the grouped BOM for sockets, mates and retained parts.",
+      "HOLD and TBD need confirmation. DNP stays open. BARE is a PCB feature. FIT describes design intent only.",
     ),
     table([
-      thead([tr([th("Ref"), th("Value"), th("Candidate"), th("Fit")])]),
+      thead([
+        tr([th("Ref"), th("Side"), th("Value"), th("Candidate"), th("Fit")]),
+      ]),
       tbody(
         d.parts.map(p => {
           tr([
             td([button(on_click=emit(PickT1(p.id)), p.id)]),
+            td(if @opt.rear(p) { "Back" } else { "Front" }),
             td(p.value),
             td(p.mpn),
             td(p.fit),

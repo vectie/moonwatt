@@ -186,10 +186,20 @@ fn t1_plot_drawing(
         @svg.g(
           attrs=@svg.Attrs::build()
             .data_set("t1-net", t.net)
-            .data_set("t1-info", "Via · \{t.net} · Ø 0.25 mm"),
+            .data_set(
+              "t1-info",
+              "Via · \{t.net} · Ø " +
+              (if t.width == 350 { "0.15" } else { "0.25" }) +
+              " mm",
+            ),
           [
             @svg.circle(cx=t.x, cy=t.y, r=t.width / 2, fill=ink(t.net, "via")),
-            @svg.circle(cx=t.x, cy=t.y, r=125, fill=paper),
+            @svg.circle(
+              cx=t.x,
+              cy=t.y,
+              r=if t.width == 350 { 75 } else { 125 },
+              fill=paper,
+            ),
           ],
         ),
       )
@@ -199,7 +209,7 @@ fn t1_plot_drawing(
   let mut target = (part.x, part.y, part.w, part.h)
   for c in d.parts {
     let hole = c.footprint == "NPTH"
-    if !map && m.plot.bodies && !hole {
+    if !map && m.plot.bodies && !hole && layers.contains(t1_face(c)) {
       let color = if c.id == m.selection { focus } else { t1_fab_ink }
       nodes.push(
         @svg.rect(
@@ -240,11 +250,12 @@ fn t1_plot_drawing(
       if m.selection == c.id && m.plot.pad == a.id {
         target = (a.x, a.y, a.w, a.h)
       }
-      if a.drill == 0 && !layers.contains("F.Cu") {
+      if a.drill == 0 && !layers.contains(t1_face(c)) {
         continue
       }
-      let round = a.drill > 0 && (k != 0 || c.id == "J3")
-      let color = ink(a.net, if a.drill == 0 { "F.Cu" } else { "via" })
+      let round = c.footprint == "FTG256" ||
+        (a.drill > 0 && (k != 0 || c.id == "J3"))
+      let color = ink(a.net, if a.drill == 0 { t1_face(c) } else { "via" })
       let shape : Array[@svg.Svg] = []
       if !hole {
         shape.push(

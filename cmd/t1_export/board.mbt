@@ -15,8 +15,21 @@ fn uid(i : Int32) -> String {
 
 ///|
 fn land_name(p : @t1.Part) -> String {
+  if @opt.rear(p) {
+    return "Rear_" +
+      p.footprint +
+      "_" +
+      (if p.h > p.w { "V" } else { "H" }) +
+      (if p.fit == "DNP" { "_DNP" } else { "" })
+  }
   if p.footprint == "NPTH" {
     return "NPTH_" + p.value
+  }
+  if p.footprint == "0805" && p.w == 2900 {
+    return "0805_Compact_H"
+  }
+  if p.fit == "DNP" && p.footprint == "0402" {
+    return if p.w > p.h { "0402_DNP_H" } else { "0402_DNP_V" }
   }
   if p.fit == "DNP" {
     return p.footprint + "_DNP"
@@ -73,6 +86,13 @@ fn board(
   width~ : Int32 = @t1.WIDTH,
   height~ : Int32 = @t1.HEIGHT,
 ) -> String {
+  let d = rev == "D"
+  let layers = if d { "(5 \"In5.Cu\" power)(6 \"In6.Cu\" power) " } else { "" }
+  let back = if d {
+    "(34 \"B.Paste\" user \"B.Paste\")(46 \"B.CrtYd\" user \"B.Courtyard\")(48 \"B.Fab\" user) "
+  } else {
+    ""
+  }
   let nets = net_ids(parts)
   for p in parts {
     for a in p.pads {
@@ -91,8 +111,8 @@ fn board(
       $|(general (thickness 1.6)) (paper "A4")
       $|(title_block (title "T1 Compute | Pilot") (rev "\{rev}"))
       $|(layers (0 "F.Cu" signal) (1 "In1.Cu" power) (2 "In2.Cu" power)
-      $| (3 "In3.Cu" power) (4 "In4.Cu" power) (31 "B.Cu" signal)
-      $| (35 "F.Paste" user "F.Paste") (37 "F.SilkS" user "F.Silkscreen")
+      $| (3 "In3.Cu" power) (4 "In4.Cu" power) \{layers}(31 "B.Cu" signal)
+      $| \{back}(35 "F.Paste" user "F.Paste") (37 "F.SilkS" user "F.Silkscreen")
       $| (38 "B.Mask" user "B.Mask") (39 "F.Mask" user "F.Mask") (44 "Edge.Cuts" user)
       $| (47 "F.CrtYd" user "F.Courtyard") (49 "F.Fab" user))
       $|(setup (pad_to_mask_clearance 0.03))
@@ -108,7 +128,7 @@ fn board(
   for t in traces {
     if t.layer == "via" {
       push(
-        "(via (at \{pos(t.x,t.y)}) (size 0.5) (drill 0.25) (layers \"F.Cu\" \"B.Cu\") (net \{nets[t.net]}))",
+        "(via (at \{pos(t.x,t.y)}) (size \{mm(t.width)}) (drill \{mm(if t.width==350 {150} else {250})}) (layers \"F.Cu\" \"B.Cu\") (net \{nets[t.net]}))",
       )
     } else {
       push(
@@ -169,7 +189,11 @@ fn footprint(
   }
   for k, a in p.pads {
     let typ = if a.drill == 0 {
-      "smd rect"
+      if p.footprint == "FTG256" {
+        "smd circle"
+      } else {
+        "smd rect"
+      }
     } else if p.footprint == "NPTH" {
       "np_thru_hole circle"
     } else if k == 0 && p.id != "J3" {
@@ -189,11 +213,19 @@ fn footprint(
     let n = pcb_net(p, a)
     let net = if lib || n == "" { "" } else { "(net \{nets[n]} \"\{n}\")" }
     push(
-      "(pad \"\{a.id}\" \{typ} (at \{pos(a.x-p.x,a.y-p.y)})(size \{pos(a.w,a.h)}) \{pads} \{net})",
+      "(pad \"\{a.id}\" \{typ} (at \{pos(a.x-p.x,if lib && @opt.rear(p) {p.y-a.y} else {a.y-p.y})})(size \{pos(a.w,a.h)}) \{pads} \{net})",
     )
   }
   push(")")
-  out.to_string()
+  if !lib && @opt.rear(p) {
+    out
+    .to_string()
+    .replace_all(old="\"F.", new="\"B.")
+    .replace_all(old="(effects ", new="(effects (justify mirror) ")
+    .replace_all(old="(effects(", new="(effects (justify mirror)(")
+  } else {
+    out.to_string()
+  }
 }
 
 ///|
@@ -208,7 +240,8 @@ fn finish_board(
   fn push(s : String) -> Unit {
     out.write_string(s + "\n")
   }
-  for z in @opt.zones(width, height) {
+  for
+    z in (if rev == "D" { @opt.d_planes() } else { @opt.zones(width, height) }) {
     let xy = z.polygon.map(p => "(xy \{pos(p.0,p.1)})").join(" ")
     push(
       "(zone (net \{nets[z.net]})(net_name \"\{z.net}\")(layer \"\{z.layer}\")(hatch edge 0.5)(connect_pads yes(clearance 0.16))(min_thickness 0.15)(fill yes(thermal_gap 0.3)(thermal_bridge_width 0.3))(polygon (pts \{xy})))",
@@ -220,59 +253,69 @@ fn finish_board(
     )
   }
   silk(18600, 7800, "T1 / " + rev)
-  silk(
-    if rev == "B" {
-      16000
-    } else {
-      28600
-    },
-    if rev == "B" {
-      117800
-    } else {
-      107600
-    },
-    "+ SOM12 -",
-  )
-  silk(96500, 91600, "+ IN12 -")
-  silk(49500, 29800, "TX RX - G")
-  silk(
-    if rev == "B" {
-      125800
-    } else {
-      120900
-    },
-    if rev == "B" {
-      67800
-    } else {
-      66400
-    },
-    "3V CLK MI MO CS G",
-  )
-  silk(36500, 93400, "FET3588-C / 1.5 mm")
-  for
-    (x, y, s) in [
-      (15000, 33000, "P1"),
-      (58000, 33000, "P2"),
-      (14500, 67200, "P3"),
-      (58500, 67200, "P4"),
-    ] {
-    silk(x, y, s)
-  }
-  for i in 0..<2 {
+  if rev == "D" {
+    silk(16000, 103600, "+ SOM12 -")
+    silk(96500, 91600, "+ IN12 -")
+    for p in parts {
+      if p.id.has_prefix("J") && p.group.has_prefix("CAN") {
+        silk(p.x, 102900, p.group + " L H G")
+      }
+    }
+  } else {
     silk(
-      parts.iter().find_first(p => p.id == "M\{i+1}").unwrap().x,
-      64400,
-      if i == 0 {
-        "A / USB UP"
+      if rev == "B" {
+        16000
       } else {
-        "B / USB UP"
+        28600
       },
+      if rev == "B" {
+        117800
+      } else {
+        107600
+      },
+      "+ SOM12 -",
     )
-  }
-  silk(27000, 103000, "LOGIC ONLY")
-  for i in 0..<6 {
-    let phy = parts.iter().find_first(p => p.id == "U\{i+10}").unwrap()
-    silk(phy.x, phy.y + 14200, "CAN\{i}   L H G")
+    silk(96500, 91600, "+ IN12 -")
+    silk(49500, 29800, "TX RX - G")
+    silk(
+      if rev == "B" {
+        125800
+      } else {
+        120900
+      },
+      if rev == "B" {
+        67800
+      } else {
+        66400
+      },
+      "3V CLK MI MO CS G",
+    )
+    silk(36500, 93400, "FET3588-C / 1.5 mm")
+    for
+      (x, y, s) in [
+        (15000, 33000, "P1"),
+        (58000, 33000, "P2"),
+        (14500, 67200, "P3"),
+        (58500, 67200, "P4"),
+      ] {
+      silk(x, y, s)
+    }
+    for i in 0..<2 {
+      silk(
+        parts.iter().find_first(p => p.id == "M\{i+1}").unwrap().x,
+        64400,
+        if i == 0 {
+          "A / USB UP"
+        } else {
+          "B / USB UP"
+        },
+      )
+    }
+    silk(27000, 103000, "LOGIC ONLY")
+    for i in 0..<6 {
+      let phy = parts.iter().find_first(p => p.id == "U\{i+10}").unwrap()
+      silk(phy.x, phy.y + 14200, "CAN\{i}   L H G")
+    }
   }
   push(
     "(gr_rect (start 0 0)(end \{pos(width,height)})(stroke (width 0.05)(type default))(fill none)(layer \"Edge.Cuts\"))",
@@ -280,6 +323,14 @@ fn finish_board(
   push(")")
   out.to_string()
 }
+
+///|
+let dense_rules : String =
+  #|{
+  #| "board":{"design_settings":{"rules":{"min_hole_clearance":0.2,"min_clearance":0.1,"min_track_width":0.12,"min_via_diameter":0.35,"min_through_hole_diameter":0.15,"min_via_annular_width":0.1,"min_hole_to_hole":0.2,"min_copper_edge_clearance":0.4}}},
+  #| "net_settings":{"classes":[{"name":"Default","clearance":0.1,"track_width":0.12,"via_diameter":0.35,"via_drill":0.15}],"meta":{"version":3}},
+  #| "meta":{"filename":"T1-D.kicad_pro","version":1}
+  #|}
 
 ///|
 let rules : String =

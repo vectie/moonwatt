@@ -591,3 +591,18 @@ The 3D view and the original desk selection use separate focus state.
 - Measure signal-to-ground transfers and refilled plane coverage separately.
   A shorter board can have less uncovered trace but a higher fraction over
   antipads. Do not report the reduction in trace mm as a power saving.
+
+## T1 Compute Rev D
+
+- Read [the review](../T1_REV_D.md). D lives in public/t1-d. Preserve the B/C
+  six-layer projects. Use `--search-d` to reproduce the 16 placements and
+  replay the selected index in the exporter. Only the chosen board has an
+  independent KiCad refill, schematic parity check and copper readback.
+- Keep board coordinates front-view on both sides. Flip rear SMD pin positions
+  once at placement. KiCad library modules are front-side definitions. The
+  0402 DNP orientations and compact 0805 need distinct library names.
+- D references In1 and In6. Check through-hole courtyards on both sides
+  and respect the fixed P4 ground barrels when moving U12. Preserve the
+  RT5 region beneath the rear CAN bank and the AUX5 connection to C5.
+- D uses its own rail budget and G474 bring-up plan. Never show B/C M7
+  loopback results, module sockets, six-layer CAM or top-only CPL for D.

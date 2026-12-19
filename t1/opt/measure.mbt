@@ -16,6 +16,7 @@ pub fn distance(x : Int32, y : Int32, u : Int32, v : Int32) -> Double {
 pub fn is_signal(net : String) -> Bool {
   ![
     "GND", "CTRL_IN", "CTRL12", "SOM12", "AUX5", "RT5", "VIO", "A33", "B33", "HOST33",
+    "FP10", "FP18", "FP33", "LOGIC33", "RF33", "VDD_SPI", "SW0", "SW1", "SW2", "SW3",
     "FPGA5", "FPGA_FEED", "RADIO5", "VBUS",
   ].contains(net)
 }

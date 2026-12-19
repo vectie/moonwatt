@@ -56,6 +56,7 @@ struct T1Desk {
   plot : T1Plot
   zoomed : Bool
   lifted : Bool
+  rear : Bool
   error : Bool
   loads : Array[String]
   scenario : Array[String]
@@ -77,13 +78,33 @@ let t1_copper_layers : Array[String] = [
 ]
 
 ///|
+fn t1_layers(rev : String) -> Array[String] {
+  if rev == "D" {
+    ["F.Cu", "In1.Cu", "In2.Cu", "In3.Cu", "In4.Cu", "In5.Cu", "In6.Cu", "B.Cu"]
+  } else {
+    t1_copper_layers
+  }
+}
+
+///|
+fn t1_face(p : @t1.Part) -> String {
+  if @opt.rear(p) {
+    "B.Cu"
+  } else {
+    "F.Cu"
+  }
+}
+
+///|
 fn t1_initial(
   view : String,
   layer~ : String = "All",
   rev~ : String = "B",
 ) -> T1Desk {
   {
-    rev: if rev == "C" {
+    rev: if rev == "D" {
+      "D"
+    } else if rev == "C" {
       "C"
     } else {
       "B"
@@ -95,7 +116,9 @@ fn t1_initial(
     design: None,
     fills: None,
     pending: false,
-    view: if [
+    view: if rev == "D" && view == "pilot" {
+      "board"
+    } else if [
         "copper", "nets", "layout", "circuit", "power", "bom", "pilot", "compare",
       ].contains(view) {
       view
@@ -112,7 +135,7 @@ fn t1_initial(
     } else {
       "SOM12"
     },
-    layer: if view == "nets" && t1_copper_layers.contains(layer) {
+    layer: if view == "nets" && t1_layers(rev).contains(layer) {
       layer
     } else {
       "All"
@@ -128,8 +151,13 @@ fn t1_initial(
     },
     zoomed: false,
     lifted: false,
+    rear: false,
     error: false,
-    loads: ["3000", "350", "100", "100", "500", "550", "500", "88"],
+    loads: if rev == "D" {
+      d_allocations()
+    } else {
+      ["3000", "350", "100", "100", "500", "550", "500", "88"]
+    },
     scenario: [
       "3000", "200", "none", "40", "10", "3", "160", "240", "99.4", "4.2",
     ],
@@ -140,7 +168,9 @@ fn t1_initial(
 
 ///|
 fn t1_path(rev : String) -> String {
-  if rev == "C" {
+  if rev == "D" {
+    "/t1-d/T1-D."
+  } else if rev == "C" {
     "/t1-c/T1-C."
   } else {
     "/t1/T1-B."
@@ -176,7 +206,14 @@ fn T1Desk::change(m : T1Desk, msg : T1Msg) -> T1Desk {
       { ..m, comparison, comparing: false, compare_failed: comparison is None, }
     SetT1("rank", criterion) => { ..m, criterion, }
     SetT1("retry", _) => { ..m, compare_failed: false, }
-    OpenT1(design) => { ..m, design, error: design is None, }
+    OpenT1(design) =>
+      {
+        ..m,
+        design,
+        rear: design is Some(d) &&
+        d.parts.any(p => p.id == m.selection && @opt.rear(p)),
+        error: design is None,
+      }
     HostRun(report) => { ..m, report, }
     Scenario(i, v) => {
       let scenario = m.scenario.copy()
@@ -191,6 +228,7 @@ fn T1Desk::change(m : T1Desk, msg : T1Msg) -> T1Desk {
       loads[i] = value
       { ..m, loads, }
     }
+    SetT1("view", "pilot") if m.rev == "D" => m
     SetT1("view", view) => { ..m, view, }
     SetT1("plot", key) => { ..m, plot: m.plot.toggle(key, m.net), }
     SetT1("pad", address) => {
@@ -203,15 +241,18 @@ fn T1Desk::change(m : T1Desk, msg : T1Msg) -> T1Desk {
       {
         ..m,
         selection: c.id,
+        rear: @opt.rear(c),
         net: a.net,
         plot: { ..m.plot, pad: a.id, isolate: m.plot.isolate && a.net != "", },
       }
     }
-    SetT1("layer", layer) if layer == "All" || t1_copper_layers.contains(layer) =>
+    SetT1("mode", "rear") => { ..m, rear: !m.rear, }
+    SetT1("layer", layer) if layer == "All" || t1_layers(m.rev).contains(layer) =>
       { ..m, layer, }
     SetT1("mode", "zoom") => { ..m, zoomed: !m.zoomed, }
     SetT1("mode", "lift") => { ..m, lifted: !m.lifted, }
-    SetT1("mode", "reset") => { ..m, loads: t1_initial("power").loads, }
+    SetT1("mode", "reset") =>
+      { ..m, loads: t1_initial("power", rev=m.rev).loads, }
     SetT1("net", net) => {
       guard m.design is Some(d) &&
         d.parts.iter().find_first(p => p.pads.any(a => a.net == net))
@@ -225,6 +266,11 @@ fn T1Desk::change(m : T1Desk, msg : T1Msg) -> T1Desk {
       {
         ..m,
         net,
+        rear: if keep {
+          m.rear
+        } else {
+          @opt.rear(first)
+        },
         selection: if keep {
           m.selection
         } else {
@@ -255,6 +301,7 @@ fn T1Desk::change(m : T1Desk, msg : T1Msg) -> T1Desk {
       {
         ..m,
         selection: id,
+        rear: @opt.rear(p),
         net,
         plot: { ..m.plot, pad: "", isolate: m.plot.isolate && net != "", },
         layer: if m.view == "copper" {
@@ -276,7 +323,7 @@ fn T1Desk::change(m : T1Desk, msg : T1Msg) -> T1Desk {
 fn t1_plot_url(m : T1Desk) -> String {
   let url = "/?source=t1&view=" +
     m.view +
-    (if m.rev == "C" { "&rev=C" } else { "" })
+    (if m.rev == "B" { "" } else { "&rev=" + m.rev })
   if m.view == "nets" {
     url + "&layer=" + t1_plot_layers(m)[0]
   } else {
@@ -286,7 +333,7 @@ fn t1_plot_url(m : T1Desk) -> String {
 
 ///|
 fn mount_t1() -> Unit {
-  let rev = if route_param("rev") == "C" { "C" } else { "B" }
+  let rev = t1_initial("board", rev=route_param("rev")).rev
   let entry_net = route_param("net")
   let entry_ref = route_param("ref")
   @rabbita.new(() => {
@@ -296,6 +343,9 @@ fn mount_t1() -> Unit {
           t1_initial(desk_route(), layer=route_param("layer"), rev~),
           @commands.batch([
             @commands.perform(emit.0, async fn() noraise {
+              if rev == "D" {
+                return HostRun(None)
+              }
               HostRun(Some(@json.from_json(t1_fetch("host.json")))) catch {
                 _ => HostRun(None)
               }
@@ -310,10 +360,11 @@ fn mount_t1() -> Unit {
       },
       update=fn(m, msg, emit) {
         let next = if msg is OpenT1(Some(_)) {
-          m
-          .change(msg)
-          .change(PickT1(entry_ref))
-          .change(SetT1("net", entry_net))
+          let loaded = m.change(msg)
+          let picked = loaded
+            .change(PickT1(entry_ref))
+            .change(SetT1("net", entry_net))
+          { ..picked, view: m.view, }
         } else {
           m.change(msg)
         }

@@ -90,7 +90,11 @@ fn bom(
         "PCB",
         "\{width/1000} x \{height/1000} x 1.6 mm",
         "T1-" + rev,
-        "JLC06161H-3313 / USB 90 ohm differential",
+        if rev == "D" {
+          "HOLD 8-layer capped vias / stackup TBD"
+        } else {
+          "JLC06161H-3313 / USB 90 ohm differential"
+        },
         "Assembly",
       ],
       [
@@ -136,6 +140,9 @@ fn bom(
         "Harness",
       ],
     ] {
+    if rev == "D" && line[2].has_prefix("M") {
+      continue
+    }
     out.write_string(row(line))
   }
   out.to_string()
@@ -193,7 +200,11 @@ fn positions(ps : Array[@t1.Part]) -> String {
         mm(p.x),
         mm(p.y),
         mm(p.height),
-        "Top",
+        if @opt.rear(p) {
+          "Bottom"
+        } else {
+          "Top"
+        },
       ]),
     )
   }
