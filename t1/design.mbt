@@ -66,7 +66,20 @@ pub fn planes() -> Array[Zone] {
     rect("GND", "In4.Cu", 500, 500, 171500, 125500),
     rect("SOM12", "In2.Cu", 500, 500, 43000, 125500),
     rect("CTRL12", "In2.Cu", 43500, 500, 171500, 125500),
-    rect("AUX5", "In3.Cu", 500, 500, 96000, 92000),
+    {
+      net: "AUX5",
+      layer: "In3.Cu",
+      polygon: [
+        (500, 500),
+        (96000, 500),
+        (96000, 92000),
+        (76000, 92000),
+        (76000, 86400),
+        (61000, 86400),
+        (61000, 92000),
+        (500, 92000),
+      ],
+    },
     {
       net: "RT5",
       layer: "In3.Cu",
@@ -76,6 +89,10 @@ pub fn planes() -> Array[Zone] {
         (171500, 125500),
         (500, 125500),
         (500, 92500),
+        (61500, 92500),
+        (61500, 86900),
+        (75500, 86900),
+        (75500, 92500),
         (96500, 92500),
       ],
     },
@@ -150,6 +167,9 @@ fn passive(
     "1u" => ("GRM188R71C105KA12D", "0603", 1600, 900, 950)
     "2R2" => ("RC0603FR-072R2L", "0603", 1600, 900, 950)
     "10k" => ("RC0603FR-0710KL", "0603", 1600, 900, 950)
+    "100k" => ("RC0603FR-07100KL", "0603", 1600, 900, 950)
+    "47k" => ("RC0603FR-0747KL", "0603", 1600, 900, 950)
+    "10n" => ("GRM188R71H103KA01D", "0603", 1600, 900, 950)
     "1k" => ("RC0603FR-071KL", "0603", 1600, 900, 950)
     "120R" => ("RC1206FR-07120RL", "1206", 3100, 1350, 1800)
     "1A PTC" => ("1206L100/16YR", "1206", 3100, 1350, 1800)
@@ -312,14 +332,14 @@ fn sockets(parts : Array[Part]) -> Unit {
       parts,
       id,
       "FET3588-C mate",
-      "OPEN: confirm mating series/height",
+      "Forlinx ELF SOCKET_100PIN_0.4MM_F / 1.5mm pair",
       "ELF_100",
       "Compute",
       x,
       y,
       4100,
       22700,
-      3000,
+      1500,
       fit="HOLD",
     )
     let base = @lab.hardware_component(id).unwrap()
@@ -370,7 +390,7 @@ fn sockets(parts : Array[Part]) -> Unit {
 }
 
 ///|
-/// T1 compute carrier revision A. Each order row and pin is derived here.
+/// T1 compute carrier revision B. Each order row and pin is derived here.
 ///
 /// ```mbt check
 /// test {
@@ -393,22 +413,30 @@ pub fn carrier() -> Array[Part] {
       (167500, 4500),
       (4500, 121500),
       (167500, 121500),
+      (13500, 31000),
+      (59500, 31000),
+      (13500, 95000),
+      (59500, 95000),
     ] {
+    let som = i >= 4
+    let screw = if som { "M2" } else { "M3" }
+    let clearance = if som { 4600 } else { 7000 }
+    let hole = if som { 2200 } else { 3200 }
     let p = part(
       parts,
       "H\{i+1}",
-      "M3",
+      screw,
       "PCB",
       "NPTH",
       "Mount",
       x,
       y,
-      7000,
-      7000,
+      clearance,
+      clearance,
       0,
       fit="BARE",
     )
-    p.pin("1", "M3", "", 0, 0, 3200, 3200, d=3200)
+    p.pin("1", screw, "", 0, 0, hole, hole, d=hole)
   }
   parts
 }

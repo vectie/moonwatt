@@ -223,3 +223,28 @@ test "mounting holes with numbered pads do not remove purchasing rows for solder
   assert_eq(r.get("mechanical"), Some(Json::number(2)))
   assert_eq(r.get("dnp"), Some(Json::number(0)))
 }
+
+///|
+test "six layer single sided assembly cannot pass using four layer artwork or missing back mask" {
+  let b = @pcb.Board::parse(
+    "(kicad_pcb (version 20260206) (via (at 1 2) (size 1) (drill 0.5) (layers \"F.Cu\" \"B.Cu\")))",
+    path="fixture",
+  )
+  let files = cam_fixture("0.500")
+  fn passed() -> Bool raise {
+    b.check_cam(files, six_layer_top=true)
+    is { "result": { "structural_check_passed": true, .. }, .. }
+  }
+  assert_false(passed())
+  for
+    (i, f) in [(3, "Copper,L4,Inr"), (7, "Copper,L5,Inr"), (9, "Copper,L6,Bot")] {
+    files[i] = (
+      "layer\{i}.gbr",
+      "%TF.FileFunction,\{f}*%\n%FSLAX46Y46*%\n%MOMM*%\nM02*",
+    )
+  }
+  files[11] = (files[11].0, files[11].1.replace_all(old=",1,4,", new=",1,6,"))
+  assert_true(passed())
+  ignore(files.remove(5))
+  assert_false(passed())
+}

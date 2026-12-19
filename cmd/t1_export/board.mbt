@@ -15,6 +15,12 @@ fn uid(i : Int32) -> String {
 
 ///|
 fn land_name(p : @t1.Part) -> String {
+  if p.footprint == "NPTH" {
+    return "NPTH_" + p.value
+  }
+  if p.fit == "DNP" {
+    return p.footprint + "_DNP"
+  }
   p.footprint +
   "_" +
   p.pads.length().to_string() +
@@ -77,11 +83,11 @@ fn board(parts : Array[@t1.Part], traces : Array[@t1.Track]) -> String {
     (
       #|(kicad_pcb (version 20240108) (generator "moonwatt")
       #|(general (thickness 1.6)) (paper "A4")
-      #|(title_block (title "T1 Compute | Engineering only") (rev "A"))
+      #|(title_block (title "T1 Compute | Pilot") (rev "B"))
       #|(layers (0 "F.Cu" signal) (1 "In1.Cu" power) (2 "In2.Cu" power)
       #| (3 "In3.Cu" power) (4 "In4.Cu" power) (31 "B.Cu" signal)
       #| (35 "F.Paste" user "F.Paste") (37 "F.SilkS" user "F.Silkscreen")
-      #| (39 "F.Mask" user "F.Mask") (44 "Edge.Cuts" user)
+      #| (38 "B.Mask" user "B.Mask") (39 "F.Mask" user "F.Mask") (44 "Edge.Cuts" user)
       #| (47 "F.CrtYd" user "F.Courtyard") (49 "F.Fab" user))
       #|(setup (pad_to_mask_clearance 0.03))
       #|(net 0 "")
@@ -166,7 +172,7 @@ fn footprint(
       "thru_hole circle"
     }
     let pads = if a.drill == 0 {
-      if p.fit == "BARE" {
+      if p.fit == "BARE" || p.fit == "DNP" {
         "(layers \"F.Cu\" \"F.Mask\")"
       } else {
         "(layers \"F.Cu\" \"F.Paste\" \"F.Mask\")"
@@ -200,9 +206,32 @@ fn finish_board(out : StringBuilder, nets : Map[String, Int32]) -> String {
       "(gr_text \"\{s}\" (at \{pos(x,y)}) (layer \"F.SilkS\")(effects(font(size 1 1)(thickness 0.15))))",
     )
   }
-  silk(18600, 7800, "T1 / A")
+  silk(18600, 7800, "T1 / B")
   silk(16000, 117800, "+ SOM12 -")
-  silk(96000, 75900, "+ CTRL12 -")
+  silk(96500, 91600, "+ IN12 -")
+  silk(49500, 29800, "TX RX - G")
+  silk(125800, 67800, "3V CLK MI MO CS G")
+  silk(36500, 93400, "FET3588-C / 1.5 mm")
+  for
+    (x, y, s) in [
+      (15000, 33000, "P1"),
+      (58000, 33000, "P2"),
+      (14500, 67200, "P3"),
+      (58500, 67200, "P4"),
+    ] {
+    silk(x, y, s)
+  }
+  for i in 0..<2 {
+    silk(
+      113000 + i * 29000,
+      64400,
+      if i == 0 {
+        "A / USB UP"
+      } else {
+        "B / USB UP"
+      },
+    )
+  }
   silk(27000, 103000, "LOGIC ONLY")
   for i in 0..<6 {
     silk(45000 + i * 21500, 115200, "CAN\{i}   L H G")
@@ -219,5 +248,5 @@ let rules : String =
   #|{
   #| "board":{"design_settings":{"rules":{"min_clearance":0.15,"min_track_width":0.15,"min_via_diameter":0.5,"min_through_hole_diameter":0.25,"min_via_annular_width":0.12,"min_hole_to_hole":0.25,"min_copper_edge_clearance":0.4,"min_silk_clearance":0.15,"min_silk_text_height":0.8,"min_silk_text_thickness":0.12}}},
   #| "net_settings":{"classes":[{"name":"Default","clearance":0.15,"track_width":0.16,"via_diameter":0.5,"via_drill":0.25,"diff_pair_width":0.16,"diff_pair_gap":0.24}],"meta":{"version":3}},
-  #| "meta":{"filename":"T1-A.kicad_pro","version":1}
+  #| "meta":{"filename":"T1-B.kicad_pro","version":1}
   #|}

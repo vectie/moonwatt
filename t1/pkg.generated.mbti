@@ -12,11 +12,17 @@ pub const WIDTH : Int32 = 172000
 
 pub fn budget(som_ma~ : Int32, controller_ma~ : Int32, phy_ma~ : Int32, imu_ma~ : Int32, radio_ma~ : Int32, fpga_ma~ : Int32, usb_ma~ : Int32, efficiency~ : Int32) -> Budget?
 
+pub fn capture(String) -> Capture
+
 pub fn carrier() -> Array[Part]
 
 pub fn planes() -> Array[Zone]
 
+pub fn timing(Int32, Int32, String) -> Timing?
+
 pub fn trunks() -> Array[Bus]
+
+pub fn usb_ohms(Double, Double, Double, Double) -> Double?
 
 // Errors
 
@@ -28,6 +34,9 @@ pub(all) struct Budget {
   som_ma : Int32
   watts : Double
   loss_w : Double
+  switch_ma : Double
+  switch_w : Double
+  junction_c : Double
   margin_ma : Int32
   within : Bool
 }
@@ -37,6 +46,16 @@ pub(all) struct Bus {
   role : String
   first : Array[Int32]
   other : Array[Int32]
+}
+
+#derive(Eq, @json.ToJson)
+pub(all) struct Capture {
+  rows : Int32
+  span_us : Int64
+  max_jitter_us : Int64
+  max_finish_us : Int32
+  first_bad_line : Int32
+  fault : String
 }
 
 #derive(Eq, @json.FromJson, @json.ToJson)
@@ -65,6 +84,16 @@ pub(all) struct Part {
   h : Int32
   height : Int32
   pads : Array[Pad]
+}
+
+#derive(Eq)
+pub(all) struct Timing {
+  host_us : Int32
+  hop_us : Int32
+  can_us : Int32
+  pipeline_us : Int32
+  serial_us : Int32
+  decision : Int32
 }
 
 #derive(Eq, @json.FromJson, @json.ToJson)

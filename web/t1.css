@@ -82,3 +82,17 @@
   .t1-entry span:nth-child(3) {display:none}
   .t1-entry strong {flex:1}
 }
+.t1-pilot {overflow-wrap:anywhere}
+.t1.mw-desk .t1-pilot h3,.t1-pilot details {margin:24px 0 8px}
+.t1-pilot summary {cursor:pointer;color:var(--action)}
+.t1-pilot .t1-loads {padding:10px 0 18px}
+.t1-pilot .t1-loads select {grid-column:2/-1;color:inherit;background:var(--plane);padding:8px;border-radius:6px}
+.t1-pilot textarea {display:block;width:100%;margin-top:12px;background:var(--plane);color:inherit;padding:10px}
+.t1-pilot .t1-stop {color:#d86341}
+.t1-pilot .t1-files {padding:0;border:0;margin:0}
+.t1-pilot>button {margin-top:20px}
+@media(max-width:750px){
+  .t1.mw-desk .mw-header nav button {padding:9px 4px;font-size:12px}
+  .t1 .mw-header nav {flex-wrap:wrap}
+  .t1-pilot {max-height:none}
+}

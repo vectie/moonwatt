@@ -149,7 +149,7 @@ fn desk_library(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
       ]),
       a(escape=true, class="t1-entry", href="/?source=t1&view=board", [
         desk_icon("board"),
-        strong("T1 Compute · Rev A"),
+        strong("T1 Compute · Rev B"),
         span("Carrier design · 6 layers · 6 CAN buses"),
         desk_icon("arrow"),
       ]),

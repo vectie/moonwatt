@@ -493,7 +493,7 @@ The 3D view and the original desk selection use separate focus state.
 
 ## T1 Compute Rev A
 
-- [Rev A](../T1_COMPUTE.md) follows MoonLink R03. Do not substitute the
+- [Rev A](https://github.com/vectie/moonwatt/tree/18fdd9a/public/t1) follows MoonLink R03. Do not substitute the
   earlier four CAN-FD trunks. CAN2 and CAN5 have two sockets each and
   intentionally omit local termination. The two-controller UART design is
   a proposal, independent of the NXP bench hardware.
@@ -510,3 +510,20 @@ The 3D view and the original desk selection use separate focus state.
 - Rabbita links to the T1 application and its file downloads must escape
   local routing. Exercise entry from the library, lifting the SOM, switching
   to an inner plane, CAN2, over-budget edits, narrow BOM and a ZIP download.
+
+## T1 Compute Rev B pilot
+
+- [The B carrier](../T1_COMPUTE.md) supersedes A's voltage links. P4.21/23
+  are 3.3 V UART9_M2. P3.87 has a weak pull-up. R14 separates U5 EN loading
+  from U6 during startup. Check the actual boot device tree and missing
+  PCIe3 reference clocks before interpreting a silent boot as bad power.
+- Courtyard DRC misses parts underneath a pluggable module. Test the entire
+  50 × 68 mm projection. Keep M2 and M3 NPTH libraries distinct and match
+  1.50 mm stack height with actual standoffs. The 1:1 SVG includes a ruler.
+- A missing B.Mask layer can silently drop the entire rear solder mask from
+  CAM. Require six copper layers, two masks, top paste and legend, outline,
+  separate drills, and the same refilled board hash for CAM and copper.
+- Run the M7 verification and accelerated protocol simulation before
+  repackaging firmware changes. Retain the original host timing failures.
+  A virtual CPU has no real UART/FlexCAN or hard real-time guarantees.
+  Re-run the PCB review after editing the guide, since it is bundled.

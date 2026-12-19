@@ -49,7 +49,7 @@ test "each load, test pad and connector is unambiguous and every net has a peer"
   let ids : Set[String] = Set([])
   let nets : Map[String, Int32] = Map([])
   let ps = @t1.carrier()
-  assert_eq(ps.length(), 113)
+  assert_eq(ps.length(), 123)
   for i, p in ps {
     assert_false(ids.contains(p.id))
     ids.insert(p.id)
@@ -75,13 +75,11 @@ test "each load, test pad and connector is unambiguous and every net has a peer"
       }
     }
   }
-  assert_eq(nets.length(), 78)
+  assert_eq(nets.length(), 81)
   for _, count in nets {
     assert_true(count >= 2)
   }
-  assert_eq(ps.filter(p => p.fit == "DNP").map(p => p.id), [
-    "R3", "R4", "R32", "R35",
-  ])
+  assert_eq(ps.filter(p => p.fit == "DNP").map(p => p.id), ["R32", "R35"])
   assert_eq(ps.filter(p => p.fit == "HOLD").map(p => p.id), [
     "P1", "P2", "P3", "P4", "J3",
   ])
@@ -146,8 +144,10 @@ test "R03 trunk identities, split-middle pairs and standby bias remain independe
 test "host queue and observer interfaces cannot join bus pairs by net name" {
   assert_eq(lands("U3"), ["VIO", "GND", "RK_TX", "A_RX", "VIO", "A33"])
   assert_eq(lands("U4"), ["VIO", "GND", "RK_RX", "A_TX", "GND", "A33"])
-  assert_eq(lands("R3"), ["A33", "VIO"])
-  assert_eq(lands("R4"), ["VIO", "V18"])
+  assert_false(@t1.carrier().any(p => p.id == "R3"))
+  assert_eq(lands("R4"), ["VIO", "HOST33"])
+  assert_eq(lands("R14"), ["CARRIER_EN", "IO_EN"])
+  assert_eq(lands("U5"), ["RT5", "GND", "IO_EN", "", "HOST33"])
   assert_eq(lands("M3").filter(n => n != ""), ["RADIO5", "GND", "RADIO_RX"])
   assert_eq(lands("M4").filter(n => n != ""), [
     "FPGA5", "GND", "OBS_TICK", "OBS_A", "OBS_B", "OBS_CS",
@@ -155,7 +155,7 @@ test "host queue and observer interfaces cannot join bus pairs by net name" {
   assert_eq(lands("J5"), [
     "A33", "IMU_SCK", "IMU_MISO", "IMU_MOSI", "IMU_CS", "GND",
   ])
-  assert_eq(lands("J4"), ["DEBUG_TX", "DEBUG_RX", "GND"])
+  assert_eq(lands("J4"), ["DEBUG_TX", "DEBUG_RX", "", "GND"])
   for i in 0..<4 {
     assert_eq(lands("R\{9+i}")[1], ["TICK", "A_EVENT", "B_EVENT", "IMU_CS"][i])
   }
@@ -164,7 +164,10 @@ test "host queue and observer interfaces cannot join bus pairs by net name" {
 ///|
 test "separate logic inputs and diode directions keep positive rails distinct" {
   assert_eq(lands("J1"), ["SOM12", "GND"])
-  assert_eq(lands("J2"), ["CTRL12", "GND"])
+  assert_eq(lands("J2"), ["CTRL_IN", "GND"])
+  assert_eq(lands("U6"), ["CTRL_IN", "GND", "CARRIER_EN", "SLEW", "", "CTRL12"])
+  assert_eq(lands("R13"), ["CARRIER_EN", "GND"])
+  assert_eq(lands("C22"), ["SLEW", "GND"])
   assert_eq(lands("U1"), ["CTRL12", "GND", "AUX5"])
   assert_eq(lands("U2"), ["CTRL12", "GND", "RT5"])
   assert_eq(lands("D1"), ["RADIO5", "AUX5"])
@@ -196,8 +199,11 @@ test "power budget at nominal limits, overload and invalid data" {
   assert_eq(base.rt_ma, 1400)
   assert_eq(base.aux_ma, 1550)
   assert_eq(base.margin_ma, 450)
-  assert_true((base.watts - 52.761363636).abs() < 0.000001)
+  assert_true((base.watts - base.switch_w - 52.761363636).abs() < 0.000001)
+  assert_true(base.junction_c > 80 && base.junction_c < 82)
+  assert_true(base.switch_ma > 1410 && base.switch_ma < 1420)
   assert_true((base.loss_w - base.watts + 50.75).abs() < 0.000001)
+  assert_false(sizing(650, 950, 88).unwrap().within)
   assert_true(sizing(650, 950, 100).unwrap().within)
   assert_false(sizing(651, 950, 88).unwrap().within)
   assert_false(sizing(350, 951, 88).unwrap().within)

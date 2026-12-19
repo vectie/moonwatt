@@ -1,0 +1,7 @@
+import {
+  "vectie/moonwatt/t1/rt",
+}
+
+supported_targets = "native"
+
+pkgtype(kind: "foreign_library")

@@ -1,0 +1,7 @@
+{
+  "scope": "Accelerated protocol simulation. No clock, hardware, or transport.",
+  "cycles": 1440000,
+  "uart_frames": 5760000,
+  "joint_replies": 40320000,
+  "corrupt_frame_rejected": true
+}

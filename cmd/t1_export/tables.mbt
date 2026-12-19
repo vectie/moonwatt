@@ -5,6 +5,39 @@ fn row(cells : Array[String]) -> String {
 }
 
 ///|
+/// Top-side SMT service only. The board coordinate datum is the upper
+/// left corner. JLC / Gerber positive Y points up, rotation is CCW.
+fn assembly(ps : Array[@t1.Part]) -> (String, String) {
+  let bom = StringBuilder()
+  let cpl = StringBuilder()
+  bom.write_string(
+    row(["Comment", "Designator", "Footprint", "Manufacturer Part Number"]),
+  )
+  cpl.write_string(row(["Designator", "Mid X", "Mid Y", "Layer", "Rotation"]))
+  let groups : Map[String, Array[String]] = Map([])
+  let model : Map[String, @t1.Part] = Map([])
+  for p in ps {
+    if p.fit != "FIT" || p.pads[0].drill != 0 {
+      continue
+    }
+    let angle = match p.footprint {
+      "SOIC8" => 270
+      "SOT23" => 90
+      "SOT23_5" | "SOT23_6" => 0
+      _ => if p.pads[0].y < p.y { 270 } else { 0 }
+    }
+    cpl.write_string(row([p.id, mm(p.x), mm(-p.y), "Top", angle.to_string()]))
+    groups.get_or_init(p.mpn, () => []).push(p.id)
+    model[p.mpn] = p
+  }
+  for mpn, refs in groups {
+    let p = model[mpn]
+    bom.write_string(row([p.value, refs.join(","), p.footprint, mpn]))
+  }
+  (bom.to_string(), cpl.to_string())
+}
+
+///|
 fn bom(ps : Array[@t1.Part]) -> String {
   let out = StringBuilder()
   out.write_string(
@@ -47,7 +80,7 @@ fn bom(ps : Array[@t1.Part]) -> String {
         "Assembly",
       ],
       [
-        "HOLD", "1", "PCB", "172 x 126 x 1.6 mm", "T1-A", "6L impedance stack pending",
+        "RFQ", "1", "PCB", "172 x 126 x 1.6 mm", "T1-B", "JLC06161H-3313 / USB 90 ohm differential",
         "Assembly",
       ],
       [
@@ -62,8 +95,20 @@ fn bom(ps : Array[@t1.Part]) -> String {
         "FIT", "2", "M3", "1x7 pin strip", "TSW-107-07-G-S", "2.54 mm", "Assembly",
       ],
       [
-        "HOLD", "1", "SOM", "Cooling and retention", "OPEN: actual module and frame",
-        "Verify height and thermal contact", "Assembly",
+        "HOLD", "1", "SOM", "Insulated sink + pad", "Forlinx OK3588-C 38x38x23 reference",
+        "Check Z and independent chassis support", "Assembly",
+      ],
+      [
+        "HOLD", "4", "H5-H8", "1.50 mm insulating spacer", "M2 ID 2.2 OD 3.5", "Match actual mated height",
+        "Assembly",
+      ],
+      [
+        "HOLD", "4", "H5-H8", "M2 through fastener set", "M2x8 + washer + nut", "Check thread and clearance",
+        "Assembly",
+      ],
+      [
+        "FIT", "1", "External", "12 V airflow", "Noctua NF-A4x10 FLX", "Separate protected supply and bracket",
+        "Assembly",
       ],
       [
         "MATE", "2", "J1 J2", "12 V inputs", "VHR-2N", "Keep upstream fuses separate",
@@ -73,10 +118,8 @@ fn bom(ps : Array[@t1.Part]) -> String {
         "MATE", "4", "J1 J2", "VH terminal", "SVH-21T-P1.1", "Verify conductor and crimp",
         "Harness",
       ],
-      [
-        "MATE", "9", "J4 J10-J15 J22 J25", "CAN or debug", "XHP-3", "Do not interchange",
-        "Harness",
-      ],
+      ["MATE", "8", "J10-J15 J22 J25", "CAN", "XHP-3", "L H GND", "Harness"],
+      ["MATE", "1", "J4", "Debug", "XHP-4", "TX RX empty GND", "Harness"],
       ["MATE", "1", "J5", "IMU", "XHP-6", "3.3 V only", "Harness"],
       [
         "MATE", "33", "J4 J5 CAN", "XH terminal", "SXH-001T-P0.6", "Verify conductor and crimp",

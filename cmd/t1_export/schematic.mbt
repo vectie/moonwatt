@@ -106,7 +106,7 @@ fn schematic(parts : Array[@t1.Part]) -> String {
     out.write_string(s + "\n")
   }
   push(
-    "(kicad_sch (version 20231120) (generator \"moonwatt\")(uuid \"\{uid(0)}\")(paper \"A1\")(title_block(title \"T1 Compute / review only\")(rev \"A\"))",
+    "(kicad_sch (version 20231120) (generator \"moonwatt\")(uuid \"\{uid(0)}\")(paper \"A1\")(title_block(title \"T1 Compute / pilot\")(rev \"B\"))",
   )
   push("(lib_symbols")
   for p in parts {
@@ -125,8 +125,8 @@ fn schematic(parts : Array[@t1.Part]) -> String {
   }
   for
     i, note in [
-      "T1 COMPUTE   /   REV A     +     ENGINEERING REVIEW ONLY", "J1 and J2 require external protection at 12 V. Never connect the traction pack.",
-      "R3 and R4 open pending I/O measurements. Fit at most one. R32 and R35 are DNP.",
+      "T1 COMPUTE   /   REV B     +     PILOT", "J1 and J2 require external protection at 12 V. Never connect the traction pack.",
+      "P3.87 enables U6 and U5. R4 links gated 3.3 V to UART9. R32 and R35 are DNP.",
       "CAN port pin order 1 L, 2 H, 3 reference. J4 is raw debug. No motion or stop authority.",
     ] {
     push(
@@ -161,7 +161,7 @@ fn schematic(parts : Array[@t1.Part]) -> String {
       push("(pin \"\{a.id}\" (uuid \"\{uid(1000+i*200+j)}\"))")
     }
     push(
-      "(instances (project \"T1-A\" (path \"/\{uid(0)}\"(reference \"\{p.id}\")(unit 1)))))",
+      "(instances (project \"T1-B\" (path \"/\{uid(0)}\"(reference \"\{p.id}\")(unit 1)))))",
     )
     for j, a in p.pads {
       if p.footprint == "NPTH" {
@@ -214,7 +214,7 @@ fn libraries(dir : String, parts : Array[@t1.Part]) -> Unit raise {
   for (kind, suffix) in [("fp", "pretty"), ("sym", "kicad_sym")] {
     @fs.write_string_to_file(
       dir + "/" + kind + "-lib-table",
-      "(\{kind}_lib_table (version 7)(lib (name \"T1\")(type \"KiCad\")(uri \"${KIPRJMOD}/T1.\{suffix}\")(options \"\")(descr \"T1 Rev A review\")))\n",
+      "(\{kind}_lib_table (version 7)(lib (name \"T1\")(type \"KiCad\")(uri \"${KIPRJMOD}/T1.\{suffix}\")(options \"\")(descr \"T1 Rev B review\")))\n",
     )
   }
 }

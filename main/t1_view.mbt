@@ -2,8 +2,8 @@
 fn t1_download(name : String, label : String) -> Html {
   a(
     escape=true,
-    href="/t1/T1-A." + name,
-    attrs=attrs([("download", "T1-A." + name)]),
+    href="/t1/T1-B." + name,
+    attrs=attrs([("download", "T1-B." + name)]),
     [desk_icon("export"), span(label)],
   )
 }
@@ -31,7 +31,7 @@ fn t1_workspace(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
         desk_icon("mark"),
         span("MoonWatt"),
       ]),
-      strong("T1 Compute  /  A"),
+      strong("T1 Compute  /  B"),
       nav(
         attrs=attrs([("aria-label", "Carrier design")]),
         [
@@ -41,10 +41,11 @@ fn t1_workspace(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
             ("circuit", "Circuit"),
             ("power", "Power"),
             ("bom", "BOM"),
+            ("pilot", "Pilot"),
           ].map(k => t1_switch(emit, "view", k.0, k.1, k.0 == m.view)),
         ],
       ),
-      span(class="t1-state", "Engineering review"),
+      span(class="t1-state", "Awaiting bench tests"),
     ]),
     input(hidden=true, id="t1-pick", on_input=s => emit(PickT1(s))),
     if m.design is Some(d) &&
@@ -134,6 +135,7 @@ fn t1_workspace(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
             },
           ]),
           match m.view {
+            "pilot" => t1_pilot(emit, m)
             "bom" => t1_table(emit, d)
             "power" => t1_power(emit, m)
             "circuit" => t1_circuit(emit, d, m)
@@ -202,17 +204,19 @@ fn t1_context(p : @t1.Part) -> String {
     "Compute" =>
       "ELF socket geometry. Confirm the mate, 12 V window, boot and I/O levels on the installed SOM."
     "Control" =>
-      "Two RT controllers, three classic CAN buses each. No motion firmware or stop authority."
+      "Two RT controllers, three classic CAN buses each. See Pilot for timing and fault tests. No motion or stop authority."
     "Telemetry" =>
       "XIAO ESP32-S3 receives diagnostic data only. D6 has no carrier connection."
     "Timing" =>
       "Cmod A7-35T observes timing. Confirm DIP orientation and configure pins as inputs before use."
     "Input" =>
-      "Separate protected 12 V branches. No battery or actuator power here."
+      "Protected 12 V inputs only. P3.87 enables U6. Compare J2.1 with TP5 and TP6 during startup."
     "Vision" =>
       "USB3 host to a separately powered hub. Verify the connector and controlled impedance."
-    "Link" => "Host I/O voltage unknown. Leave R3 and R4 open. Never fit both."
-    "Mount" => "M3 clearance hole. Chassis fit pending."
+    "Link" =>
+      "UART9_M2 · 3.3 V per Forlinx. U5 follows P3.87. Confirm TP11 and the actual bank before attaching the host."
+    "Mount" =>
+      "H1–4 chassis M3 · H5–8 SOM M2. Verify spacer height, insulation and clearance."
     _ => "5 V / 2 A module. Check startup and thermal margin under real load."
   }
 }
@@ -292,8 +296,13 @@ fn t1_sidebar(
     },
     div(class="t1-files", [
       h3("Design files"),
-      t1_download("review.zip", "Complete review package"),
+      t1_download("review.zip", "Complete pilot package"),
+      t1_download("Gerber.zip", "Gerbers + drills · DFM review"),
+      t1_download("JLC-BOM.csv", "JLC top SMT · BOM"),
+      t1_download("JLC-CPL.csv", "JLC top SMT · placement"),
+      t1_download("M7.zip", "Cortex-M7 core · linkable object"),
       t1_download("pdf", "Schematic PDF"),
+      t1_download("fit.svg", "1:1 mechanical check"),
       t1_download("kicad_sch", "Schematic"),
       t1_download("kicad_pcb", "PCB layout"),
       t1_download("pins.csv", "Pin map"),
@@ -306,7 +315,7 @@ fn t1_sidebar(
       ),
     ]),
     @html.p(
-      "No bench data. Confirm open parts and voltage links before ordering.",
+      "Ordering on hold. Confirm P1–P4, J3, impedance and assembly with the supplier.",
     ),
   ])
 }
@@ -424,8 +433,14 @@ fn t1_power(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
           ),
           ..[
             ("SOM12", "J1 → FET3588-C", b.som_ma, 3000),
-            ("RT5", "J2 → U2 → RT A/B + CAN + IMU", b.rt_ma, 2000),
-            ("AUX5", "J2 → U1 → Radio + timing + USB", b.aux_ma, 2000),
+            (
+              "CTRL12",
+              "J2 → U6 · estimated \{pi_round3(b.junction_c)} °C at 40 °C ambient",
+              b.switch_ma.round().to_int(),
+              2000,
+            ),
+            ("RT5", "U6 → U2 → RT A/B + CAN + IMU", b.rt_ma, 2000),
+            ("AUX5", "U6 → U1 → Radio + timing + USB", b.aux_ma, 2000),
           ].map(item => {
             div([
               button(on_click=emit(SetT1("net", item.0)), item.1),
@@ -447,7 +462,9 @@ fn t1_power(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
         ],
       )
     } else {
-      p("Use non-negative integer currents and efficiency between 1 and 100%.")
+      p(
+        "Check the load and efficiency. No valid input-power solution for these values.",
+      )
     },
     div(
       class="t1-loads",

@@ -17,9 +17,55 @@ fn power(ps : Array[Part]) -> Unit {
     "Input",
     96000,
     82700,
-    ["CTRL12", "GND"],
+    ["CTRL_IN", "GND"],
     vh=true,
   )
+  // TPS22810 DBV. QOD is open by design. EN is driven by the weak
+  // 10 kΩ pull-up on P3.87; R13 keeps both enables low without the SOM.
+  let sw = part(
+    ps, "U6", "12V slew control", "TPS22810DBVR", "SOT23_6", "Input", 96400, 74350,
+    4000, 3000, 1500,
+  )
+  for i, n in ["CTRL_IN", "GND", "CARRIER_EN", "SLEW", "", "CTRL12"] {
+    sw.pin(
+      (i + 1).to_string(),
+      ["VIN", "GND", "EN", "CT", "QOD", "VOUT"][i],
+      n,
+      if i < 3 {
+        -1400
+      } else {
+        1400
+      },
+      ((if i < 3 { i } else { 5 - i }) - 1) * 950,
+      1300,
+      600,
+    )
+  }
+  passive(ps, "R13", "100k", "Input", 100500, 70500, "CARRIER_EN", "GND")
+  passive(
+    ps,
+    "C22",
+    "10n",
+    "Input",
+    100400,
+    75000,
+    "SLEW",
+    "GND",
+    vertical=true,
+  )
+  for i, x in [92300, 87900, 83200] {
+    passive(
+      ps,
+      "C\{23+i}",
+      "10u/25V",
+      "Input",
+      x,
+      74700,
+      "CTRL_IN",
+      "GND",
+      vertical=true,
+    )
+  }
   for i, x in [81500, 111000] {
     let net = if i == 0 { "AUX5" } else { "RT5" }
     let p = part(
@@ -43,10 +89,10 @@ fn power(ps : Array[Part]) -> Unit {
     testpoint(ps, "TP\{i+1}", net, net, x + 7100, 87750)
   }
   for i, x in [11500, 17700] {
-    passive(ps, "C\{i+1}", "10u/25V", "Compute", x, 95700, "SOM12", "GND")
+    passive(ps, "C\{i+1}", "10u/25V", "Compute", x, 99200, "SOM12", "GND")
   }
-  testpoint(ps, "TP3", "SOM12", "Compute", 14500, 99000)
-  testpoint(ps, "TP4", "GND", "Compute", 17700, 99000)
+  testpoint(ps, "TP3", "SOM12", "Compute", 14500, 102000)
+  testpoint(ps, "TP4", "GND", "Compute", 17700, 102000)
   testpoint(ps, "TP5", "CTRL12", "Input", 94400, 89000)
   testpoint(ps, "TP6", "GND", "Input", 97700, 89000)
 }
@@ -57,11 +103,11 @@ fn host(ps : Array[Part]) -> Unit {
     ps,
     "J3",
     "USB3 host",
-    "OPEN: ELF P8 footprint",
+    "GSB311131HR",
     "USB3A",
     "Vision",
     35000,
-    9800,
+    9390,
     15200,
     17000,
     7900,
@@ -124,9 +170,9 @@ fn host(ps : Array[Part]) -> Unit {
       vertical=true,
     )
   }
-  // Raw debug signals. No VBUS and no forced pull-ups on strap pins.
+  // Keyed separately from the three-contact CAN harness.
   header(ps, "J4", "Debug TTL", "Compute", 49600, 25300, [
-    "DEBUG_TX", "DEBUG_RX", "GND",
+    "DEBUG_TX", "DEBUG_RX", "", "GND",
   ])
   for
     i, n in [
@@ -136,8 +182,8 @@ fn host(ps : Array[Part]) -> Unit {
     // Keep the SOM volume clear. Bring out strap probes beyond the edge.
     testpoint(ps, "TP\{7+i}", n, "Compute", if i >= 2 { 6100 } else { x }, y)
   }
-  // Two unidirectional ports, each with a local ground reference. Exactly
-  // one of the voltage links may be fitted after measuring the RK bank.
+  // P4.21/23 are UART9_M2 at 3.3 V. Gate the host side separately
+  // so the RT5 discharge tail cannot hold the SOM receiver high.
   for i, y in [72100, 79100] {
     let u = part(
       ps,
@@ -211,10 +257,13 @@ fn host(ps : Array[Part]) -> Unit {
     )
   }
   let ldo = part(
-    ps, "U5", "1.8V", "TLV75518PDBVR", "SOT23_5", "Link", 68000, 88800, 4200, 3100,
-    1500,
+    ps, "U5", "3.3V gated", "TLV75533PDBVR", "SOT23_5", "Link", 68000, 88800, 4200,
+    3100, 1500,
   )
-  for j, n in ["A33", "GND", "A33", "", "V18"] {
+  // EN can draw extra current while RT5 is still low (TLV755P, Enable).
+  // Do not allow that load to prevent U6 from starting.
+  passive(ps, "R14", "47k", "Link", 67700, 93300, "CARRIER_EN", "IO_EN")
+  for j, n in ["RT5", "GND", "IO_EN", "", "HOST33"] {
     ldo.pin(
       (j + 1).to_string(),
       ["IN", "GND", "EN", "NC", "OUT"][j],
@@ -229,10 +278,9 @@ fn host(ps : Array[Part]) -> Unit {
       600,
     )
   }
-  passive(ps, "C14", "1u", "Link", 63700, 88800, "A33", "GND", vertical=true)
-  passive(ps, "C15", "1u", "Link", 72300, 88800, "V18", "GND", vertical=true)
-  passive(ps, "R3", "0R", "Link", 66100, 84500, "A33", "VIO", fit="DNP")
-  passive(ps, "R4", "0R", "Link", 71100, 84500, "VIO", "V18", fit="DNP")
+  passive(ps, "C14", "1u", "Link", 63700, 88800, "RT5", "GND", vertical=true)
+  passive(ps, "C15", "1u", "Link", 72300, 88800, "HOST33", "GND", vertical=true)
+  passive(ps, "R4", "0R", "Link", 71100, 84500, "VIO", "HOST33")
   testpoint(ps, "TP11", "VIO", "Link", 63700, 84400)
   // The unpowered translator supply must not float during bring-up.
   passive(ps, "R5", "10k", "Link", 75200, 84900, "VIO", "GND", vertical=true)

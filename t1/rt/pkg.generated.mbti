@@ -1,0 +1,33 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "vectie/moonwatt/t1/rt"
+
+// Values
+pub fn boundary(Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32) -> Int32
+
+pub fn complete(Int32, Int32) -> Bool
+
+pub fn crc_step(Int32, Int32) -> Int32
+
+pub fn dispatch(Int32, Int32, Int32, Int32, Int32) -> Int32
+
+pub fn feed(Int32, Int32, Int32, Int32, Int32) -> Int32
+
+pub fn joint(Int32, Int32) -> Int32
+
+pub fn loop_frame(Int32, Int32, Int32, Int32) -> Int32
+
+pub fn octet(Int32, Int32, Int32, Int32, Int32, Int32) -> Int32
+
+pub fn reply(Int32, Int32, Int32, Int32, Int32) -> Int32
+
+pub fn self_test(Int32) -> Int32
+
+pub fn size(Int32) -> Int32
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

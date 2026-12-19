@@ -1,0 +1,12 @@
+import {
+  "vectie/moonwatt/t1/rt",
+  "vectie/moonwatt/t1",
+  "moonbitlang/core/bench",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+  "moonbitlang/x/fs",
+}
+
+supported_targets = "native"
+
+pkgtype(kind: "executable")

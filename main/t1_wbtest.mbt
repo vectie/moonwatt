@@ -1,6 +1,6 @@
 ///|
 fn reviewed_t1() -> T1Layout raise {
-  @json.from_json(@json.parse(@fs.read_file_to_string("public/t1/T1-A.json")))
+  @json.from_json(@json.parse(@fs.read_file_to_string("public/t1/T1-B.json")))
 }
 
 ///|
@@ -9,7 +9,7 @@ test "the reviewed file and the current carrier use identical contacts and stack
   assert_true(d.parts == @t1.carrier())
   assert_true(d.planes == @t1.planes())
   let evidence = @json.parse(
-    @fs.read_file_to_string("public/t1/T1-A.copper.json"),
+    @fs.read_file_to_string("public/t1/T1-B.copper.json"),
   )
   let contours : Array[T1Fill] = @json.from_json(pg(evidence, "contours"))
   assert_eq(contours.length(), 6)
@@ -24,7 +24,7 @@ test "the reviewed file and the current carrier use identical contacts and stack
       }
     }
   }
-  assert_eq(pads, 442)
+  assert_eq(pads, 457)
   assert_eq(pn(evidence, "connections"), (pads - names.length()).to_double())
   for n in names {
     assert_true(
@@ -133,4 +133,35 @@ test "USB pair length, layer changes and component polarity are independent chec
     ] {
     assert_true(usb.pads.any(a => a.id == (i + 1).to_string() && a.net == n))
   }
+}
+
+///|
+test "pilot keeps the user capture separate from host measurements and resets only the scenario" {
+  let host : BenchReport = @json.from_json(
+    @json.parse(@fs.read_file_to_string("public/t1/T1-B.host.json")),
+  )
+  assert_eq(host.ticks, 4000)
+  assert_eq(host.deadline_misses, 17)
+  assert_eq(host.protocol_errors, 0)
+  let m = t1_initial("pilot")
+    .change(HostRun(Some(host)))
+    .change(SetT1("log", "raw"))
+  assert_eq(m.view, "pilot")
+  let fault = m.change(Scenario(2, "lost"))
+  assert_eq(fault.scenario[2], "lost")
+  assert_eq(m.scenario[2], "none")
+  assert_true(fault.change(SetT1("pilot", "reset")) == m)
+}
+
+///|
+test "probe CARRIER_EN before R14, IO_EN beyond R14 and switched output after U6" {
+  let d = reviewed_t1()
+  fn refs(n) {
+    d.parts.filter(p => p.pads.any(a => a.net == n)).map(p => p.id)
+  }
+  assert_eq(refs("CARRIER_EN"), ["P3", "U6", "R13", "TP7", "R14"])
+  assert_eq(refs("IO_EN"), ["U5", "R14"])
+  assert_eq(refs("CTRL_IN"), ["J2", "U6", "C23", "C24", "C25"])
+  assert_true(refs("CTRL12").contains("U1"))
+  assert_false(refs("CTRL12").contains("J2"))
 }

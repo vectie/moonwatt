@@ -166,6 +166,7 @@ fn Board::expected_drills(
 pub fn Board::check_cam(
   self : Board,
   files : Array[(String, String)],
+  six_layer_top~ : Bool = false,
 ) -> Json raise InvestigationError {
   if files.length() > 100 {
     raise Invalid("CAM file count exceeds 100")
@@ -214,11 +215,19 @@ pub fn Board::check_cam(
     }
   }
   let missing : Array[String] = []
-  for
-    required in [
+  let required_layers = if six_layer_top {
+    [
+      "Copper,L1,Top", "Copper,L2,Inr", "Copper,L3,Inr", "Copper,L4,Inr", "Copper,L5,Inr",
+      "Copper,L6,Bot", "Soldermask,Top", "Soldermask,Bot", "Legend,Top", "Paste,Top",
+      "Profile,NP",
+    ]
+  } else {
+    [
       "Copper,L1,Top", "Copper,L2,Inr", "Copper,L3,Inr", "Copper,L4,Bot", "Soldermask,Top",
       "Soldermask,Bot", "Legend,Top", "Legend,Bot", "Paste,Top", "Paste,Bot", "Profile,NP",
-    ] {
+    ]
+  }
+  for required in required_layers {
     if !functions.contains(required) {
       missing.push(required)
     }
@@ -281,9 +290,14 @@ pub fn Board::check_cam(
     "unexpected_drills": actual.length() - matched.length(),
     "drill_tolerance_mm": 0.0011,
     "structural_check_passed": missing.is_empty() &&
-    functions.length() == 11 &&
+    functions.length() == required_layers.length() &&
     matched.length() == expected.length() &&
     actual.length() == expected.length(),
-    "scope": "Four-layer profile; layer function, unit, precision and termination checks; exact-source drill/slot comparison within stated export rounding. Copper artwork, mask, paste and fabrication constraints require independent review.",
+    "scope": (if six_layer_top {
+      "Six-layer, top paste and legend"
+    } else {
+      "Four-layer, both sides"
+    }) +
+    ". Layer function, unit, precision and termination checks with drill/slot comparison. Artwork and fabrication constraints still require review.",
   })
 }

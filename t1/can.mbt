@@ -56,7 +56,13 @@ fn buses(ps : Array[Part]) -> Unit {
         1600,
       )
     }
-    passive(ps, "C\{30+2*i}", "100n", g, x - 1100, 96000, "RT5", "GND")
+    // The 1.5 mm mated SOM spans to Y=97 mm. Keep the first bypass
+    // beside U10 instead of underneath the module's south edge.
+    if i == 0 {
+      passive(ps, "C30", "100n", g, 41400, 99100, "RT5", "GND", vertical=true)
+    } else {
+      passive(ps, "C\{30+2*i}", "100n", g, x - 1100, 96000, "RT5", "GND")
+    }
     passive(
       ps,
       "C\{31+2*i}",
@@ -127,6 +133,9 @@ pub(all) struct Budget {
   som_ma : Int32
   watts : Double
   loss_w : Double
+  switch_ma : Double
+  switch_w : Double
+  junction_c : Double
   margin_ma : Int32
   within : Bool
 }
@@ -153,14 +162,31 @@ pub fn budget(
   let rt_ma = 2 * controller_ma + 6 * phy_ma + imu_ma
   let out = (aux_ma + rt_ma).to_double() * 0.005
   let input = out * 100 / efficiency.to_double()
+  // Constant power at the converters. Solve I(12 - I*R) = P on
+  // the stable root. R includes the high-temperature 115 mΩ case.
+  let root = 144.0 - 4.0 * 0.115 * input
+  if root < 0 {
+    return None
+  }
+  let amps = 2.0 * input / (12.0 + root.sqrt())
+  let sw = amps * amps * 0.115
+  let hot = 40.0 + 182.0 * sw
   let margin_ma = (2000 - aux_ma).min(2000 - rt_ma)
   Some({
     som_ma,
     aux_ma,
     rt_ma,
-    watts: input + som_ma.to_double() * 0.012,
-    loss_w: input - out,
+    watts: input + sw + som_ma.to_double() * 0.012,
+    loss_w: input + sw - out,
+    switch_ma: amps * 1000,
+    switch_w: sw,
+    junction_c: hot,
     margin_ma,
-    within: margin_ma >= 0 && som_ma <= 3000 && usb_ma <= 900 && imu_ma <= 200,
+    within: margin_ma >= 0 &&
+    som_ma <= 3000 &&
+    usb_ma <= 500 &&
+    imu_ma <= 200 &&
+    amps <= 2.0 &&
+    hot < 105.0,
   })
 }

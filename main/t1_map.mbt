@@ -132,7 +132,7 @@ fn t1_assembly(d : T1Layout, m : T1Desk, p : @t1.Part) -> Html {
         @svg.circle(
           cx=x,
           cy=y,
-          r=1750,
+          r=c.pads[0].drill / 2,
           fill="#0a1b29",
           stroke="#76ada2",
           stroke_width=550,
@@ -179,11 +179,26 @@ fn t1_assembly(d : T1Layout, m : T1Desk, p : @t1.Part) -> Html {
     )
   }
   if !m.lifted {
-    let card = body(36500, 63000, 50000, 68000, 3000, 5200, "#254761")
-    card.append(body(36500, 57500, 23000, 23000, 5200, 7100, "#192b3c"))
-    card.push(label(36500, 57500, 7200, "RK3588", 3800, "#e5edf8"))
-    card.push(label(36500, 78000, 5200, "FET3588-C", 4850, "white"))
-    card.push(label(36500, 85300, 5200, "SOM boundary", 3050, "#a8cbd5"))
+    let card = body(36500, 63000, 50000, 68000, 1500, 3100, "#254761")
+    card.append(body(36500, 59500, 23000, 23000, 3100, 5000, "#192b3c"))
+    card.push(label(36500, 59500, 5100, "RK3588", 3800, "#e5edf8"))
+    card.push(label(36500, 78000, 3100, "FET3588-C", 4850, "white"))
+    card.push(label(36500, 85300, 3100, "SOM boundary", 3050, "#a8cbd5"))
+    for hole in d.parts {
+      if hole.footprint == "NPTH" && hole.value == "M2" {
+        let (hx, hy) = point(hole.x, hole.y, 3100)
+        card.push(
+          @svg.circle(
+            cx=hx,
+            cy=hy,
+            r=1100,
+            fill="#091b23",
+            stroke="#d8bb70",
+            stroke_width=510,
+          ),
+        )
+      }
+    }
     nodes.push(
       @svg.g(
         class="t1-device",
@@ -192,7 +207,7 @@ fn t1_assembly(d : T1Layout, m : T1Desk, p : @t1.Part) -> Html {
       ),
     )
   }
-  nodes.push(label(23000, 119500, 0, "T1   /   REV A", 3000, "#c0e4d8"))
+  nodes.push(label(23000, 119500, 0, "T1   /   REV B", 3000, "#c0e4d8"))
   let (x, y) = point(p.x, p.y, p.height)
   let box = if m.zoomed {
     "\{x-36500} \{y-30000} 73000 60000"

@@ -1,0 +1,12 @@
+{
+  "scope": "Host monotonic pacing, synthetic UART and CAN buffers only. No physical bus.",
+  "ticks": 4000,
+  "period_us": 2500,
+  "deadline_misses": 17,
+  "protocol_errors": 0,
+  "sessions": 18,
+  "max_release_delay_us": 12241.208999999799,
+  "max_work_us": 82.25,
+  "mean_work_us": 4.5895977499965905,
+  "wall_us": 10082387.042
+}

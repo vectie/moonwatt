@@ -1,3 +1,10 @@
 import {
   "vectie/moonwatt" @lab,
+  "moonbitlang/core/math",
+  "moonbitlang/core/string",
+  "vectie/moonwatt/t1/rt",
 }
+
+import {
+  "vectie/moonwatt/t1/rt" @kernel,
+} for "test"

@@ -15,6 +15,15 @@ struct T1Fill {
 }
 
 ///|
+#derive(Eq, FromJson)
+struct BenchReport {
+  ticks : Int32
+  deadline_misses : Int32
+  protocol_errors : Int32
+  max_release_delay_us : Double
+}
+
+///|
 #derive(Eq)
 struct T1Desk {
   design : T1Layout?
@@ -28,6 +37,9 @@ struct T1Desk {
   lifted : Bool
   error : Bool
   loads : Array[String]
+  scenario : Array[String]
+  report : BenchReport?
+  log : String
 }
 
 ///|
@@ -44,7 +56,7 @@ fn t1_initial(view : String) -> T1Desk {
     design: None,
     fills: None,
     pending: false,
-    view: if ["copper", "circuit", "power", "bom"].contains(view) {
+    view: if ["copper", "circuit", "power", "bom", "pilot"].contains(view) {
       view
     } else {
       "board"
@@ -56,13 +68,18 @@ fn t1_initial(view : String) -> T1Desk {
     lifted: false,
     error: false,
     loads: ["3000", "350", "100", "100", "500", "550", "500", "88"],
+    scenario: [
+      "3000", "200", "none", "40", "10", "3", "160", "240", "99.4", "4.2",
+    ],
+    report: None,
+    log: "",
   }
 }
 
 ///|
 async fn t1_fetch(suffix : String) -> Json {
   let response = wait_for(
-    checked(@js.globalThis, "fetch", [v("/t1/T1-A." + suffix)]),
+    checked(@js.globalThis, "fetch", [v("/t1/T1-B." + suffix)]),
   )
   guard yes(response, "ok") else { fail("Missing carrier") }
   let text = wait_for(checked(response, "text", [])).to_string()
@@ -76,12 +93,22 @@ enum T1Msg {
   PickT1(String)
   SetT1(String, String)
   LoadT1(Int32, String)
+  Scenario(Int32, String)
+  HostRun(BenchReport?)
 }
 
 ///|
 fn T1Desk::change(m : T1Desk, msg : T1Msg) -> T1Desk {
   match msg {
     OpenT1(design) => { ..m, design, error: design is None, }
+    HostRun(report) => { ..m, report, }
+    Scenario(i, v) => {
+      let scenario = m.scenario.copy()
+      scenario[i] = v
+      { ..m, scenario, }
+    }
+    SetT1("log", log) => { ..m, log, }
+    SetT1("pilot", "reset") => { ..m, scenario: t1_initial("pilot").scenario, }
     T1Fills(fills) => { ..m, fills, pending: false, }
     LoadT1(i, value) => {
       let loads = m.loads.copy()
@@ -133,7 +160,7 @@ fn T1Desk::change(m : T1Desk, msg : T1Msg) -> T1Desk {
         selection: id,
         net,
         layer: "All",
-        view: if m.view == "bom" || m.view == "power" {
+        view: if m.view == "bom" || m.view == "power" || m.view == "pilot" {
           "board"
         } else {
           m.view
@@ -150,11 +177,18 @@ fn mount_t1() -> Unit {
       init=fn(emit) {
         (
           t1_initial(desk_route()),
-          @commands.perform(emit.0, async fn() noraise {
-            OpenT1(Some(@json.from_json(t1_fetch("json")))) catch {
-              _ => OpenT1(None)
-            }
-          }),
+          @commands.batch([
+            @commands.perform(emit.0, async fn() noraise {
+              HostRun(Some(@json.from_json(t1_fetch("host.json")))) catch {
+                _ => HostRun(None)
+              }
+            }),
+            @commands.perform(emit.0, async fn() noraise {
+              OpenT1(Some(@json.from_json(t1_fetch("json")))) catch {
+                _ => OpenT1(None)
+              }
+            }),
+          ]),
         )
       },
       update=fn(m, msg, emit) {

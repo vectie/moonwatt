@@ -66,7 +66,7 @@ fn Router::usb(r : Router) -> Unit {
       (x, 22200),
       (x, 21300),
     ])
-    r.path("SS" + net, "F.Cu", [(x, 19700), (x, 11550)])
+    r.path("SS" + net, "F.Cu", [(x, 19700), (x, 11140)])
   }
   for i, n in ["D_P", "D_N"] {
     let y = 54200 + i * 400
@@ -90,7 +90,7 @@ fn Router::usb(r : Router) -> Unit {
       (lane, 30000 - dx),
       (lane, 15800),
       (toe, 15000),
-      (toe, 10050),
+      (toe, 9640),
     ])
   }
   for pt in [(20600, 53000), (21600, 55800)] {
@@ -181,7 +181,7 @@ fn Router::block(r : Router, n : String, width : Int32) -> Block {
   for p in r.parts {
     for a in p.pads {
       let smd = a.drill == 0
-      let extra = if p.footprint == "NPTH" { 1900 } else { 0 }
+      let extra = if p.footprint == "NPTH" { (p.w - a.drill) / 2 } else { 0 }
       b.mark(
         a.x,
         a.y,
@@ -368,7 +368,13 @@ fn Router::fanout(r : Router, p : @t1.Part, a : @t1.Pad) -> Unit raise {
     }
     return
   }
-  let w = if a.net == "GND" { 220 } else { 340 }
+  let w = if a.net == "GND" {
+    220
+  } else if a.net == "CTRL12" {
+    500
+  } else {
+    340
+  }
   let b = r.block(a.net, w)
   let x = near(a.x)
   let y = near(a.y)
@@ -399,10 +405,30 @@ fn Router::fanout(r : Router, p : @t1.Part, a : @t1.Pad) -> Unit raise {
 fn route(parts : Array[@t1.Part]) -> Array[@t1.Track] raise {
   let r : Router = { parts, traces: [], pads: Map([]), }
   r.usb()
+  // J2 -> switch -> switched plane. Keep the inrush path on top, with
+  // two output barrels. Avoid one long thin escape or a via in the pad.
+  r.path(
+    "CTRL_IN",
+    "F.Cu",
+    [(94020, 82700), (93770, 82450), (93770, 73400), (95000, 73400)],
+    w=600,
+  )
+  r.path(
+    "CTRL_IN",
+    "F.Cu",
+    [(93770, 73400), (93520, 73150), (83200, 73150)],
+    w=600,
+  )
+  for x in [96900, 98700] {
+    r.path("CTRL12", "F.Cu", [(97800, 73400), (x, 72500)], w=520)
+    r.via("CTRL12", (x, 72500))
+  }
   let planes = @t1.planes().map(p => p.net)
   for p in parts {
     for a in p.pads {
-      if a.net == "" {
+      if a.net == "" ||
+        a.net == "CTRL_IN" ||
+        (p.id == "U6" && a.net == "CTRL12") {
         continue
       }
       if planes.contains(a.net) {
@@ -444,7 +470,7 @@ fn route(parts : Array[@t1.Part]) -> Array[@t1.Track] raise {
       }
       let w = match n {
         "VBUS" | "FPGA5" | "FPGA_FEED" | "RADIO5" => 450
-        "A33" | "B33" | "VIO" | "V18" => 280
+        "A33" | "B33" | "VIO" | "HOST33" => 280
         _ => 160
       }
       let tree = [pads[0]]

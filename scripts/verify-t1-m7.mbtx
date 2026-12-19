@@ -1,0 +1,101 @@
+----
+import {
+  "moonbitlang/async",
+  "moonbitlang/async/shell",
+  "moonbitlang/core/env",
+  "moonbitlang/x/fs",
+}
+----
+
+///|
+/// Disposable container with /review bound to _build. Run the actual
+/// compiled Thumb code against a virtual CPU with no attached devices.
+async fn main {
+  guard @env.args() is [_, container] else {
+    fail("Expected a local container name")
+  }
+  let path = "_build/t1-m7"
+  if !@fs.path_exists(path) {
+    @fs.create_dir(path)
+  }
+  @shell.Cmd("moon", ["build", "cmd/t1_rt", "--target", "native", "--release"]).run()
+  let home = @env.get_env_var("MOON_HOME").unwrap_or_else(() => {
+    @env.get_env_var("HOME").unwrap() + "/.moon"
+  })
+  @shell.Cmd("docker", ["cp", home + "/include/.", container + ":/moon/"]).run()
+  fn command(tool : String, args : Array[String]) -> @shell.Cmd {
+    @shell.Cmd(
+      "docker",
+      ["exec", "-w", "/review/t1-m7", container, tool] + args,
+    )
+  }
+  command("arm-none-eabi-gcc", [
+    "-Os", "-mthumb", "-mcpu=cortex-m7", "-DMOONBIT_NATIVE_NO_SYS_HEADER", "-I/moon",
+    "-ffunction-sections", "-fdata-sections", "-ffreestanding", "-c", "../native/release/build/cmd/t1_rt/t1_rt.c",
+    "-o", "raw.o",
+  ]).run()
+  let api = [
+    "crc", "octet", "joint", "feed", "complete", "reply", "dispatch", "boundary",
+    "bist",
+  ]
+  let options = ["-r", "--gc-sections"]
+  for name in api {
+    options.append(["-u", "t1_" + name])
+  }
+  command("arm-none-eabi-ld", options + ["raw.o", "-o", "rt.o"]).run()
+  command("arm-none-eabi-objcopy", ["--strip-unneeded", "rt.o", "t1-m7.o"]).run()
+  let symbols = command("arm-none-eabi-nm", ["t1-m7.o"]).output()
+  symbols.check()
+  guard !symbols.stdout().contains(" U ") &&
+    api.all(n => symbols.stdout().contains(" T t1_" + n + "\n")) else {
+    fail("Bad firmware ABI or external dependencies")
+  }
+  @fs.write_string_to_file(
+    path + "/test.ld",
+    (
+      #|ENTRY(t1_bist)
+      #|SECTIONS {
+      #|  .vectors 0 : { LONG(0x20040000) LONG(t1_bist | 1) }
+      #|  .text 0x1000 : { *(.text*) *(.rodata*) }
+      #|}
+    ),
+  )
+  command("arm-none-eabi-ld", [
+    "-T", "test.ld", "t1-m7.o", "-o", "qemu-only.elf",
+  ]).run()
+  let run = command("timeout", [
+    "30", "gdb-multiarch", "-q", "--batch", "qemu-only.elf", "-ex", "target remote | qemu-system-arm -M mps2-an500 -display none -serial none -monitor none -kernel qemu-only.elf -S -gdb stdio",
+    "-ex", "set $lr=0x801", "-ex", "tbreak *0x800", "-ex", "continue", "-ex", "print $r0",
+    "-ex", "kill",
+  ]).output()
+  run.check()
+  guard run.stdout().contains("0x00000800") &&
+    run.stdout().contains("$1 = 400\n") else {
+    fail(run.stdout())
+  }
+  @fs.write_string_to_file(
+    path + "/verification.txt",
+    "MPS2 AN500 / Cortex-M7 emulation. No I/O. Not a Teensy image.\n" +
+    symbols.stdout() +
+    run.stdout(),
+  )
+  let target = "public/t1/T1-B.M7.zip"
+  let output = path + "/T1-B.M7.zip"
+  if @fs.path_exists(output) {
+    @fs.remove_file(output)
+  }
+  @shell.Cmd(
+    "zip",
+    ["-q", "T1-B.M7.zip", "t1-m7.o", "verification.txt"],
+    cwd=path,
+  ).run()
+  @shell.Cmd("zip", [
+    "-q", output, "t1/rt/core.mbt", "cmd/t1_rt/main.mbt", "scripts/verify-t1-m7.mbtx",
+    "docs/T1_REALTIME.md",
+  ]).run()
+  @shell.Cmd("zip", ["-T", output]).run()
+  @fs.write_bytes_to_file(target, @fs.read_file(output))
+  println(
+    "M7 self-test passed 400 cycles. No transport or physical timing claim.",
+  )
+}

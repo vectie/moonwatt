@@ -11,6 +11,9 @@ import {
 // Errors
 
 // Types and methods
+#derive(Eq, @json.FromJson)
+type BenchReport
+
 #derive(Eq)
 type BoardDesk
 

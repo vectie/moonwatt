@@ -1,0 +1,109 @@
+{
+  "schema": "moonwatt.pcb-investigation.v1",
+  "source": {
+    "path": "T1-B.kicad_pcb",
+    "sha256": "f3fc514a31c5988576b505655b4f77d0cbfb88a18083f2e2316dbb94c10b4f46",
+    "format": "kicad_pcb",
+    "version": "20260206",
+    "generator": "pcbnew",
+    "generator_version": "10.0",
+    "scope": "this supplied design file; import fidelity and as-built hardware unverified",
+    "span_units": "UTF-16 code units, 0-based half-open offsets; 1-based line/column"
+  },
+  "result": {
+    "kind": "cam_check",
+    "files": [
+      {
+        "name": "T1-B-PTH.drl",
+        "sha256": "d751a6add8d6cd6625a2f317f684f1a39103e7308800e2c50e24c25b9927ba49",
+        "kind": "Excellon",
+        "hits": 459,
+        "slots": 0
+      },
+      {
+        "name": "T1-B-In3_Cu.gbr",
+        "sha256": "2a31727c5cd001cd98291c87724a434f8f19987980fdcb680842979f18382ccc",
+        "kind": "Gerber X2",
+        "function": "Copper,L4,Inr"
+      },
+      {
+        "name": "T1-B-F_Paste.gbr",
+        "sha256": "a5a4541a9056a4a68f554e3547899a576c06cc8df87dcb8eacfb55f260cec464",
+        "kind": "Gerber X2",
+        "function": "Paste,Top"
+      },
+      {
+        "name": "T1-B-B_Mask.gbr",
+        "sha256": "4c2eaff2b61fd26c74376c4d8c3631000c493beac67b33b984e34dd620d357c9",
+        "kind": "Gerber X2",
+        "function": "Soldermask,Bot"
+      },
+      {
+        "name": "T1-B-F_Cu.gbr",
+        "sha256": "12618abaefeb3edb9ecdbb14faf9e606e0a5ee6d66350be6cf395af36ad81f63",
+        "kind": "Gerber X2",
+        "function": "Copper,L1,Top"
+      },
+      {
+        "name": "T1-B-In1_Cu.gbr",
+        "sha256": "611e7e00b93849ff2d47a38b5b032e12cc819d0a0152e9bc6b8e0f4c3aca3866",
+        "kind": "Gerber X2",
+        "function": "Copper,L2,Inr"
+      },
+      {
+        "name": "T1-B-B_Cu.gbr",
+        "sha256": "3e5fac52dae47102810b29a61bac65c6ccfb21d68976c60f4cadc6a25ea8802b",
+        "kind": "Gerber X2",
+        "function": "Copper,L6,Bot"
+      },
+      {
+        "name": "T1-B-In2_Cu.gbr",
+        "sha256": "dce18ff59c97b0238d856ebeb81f759ea5a4a28369666bc837b85056afe7071e",
+        "kind": "Gerber X2",
+        "function": "Copper,L3,Inr"
+      },
+      {
+        "name": "T1-B-F_Silkscreen.gbr",
+        "sha256": "37c3631ac596f30385e4bbeb9a498bd3069f775ab4f2ea1b53d3cb22d1fd0f7b",
+        "kind": "Gerber X2",
+        "function": "Legend,Top"
+      },
+      {
+        "name": "T1-B-In4_Cu.gbr",
+        "sha256": "020301772a556daf6413feb7bb38a1287e64b970b6d05abc354271e334315da8",
+        "kind": "Gerber X2",
+        "function": "Copper,L5,Inr"
+      },
+      {
+        "name": "T1-B-Edge_Cuts.gbr",
+        "sha256": "579e109de88b9a6cc29bf12466cce2bbac884997dd746d384f895d2ea7e0e625",
+        "kind": "Gerber X2",
+        "function": "Profile,NP"
+      },
+      {
+        "name": "T1-B-NPTH.drl",
+        "sha256": "531f97e57e70298df114d9b189942c685265182ab75f3a06803fa882a735eafe",
+        "kind": "Excellon",
+        "hits": 8,
+        "slots": 0
+      },
+      {
+        "name": "T1-B-F_Mask.gbr",
+        "sha256": "c27a5dad6ef9ae00adb8bd447d7b36d4734988e480b1f273b1c5da4be8ebefd1",
+        "kind": "Gerber X2",
+        "function": "Soldermask,Top"
+      }
+    ],
+    "missing_layer_functions": [],
+    "expected_drills": 467,
+    "actual_drills": 467,
+    "matched_drills": 467,
+    "within_half_micron_per_axis": 467,
+    "max_matched_axis_or_diameter_error_mm": 0,
+    "unmatched_expected_first_100": [],
+    "unexpected_drills": 0,
+    "drill_tolerance_mm": 0.0011,
+    "structural_check_passed": true,
+    "scope": "Six-layer, top paste and legend. Layer function, unit, precision and termination checks with drill/slot comparison. Artwork and fabrication constraints still require review."
+  }
+}

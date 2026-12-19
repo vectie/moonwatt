@@ -25,12 +25,12 @@ async fn main {
   }
   @fs.create_dir(dir)
   let output = "public/t1/"
-  let file = "T1-A"
+  let file = "T1-B"
   @shell.Cmd("moon", ["run", "cmd/t1_export", "--target", "native", "--", dir]).run()
   for
     ext in [
       "kicad_sch", "kicad_pcb", "kicad_pro", "pins.csv", "placement.csv", "bom.csv",
-      "json",
+      "json", "JLC-BOM.csv", "JLC-CPL.csv", "fit.svg",
     ] {
     let f = file + "." + ext
     guard @fs.read_file(dir + "/" + f) == @fs.read_file(output + f) else {
@@ -57,15 +57,31 @@ async fn main {
   }
   check([
     "sch", "erc", "--exit-code-violations", "--format", "json", "-o", "erc.json",
-    "T1-A.kicad_sch",
+    "T1-B.kicad_sch",
   ])
   check([
     "pcb", "drc", "--schematic-parity", "--exit-code-violations", "--refill-zones",
-    "--save-board", "--format", "json", "-o", "drc.json", "T1-A.kicad_pcb",
+    "--save-board", "--format", "json", "-o", "drc.json", "T1-B.kicad_pcb",
   ])
   check([
-    "sch", "export", "pdf", "--exclude-pdf-property-popups", "-o", "T1-A.pdf", "T1-A.kicad_sch",
+    "sch", "export", "pdf", "--exclude-pdf-property-popups", "-o", "T1-B.pdf", "T1-B.kicad_sch",
   ])
+  check([
+    "pcb", "export", "gerbers", "--layers", "F.Cu,In1.Cu,In2.Cu,In3.Cu,In4.Cu,B.Cu,F.Mask,B.Mask,F.Silkscreen,F.Paste,Edge.Cuts",
+    "--check-zones", "--subtract-soldermask", "--no-protel-ext", "-o", "cam/", "T1-B.kicad_pcb",
+  ])
+  check([
+    "pcb", "export", "drill", "--excellon-separate-th", "-o", "cam/", "T1-B.kicad_pcb",
+  ])
+  @shell.Cmd("moon", [
+    "run", "cmd/t1_export", "--target", "native", "--", "--check-cam", dir,
+  ]).run()
+  let cam = @fs.read_dir(dir + "/cam")
+    .to_owned()
+    .filter(s => s.has_suffix(".gbr") || s.has_suffix(".drl"))
+  cam.sort()
+  @shell.Cmd("zip", ["-q", "../T1-B.Gerber.zip"] + cam, cwd=dir + "/cam").run()
+  @shell.Cmd("zip", ["-T", "T1-B.Gerber.zip"], cwd=dir).run()
   @shell.Cmd("moon", [
     "run",
     "cmd/t1_export",
@@ -73,27 +89,37 @@ async fn main {
     "native",
     "--",
     "--check-copper",
-    dir + "/T1-A.kicad_pcb",
-    dir + "/T1-A.copper.json",
+    dir + "/T1-B.kicad_pcb",
+    dir + "/T1-B.copper.json",
   ]).run()
   @fs.write_bytes_to_file(
     dir + "/REVIEW.md",
     @fs.read_file("docs/T1_COMPUTE.md"),
   )
+  @fs.write_bytes_to_file(
+    dir + "/T1_REALTIME.md",
+    @fs.read_file("docs/T1_REALTIME.md"),
+  )
+  for name in ["T1-B.M7.zip", "T1-B.host.json", "T1-B.soak.json"] {
+    @fs.write_bytes_to_file(dir + "/" + name, @fs.read_file(output + name))
+  }
   @shell.Cmd(
     "zip",
     [
-      "-q", "-r", "T1-A.review.zip", "T1.pretty", "T1.kicad_sym", "sym-lib-table",
-      "fp-lib-table", "T1-A.kicad_sch", "T1-A.kicad_pcb", "T1-A.kicad_pro", "T1-A.pdf",
-      "T1-A.pins.csv", "T1-A.placement.csv", "T1-A.bom.csv", "T1-A.copper.json",
-      "erc.json", "drc.json", "REVIEW.md",
+      "-q", "-r", "T1-B.review.zip", "T1.pretty", "T1.kicad_sym", "sym-lib-table",
+      "fp-lib-table", "T1-B.kicad_sch", "T1-B.kicad_pcb", "T1-B.kicad_pro", "T1-B.pdf",
+      "T1-B.pins.csv", "T1-B.placement.csv", "T1-B.bom.csv", "T1-B.copper.json",
+      "erc.json", "drc.json", "REVIEW.md", "cam.json", "T1-B.Gerber.zip", "T1-B.JLC-BOM.csv",
+      "T1-B.JLC-CPL.csv", "T1-B.M7.zip", "T1-B.host.json", "T1_REALTIME.md", "T1-B.soak.json",
+      "T1-B.fit.svg",
     ],
     cwd=dir,
   ).run()
-  @shell.Cmd("zip", ["-T", "T1-A.review.zip"], cwd=dir).run()
+  @shell.Cmd("zip", ["-T", "T1-B.review.zip"], cwd=dir).run()
   for
     f in [
-      "T1-A.review.zip", "T1-A.copper.json", "T1-A.pdf", "erc.json", "drc.json",
+      "T1-B.review.zip", "T1-B.copper.json", "T1-B.pdf", "erc.json", "drc.json",
+      "cam.json", "T1-B.Gerber.zip",
     ] {
     @fs.write_bytes_to_file(output + f, @fs.read_file(dir + "/" + f))
   }
