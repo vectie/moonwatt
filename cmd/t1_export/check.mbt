@@ -1,7 +1,7 @@
 ///|
 fn dense_parts(rev : String) -> Array[@t1.Part] {
   match rev {
-    "G" => @opt.rev_g()
+    "G" | "H" => @opt.rev_g()
     "F" => @opt.rev_f()
     "E" => @opt.rev_e()
     _ => @opt.rev_d()
@@ -58,7 +58,7 @@ fn readback(file : String, output : String, rev : String) -> Unit raise {
     guard path is [_, ..] else { fail("Open " + pair) }
   }
   let contours : Array[Json] = []
-  for z in (if d { @opt.d_planes() } else { @t1.planes() }) {
+  for z in (if d { dense_planes(rev) } else { @t1.planes() }) {
     guard copper.path_bundle([], reference=Some((z.net, z.layer)))
       is {
         "reference": { "fills": Array(ids), .. },

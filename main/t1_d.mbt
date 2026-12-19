@@ -146,6 +146,7 @@ fn t1_compare_d(
   reports : Array[T1Measured],
   changes~ : T1Change? = None,
   returns~ : T1Returns? = None,
+  fabrication~ : T1Fab? = None,
 ) -> Html {
   let a = reports.map(r => r.metrics.area.to_double())
   fn saving(i : Int32) -> String {
@@ -155,12 +156,14 @@ fn t1_compare_d(
     tr([td(label), ..reports.map(r => td(comparison_number(metric(r))))])
   }
   let last = boards.length() - 1
-  let revisions = ["B", "C", "D", "E", "F", "G"][:boards.length()].to_owned()
+  let revisions = ["B", "C", "D", "E", "F", "G", "H"][:boards.length()].to_owned()
   let back = boards[boards.length() - 1].parts
     .filter(p => @opt.rear(p))
     .length()
   section(class="t1-scroll t1-compare", [
-    if changes is Some(delta) && m.rev == "G" {
+    if changes is Some(delta) && fabrication is Some(fab) {
+      t1_h_heading(fab, delta)
+    } else if changes is Some(delta) && m.rev == "G" {
       t1_g_heading(delta, reports[last - 1].metrics, reports[last].metrics)
     } else if changes is Some(delta) && m.rev == "F" {
       t1_f_heading(delta)
@@ -173,7 +176,9 @@ fn t1_compare_d(
       ])
     },
     div(
-      class=if m.rev == "G" {
+      class=if m.rev == "H" {
+        "t1-quad t1-six t1-seven"
+      } else if m.rev == "G" {
         "t1-quad t1-six"
       } else if m.rev == "F" {
         "t1-quad t1-five"
@@ -189,7 +194,9 @@ fn t1_compare_d(
     div(
       class="t1-quick",
       [
-        ..(if m.rev == "G" {
+        ..(if m.rev == "H" {
+          ["FP33", "FP18", "FP10", "GND", "VIO", "IMU_SCK", "AB", "BA"]
+        } else if m.rev == "G" {
           ["VIO", "HOST33", "LOGIC33", "RT5", "IMU_CS", "IMU_MOSI", "AB", "BA"]
         } else if m.rev == "F" {
           ["AB", "BA", "IMU_SCK", "IMU_CS", "A_TX", "RX0", "TX5", "RT5"]
@@ -202,12 +209,14 @@ fn t1_compare_d(
         ),
       ],
     ),
-    if returns is Some(detail) {
+    if fabrication is Some(fab) {
+      t1_h_results(emit, fab, boards[last - 1], boards[last])
+    } else if returns is Some(detail) {
       t1_g_results(emit, m, detail, boards[last - 1], boards[last])
     } else {
       span("")
     },
-    if changes is Some(delta) && (m.rev == "F" || m.rev == "G") {
+    if changes is Some(delta) && ["F", "G", "H"].contains(m.rev) {
       t1_f_links(
         emit,
         m,
@@ -233,11 +242,17 @@ fn t1_compare_d(
     } else {
       span("")
     },
-    table([
+    table(class="t1-geometry", [
       thead([
         tr([th("Carrier geometry"), ..revisions.map(rev => th("Rev " + rev))]),
       ]),
       tbody([
+        tr(
+          [
+            td("Copper layers"),
+            ..revisions.map(rev => td(t1_layers(rev).length().to_string())),
+          ],
+        ),
         line("Area · mm²", r => r.metrics.area.to_double()),
         line("Tracks · mm", r => r.metrics.total),
         line("CAN logic · mm", r => r.metrics.can_io),
@@ -253,7 +268,11 @@ fn t1_compare_d(
         }),
       ]),
     ]),
-    if m.rev == "G" {
+    if m.rev == "H" {
+      p(
+        "Placement and all signal routes match G. VIO moves to a local pour. The supply total excludes plane travel. Check IR drop, transient response and the chosen impedance stack before ordering.",
+      )
+    } else if m.rev == "G" {
       p(
         "TP11 moves to (63.8, 81.0) mm. Update the test fixture. Six CAN bypass capacitors move closer to their transceivers. Connector locations are unchanged from F.",
       )
@@ -278,7 +297,9 @@ fn t1_compare_d(
       t1_download("compare.json", "Rev " + m.rev + " audit", rev=m.rev),
       t1_download(
         "search.json",
-        if m.rev == "G" {
+        if m.rev == "H" {
+          "Fan-out trials"
+        } else if m.rev == "G" {
           "Supply cell trials"
         } else {
           "Placement trials"

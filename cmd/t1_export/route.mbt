@@ -576,6 +576,9 @@ fn route(
   height~ : Int32 = @t1.HEIGHT,
   mode~ : Int32 = 0,
 ) -> Array[@t1.Track] raise {
+  if mode == 7 {
+    return refine_h(parts, route(@opt.rev_g(), width~, height~, mode=6))
+  }
   if mode == 6 {
     let seed = route(@opt.rev_f(), width~, height~, mode=5)
     return refine_g(parts, seed, @opt.G_SELECTED)

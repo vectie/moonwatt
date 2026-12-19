@@ -105,6 +105,12 @@ type T1Compare
 type T1Desk
 
 #derive(Eq, @json.FromJson)
+type T1Escape
+
+#derive(Eq, @json.FromJson)
+type T1Fab
+
+#derive(Eq, @json.FromJson)
 type T1Fill
 
 #derive(Eq, @json.FromJson)

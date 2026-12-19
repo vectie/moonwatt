@@ -1,13 +1,15 @@
 ///|
 fn onboard(rev : String) -> Bool {
-  ["D", "E", "F", "G"].contains(rev)
+  ["D", "E", "F", "G", "H"].contains(rev)
 }
 
 ///|
 fn main {
   let args = @env.args()
   let revisions = args.filter(s => {
-    ["--rev-c", "--rev-d", "--rev-e", "--rev-f", "--rev-g"].contains(s)
+    ["--rev-c", "--rev-d", "--rev-e", "--rev-f", "--rev-g", "--rev-h"].contains(
+      s,
+    )
   })
   let rev = match revisions {
     [] => "B"
@@ -16,12 +18,17 @@ fn main {
     ["--rev-e"] => "E"
     ["--rev-f"] => "F"
     ["--rev-g"] => "G"
+    ["--rev-h"] => "H"
     _ => fail("Choose one revision")
   }
   let c = rev == "C"
   let d = onboard(rev)
   let name = "T1-" + rev + "."
   let options = args.filter(s => !revisions.contains(s))
+  if options is [_, "--search-h", dir] {
+    search_h(dir)
+    return
+  }
   if options is [_, "--search-g", dir] {
     search_g(dir)
     return
@@ -91,6 +98,7 @@ fn main {
         width=@opt.D_WIDTH,
         height=@opt.D_HEIGHT,
         mode=match rev {
+          "H" => 7
           "G" => 6
           "F" => 5
           "E" => 4
@@ -135,7 +143,7 @@ fn main {
     "parts": ps,
     "traces": traces,
     "planes": if d {
-      @opt.d_planes()
+      dense_planes(rev)
     } else {
       @opt.zones(width, height)
     },

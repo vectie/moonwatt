@@ -34,6 +34,7 @@ struct T1Compare {
   earlier : Array[T1Layout]
   reports : Array[T1Measured]
   delta : T1Change?
+  fabrication : T1Fab?
   returns : T1Returns?
   data : T1Pair
   runs : Array[T1Run]
@@ -69,6 +70,7 @@ fn t1_comparison(
     earlier: [],
     reports: [],
     delta: None,
+    fabrication: None,
     returns: None,
     data,
     runs,
@@ -95,7 +97,7 @@ async fn t1_compare_load(rev : String) -> T1Compare {
     other,
   ]
   let reports = [pair.data.b, pair.data.c]
-  for tag in ["D", "E", "F", "G"] {
+  for tag in ["D", "E", "F", "G", "H"] {
     let report = t1_fetch("compare.json", rev=tag)
     reports.push(@json.from_json(report))
     if tag == rev {
@@ -103,6 +105,11 @@ async fn t1_compare_load(rev : String) -> T1Compare {
         ..pair,
         earlier,
         reports,
+        fabrication: if rev == "H" {
+          Some(t1_fabrication(report))
+        } else {
+          None
+        },
         returns: if rev == "G" {
           Some(t1_return_report(report))
         } else {
@@ -294,7 +301,7 @@ fn t1_minimap(
     if coverage.by_net.get(net) is Some(gap) {
       span("\{comparison_number(gap)} mm without adjacent GND")
     } else {
-      span("Track segments only · planes excluded")
+      span(class="t1-segment-note", "Track segments only · planes excluded")
     },
   ])
 }
@@ -348,6 +355,7 @@ fn t1_compare_view(
       pair.reports,
       changes=pair.delta,
       returns=pair.returns,
+      fabrication=pair.fabrication,
     )
   }
   let (b, c) = if m.rev == "C" { (pair.other, d) } else { (d, pair.other) }

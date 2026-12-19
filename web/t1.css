@@ -266,3 +266,39 @@
   .t1-tools:has(.t1-plot-tools) select:nth-child(-n+2) {flex:1 1 47%;max-width:50%}
   .t1-plot-readout {padding:0 12px}
 }
+
+/* T1 Rev H · shared scale for the FPGA fan-out */
+.t1 .t1-seven {grid-template-columns:repeat(7,minmax(0,1fr))}
+.t1 .t1-seven .t1-mini>div {flex-wrap:wrap}
+.t1-h-split,.t1-h-pair {display:grid;gap:20px;align-items:center}
+.t1-h-split {grid-template-columns:minmax(390px,1.12fr) minmax(320px,1fr);margin:20px 0}
+.t1-h-pair {grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.t1-fanout {background:#10252d;color:#e3edef;padding:10px;border-radius:8px}
+.t1-fanout>div,.t1-h-legend,.t1-plane-row {display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px}
+.t1-fanout>div {justify-content:space-between;margin:2px 3px 6px}
+.t1-fanout svg {width:100%;display:block}
+.t1-fanout code {color:#ffba76}
+.t1-h-legend span:before {content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:#ffad59;border:1px solid #8e551b}
+.t1-h-legend span+span:before {background:#4ce0c1;border-color:#196a5b}
+.t1 .t1-h-split h3 {margin:12px 0 8px}
+.t1 .t1-h-split p {margin:8px 0}
+.t1 .t1-h-split .t1-quick {margin:6px 0}
+.t1 .t1-h-review details {margin-bottom:14px}
+.t1 .t1-compare :is(.t1-h-review,.t1-geometry) :is(th,td):first-child {width:22%}
+.t1 .t1-compare .t1-geometry :is(th,td):last-child {width:auto}
+@media(max-width:1080px) {
+  .t1 .t1-seven {display:flex;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:5px}
+  .t1 .t1-seven .t1-mini {flex:0 0 173px;scroll-snap-align:start}
+}
+@media(max-width:880px) {
+  .t1-h-split {grid-template-columns:1fr;gap:6px}
+  .t1 .t1-compare .t1-geometry {display:block;overflow-x:auto;table-layout:auto}
+  .t1 .t1-compare .t1-geometry :is(th,td) {min-width:74px}
+  .t1 .t1-compare .t1-geometry :is(th,td):first-child {min-width:125px}
+}
+.t1 .t1-seven .t1-mini>div {flex-direction:column;align-items:flex-start}
+.t1 .t1-seven .t1-mini>span {font-size:11px}
+.t1 .t1-seven .t1-mini>span:empty {display:none}
+.t1 .t1-seven .t1-mini:last-child {box-shadow:inset 0 0 0 2px #45b69f}
+.t1 .t1-compare .t1-h-pair svg {overflow:hidden}
+.t1 .t1-seven .t1-mini .t1-segment-note {display:none}

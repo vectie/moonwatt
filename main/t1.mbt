@@ -79,12 +79,12 @@ let t1_copper_layers : Array[String] = [
 
 ///|
 fn t1_onboard(rev : String) -> Bool {
-  ["D", "E", "F", "G"].contains(rev)
+  ["D", "E", "F", "G", "H"].contains(rev)
 }
 
 ///|
 fn t1_layers(rev : String) -> Array[String] {
-  if t1_onboard(rev) {
+  if t1_onboard(rev) && rev != "H" {
     ["F.Cu", "In1.Cu", "In2.Cu", "In3.Cu", "In4.Cu", "In5.Cu", "In6.Cu", "B.Cu"]
   } else {
     t1_copper_layers
@@ -130,7 +130,9 @@ fn t1_initial(
     } else {
       "board"
     },
-    selection: if view == "compare" && rev == "G" {
+    selection: if rev == "H" {
+      "U22"
+    } else if view == "compare" && rev == "G" {
       "U3"
     } else if view == "compare" && rev == "F" {
       "U20"
@@ -139,7 +141,9 @@ fn t1_initial(
     } else {
       "P3"
     },
-    net: if view == "compare" && rev == "G" {
+    net: if rev == "H" {
+      "FP33"
+    } else if view == "compare" && rev == "G" {
       "VIO"
     } else if view == "compare" && rev == "F" {
       "AB"
@@ -181,7 +185,9 @@ fn t1_initial(
 
 ///|
 fn t1_path(rev : String) -> String {
-  if rev == "G" {
+  if rev == "H" {
+    "/t1-h/T1-H."
+  } else if rev == "G" {
     "/t1-g/T1-G."
   } else if rev == "F" {
     "/t1-f/T1-F."
@@ -250,6 +256,35 @@ fn T1Desk::change(m : T1Desk, msg : T1Msg) -> T1Desk {
     SetT1("view", "pilot") if t1_onboard(m.rev) => m
     SetT1("view", view) => { ..m, view, }
     SetT1("plot", key) => { ..m, plot: m.plot.toggle(key, m.net), }
+    SetT1("escape", ball) if m.rev == "H" => {
+      let picked = m.change(SetT1("pad", "U22:" + ball))
+      guard picked.selection == "U22" && picked.plot.pad == ball && ball != "" else {
+        return m
+      }
+      {
+        ..picked,
+        view: "layout",
+        plot: { ..picked.plot, front: true, back: true, isolate: false, },
+      }
+    }
+    SetT1("plane", layer) if m.rev == "H" &&
+      ["In2.Cu", "In3.Cu"].contains(layer) => {
+      guard m.design is Some(d) else { return m }
+      let current = if d.planes.any(z => z.layer == layer && z.net == m.net) {
+        m.net
+      } else if layer == "In3.Cu" {
+        "FP18"
+      } else {
+        "FP33"
+      }
+      let picked = m.change(SetT1("net", current))
+      {
+        ..picked,
+        view: "nets",
+        layer,
+        plot: { ..picked.plot, isolate: false, },
+      }
+    }
     SetT1("pad", address) => {
       guard address.split(":").to_array() is [id, pad] &&
         m.design is Some(d) &&
@@ -402,6 +437,11 @@ fn mount_t1() -> Unit {
                 v(""),
                 v(t1_plot_url(next)),
               ])
+              if msg is SetT1("escape", _) &&
+                next.view == "layout" &&
+                present(by_id("t1-plot-svg")) {
+                t1_escape_focus()
+              }
               let panel = query(g("document"), ".t1-scroll")
               if present(panel) {
                 put(panel, "scrollTop", 0)
@@ -430,7 +470,7 @@ fn mount_t1() -> Unit {
           )
         }
         if (
-            msg is SetT1("layer", _) ||
+            msg is SetT1("layer" | "plane", _) ||
             msg is OpenT1(Some(_)) ||
             msg is SetT1("view", "nets" | "copper")
           ) &&

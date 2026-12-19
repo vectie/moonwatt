@@ -13,8 +13,14 @@ fn t1_plot_zoom(svg : V, tool : String, event : V) -> Unit {
   let mut sy = n(box, "scrollTop") + y
   match tool {
     "fit" => scale = 1
-    "find" | "return-0" | "return-1" => {
-      let target = by_id(if tool == "find" { "t1-focus" } else { "t1-" + tool })
+    "find" | "escape" | "return-0" | "return-1" => {
+      let target = by_id(
+        if tool == "find" || tool == "escape" {
+          "t1-focus"
+        } else {
+          "t1-" + tool
+        },
+      )
       if !present(target) {
         return
       }
@@ -34,7 +40,7 @@ fn t1_plot_zoom(svg : V, tool : String, event : V) -> Unit {
     "out" => scale = old / 2
     _ => return
   }
-  scale = scale.max(1).min(48)
+  scale = scale.max(1).min(if tool == "escape" { 24 } else { 48 })
   put(@host.p(svg, "style"), "width", "\{scale*100}%")
   put(@host.p(svg, "style"), "height", "\{scale*100}%")
   run(@host.p(svg, "style"), "setProperty", [
@@ -167,4 +173,41 @@ fn bind_t1_plot(doc : V) -> Unit {
       }
     }
   })
+}
+
+///|
+/// Wait for the layout panel to replace the scrolled comparison. Measure
+/// the selected ball again after zoom, once the SVG has its final size.
+fn t1_escape_focus() -> Unit {
+  let svg = by_id("t1-plot-svg")
+  let target = by_id("t1-focus")
+  let box = by_id("t1-pan")
+  let center = () => {
+    if !yes(target, "isConnected") {
+      return
+    }
+    let rect = c(box, "getBoundingClientRect", [])
+    let r = c(target, "getBoundingClientRect", [])
+    run(box, "scrollBy", [
+      v(
+        n(r, "left") -
+        n(rect, "left") +
+        (n(r, "width") - n(box, "clientWidth")) / 2,
+      ),
+      v(
+        n(r, "top") -
+        n(rect, "top") +
+        (n(r, "height") - n(box, "clientHeight")) / 2,
+      ),
+    ])
+  }
+  run(@js.globalThis, "requestAnimationFrame", [
+    v(() => {
+      if !present(target) || !yes(target, "isConnected") {
+        return
+      }
+      t1_plot_zoom(svg, "escape", g("undefined"))
+      run(@js.globalThis, "requestAnimationFrame", [v(center)])
+    }),
+  ])
 }

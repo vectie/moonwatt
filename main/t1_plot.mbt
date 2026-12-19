@@ -351,7 +351,7 @@ fn t1_plot_panel(
         div([swatch(t1_edge_ink), span("Board outline")]),
         if m.design is Some(board) &&
           @opt.local_returns().contains(m.net) &&
-          (m.rev == "G" || m.rev == "F") {
+          ["F", "G", "H"].contains(m.rev) {
           let sites = t1_return_sites(m, board)
           div([
             swatch(t1_return_ink),

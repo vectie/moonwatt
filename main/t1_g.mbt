@@ -4,7 +4,7 @@ let t1_return_ink = "#6dffcf"
 ///|
 fn t1_return_sites(m : T1Desk, d : T1Layout) -> Array[@opt.Transfer] {
   if m.view != "layout" ||
-    !["F", "G"].contains(m.rev) ||
+    !["F", "G", "H"].contains(m.rev) ||
     !@opt.local_returns().contains(m.net) {
     return []
   }
@@ -37,6 +37,7 @@ fn t1_return_report(packet : Json) -> T1Returns raise {
 ///|
 fn t1_previous(rev : String) -> String {
   match rev {
+    "H" => "G"
     "G" => "F"
     "F" => "E"
     _ => "D"

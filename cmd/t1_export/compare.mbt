@@ -55,7 +55,7 @@ fn compare_files(dir : String, rev : String) -> Unit raise {
   if onboard(rev) {
     let prefix = dir + "/T1-" + rev + "."
     let summary = compare_packet(prefix, prefix + "copper.json")
-    let report : Json = if ["E", "F", "G"].contains(rev) {
+    let report : Json = if ["E", "F", "G", "H"].contains(rev) {
       fn audit(path : String, measure : Json) -> @opt.EAudit raise {
         let data : Geometry = @json.from_json(
           @json.parse(@fs.read_file_to_string(path + "json")),
@@ -65,7 +65,9 @@ fn compare_files(dir : String, rev : String) -> Unit raise {
         }
         @opt.e_audit(data.parts, data.traces, @json.from_json(cov))
       }
-      let base = if rev == "G" {
+      let base = if rev == "H" {
+        "public/t1-g/T1-G."
+      } else if rev == "G" {
         "public/t1-f/T1-F."
       } else if rev == "F" {
         "public/t1-e/T1-E."
@@ -81,6 +83,10 @@ fn compare_files(dir : String, rev : String) -> Unit raise {
       if rev == "G" {
         data["returns_f"] = @json.to_json(review_returns(base))
         data["returns_g"] = @json.to_json(review_returns(prefix))
+      } else if rev == "H" {
+        data["fabrication"] = h_fabrication(prefix, base)
+        data["returns_h"] = @json.to_json(review_returns(prefix))
+        data["returns_g"] = @json.to_json(review_returns(base))
       }
       summary
     } else {
@@ -117,7 +123,15 @@ fn review_returns(path : String) -> Array[@opt.LocalReturn] raise {
       faces[key] = d
     }
   }
-  guard faces is { "In1.Cu": top, "In6.Cu": bottom, .. } else {
+  guard faces.get("In1.Cu") is Some(top) &&
+    faces.get(
+      if g.planes.any(z => z.layer == "In6.Cu") {
+        "In6.Cu"
+      } else {
+        "In4.Cu"
+      },
+    )
+    is Some(bottom) else {
     fail("Missing ground")
   }
   @opt.local_audit(g.parts, g.traces, top, bottom)

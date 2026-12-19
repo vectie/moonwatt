@@ -19,6 +19,8 @@ pub const F_SELECTED : Int32 = 2
 
 pub const G_SELECTED : Int32 = 0
 
+pub fn ball_holes(@t1.Part, Array[@t1.Track]) -> Map[String, @t1.Track]
+
 pub fn budget_d(Array[Int32]) -> RailBudget?
 
 pub fn bypass_spans(Array[@t1.Part], String) -> Array[(String, String, Double)]
@@ -42,6 +44,12 @@ pub fn drill_stats(Array[@t1.Part], Array[@t1.Track]) -> DrillStats
 pub fn e_audit(Array[@t1.Part], Array[@t1.Track], Coverage) -> EAudit raise
 
 pub fn fits(Array[@t1.Part], Int32, Int32) -> Bool
+
+pub fn fixed_conflicts(Array[@t1.Part], Array[@t1.Track], Int32) -> Array[WidthConflict]
+
+pub fn fp18_sections(String) -> Int32 raise
+
+pub fn h_planes() -> Array[@t1.Zone]
 
 pub fn is_signal(String) -> Bool
 
@@ -212,6 +220,15 @@ pub(all) struct Trial {
   top : Int32
   slots : Array[Int32]
   cost : Int32
+}
+
+#derive(Eq, @json.FromJson, @json.ToJson)
+pub(all) struct WidthConflict {
+  net : String
+  x : Int32
+  y : Int32
+  pad : String
+  gap_um : Int32
 }
 
 // Type aliases

@@ -654,3 +654,20 @@ The 3D view and the original desk selection use separate focus state.
 - Paint pad copper and return guides before via annuli and drill voids.
   Otherwise a via in U20:19 appears solid at high zoom. Test both return
   targets on AB and check the saved SVG key. Production preview uses dist.
+
+## T1 Compute Rev H
+
+- See [the six-layer review](../T1_REV_H.md). H is an onboard design with
+  rear SMDs, nine supply pours and In1 / In4 reference planes. Do not infer
+  an eight-layer board from onboard parts or reuse B/C's six-layer CAM.
+  Keep G as the frozen eight-layer comparison. Reproduce with --search-h,
+  --rev-h and the independent KiCad review using --rev-h.
+- Check the FP18 tongue to U22.G8 after each refill. G9's antipad severed
+  the first split. Inspect both sides of each candidate fan-out, including
+  rear capacitors and SWD lines below the top-side VIO test point. A
+  drill outside a pad is weaker evidence than a clear annulus. Widening
+  all lands to 0.45 mm breaks fixed signal-to-pad clearances.
+- When entering Layout from a scrolled comparison, wait for the new SVG
+  before measuring and recentering the pad. Inspect B3 and R9 as well as
+  the In2 and In3 links in the production preview. A selected via on the
+  other inner layer need not have a pour on the requested layer.

@@ -99,7 +99,11 @@ fn board(
   height~ : Int32 = @t1.HEIGHT,
 ) -> String {
   let d = onboard(rev)
-  let layers = if d { "(5 \"In5.Cu\" power)(6 \"In6.Cu\" power) " } else { "" }
+  let layers = if d && rev != "H" {
+    "(5 \"In5.Cu\" power)(6 \"In6.Cu\" power) "
+  } else {
+    ""
+  }
   let back = if d {
     "(34 \"B.Paste\" user \"B.Paste\")(46 \"B.CrtYd\" user \"B.Courtyard\")(48 \"B.Fab\" user) "
   } else {
@@ -254,7 +258,7 @@ fn finish_board(
   }
   for
     z in (if onboard(rev) {
-      @opt.d_planes()
+      dense_planes(rev)
     } else {
       @opt.zones(width, height)
     }) {
@@ -342,7 +346,7 @@ fn finish_board(
 
 ///|
 fn dense_rules(rev : String) -> String {
-  let (diameter, drill) = if ["E", "F", "G"].contains(rev) {
+  let (diameter, drill) = if ["E", "F", "G", "H"].contains(rev) {
     ("0.4", "0.2")
   } else {
     ("0.35", "0.15")
