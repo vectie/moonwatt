@@ -13,7 +13,7 @@ import {
 /// re-reads the saved copper before any release of preview data.
 async fn main {
   let revisions = @env.args().filter(s => {
-    ["--rev-c", "--rev-d", "--rev-e", "--rev-f"].contains(s)
+    ["--rev-c", "--rev-d", "--rev-e", "--rev-f", "--rev-g"].contains(s)
   })
   let rev = match revisions {
     [] => "B"
@@ -21,9 +21,10 @@ async fn main {
     ["--rev-d"] => "D"
     ["--rev-e"] => "E"
     ["--rev-f"] => "F"
+    ["--rev-g"] => "G"
     _ => fail("Choose one revision")
   }
-  let d = ["D", "E", "F"].contains(rev)
+  let d = ["D", "E", "F", "G"].contains(rev)
   let c = rev == "C"
   let args = @env.args().filter(s => !revisions.contains(s))
   let flags = revisions

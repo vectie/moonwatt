@@ -13,8 +13,12 @@ fn t1_plot_zoom(svg : V, tool : String, event : V) -> Unit {
   let mut sy = n(box, "scrollTop") + y
   match tool {
     "fit" => scale = 1
-    "find" => {
-      let r = c(by_id("t1-focus"), "getBoundingClientRect", [])
+    "find" | "return-0" | "return-1" => {
+      let target = by_id(if tool == "find" { "t1-focus" } else { "t1-" + tool })
+      if !present(target) {
+        return
+      }
+      let r = c(target, "getBoundingClientRect", [])
       sx += n(r, "left") + n(r, "width") / 2 - n(rect, "left") - x
       sy += n(r, "top") + n(r, "height") / 2 - n(rect, "top") - y
       scale = old * 0.62 * (w / n(r, "width")).min(h / n(r, "height"))

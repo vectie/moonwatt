@@ -9,6 +9,15 @@
 .t1.mw-desk a:hover {text-decoration:underline}
 .t1 .mw-header nav,.t1-tools {display:flex;align-items:center;gap:5px}
 .t1 .mw-header nav {margin:auto}
+.t1.mw-desk .mw-header>strong {white-space:nowrap}
+@media(min-width:1261px) and (max-width:1450px) {
+  .t1.mw-desk .mw-header {gap:14px}
+  .t1.mw-desk .mw-header nav button {padding-inline:8px}
+}
+@media(max-width:440px) {
+  .t1.mw-desk .t1-revs {width:100%;gap:0;justify-content:space-between}
+  .t1.mw-desk .t1-revs a {padding-inline:4px}
+}
 .t1-state {font-size:13px;color:var(--hint)}
 .t1 .t1-revs,.t1-quick,.t1-compare-title,.t1-mini>div {display:flex;align-items:center;gap:6px}
 .t1 .t1-revs {flex-shrink:0}
@@ -24,6 +33,23 @@
 .t1-quad {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
 .t1-quad .t1-mini {padding:10px}
 .t1-five {grid-template-columns:repeat(5,minmax(0,1fr))}
+.t1-six {grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.t1 .t1-six .t1-mini {padding:7px}
+.t1 .t1-six .t1-mini>div {gap:4px;font-size:12px}
+.t1 .t1-six .t1-mini code {font-size:10px}
+.t1 .t1-compare .t1-g-summary :is(th,td):first-child {width:22%}
+.t1 .t1-compare .t1-g-summary :is(th,td):last-child {width:25%}
+.t1 .t1-compare .t1-g-review table {margin:10px 0}
+.t1 .t1-compare .t1-g-review details {margin-block:14px}
+.t1 .t1-compare .t1-g-review .t1-sites :is(th,td):first-child {width:18%}
+@media(max-width:1210px) {
+  .t1 .t1-six {grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:720px) {
+  .t1 .t1-six {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .t1 .t1-g-review table {font-size:11px}
+  .t1 .t1-g-review td button:not(.button) {padding:4px 2px}
+}
 .t1-five .t1-mini {padding:8px}
 .t1 .t1-compare .t1-f-summary :is(th,td):first-child {width:24%}
 .t1 .t1-compare .t1-f-summary :is(th,td):last-child {width:28%}
@@ -195,6 +221,7 @@
 .t1-plot-head {justify-content:space-between;color:var(--hint);font-size:13px;font-weight:550}
 .t1-plot-panel {display:flex;flex-direction:column;padding:18px 16px;gap:14px}
 .t1-plot-selection {padding:13px 14px;background:var(--plane);border-radius:9px;display:grid;gap:7px}
+.t1.mw-desk .t1-plot-selection button.t1-return-zoom {display:flex;align-items:center;gap:7px;font-size:13px;color:var(--action)}
 .t1-plot-selection strong {font-size:16px;overflow-wrap:anywhere}
 .t1-plot-selection>span {font-size:12px;color:var(--hint)}
 .t1-plot-selection code {margin-left:auto}
@@ -217,7 +244,7 @@
 .t1.mw-desk .t1-layout-layers button[aria-pressed=false] .t1-swatch {opacity:.3}
 .t1.mw-desk .t1-plot-panel button:disabled {cursor:default;opacity:.6}
 .t1.mw-desk .t1-layout-layers p {padding:0 8px;font-size:13px}
-@media(max-width:1190px) {
+@media(max-width:1260px) {
   .t1-state {display:none}
   .t1.mw-desk .mw-header {gap:10px;padding:10px 14px;flex-wrap:wrap;height:auto}
   .t1.mw-desk .mw-header nav button {padding:8px}

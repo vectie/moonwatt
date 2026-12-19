@@ -29,7 +29,7 @@ fn t1_can_review(
 ) -> Html {
   let old = change.before
   let now = change.after
-  let prev_rev = if m.rev == "F" { "E" } else { "D" }
+  let prev_rev = t1_previous(m.rev)
   let next_rev = m.rev
   let a = old.drills
   let b = now.drills
@@ -109,7 +109,7 @@ fn t1_can_review(
     ]),
     details([
       summary(
-        if m.rev == "F" {
+        if m.rev != "E" {
           "Telemetry and timing"
         } else {
           "Other links · D and E"
@@ -125,7 +125,7 @@ fn t1_can_review(
           ]),
         ]),
         tbody(
-          (if m.rev == "F" { [3, 4] } else { [0, 1, 2, 3, 4] }).map(i => {
+          (if m.rev != "E" { [3, 4] } else { [0, 1, 2, 3, 4] }).map(i => {
             let group = @opt.link_groups()[i]
             let x = old.secondary_mm[i]
             let y = now.secondary_mm[i]
@@ -140,7 +140,7 @@ fn t1_can_review(
       ]),
       div(
         class="t1-quick",
-        (if m.rev == "F" {
+        (if m.rev != "E" {
           ["MON_TX", "RADIO_RX", "TICK", "OBS_CS"]
         } else {
           ["A_TX", "AB", "BA", "IMU_SCK", "MON_TX", "TICK"]
@@ -162,7 +162,7 @@ fn t1_can_review(
             count("Ø 0.15 mm vias", a.small, b.small),
             tr([
               td("Via drill / land · mm"),
-              td(if m.rev == "F" { "0.20 / 0.40" } else { "0.15 / 0.35" }),
+              td(if m.rev != "E" { "0.20 / 0.40" } else { "0.15 / 0.35" }),
               td("0.20 / 0.40"),
             ]),
             ..["SW0", "SW1", "SW2", "SW3"].mapi((i, n) => {
@@ -194,7 +194,7 @@ fn t1_can_review(
         tbody(
           [
             "GND", "SOM12", "CTRL12", "RT5", "AUX5", "LOGIC33", "FP10", "FP18", "FP33",
-            "RF33", "VIO",
+            "RF33", "VIO", "HOST33", "CTRL_IN", "VDD_SPI", "VBUS",
           ].map(net => {
             fn total(board : T1Layout) -> String {
               comparison_number(

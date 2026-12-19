@@ -576,6 +576,10 @@ fn route(
   height~ : Int32 = @t1.HEIGHT,
   mode~ : Int32 = 0,
 ) -> Array[@t1.Track] raise {
+  if mode == 6 {
+    let seed = route(@opt.rev_f(), width~, height~, mode=5)
+    return refine_g(parts, seed, @opt.G_SELECTED)
+  }
   let r : Router = { parts, traces: [], pads: Map([]), width, height, mode, }
   r.usb()
   // J2 -> switch -> switched plane. Keep the inrush path on top, with

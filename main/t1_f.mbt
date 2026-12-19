@@ -22,16 +22,18 @@ fn t1_link_table(
   change : T1Change,
   prior : @opt.Coverage,
   current : @opt.Coverage,
+  rev~ : String = "F",
 ) -> Html {
+  let prev = t1_previous(rev)
   let groups = @opt.link_groups()
   table(class="t1-f-summary", [
     thead([
       tr([
         th("Link"),
-        th("E mm"),
-        th("F mm"),
+        th(prev + " mm"),
+        th(rev + " mm"),
         th("Saved"),
-        th("GND gaps E → F · mm"),
+        th("GND gaps \{prev} → \{rev} · mm"),
       ]),
     ]),
     tbody(
@@ -68,20 +70,22 @@ fn t1_f_links(
   prior : @opt.Coverage,
   current : @opt.Coverage,
 ) -> Html {
+  let rev = m.rev
+  let prev = t1_previous(rev)
   let names = @opt.link_groups()
   let nets = names[2].1 + names[0].1 + names[1].1
   div(class="t1-e-review", [
-    t1_link_table(change, prior, current),
+    t1_link_table(change, prior, current, rev~),
     details([
       summary("Inspect all 10 IMU and UART nets"),
       table([
         thead([
           tr([
             th("Net"),
-            th("E mm"),
-            th("F mm"),
-            th("Vias E → F"),
-            th("GND gaps E → F · mm"),
+            th(prev + " mm"),
+            th(rev + " mm"),
+            th("Vias \{prev} → \{rev}"),
+            th("GND gaps \{prev} → \{rev} · mm"),
           ]),
         ]),
         tbody(

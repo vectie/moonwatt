@@ -55,7 +55,7 @@ fn compare_files(dir : String, rev : String) -> Unit raise {
   if onboard(rev) {
     let prefix = dir + "/T1-" + rev + "."
     let summary = compare_packet(prefix, prefix + "copper.json")
-    let report : Json = if rev == "F" || rev == "E" {
+    let report : Json = if ["E", "F", "G"].contains(rev) {
       fn audit(path : String, measure : Json) -> @opt.EAudit raise {
         let data : Geometry = @json.from_json(
           @json.parse(@fs.read_file_to_string(path + "json")),
@@ -65,7 +65,9 @@ fn compare_files(dir : String, rev : String) -> Unit raise {
         }
         @opt.e_audit(data.parts, data.traces, @json.from_json(cov))
       }
-      let base = if rev == "F" {
+      let base = if rev == "G" {
+        "public/t1-f/T1-F."
+      } else if rev == "F" {
         "public/t1-e/T1-E."
       } else {
         "public/t1-d/T1-D."
@@ -76,6 +78,10 @@ fn compare_files(dir : String, rev : String) -> Unit raise {
       guard summary is Object(data) else { fail("Missing comparison") }
       data["before"] = @json.to_json(prior)
       data["after"] = @json.to_json(current)
+      if rev == "G" {
+        data["returns_f"] = @json.to_json(review_returns(base))
+        data["returns_g"] = @json.to_json(review_returns(prefix))
+      }
       summary
     } else {
       summary
@@ -93,4 +99,26 @@ fn compare_files(dir : String, rev : String) -> Unit raise {
     dir + "/T1-C.compare.json",
     data.stringify(indent=2) + "\n",
   )
+}
+
+///|
+fn review_returns(path : String) -> Array[@opt.LocalReturn] raise {
+  let g : Geometry = @json.from_json(
+    @json.parse(@fs.read_file_to_string(path + "json")),
+  )
+  guard @json.parse(@fs.read_file_to_string(path + "copper.json"))
+    is { "contours": Array(fills), .. } else {
+    fail("Missing refilled copper")
+  }
+  let faces : Map[String, String] = Map([])
+  for z in fills {
+    if z is { "net": "GND", "layer": String(key), "d": String(d), .. } {
+      guard !faces.contains(key) else { fail("Split ground on " + key) }
+      faces[key] = d
+    }
+  }
+  guard faces is { "In1.Cu": top, "In6.Cu": bottom, .. } else {
+    fail("Missing ground")
+  }
+  @opt.local_audit(g.parts, g.traces, top, bottom)
 }

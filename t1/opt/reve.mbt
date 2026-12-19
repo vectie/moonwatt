@@ -147,27 +147,31 @@ pub fn drill_stats(ps : Array[@t1.Part], ts : Array[@t1.Track]) -> DrillStats {
     if t.width == 350 {
       small += 1
     }
-    let hole = via_drill(t.width) / 2
-    if ps.any(p => {
-        p.pads.any(a => {
-          if a.drill != 0 {
-            return false
-          }
-          let circle = p.footprint == "FTG256"
-          let r = if circle { hole + a.w / 2 } else { hole }
-          let dx = ((t.x - a.x).abs() - (if circle { 0 } else { a.w / 2 })).max(
-            0,
-          )
-          let dy = ((t.y - a.y).abs() - (if circle { 0 } else { a.h / 2 })).max(
-            0,
-          )
-          dx < r && dy < r && dx * dx + dy * dy < r * r
-        })
-      }) {
+    if ps.any(p => crosses_land(t, p)) {
       through_smd += 1
     }
   }
   { ground, supply, signal, can_changes, through_smd, small, }
+}
+
+///|
+/// Count the drill disc, not the larger annular ring. A barrel can
+/// intersect more than one part, e.g. in the two-sided FPGA cell.
+pub fn crosses_land(t : @t1.Track, p : @t1.Part) -> Bool {
+  if t.layer != "via" {
+    return false
+  }
+  let hole = via_drill(t.width) / 2
+  p.pads.any(a => {
+    if a.drill != 0 {
+      return false
+    }
+    let circle = p.footprint == "FTG256"
+    let r = if circle { hole + a.w / 2 } else { hole }
+    let dx = ((t.x - a.x).abs() - (if circle { 0 } else { a.w / 2 })).max(0)
+    let dy = ((t.y - a.y).abs() - (if circle { 0 } else { a.h / 2 })).max(0)
+    dx < r && dy < r && dx * dx + dy * dy < r * r
+  })
 }
 
 ///|

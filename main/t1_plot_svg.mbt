@@ -180,31 +180,6 @@ fn t1_plot_drawing(
       )
     }
   }
-  for t in d.traces {
-    if t.layer == "via" {
-      nodes.push(
-        @svg.g(
-          attrs=@svg.Attrs::build()
-            .data_set("t1-net", t.net)
-            .data_set(
-              "t1-info",
-              "Via · \{t.net} · Ø " +
-              comparison_number(@opt.via_drill(t.width).to_double() / 1000) +
-              " mm",
-            ),
-          [
-            @svg.circle(cx=t.x, cy=t.y, r=t.width / 2, fill=ink(t.net, "via")),
-            @svg.circle(
-              cx=t.x,
-              cy=t.y,
-              r=@opt.via_drill(t.width) / 2,
-              fill=paper,
-            ),
-          ],
-        ),
-      )
-    }
-  }
   let labels : Array[@svg.Svg] = []
   let mut target = (part.x, part.y, part.w, part.h)
   for c in d.parts {
@@ -306,6 +281,59 @@ fn t1_plot_drawing(
       )
     }
   }
+  let returns = t1_return_sites(m, d)
+  for i, t in returns {
+    nodes.push(
+      @svg.g(
+        id="t1-return-\{i}",
+        attrs=@svg.Attrs::build()
+          .pointer_events("none")
+          .data_set("t1-return", m.net),
+        [
+          @svg.path(
+            d="M\{t.x} \{t.y}L\{t.gx} \{t.gy}",
+            stroke=t1_return_ink,
+            stroke_width=55,
+            attrs=@svg.Attrs::build().stroke_dasharray("90 70"),
+          ),
+          @svg.circle(
+            cx=t.gx,
+            cy=t.gy,
+            r=275,
+            fill="none",
+            stroke=t1_return_ink,
+            stroke_width=90,
+          ),
+        ],
+      ),
+    )
+  }
+  // Pad copper must not paint over a drill in its own land.
+  for t in d.traces {
+    if t.layer == "via" {
+      nodes.push(
+        @svg.g(
+          attrs=@svg.Attrs::build()
+            .data_set("t1-net", t.net)
+            .data_set(
+              "t1-info",
+              "Via · \{t.net} · Ø " +
+              comparison_number(@opt.via_drill(t.width).to_double() / 1000) +
+              " mm",
+            ),
+          [
+            @svg.circle(cx=t.x, cy=t.y, r=t.width / 2, fill=ink(t.net, "via")),
+            @svg.circle(
+              cx=t.x,
+              cy=t.y,
+              r=@opt.via_drill(t.width) / 2,
+              fill=paper,
+            ),
+          ],
+        ),
+      )
+    }
+  }
   nodes.append(labels)
   nodes.push(
     @svg.rect(
@@ -354,6 +382,9 @@ fn t1_plot_drawing(
       key.push(("Plated holes / vias", t1_through_ink))
     }
     key.push(("Edge.Cuts", t1_edge_ink))
+    if !returns.is_empty() {
+      key.push(("Nearest GND · guide", t1_return_ink))
+    }
     if m.plot.bodies {
       key.push(("F.Fab / refs", t1_fab_ink))
     }

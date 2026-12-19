@@ -1,13 +1,13 @@
 ///|
 fn onboard(rev : String) -> Bool {
-  ["D", "E", "F"].contains(rev)
+  ["D", "E", "F", "G"].contains(rev)
 }
 
 ///|
 fn main {
   let args = @env.args()
   let revisions = args.filter(s => {
-    ["--rev-c", "--rev-d", "--rev-e", "--rev-f"].contains(s)
+    ["--rev-c", "--rev-d", "--rev-e", "--rev-f", "--rev-g"].contains(s)
   })
   let rev = match revisions {
     [] => "B"
@@ -15,12 +15,17 @@ fn main {
     ["--rev-d"] => "D"
     ["--rev-e"] => "E"
     ["--rev-f"] => "F"
+    ["--rev-g"] => "G"
     _ => fail("Choose one revision")
   }
   let c = rev == "C"
   let d = onboard(rev)
   let name = "T1-" + rev + "."
   let options = args.filter(s => !revisions.contains(s))
+  if options is [_, "--search-g", dir] {
+    search_g(dir)
+    return
+  }
   if options is [_, "--search-f", dir] {
     search_f(dir)
     return
@@ -86,6 +91,7 @@ fn main {
         width=@opt.D_WIDTH,
         height=@opt.D_HEIGHT,
         mode=match rev {
+          "G" => 6
           "F" => 5
           "E" => 4
           _ => 3

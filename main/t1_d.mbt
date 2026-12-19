@@ -145,6 +145,7 @@ fn t1_compare_d(
   boards : Array[T1Layout],
   reports : Array[T1Measured],
   changes~ : T1Change? = None,
+  returns~ : T1Returns? = None,
 ) -> Html {
   let a = reports.map(r => r.metrics.area.to_double())
   fn saving(i : Int32) -> String {
@@ -154,12 +155,14 @@ fn t1_compare_d(
     tr([td(label), ..reports.map(r => td(comparison_number(metric(r))))])
   }
   let last = boards.length() - 1
-  let revisions = ["B", "C", "D", "E", "F"][:boards.length()].to_owned()
+  let revisions = ["B", "C", "D", "E", "F", "G"][:boards.length()].to_owned()
   let back = boards[boards.length() - 1].parts
     .filter(p => @opt.rear(p))
     .length()
   section(class="t1-scroll t1-compare", [
-    if changes is Some(delta) && m.rev == "F" {
+    if changes is Some(delta) && m.rev == "G" {
+      t1_g_heading(delta, reports[last - 1].metrics, reports[last].metrics)
+    } else if changes is Some(delta) && m.rev == "F" {
       t1_f_heading(delta)
     } else if changes is Some(delta) {
       t1_e_heading(delta)
@@ -170,7 +173,9 @@ fn t1_compare_d(
       ])
     },
     div(
-      class=if m.rev == "F" {
+      class=if m.rev == "G" {
+        "t1-quad t1-six"
+      } else if m.rev == "F" {
         "t1-quad t1-five"
       } else if changes is Some(_) {
         "t1-quad"
@@ -184,7 +189,9 @@ fn t1_compare_d(
     div(
       class="t1-quick",
       [
-        ..(if m.rev == "F" {
+        ..(if m.rev == "G" {
+          ["VIO", "HOST33", "LOGIC33", "RT5", "IMU_CS", "IMU_MOSI", "AB", "BA"]
+        } else if m.rev == "F" {
           ["AB", "BA", "IMU_SCK", "IMU_CS", "A_TX", "RX0", "TX5", "RT5"]
         } else {
           ["RX0", "TX5", "IMU_CS", "TICK", "RT5", "FP10", "LOGIC33"]
@@ -195,7 +202,12 @@ fn t1_compare_d(
         ),
       ],
     ),
-    if changes is Some(delta) && m.rev == "F" {
+    if returns is Some(detail) {
+      t1_g_results(emit, m, detail, boards[last - 1], boards[last])
+    } else {
+      span("")
+    },
+    if changes is Some(delta) && (m.rev == "F" || m.rev == "G") {
       t1_f_links(
         emit,
         m,
@@ -241,7 +253,11 @@ fn t1_compare_d(
         }),
       ]),
     ]),
-    if m.rev == "F" {
+    if m.rev == "G" {
+      p(
+        "TP11 moves to (63.8, 81.0) mm. Update the test fixture. Six CAN bypass capacitors move closer to their transceivers. Connector locations are unchanged from F.",
+      )
+    } else if m.rev == "F" {
       p(
         "J5 moves 5.2 mm left and 6.4 mm up. Check the IMU cable and clearance above U1. All eight CAN outlets and the SOM sockets keep their coordinates.",
       )
@@ -260,7 +276,15 @@ fn t1_compare_d(
     div(class="t1-quick", [
       button(on_click=emit(SetT1("view", "power")), "Explore power rails"),
       t1_download("compare.json", "Rev " + m.rev + " audit", rev=m.rev),
-      t1_download("search.json", "Placement trials", rev=m.rev),
+      t1_download(
+        "search.json",
+        if m.rev == "G" {
+          "Supply cell trials"
+        } else {
+          "Placement trials"
+        },
+        rev=m.rev,
+      ),
     ]),
   ])
 }

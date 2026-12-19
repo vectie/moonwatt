@@ -637,3 +637,20 @@ The 3D view and the original desk selection use separate focus state.
 - For the board carousel, B/C use the joint C report. D onwards load each
   refill only for the requested comparison history. E's delta uses D and
   F's uses E. Keep the selected revision last when building the panels.
+
+## T1 Compute Rev G
+
+- See [the G review](../T1_REV_G.md). Build from the native F route,
+  compare it with public/t1-f, then run --search-g, --rev-g and the
+  independent review. Keep F and G reports separate. TP11 moved.
+- Never merge a socket barrel that another branch uses. A raster endpoint
+  at (60.6, 36.2) mm lands on the P2 ground via at (60.5, 36.2) mm.
+  Coordinate equality alone missed that dependency. Retain both the J5
+  contact and the upstream pull-up branch when changing IMU_CS.
+- The 25 µm local check uses only the six IMU and peer signals and round
+  drilled contacts. Preserve the 200 µm series for comparisons across
+  B–G. An antipad creates a sampling gap even when a via has a close
+  ground return. Neither check measures current distribution.
+- Paint pad copper and return guides before via annuli and drill voids.
+  Otherwise a via in U20:19 appears solid at high zoom. Test both return
+  targets on AB and check the saved SVG key. Production preview uses dist.

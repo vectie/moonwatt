@@ -342,7 +342,7 @@ fn finish_board(
 
 ///|
 fn dense_rules(rev : String) -> String {
-  let (diameter, drill) = if rev == "E" || rev == "F" {
+  let (diameter, drill) = if ["E", "F", "G"].contains(rev) {
     ("0.4", "0.2")
   } else {
     ("0.35", "0.15")

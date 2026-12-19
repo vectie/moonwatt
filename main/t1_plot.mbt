@@ -237,49 +237,67 @@ fn t1_plot_panel(
       span(if map { "Copper by net" } else { "PCB layout" }),
       code(if map { layers[0] } else { "Rev " + m.rev }),
     ]),
-    div(class="t1-plot-selection", [
-      div([
-        if map && part.footprint != "NPTH" {
-          swatch(colors[m.net])
+    div(
+      class="t1-plot-selection",
+      [
+        div([
+          if map && part.footprint != "NPTH" {
+            swatch(colors[m.net])
+          } else {
+            span("")
+          },
+          strong(name),
+          code(part.id + (if m.plot.pad == "" { "" } else { "." + m.plot.pad })),
+        ]),
+        if !layers.contains(t1_face(part)) &&
+          m.plot.pad != "" &&
+          part.pads.any(a => a.id == m.plot.pad && a.drill == 0) {
+          span("Selected pad is on " + t1_face(part))
         } else {
           span("")
         },
-        strong(name),
-        code(part.id + (if m.plot.pad == "" { "" } else { "." + m.plot.pad })),
-      ]),
-      if !layers.contains(t1_face(part)) &&
-        m.plot.pad != "" &&
-        part.pads.any(a => a.id == m.plot.pad && a.drill == 0) {
-        span("Selected pad is on " + t1_face(part))
-      } else {
-        span("")
-      },
-      span(
-        if part.footprint == "NPTH" {
-          "Non-plated drill"
-        } else if selected is Some(row) {
-          t1_ink_summary(row)
-        } else {
-          "No copper on this layer"
-        },
-      ),
-      div(class="t1-selection-actions", [
-        button(
-          disabled=m.net == "" || (selected is None && !m.plot.isolate),
-          attrs=attrs([("aria-pressed", m.plot.isolate.to_string())]),
-          on_click=emit(SetT1("plot", "isolate")),
-          if m.plot.isolate {
-            "Show all"
+        span(
+          if part.footprint == "NPTH" {
+            "Non-plated drill"
+          } else if selected is Some(row) {
+            t1_ink_summary(row)
           } else {
-            "Isolate net"
+            "No copper on this layer"
           },
         ),
-        button(disabled=m.net == "", on_click=emit(SetT1("view", "circuit")), [
-          span("Circuit"),
-          desk_icon("arrow"),
+        ..if m.design is Some(board) {
+          t1_return_sites(m, board).mapi((i, t) => {
+            button(
+              class="t1-return-zoom",
+              attrs=attrs([("data-t1-tool", "return-\{i}")]),
+              [
+                desk_icon("find"),
+                span("Focus return \{i+1} · \{comparison_number(t.mm)} mm"),
+              ],
+            )
+          })
+        } else {
+          []
+        },
+        div(class="t1-selection-actions", [
+          button(
+            disabled=m.net == "" || (selected is None && !m.plot.isolate),
+            attrs=attrs([("aria-pressed", m.plot.isolate.to_string())]),
+            on_click=emit(SetT1("plot", "isolate")),
+            if m.plot.isolate {
+              "Show all"
+            } else {
+              "Isolate net"
+            },
+          ),
+          button(
+            disabled=m.net == "",
+            on_click=emit(SetT1("view", "circuit")),
+            [span("Circuit"), desk_icon("arrow")],
+          ),
         ]),
-      ]),
-    ]),
+      ],
+    ),
     if map {
       div(class="t1-plot-index", [
         div(class="t1-plot-head", [span("Net"), span("Track · mm")]),
@@ -331,6 +349,23 @@ fn t1_plot_panel(
         div(class="t1-plot-head", [span("Through board")]),
         div([swatch(t1_through_ink), span("Plated holes & vias")]),
         div([swatch(t1_edge_ink), span("Board outline")]),
+        if m.design is Some(board) &&
+          @opt.local_returns().contains(m.net) &&
+          (m.rev == "G" || m.rev == "F") {
+          let sites = t1_return_sites(m, board)
+          div([
+            swatch(t1_return_ink),
+            span(
+              if sites.is_empty() {
+                "GND distance unavailable"
+              } else {
+                "Nearest GND · distance guide"
+              },
+            ),
+          ])
+        } else {
+          span("")
+        },
         @html.p(
           "Front projection. Reference labels follow the footprint drawings. They are inspection aids, separate from printed silkscreen.",
         ),
