@@ -38,7 +38,12 @@ fn assembly(ps : Array[@t1.Part]) -> (String, String) {
 }
 
 ///|
-fn bom(ps : Array[@t1.Part]) -> String {
+fn bom(
+  ps : Array[@t1.Part],
+  rev~ : String = "B",
+  width~ : Int32 = @t1.WIDTH,
+  height~ : Int32 = @t1.HEIGHT,
+) -> String {
   let out = StringBuilder()
   out.write_string(
     row([
@@ -80,7 +85,12 @@ fn bom(ps : Array[@t1.Part]) -> String {
         "Assembly",
       ],
       [
-        "RFQ", "1", "PCB", "172 x 126 x 1.6 mm", "T1-B", "JLC06161H-3313 / USB 90 ohm differential",
+        "RFQ",
+        "1",
+        "PCB",
+        "\{width/1000} x \{height/1000} x 1.6 mm",
+        "T1-" + rev,
+        "JLC06161H-3313 / USB 90 ohm differential",
         "Assembly",
       ],
       [

@@ -4,7 +4,7 @@
 fn t1_assembly(d : T1Layout, m : T1Desk, p : @t1.Part) -> Html {
   let nodes : Array[@svg.Svg] = []
   fn point(x : Int32, y : Int32, z : Int32) -> (Int32, Int32) {
-    (x + (@t1.HEIGHT - y) / 5, y * 4 / 5 + x / 10 - z * 3 / 5)
+    (x + (d.height() - y) / 5, y * 4 / 5 + x / 10 - z * 3 / 5)
   }
   fn face(corners : Array[(Int32, Int32)], color : String) -> @svg.Svg {
     @svg.path(d=pp_line(corners) + "Z", fill=color)
@@ -53,7 +53,17 @@ fn t1_assembly(d : T1Layout, m : T1Desk, p : @t1.Part) -> Html {
         .text_anchor("middle"),
     )
   }
-  nodes.append(body(86000, 63000, 172000, 126000, -1800, 0, "#13615d"))
+  nodes.append(
+    body(
+      d.width() / 2,
+      d.height() / 2,
+      d.width(),
+      d.height(),
+      -1800,
+      0,
+      "#13615d",
+    ),
+  )
   for path in d.traces {
     if path.layer == "F.Cu" {
       nodes.push(
@@ -207,12 +217,14 @@ fn t1_assembly(d : T1Layout, m : T1Desk, p : @t1.Part) -> Html {
       ),
     )
   }
-  nodes.push(label(23000, 119500, 0, "T1   /   REV B", 3000, "#c0e4d8"))
+  nodes.push(
+    label(33000, d.height() - 6500, 0, "T1   /   REV " + m.rev, 3000, "#c0e4d8"),
+  )
   let (x, y) = point(p.x, p.y, p.height)
   let box = if m.zoomed {
     "\{x-36500} \{y-30000} 73000 60000"
   } else {
-    "-4000 -6700 205000 133000"
+    "-4000 -6700 \{d.width()+d.height()/5+8000} \{d.height()*4/5+d.width()/10+15000}"
   }
   @svg.svg(view_box=box, class="t1-drawing", nodes)
 }
@@ -223,8 +235,8 @@ fn t1_copper(d : T1Layout, m : T1Desk, p : @t1.Part) -> Html {
     @svg.rect(
       x=0,
       y=0,
-      width=@t1.WIDTH,
-      height=@t1.HEIGHT,
+      width=d.width(),
+      height=d.height(),
       fill="#122c3c",
       stroke="#749aa8",
       stroke_width=250,
@@ -333,7 +345,7 @@ fn t1_copper(d : T1Layout, m : T1Desk, p : @t1.Part) -> Html {
   let box = if m.zoomed {
     "\{p.x-w*2/3} \{p.y-w/2} \{w*4/3} \{w}"
   } else {
-    "-3000 -3000 178000 132000"
+    "-3000 -3000 \{d.width()+6000} \{d.height()+6000}"
   }
   @svg.svg(view_box=box, class="t1-drawing", nodes)
 }

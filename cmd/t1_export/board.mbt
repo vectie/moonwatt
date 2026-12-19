@@ -66,7 +66,13 @@ fn net_ids(parts : Array[@t1.Part]) -> Map[String, Int32] {
 }
 
 ///|
-fn board(parts : Array[@t1.Part], traces : Array[@t1.Track]) -> String {
+fn board(
+  parts : Array[@t1.Part],
+  traces : Array[@t1.Track],
+  rev~ : String = "B",
+  width~ : Int32 = @t1.WIDTH,
+  height~ : Int32 = @t1.HEIGHT,
+) -> String {
   let nets = net_ids(parts)
   for p in parts {
     for a in p.pads {
@@ -81,16 +87,16 @@ fn board(parts : Array[@t1.Part], traces : Array[@t1.Track]) -> String {
   }
   push(
     (
-      #|(kicad_pcb (version 20240108) (generator "moonwatt")
-      #|(general (thickness 1.6)) (paper "A4")
-      #|(title_block (title "T1 Compute | Pilot") (rev "B"))
-      #|(layers (0 "F.Cu" signal) (1 "In1.Cu" power) (2 "In2.Cu" power)
-      #| (3 "In3.Cu" power) (4 "In4.Cu" power) (31 "B.Cu" signal)
-      #| (35 "F.Paste" user "F.Paste") (37 "F.SilkS" user "F.Silkscreen")
-      #| (38 "B.Mask" user "B.Mask") (39 "F.Mask" user "F.Mask") (44 "Edge.Cuts" user)
-      #| (47 "F.CrtYd" user "F.Courtyard") (49 "F.Fab" user))
-      #|(setup (pad_to_mask_clearance 0.03))
-      #|(net 0 "")
+      $|(kicad_pcb (version 20240108) (generator "moonwatt")
+      $|(general (thickness 1.6)) (paper "A4")
+      $|(title_block (title "T1 Compute | Pilot") (rev "\{rev}"))
+      $|(layers (0 "F.Cu" signal) (1 "In1.Cu" power) (2 "In2.Cu" power)
+      $| (3 "In3.Cu" power) (4 "In4.Cu" power) (31 "B.Cu" signal)
+      $| (35 "F.Paste" user "F.Paste") (37 "F.SilkS" user "F.Silkscreen")
+      $| (38 "B.Mask" user "B.Mask") (39 "F.Mask" user "F.Mask") (44 "Edge.Cuts" user)
+      $| (47 "F.CrtYd" user "F.Courtyard") (49 "F.Fab" user))
+      $|(setup (pad_to_mask_clearance 0.03))
+      $|(net 0 "")
     ),
   )
   for n, id in nets {
@@ -110,7 +116,7 @@ fn board(parts : Array[@t1.Part], traces : Array[@t1.Track]) -> String {
       )
     }
   }
-  finish_board(out, nets)
+  finish_board(out, nets, parts, rev, width, height)
 }
 
 ///|
@@ -191,11 +197,18 @@ fn footprint(
 }
 
 ///|
-fn finish_board(out : StringBuilder, nets : Map[String, Int32]) -> String {
+fn finish_board(
+  out : StringBuilder,
+  nets : Map[String, Int32],
+  parts : Array[@t1.Part],
+  rev : String,
+  width : Int32,
+  height : Int32,
+) -> String {
   fn push(s : String) -> Unit {
     out.write_string(s + "\n")
   }
-  for z in @t1.planes() {
+  for z in @opt.zones(width, height) {
     let xy = z.polygon.map(p => "(xy \{pos(p.0,p.1)})").join(" ")
     push(
       "(zone (net \{nets[z.net]})(net_name \"\{z.net}\")(layer \"\{z.layer}\")(hatch edge 0.5)(connect_pads yes(clearance 0.16))(min_thickness 0.15)(fill yes(thermal_gap 0.3)(thermal_bridge_width 0.3))(polygon (pts \{xy})))",
@@ -206,11 +219,35 @@ fn finish_board(out : StringBuilder, nets : Map[String, Int32]) -> String {
       "(gr_text \"\{s}\" (at \{pos(x,y)}) (layer \"F.SilkS\")(effects(font(size 1 1)(thickness 0.15))))",
     )
   }
-  silk(18600, 7800, "T1 / B")
-  silk(16000, 117800, "+ SOM12 -")
+  silk(18600, 7800, "T1 / " + rev)
+  silk(
+    if rev == "B" {
+      16000
+    } else {
+      28600
+    },
+    if rev == "B" {
+      117800
+    } else {
+      107600
+    },
+    "+ SOM12 -",
+  )
   silk(96500, 91600, "+ IN12 -")
   silk(49500, 29800, "TX RX - G")
-  silk(125800, 67800, "3V CLK MI MO CS G")
+  silk(
+    if rev == "B" {
+      125800
+    } else {
+      120900
+    },
+    if rev == "B" {
+      67800
+    } else {
+      66400
+    },
+    "3V CLK MI MO CS G",
+  )
   silk(36500, 93400, "FET3588-C / 1.5 mm")
   for
     (x, y, s) in [
@@ -223,7 +260,7 @@ fn finish_board(out : StringBuilder, nets : Map[String, Int32]) -> String {
   }
   for i in 0..<2 {
     silk(
-      113000 + i * 29000,
+      parts.iter().find_first(p => p.id == "M\{i+1}").unwrap().x,
       64400,
       if i == 0 {
         "A / USB UP"
@@ -234,10 +271,11 @@ fn finish_board(out : StringBuilder, nets : Map[String, Int32]) -> String {
   }
   silk(27000, 103000, "LOGIC ONLY")
   for i in 0..<6 {
-    silk(45000 + i * 21500, 115200, "CAN\{i}   L H G")
+    let phy = parts.iter().find_first(p => p.id == "U\{i+10}").unwrap()
+    silk(phy.x, phy.y + 14200, "CAN\{i}   L H G")
   }
   push(
-    "(gr_rect (start 0 0)(end \{pos(@t1.WIDTH,@t1.HEIGHT)})(stroke (width 0.05)(type default))(fill none)(layer \"Edge.Cuts\"))",
+    "(gr_rect (start 0 0)(end \{pos(width,height)})(stroke (width 0.05)(type default))(fill none)(layer \"Edge.Cuts\"))",
   )
   push(")")
   out.to_string()

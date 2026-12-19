@@ -12,7 +12,9 @@ import {
 /// embedded libraries, refills zones and plots the review PDF. MoonBit
 /// re-reads the saved copper before any release of preview data.
 async fn main {
-  let args = @env.args()
+  let c = @env.args().contains("--rev-c")
+  let args = @env.args().filter(s => s != "--rev-c")
+  let flags = if c { ["--rev-c"] } else { [] }
   let mut name = "t1-review"
   let mut index = 0
   while @fs.path_exists("_build/" + name) {
@@ -24,14 +26,18 @@ async fn main {
     @fs.create_dir("_build")
   }
   @fs.create_dir(dir)
-  let output = "public/t1/"
-  let file = "T1-B"
-  @shell.Cmd("moon", ["run", "cmd/t1_export", "--target", "native", "--", dir]).run()
+  let output = if c { "public/t1-c/" } else { "public/t1/" }
+  let file = if c { "T1-C" } else { "T1-B" }
+  @shell.Cmd(
+    "moon",
+    ["run", "cmd/t1_export", "--target", "native", "--", dir] + flags,
+  ).run()
   for
     ext in [
       "kicad_sch", "kicad_pcb", "kicad_pro", "pins.csv", "placement.csv", "bom.csv",
       "json", "JLC-BOM.csv", "JLC-CPL.csv", "fit.svg",
-    ] {
+    ] +
+    (if c { ["search.json"] } else { [] }) {
     let f = file + "." + ext
     guard @fs.read_file(dir + "/" + f) == @fs.read_file(output + f) else {
       fail("Regenerate the public design first: " + f)
@@ -56,32 +62,74 @@ async fn main {
     }
   }
   check([
-    "sch", "erc", "--exit-code-violations", "--format", "json", "-o", "erc.json",
-    "T1-B.kicad_sch",
+    "sch",
+    "erc",
+    "--exit-code-violations",
+    "--format",
+    "json",
+    "-o",
+    "erc.json",
+    file + ".kicad_sch",
   ])
   check([
-    "pcb", "drc", "--schematic-parity", "--exit-code-violations", "--refill-zones",
-    "--save-board", "--format", "json", "-o", "drc.json", "T1-B.kicad_pcb",
+    "pcb",
+    "drc",
+    "--schematic-parity",
+    "--exit-code-violations",
+    "--refill-zones",
+    "--save-board",
+    "--format",
+    "json",
+    "-o",
+    "drc.json",
+    file + ".kicad_pcb",
   ])
   check([
-    "sch", "export", "pdf", "--exclude-pdf-property-popups", "-o", "T1-B.pdf", "T1-B.kicad_sch",
+    "sch",
+    "export",
+    "pdf",
+    "--exclude-pdf-property-popups",
+    "-o",
+    file + ".pdf",
+    file + ".kicad_sch",
   ])
   check([
-    "pcb", "export", "gerbers", "--layers", "F.Cu,In1.Cu,In2.Cu,In3.Cu,In4.Cu,B.Cu,F.Mask,B.Mask,F.Silkscreen,F.Paste,Edge.Cuts",
-    "--check-zones", "--subtract-soldermask", "--no-protel-ext", "-o", "cam/", "T1-B.kicad_pcb",
+    "pcb",
+    "export",
+    "gerbers",
+    "--layers",
+    "F.Cu,In1.Cu,In2.Cu,In3.Cu,In4.Cu,B.Cu,F.Mask,B.Mask,F.Silkscreen,F.Paste,Edge.Cuts",
+    "--check-zones",
+    "--subtract-soldermask",
+    "--no-protel-ext",
+    "-o",
+    "cam/",
+    file + ".kicad_pcb",
   ])
   check([
-    "pcb", "export", "drill", "--excellon-separate-th", "-o", "cam/", "T1-B.kicad_pcb",
+    "pcb",
+    "export",
+    "drill",
+    "--excellon-separate-th",
+    "-o",
+    "cam/",
+    file + ".kicad_pcb",
   ])
-  @shell.Cmd("moon", [
-    "run", "cmd/t1_export", "--target", "native", "--", "--check-cam", dir,
-  ]).run()
+  @shell.Cmd(
+    "moon",
+    ["run", "cmd/t1_export", "--target", "native", "--", "--check-cam", dir] +
+    flags,
+  ).run()
   let cam = @fs.read_dir(dir + "/cam")
     .to_owned()
     .filter(s => s.has_suffix(".gbr") || s.has_suffix(".drl"))
   cam.sort()
-  @shell.Cmd("zip", ["-q", "../T1-B.Gerber.zip"] + cam, cwd=dir + "/cam").run()
-  @shell.Cmd("zip", ["-T", "T1-B.Gerber.zip"], cwd=dir).run()
+  @shell.Cmd(
+    "zip",
+    ["-q", "../" + file + ".Gerber.zip"] + cam,
+    cwd=dir + "/cam",
+  ).run()
+  @shell.Cmd("zip", ["-T", file + ".Gerber.zip"], cwd=dir).run()
   @shell.Cmd("moon", [
     "run",
     "cmd/t1_export",
@@ -89,38 +137,66 @@ async fn main {
     "native",
     "--",
     "--check-copper",
-    dir + "/T1-B.kicad_pcb",
-    dir + "/T1-B.copper.json",
+    dir + "/" + file + ".kicad_pcb",
+    dir + "/" + file + ".copper.json",
   ]).run()
   @fs.write_bytes_to_file(
     dir + "/REVIEW.md",
-    @fs.read_file("docs/T1_COMPUTE.md"),
+    @fs.read_file(if c { "docs/T1_REV_C.md" } else { "docs/T1_COMPUTE.md" }),
   )
   @fs.write_bytes_to_file(
     dir + "/T1_REALTIME.md",
     @fs.read_file("docs/T1_REALTIME.md"),
   )
-  for name in ["T1-B.M7.zip", "T1-B.host.json", "T1-B.soak.json"] {
+  let extras = if c {
+    ["T1-C.search.json"]
+  } else {
+    ["T1-B.M7.zip", "T1-B.host.json", "T1-B.soak.json"]
+  }
+  for name in extras {
     @fs.write_bytes_to_file(dir + "/" + name, @fs.read_file(output + name))
+  }
+  if c {
+    @shell.Cmd("moon", [
+      "run", "cmd/t1_export", "--target", "native", "--", "--compare", dir,
+    ]).run()
+    extras.push("T1-C.compare.json")
   }
   @shell.Cmd(
     "zip",
     [
-      "-q", "-r", "T1-B.review.zip", "T1.pretty", "T1.kicad_sym", "sym-lib-table",
-      "fp-lib-table", "T1-B.kicad_sch", "T1-B.kicad_pcb", "T1-B.kicad_pro", "T1-B.pdf",
-      "T1-B.pins.csv", "T1-B.placement.csv", "T1-B.bom.csv", "T1-B.copper.json",
-      "erc.json", "drc.json", "REVIEW.md", "cam.json", "T1-B.Gerber.zip", "T1-B.JLC-BOM.csv",
-      "T1-B.JLC-CPL.csv", "T1-B.M7.zip", "T1-B.host.json", "T1_REALTIME.md", "T1-B.soak.json",
-      "T1-B.fit.svg",
-    ],
+      "-q",
+      "-r",
+      file + ".review.zip",
+      "T1.pretty",
+      "T1.kicad_sym",
+      "sym-lib-table",
+      "fp-lib-table",
+      "erc.json",
+      "drc.json",
+      "REVIEW.md",
+      "cam.json",
+      "T1_REALTIME.md",
+    ] +
+    [
+      "kicad_sch", "kicad_pcb", "kicad_pro", "pdf", "pins.csv", "placement.csv",
+      "bom.csv", "copper.json", "Gerber.zip", "JLC-BOM.csv", "JLC-CPL.csv", "fit.svg",
+    ].map(ext => file + "." + ext) +
+    extras,
     cwd=dir,
   ).run()
-  @shell.Cmd("zip", ["-T", "T1-B.review.zip"], cwd=dir).run()
+  @shell.Cmd("zip", ["-T", file + ".review.zip"], cwd=dir).run()
   for
     f in [
-      "T1-B.review.zip", "T1-B.copper.json", "T1-B.pdf", "erc.json", "drc.json",
-      "cam.json", "T1-B.Gerber.zip",
-    ] {
+      file + ".review.zip",
+      file + ".copper.json",
+      file + ".pdf",
+      "erc.json",
+      "drc.json",
+      "cam.json",
+      file + ".Gerber.zip",
+    ] +
+    (if c { ["T1-C.compare.json"] } else { [] }) {
     @fs.write_bytes_to_file(output + f, @fs.read_file(dir + "/" + f))
   }
   println("Reviewed files: " + dir)

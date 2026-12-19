@@ -52,20 +52,20 @@ fn t1_pad_label(a : @t1.Pad) -> @svg.Svg {
 }
 
 ///|
-fn t1_rulers(nodes : Array[@svg.Svg]) -> Unit {
+fn t1_rulers(nodes : Array[@svg.Svg], d : T1Layout) -> Unit {
   let ink = "#455267"
-  for i in 0..<=34 {
+  for i in 0..<=(d.width() / 5000) {
     let x = i * 5000
     let tick = if i % 2 == 0 { 1100 } else { 550 }
     nodes.push(
-      @svg.path(d="M\{x} \{@t1.HEIGHT}v\{tick}", stroke=ink, stroke_width=135),
+      @svg.path(d="M\{x} \{d.height()}v\{tick}", stroke=ink, stroke_width=135),
     )
     if i % 2 == 0 {
       nodes.push(
-        t1_plot_label(x, @t1.HEIGHT + 3000, (i * 5).to_string(), 2240, ink),
+        t1_plot_label(x, d.height() + 3000, (i * 5).to_string(), 2240, ink),
       )
     }
-    if x <= @t1.HEIGHT {
+    if x <= d.height() {
       nodes.push(@svg.path(d="M0 \{x}h-\{tick}", stroke=ink, stroke_width=135))
       if i % 2 == 0 {
         nodes.push(
@@ -75,7 +75,7 @@ fn t1_rulers(nodes : Array[@svg.Svg]) -> Unit {
     }
   }
   nodes.push(
-    t1_plot_label(-1900, @t1.HEIGHT + 3000, "mm", 2140, ink, anchor="end"),
+    t1_plot_label(-1900, d.height() + 3000, "mm", 2140, ink, anchor="end"),
   )
 }
 
@@ -115,7 +115,7 @@ fn t1_plot_drawing(
     @svg.rect(x=-12000, y=-10000, width=273000, height=150000, fill=paper),
   ]
   if map {
-    t1_rulers(nodes)
+    t1_rulers(nodes, d)
     if m.fills is Some(fills) {
       for z in fills {
         if layers.contains(z.layer) {
@@ -300,8 +300,8 @@ fn t1_plot_drawing(
     @svg.rect(
       x=0,
       y=0,
-      width=@t1.WIDTH,
-      height=@t1.HEIGHT,
+      width=d.width(),
+      height=d.height(),
       fill="none",
       stroke=if map { "#222b39" } else { t1_edge_ink },
       stroke_width=if map { 200 } else { 395 },
@@ -326,7 +326,9 @@ fn t1_plot_drawing(
         .stroke_dasharray(if m.plot.pad == "" { "470 280" } else { "none" }),
     ),
   )
-  let caption = "T1 Compute  /  Rev B    ·    " +
+  let caption = "T1 Compute  /  Rev " +
+    m.rev +
+    "    ·    " +
     layers.map(t1_layer_title).join(" + ") +
     (if isolate { "    ·    " + m.net } else { "" })
   let key = if map {
@@ -354,7 +356,7 @@ fn t1_plot_drawing(
   let text = if map { "#1d2839" } else { "#f4f5fa" }
   let print = [t1_plot_label(0, -5350, caption, 3010, text, anchor="start")]
   for i, entry in key {
-    let left = 177000 + i / 42 * 38500
+    let left = d.width() + 5000 + i / 42 * 38500
     let top = 1500 + i % 42 * 3020
     print.push(
       @svg.rect(x=left, y=top - 765, width=3750, height=1530, fill=entry.1),
@@ -368,13 +370,16 @@ fn t1_plot_drawing(
     id="t1-plot-svg",
     xmlns="http://www.w3.org/2000/svg",
     view_box=if map {
-      "-9000 -3750 186000 137000"
+      "-9000 -3750 \{d.width()+14000} \{d.height()+11000}"
     } else {
-      "-4000 -4000 180000 134000"
+      "-4000 -4000 \{d.width()+8000} \{d.height()+8000}"
     },
     attrs=@svg.Attrs::build()
       .font_family("ui-monospace,monospace")
-      .data_set("t1-file", "T1-B-" + m.view + "-" + layers.join("-"))
+      .data_set(
+        "t1-file",
+        "T1-" + m.rev + "-" + m.view + "-" + layers.join("-"),
+      )
       .data_set(
         "t1-print",
         "-10000 -10000 \{if key.length() > 42 { 265000 } else { 226000 }} 145000",
@@ -414,8 +419,8 @@ fn t1_plot_view(
       div(class="t1-plot-readout", [
         code(
           id="t1-hover",
-          attrs=attrs([("data-summary", "172 × 126 mm · Front projection")]),
-          "172 × 126 mm · Front projection",
+          attrs=attrs([("data-summary", d.size() + " · Front projection")]),
+          d.size() + " · Front projection",
         ),
         span("Scroll to zoom · Drag to pan"),
       ]),

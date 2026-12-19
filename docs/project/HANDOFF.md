@@ -577,3 +577,17 @@ The 3D view and the original desk selection use separate focus state.
   Photo fragments never enter regions, lengths or continuity. The SVG
   export must remove the local image. Vite preview on 4327 serves dist,
   so rebuild the production package before visually checking changes.
+
+## T1 Compute Rev C
+
+- B stays in public/t1. Use `--rev-c public/t1-c` with cmd/t1_export,
+  and `--rev-c` with scripts/review-t1.mbtx. That review packs
+  docs/T1_REV_C.md. Only the winning route has refilled and audited CAM.
+  Keep the revision in URLs, SVG extents, downloads and lazy copper fetches.
+  The shared host loopback remains a B-era software run.
+- The B SLEW detour was caused by routing CARRIER_EN across the CT
+  escape first. Reserve the short CT path. Keep both CAN bypass supply
+  and ground pins on direct copper to their cap before the plane vias.
+- Measure signal-to-ground transfers and refilled plane coverage separately.
+  A shorter board can have less uncovered trace but a higher fraction over
+  antipads. Do not report the reduction in trace mm as a power saving.

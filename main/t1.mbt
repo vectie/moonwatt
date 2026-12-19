@@ -7,6 +7,21 @@ struct T1Layout {
 }
 
 ///|
+fn T1Layout::width(d : T1Layout) -> Int32 {
+  d.planes[0].polygon[2].0 + 500
+}
+
+///|
+fn T1Layout::height(d : T1Layout) -> Int32 {
+  d.planes[0].polygon[2].1 + 500
+}
+
+///|
+fn T1Layout::size(d : T1Layout) -> String {
+  "\{d.width()/1000} × \{d.height()/1000} mm"
+}
+
+///|
 #derive(Eq, FromJson)
 struct T1Fill {
   layer : String
@@ -26,6 +41,11 @@ struct BenchReport {
 ///|
 #derive(Eq)
 struct T1Desk {
+  rev : String
+  comparison : T1Compare?
+  comparing : Bool
+  compare_failed : Bool
+  criterion : String
   design : T1Layout?
   fills : Array[T1Fill]?
   pending : Bool
@@ -57,20 +77,41 @@ let t1_copper_layers : Array[String] = [
 ]
 
 ///|
-fn t1_initial(view : String, layer~ : String = "All") -> T1Desk {
+fn t1_initial(
+  view : String,
+  layer~ : String = "All",
+  rev~ : String = "B",
+) -> T1Desk {
   {
+    rev: if rev == "C" {
+      "C"
+    } else {
+      "B"
+    },
+    comparison: None,
+    comparing: false,
+    compare_failed: false,
+    criterion: "balanced",
     design: None,
     fills: None,
     pending: false,
-    view: if ["copper", "nets", "layout", "circuit", "power", "bom", "pilot"].contains(
-        view,
-      ) {
+    view: if [
+        "copper", "nets", "layout", "circuit", "power", "bom", "pilot", "compare",
+      ].contains(view) {
       view
     } else {
       "board"
     },
-    selection: "P3",
-    net: "SOM12",
+    selection: if view == "compare" {
+      "U10"
+    } else {
+      "P3"
+    },
+    net: if view == "compare" {
+      "RX0"
+    } else {
+      "SOM12"
+    },
     layer: if view == "nets" && t1_copper_layers.contains(layer) {
       layer
     } else {
@@ -98,9 +139,18 @@ fn t1_initial(view : String, layer~ : String = "All") -> T1Desk {
 }
 
 ///|
-async fn t1_fetch(suffix : String) -> Json {
+fn t1_path(rev : String) -> String {
+  if rev == "C" {
+    "/t1-c/T1-C."
+  } else {
+    "/t1/T1-B."
+  }
+}
+
+///|
+async fn t1_fetch(suffix : String, rev~ : String = "B") -> Json {
   let response = wait_for(
-    checked(@js.globalThis, "fetch", [v("/t1/T1-B." + suffix)]),
+    checked(@js.globalThis, "fetch", [v(t1_path(rev) + suffix)]),
   )
   guard yes(response, "ok") else { fail("Missing carrier") }
   let text = wait_for(checked(response, "text", [])).to_string()
@@ -109,6 +159,7 @@ async fn t1_fetch(suffix : String) -> Json {
 
 ///|
 enum T1Msg {
+  Compared(T1Compare?)
   OpenT1(T1Layout?)
   T1Fills(Array[T1Fill]?)
   PickT1(String)
@@ -121,6 +172,10 @@ enum T1Msg {
 ///|
 fn T1Desk::change(m : T1Desk, msg : T1Msg) -> T1Desk {
   match msg {
+    Compared(comparison) =>
+      { ..m, comparison, comparing: false, compare_failed: comparison is None, }
+    SetT1("rank", criterion) => { ..m, criterion, }
+    SetT1("retry", _) => { ..m, compare_failed: false, }
     OpenT1(design) => { ..m, design, error: design is None, }
     HostRun(report) => { ..m, report, }
     Scenario(i, v) => {
@@ -219,7 +274,9 @@ fn T1Desk::change(m : T1Desk, msg : T1Msg) -> T1Desk {
 
 ///|
 fn t1_plot_url(m : T1Desk) -> String {
-  let url = "/?source=t1&view=" + m.view
+  let url = "/?source=t1&view=" +
+    m.view +
+    (if m.rev == "C" { "&rev=C" } else { "" })
   if m.view == "nets" {
     url + "&layer=" + t1_plot_layers(m)[0]
   } else {
@@ -229,11 +286,14 @@ fn t1_plot_url(m : T1Desk) -> String {
 
 ///|
 fn mount_t1() -> Unit {
+  let rev = if route_param("rev") == "C" { "C" } else { "B" }
+  let entry_net = route_param("net")
+  let entry_ref = route_param("ref")
   @rabbita.new(() => {
     let (model, emit) = @rabbita.create_state_with_init(
       init=fn(emit) {
         (
-          t1_initial(desk_route(), layer=route_param("layer")),
+          t1_initial(desk_route(), layer=route_param("layer"), rev~),
           @commands.batch([
             @commands.perform(emit.0, async fn() noraise {
               HostRun(Some(@json.from_json(t1_fetch("host.json")))) catch {
@@ -241,7 +301,7 @@ fn mount_t1() -> Unit {
               }
             }),
             @commands.perform(emit.0, async fn() noraise {
-              OpenT1(Some(@json.from_json(t1_fetch("json")))) catch {
+              OpenT1(Some(@json.from_json(t1_fetch("json", rev~)))) catch {
                 _ => OpenT1(None)
               }
             }),
@@ -249,7 +309,14 @@ fn mount_t1() -> Unit {
         )
       },
       update=fn(m, msg, emit) {
-        let next = m.change(msg)
+        let next = if msg is OpenT1(Some(_)) {
+          m
+          .change(msg)
+          .change(PickT1(entry_ref))
+          .change(SetT1("net", entry_net))
+        } else {
+          m.change(msg)
+        }
         let cmd = if m.view != next.view ||
           m.layer != next.layer ||
           m.design is None {
@@ -275,7 +342,28 @@ fn mount_t1() -> Unit {
         } else {
           @rabbita.none
         }
-        if (msg is SetT1("layer", _) || msg is OpenT1(Some(_))) &&
+        if next.view == "compare" &&
+          next.design is Some(_) &&
+          !next.comparing &&
+          !next.compare_failed &&
+          next.comparison is None {
+          return (
+            { ..next, comparing: true, },
+            @commands.batch([
+              cmd,
+              @commands.perform(emit.0, async fn() noraise {
+                Compared(Some(t1_compare_load(rev))) catch {
+                  _ => Compared(None)
+                }
+              }),
+            ]),
+          )
+        }
+        if (
+            msg is SetT1("layer", _) ||
+            msg is OpenT1(Some(_)) ||
+            msg is SetT1("view", "nets" | "copper")
+          ) &&
           next.layer.has_prefix("In") &&
           !m.pending &&
           m.fills is None {
@@ -285,7 +373,11 @@ fn mount_t1() -> Unit {
               cmd,
               @commands.perform(emit.0, async fn() noraise {
                 T1Fills(
-                  Some(@json.from_json(pg(t1_fetch("copper.json"), "contours"))),
+                  Some(
+                    @json.from_json(
+                      pg(t1_fetch("copper.json", rev~), "contours"),
+                    ),
+                  ),
                 ) catch {
                   _ => T1Fills(None)
                 }

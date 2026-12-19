@@ -100,13 +100,13 @@ fn symbol(p : @t1.Part, lib : Bool) -> String {
 /// Flat sheet with exact pin labels and explicit intentional no-connects.
 /// Passive module pins allow checking net equivalence without claiming ERC
 /// can establish direction or voltage compatibility inside closed modules.
-fn schematic(parts : Array[@t1.Part]) -> String {
+fn schematic(parts : Array[@t1.Part], rev~ : String = "B") -> String {
   let out = StringBuilder()
   fn push(s : String) -> Unit {
     out.write_string(s + "\n")
   }
   push(
-    "(kicad_sch (version 20231120) (generator \"moonwatt\")(uuid \"\{uid(0)}\")(paper \"A1\")(title_block(title \"T1 Compute / pilot\")(rev \"B\"))",
+    "(kicad_sch (version 20231120) (generator \"moonwatt\")(uuid \"\{uid(0)}\")(paper \"A1\")(title_block(title \"T1 Compute / pilot\")(rev \"\{rev}\"))",
   )
   push("(lib_symbols")
   for p in parts {
@@ -125,7 +125,8 @@ fn schematic(parts : Array[@t1.Part]) -> String {
   }
   for
     i, note in [
-      "T1 COMPUTE   /   REV B     +     PILOT", "J1 and J2 require external protection at 12 V. Never connect the traction pack.",
+      "T1 COMPUTE   /   REV \{rev}     +     PILOT",
+      "J1 and J2 require external protection at 12 V. Never connect the traction pack.",
       "P3.87 enables U6 and U5. R4 links gated 3.3 V to UART9. R32 and R35 are DNP.",
       "CAN port pin order 1 L, 2 H, 3 reference. J4 is raw debug. No motion or stop authority.",
     ] {
@@ -161,7 +162,7 @@ fn schematic(parts : Array[@t1.Part]) -> String {
       push("(pin \"\{a.id}\" (uuid \"\{uid(1000+i*200+j)}\"))")
     }
     push(
-      "(instances (project \"T1-B\" (path \"/\{uid(0)}\"(reference \"\{p.id}\")(unit 1)))))",
+      "(instances (project \"T1-\{rev}\" (path \"/\{uid(0)}\"(reference \"\{p.id}\")(unit 1)))))",
     )
     for j, a in p.pads {
       if p.footprint == "NPTH" {
@@ -190,7 +191,11 @@ fn schematic(parts : Array[@t1.Part]) -> String {
 }
 
 ///|
-fn libraries(dir : String, parts : Array[@t1.Part]) -> Unit raise {
+fn libraries(
+  dir : String,
+  parts : Array[@t1.Part],
+  rev~ : String = "B",
+) -> Unit raise {
   let folder = dir + "/T1.pretty"
   if !@fs.path_exists(folder) {
     @fs.create_dir(folder)
@@ -214,7 +219,7 @@ fn libraries(dir : String, parts : Array[@t1.Part]) -> Unit raise {
   for (kind, suffix) in [("fp", "pretty"), ("sym", "kicad_sym")] {
     @fs.write_string_to_file(
       dir + "/" + kind + "-lib-table",
-      "(\{kind}_lib_table (version 7)(lib (name \"T1\")(type \"KiCad\")(uri \"${KIPRJMOD}/T1.\{suffix}\")(options \"\")(descr \"T1 Rev B review\")))\n",
+      "(\{kind}_lib_table (version 7)(lib (name \"T1\")(type \"KiCad\")(uri \"${KIPRJMOD}/T1.\{suffix}\")(options \"\")(descr \"T1 Rev \{rev} review\")))\n",
     )
   }
 }

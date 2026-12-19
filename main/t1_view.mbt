@@ -1,9 +1,9 @@
 ///|
-fn t1_download(name : String, label : String) -> Html {
+fn t1_download(name : String, label : String, rev~ : String = "B") -> Html {
   a(
     escape=true,
-    href="/t1/T1-B." + name,
-    attrs=attrs([("download", "T1-B." + name)]),
+    href=t1_path(rev) + name,
+    attrs=attrs([("download", "T1-" + rev + "." + name)]),
     [desk_icon("export"), span(label)],
   )
 }
@@ -31,7 +31,24 @@ fn t1_workspace(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
         desk_icon("mark"),
         span("MoonWatt"),
       ]),
-      strong("T1 Compute  /  B"),
+      strong("T1 Compute"),
+      div(
+        class="t1-revs",
+        ["B", "C"].map(rev => {
+          a(
+            escape=true,
+            href=t1_plot_url({ ..m, rev, }) +
+              "&ref=" +
+              m.selection +
+              "&net=" +
+              m.net,
+            attrs=attrs([
+              ("aria-current", if m.rev == rev { "page" } else { "false" }),
+            ]),
+            "Rev " + rev,
+          )
+        }),
+      ),
       nav(
         attrs=attrs([("aria-label", "Carrier design")]),
         [
@@ -40,6 +57,7 @@ fn t1_workspace(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
             ("copper", "Copper"),
             ("nets", "Net map"),
             ("layout", "PCB layout"),
+            ("compare", "Compare"),
             ("circuit", "Circuit"),
             ("power", "Power"),
             ("bom", "BOM"),
@@ -152,6 +170,7 @@ fn t1_workspace(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
             },
           ]),
           match m.view {
+            "compare" => t1_compare_view(emit, m, d)
             "nets" | "layout" =>
               t1_plot_view(d, m, current, layers, visible, colors)
             "pilot" => t1_pilot(emit, m)
@@ -167,7 +186,7 @@ fn t1_workspace(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
                 },
                 span(
                   if m.view == "board" {
-                    "172 × 126 mm   /   6 layers   /   Estimated body heights"
+                    d.size() + "   /   6 layers   /   Estimated body heights"
                   } else if m.layer.has_prefix("In") {
                     if m.pending {
                       "Loading copper fills…"
@@ -196,7 +215,7 @@ fn t1_workspace(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
     } else {
       section(class="t1-body", [
         if m.error {
-          a(escape=true, href="/?source=t1", "Carrier file unavailable. Retry")
+          a(escape=true, href=t1_plot_url(m), "Carrier file unavailable. Retry")
         } else {
           p("Loading T1 design…")
         },
@@ -317,26 +336,32 @@ fn t1_sidebar(
     } else {
       span("")
     },
-    div(class="t1-files", [
-      h3("Design files"),
-      t1_download("review.zip", "Complete pilot package"),
-      t1_download("Gerber.zip", "Gerbers + drills · DFM review"),
-      t1_download("JLC-BOM.csv", "JLC top SMT · BOM"),
-      t1_download("JLC-CPL.csv", "JLC top SMT · placement"),
-      t1_download("M7.zip", "Cortex-M7 core · linkable object"),
-      t1_download("pdf", "Schematic PDF"),
-      t1_download("fit.svg", "1:1 mechanical check"),
-      t1_download("kicad_sch", "Schematic"),
-      t1_download("kicad_pcb", "PCB layout"),
-      t1_download("pins.csv", "Pin map"),
-      t1_download("bom.csv", "Bill of materials"),
-      a(
-        escape=true,
-        href="https://github.com/vectie/moonwatt/tree/main/public/t1",
-        attrs=attrs([("target", "_blank"), ("rel", "noopener")]),
-        [desk_icon("external"), span("Project and libraries")],
-      ),
-    ]),
+    div(
+      class="t1-files",
+      [
+        h3("Design files"),
+        ..[
+          ("review.zip", "Rev " + m.rev + " · review package"),
+          ("Gerber.zip", "Gerbers + drills · DFM review"),
+          ("JLC-BOM.csv", "JLC top SMT · BOM"),
+          ("JLC-CPL.csv", "JLC top SMT · placement"),
+          ("pdf", "Schematic PDF"),
+          ("fit.svg", "1:1 mechanical check"),
+          ("kicad_sch", "Schematic"),
+          ("kicad_pcb", "PCB layout"),
+          ("pins.csv", "Pin map"),
+          ("bom.csv", "Bill of materials"),
+        ].map(f => t1_download(f.0, f.1, rev=m.rev)),
+        t1_download("M7.zip", "Rev B · shared Cortex-M7 core"),
+        a(
+          escape=true,
+          href="https://github.com/vectie/moonwatt/tree/main/public/t1" +
+            (if m.rev == "C" { "-c" } else { "" }),
+          attrs=attrs([("target", "_blank"), ("rel", "noopener")]),
+          [desk_icon("external"), span("Project and libraries")],
+        ),
+      ],
+    ),
     @html.p(
       "Ordering on hold. Confirm P1–P4, J3, impedance and assembly with the supplier.",
     ),

@@ -1,0 +1,75 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "vectie/moonwatt/t1/opt"
+
+import {
+  "moonbitlang/core/json",
+  "vectie/moonwatt/t1",
+}
+
+// Values
+pub fn candidate(Trial) -> Array[@t1.Part]
+
+pub fn coverage(Array[@t1.Track], String, String) -> Coverage raise
+
+pub fn distance(Int32, Int32, Int32, Int32) -> Double
+
+pub fn fits(Array[@t1.Part], Int32, Int32) -> Bool
+
+pub fn is_signal(String) -> Bool
+
+pub fn length(@t1.Track) -> Double
+
+pub fn measure(Array[@t1.Part], Array[@t1.Track], Int32, Int32) -> Metrics
+
+pub fn nearest_ground(@t1.Track, Array[@t1.Part], Array[@t1.Track]) -> (Int32, Int32, Double)?
+
+pub fn place(@t1.Part, Int32, Int32, turns? : Int32) -> @t1.Part
+
+pub fn rank(Metrics, String) -> Double
+
+pub fn reference_gap(@t1.Track, Array[@t1.Part], Array[@t1.Track]) -> Double?
+
+pub fn search() -> (Array[Trial], Int32, Int32)
+
+pub fn wire_cost(Array[@t1.Part], Array[String]) -> Int32
+
+pub fn zones(Int32, Int32) -> Array[@t1.Zone]
+
+// Errors
+
+// Types and methods
+#derive(Eq, @json.FromJson, @json.ToJson)
+pub(all) struct Coverage {
+  signal_mm : Double
+  uncovered_mm : Double
+  by_net : Map[String, Double]
+}
+
+#derive(Eq, @json.FromJson, @json.ToJson)
+pub(all) struct Metrics {
+  area : Int32
+  total : Double
+  vias : Int32
+  transitions : Int32
+  largest_gap : Double
+  remote : Int32
+  can_io : Double
+  power : Double
+  decoupling : Double
+  slew : Double
+}
+
+#derive(Eq, @json.FromJson, @json.ToJson)
+pub(all) struct Trial {
+  width : Int32
+  height : Int32
+  a : Int32
+  b : Int32
+  top : Int32
+  slots : Array[Int32]
+  cost : Int32
+}
+
+// Type aliases
+
+// Traits

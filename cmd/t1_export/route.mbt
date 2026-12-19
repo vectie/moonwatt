@@ -3,6 +3,9 @@ type XY = (Int32, Int32)
 
 ///|
 struct Router {
+  width : Int32
+  height : Int32
+  mode : Int32
   parts : Array[@t1.Part]
   traces : Array[@t1.Track]
   pads : Map[String, Array[@t1.Pad]]
@@ -311,7 +314,11 @@ fn Router::join(r : Router, a : @t1.Pad, b : @t1.Pad, w : Int32) -> Unit raise {
       let id = k + delta
       let nx = id % NX
       let ny = id / NX % NY
-      if nx < 6 || nx >= NX - 6 || ny < 6 || ny >= NY - 6 || block.trace[id] {
+      if nx < 6 ||
+        nx >= r.width / STEP - 6 ||
+        ny < 6 ||
+        ny >= r.height / STEP - 6 ||
+        block.trace[id] {
         continue
       }
       let drill = delta.abs() == CELLS
@@ -325,7 +332,17 @@ fn Router::join(r : Router, a : @t1.Pad, b : @t1.Pad, w : Int32) -> Unit raise {
       let turn = if from[k] < 0 || k - from[k] == delta { 0 } else { 18 }
       let next = s.cost +
         turn +
-        (if drill { 330 } else if diag { 14 } else { 10 })
+        (if drill {
+          if r.mode == 0 {
+            330
+          } else {
+            480
+          }
+        } else if diag {
+          14
+        } else {
+          10
+        })
       if cost[id] <= next {
         continue
       }
@@ -378,10 +395,56 @@ fn Router::fanout(r : Router, p : @t1.Part, a : @t1.Pad) -> Unit raise {
   let b = r.block(a.net, w)
   let x = near(a.x)
   let y = near(a.y)
+  // A through pad already has a full barrel. Reuse it within the same
+  // local cell if the direct 0/45/90 degree escape clears all obstacles.
+  if r.mode > 0 && (p.id.has_prefix("TP") || p.id.has_prefix("C")) {
+    for q in r.parts {
+      for pad in q.pads {
+        if pad.net != a.net || pad.drill == 0 {
+          continue
+        }
+        let dx = near(pad.x) - x
+        let dy = near(pad.y) - y
+        let n = dx.abs().max(dy.abs())
+        if n == 0 || n > 16 {
+          continue
+        }
+        let mut clear = true
+        let sx = if dx < 0 { -1 } else { 1 }
+        let sy = if dy < 0 { -1 } else { 1 }
+        for i in 0..<=n {
+          if b.trace[index(
+              x + sx * i.min(dx.abs()),
+              y + sy * i.min(dy.abs()),
+              0,
+            )] {
+            clear = false
+          }
+        }
+        if clear {
+          let m = dx.abs().min(dy.abs())
+          r.path(
+            a.net,
+            "F.Cu",
+            [
+              (x * STEP, y * STEP),
+              ((x + sx * m) * STEP, (y + sy * m) * STEP),
+              ((x + dx) * STEP, (y + dy) * STEP),
+            ],
+            w~,
+          )
+          return
+        }
+      }
+    }
+  }
   for k in 4..<18 {
     for (dx, dy) in [(0, -1), (0, 1), (1, 0), (-1, 0)] {
       let u = x + dx * k
       let v = y + dy * k
+      if u < 4 || v < 4 || u > r.width / STEP - 4 || v > r.height / STEP - 4 {
+        continue
+      }
       if b.drill[index(u, v, 0)] {
         continue
       }
@@ -402,8 +465,13 @@ fn Router::fanout(r : Router, p : @t1.Part, a : @t1.Pad) -> Unit raise {
 }
 
 ///|
-fn route(parts : Array[@t1.Part]) -> Array[@t1.Track] raise {
-  let r : Router = { parts, traces: [], pads: Map([]), }
+fn route(
+  parts : Array[@t1.Part],
+  width~ : Int32 = @t1.WIDTH,
+  height~ : Int32 = @t1.HEIGHT,
+  mode~ : Int32 = 0,
+) -> Array[@t1.Track] raise {
+  let r : Router = { parts, traces: [], pads: Map([]), width, height, mode, }
   r.usb()
   // J2 -> switch -> switched plane. Keep the inrush path on top, with
   // two output barrels. Avoid one long thin escape or a via in the pad.
@@ -416,7 +484,11 @@ fn route(parts : Array[@t1.Part]) -> Array[@t1.Track] raise {
   r.path(
     "CTRL_IN",
     "F.Cu",
-    [(93770, 73400), (93520, 73150), (83200, 73150)],
+    [
+      (93770, 73400),
+      (93520, 73150),
+      (parts.iter().find_first(p => p.id == "C25").unwrap().x, 73150),
+    ],
     w=600,
   )
   for x in [96900, 98700] {
@@ -433,6 +505,21 @@ fn route(parts : Array[@t1.Part]) -> Array[@t1.Track] raise {
       }
       if planes.contains(a.net) {
         if a.drill == 0 {
+          // Short direct VCC/GND bypass on the CAN cell. Use the two
+          // capacitor-end plane barrels, one per rail, without a stub.
+          if mode > 0 && p.group.has_prefix("CAN") && p.footprint == "SOIC8" {
+            let c = parts
+              .iter()
+              .find_first(q => {
+                q.group == p.group &&
+                q.id.has_prefix("C") &&
+                q.pads[0].net == "RT5"
+              })
+              .unwrap()
+            let pad = c.pads[if a.net == "GND" { 1 } else { 0 }]
+            r.path(a.net, "F.Cu", [(a.x, a.y), (pad.x, pad.y)], w=300)
+            continue
+          }
           r.fanout(p, a)
         }
       } else if ![
@@ -446,9 +533,13 @@ fn route(parts : Array[@t1.Part]) -> Array[@t1.Track] raise {
       }
     }
   }
-  for priority in 0..<4 {
+  for priority in -1..<4 {
     for n, pads in r.pads {
-      let group = if n.has_prefix("RK_") ||
+      let group = if mode > 0 && n == "SLEW" {
+        -1
+      } else if mode == 2 && (n.has_prefix("IMU") || n.has_prefix("STB")) {
+        0
+      } else if n.has_prefix("RK_") ||
         n.has_prefix("SARADC") ||
         n == "CARRIER_EN" ||
         n == "RESET_L" ||
@@ -496,6 +587,9 @@ fn route(parts : Array[@t1.Part]) -> Array[@t1.Track] raise {
         ignore(pending.remove(target))
       }
     }
+  }
+  if mode > 0 {
+    r.stitch()
   }
   r.traces
 }

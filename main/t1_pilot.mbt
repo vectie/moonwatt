@@ -32,9 +32,15 @@ fn t1_pilot(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
     ),
     div(class="t1-files", [
       t1_download(
-        "review.zip", "Review package · PCB, drawings, placement and reports",
+        "review.zip",
+        "Review package · PCB, drawings, placement and reports",
+        rev=m.rev,
       ),
-      t1_download("Gerber.zip", "Fabrication files · supplier review only"),
+      t1_download(
+        "Gerber.zip",
+        "Fabrication files · supplier review only",
+        rev=m.rev,
+      ),
     ]),
     h3("400 Hz · simulated pipeline"),
     p(
@@ -103,7 +109,7 @@ fn t1_pilot(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
     } else {
       p("Enter 100–4000 kBd and 0–10000 µs in whole numbers.")
     },
-    h3("Host run · software loopback"),
+    h3("Rev B · shared software loopback"),
     if m.report is Some(r) {
       p(
         "\{r.ticks} ticks · \{r.deadline_misses} deadline misses · \{r.protocol_errors} protocol errors. Peak release delay \{pi_round3(r.max_release_delay_us)} µs. Physical timing is unverified.",

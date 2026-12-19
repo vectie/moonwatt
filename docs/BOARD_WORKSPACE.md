@@ -4,8 +4,12 @@ The unit of work is a question about an exact board revision. The inspector runs
 locally. The lab uses a separate educational catalog. Nothing in this workflow
 connects to hardware, orders parts, waives findings or releases fabrication files.
 
-Open [T1 Compute Rev B](T1_COMPUTE.md) from the library to inspect a proposed
-design. Try U12 pin 6, switch between Copper and Circuit and find both ankle
+Open [T1 Rev C](T1_REV_C.md) from the library to compare it with
+[Rev B](T1_COMPUTE.md). Compare shows the same net at a common scale. Try
+RX0 and SLEW, then switch revisions to inspect the full design. Green
+markers indicate the nearest through-ground contacts. The optimizer ranks
+the routed candidates locally. Only the selected Rev C has a review package.
+Try U12 pin 6, switch between Copper and Circuit and find both ankle
 ports and the unpopulated R32 termination. The Power tab uses editable current
 allocations. Select Pilot to inject frame faults, check a timing CSV, and
 compare the thermal and USB estimates with the actual desktop timing report.
@@ -25,7 +29,7 @@ Open **PCB layout** to compare front and back routing. Toggle either face,
 the footprint drawings or pad labels. Click a pad, via, trace, poured region
 or legend entry to follow its net. For example, select U12, use **Focus
 selection**, enable **Pad numbers & nets**, and click pad 6. Use **Isolate
-net** to follow CAN2_L. Switch to Net map to see 18.520 mm on F.Cu and
+net** to follow CAN2_L. In Rev B, switch to Net map to see 18.520 mm on F.Cu and
 11.794 mm on B.Cu, or choose Circuit to trace the terminals.
 
 Use the wheel to zoom under the pointer and drag to pan. On touchscreens

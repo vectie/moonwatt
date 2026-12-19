@@ -96,6 +96,9 @@ type StickPointer
 type Study
 
 #derive(Eq)
+type T1Compare
+
+#derive(Eq)
 type T1Desk
 
 #derive(Eq, @json.FromJson)
@@ -104,12 +107,21 @@ type T1Fill
 #derive(Eq, @json.FromJson)
 type T1Layout
 
+#derive(Eq, @json.FromJson)
+type T1Measured
+
 type T1Msg
 
 type T1NetInk
 
+#derive(Eq, @json.FromJson)
+type T1Pair
+
 #derive(Eq)
 type T1Plot
+
+#derive(Eq, @json.FromJson)
+type T1Run
 
 type WorkerCall
 

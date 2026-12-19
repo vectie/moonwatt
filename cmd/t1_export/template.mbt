@@ -1,20 +1,25 @@
 ///|
 /// Life-size overlay and ruler. All geometry uses the same front-view
 /// datum as the carrier. No external fonts, device models or image assets.
-fn template(parts : Array[@t1.Part]) -> String {
+fn template(
+  parts : Array[@t1.Part],
+  rev~ : String = "B",
+  width~ : Int32 = @t1.WIDTH,
+  height~ : Int32 = @t1.HEIGHT,
+) -> String {
   let b = StringBuilder()
   fn add(s : String) {
     b.write_string(s + "\n")
   }
   add(
     (
-      #|<svg xmlns="http://www.w3.org/2000/svg" width="192mm" height="160mm" viewBox="-10 -15 192 160" font-family="sans-serif">
-      #|<rect x="-10" y="-15" width="192" height="160" fill="white"/>
-      #|<text x="0" y="-9" font-size="3.3" font-weight="bold">T1 Compute / B     ·     Top    /    172 × 126 mm</text>
-      #|<text x="0" y="-4" font-size="2.2">Print at 100%    /    Check ruler first    /    Red = contact 1 or polarity    /    Dashed = SOM    /    Not for fabrication</text>
-      #|<rect width="172" height="126" fill="none" stroke="#132a37" stroke-width=".18"/>
-      #|<rect x="11.5" y="29" width="50" height="68" stroke-dasharray="1 0.5" fill="#f2faf6" stroke="#278269" stroke-width=".16"/>
-      #|<g font-size="2.4" fill="#1e765e" text-anchor="middle"><text x="36.5" y="59">FET3588-C</text><text x="36.5" y="63">64 × 46 mm holes</text><text x="36.5" y="67">M2 / 1.50 mm stack</text></g>
+      $|<svg xmlns="http://www.w3.org/2000/svg" width="192mm" height="160mm" viewBox="-10 -15 192 160" font-family="sans-serif">
+      $|<rect x="-10" y="-15" width="192" height="160" fill="white"/>
+      $|<text x="0" y="-9" font-size="3.3" font-weight="bold">T1 Compute / \{rev}     ·     Top    /    \{mm(width)} × \{mm(height)} mm</text>
+      $|<text x="0" y="-4" font-size="2.2">Print at 100%    /    Check ruler first    /    Red = contact 1 or polarity    /    Dashed = SOM    /    Not for fabrication</text>
+      $|<rect width="\{mm(width)}" height="\{mm(height)}" fill="none" stroke="#132a37" stroke-width=".18"/>
+      $|<rect x="11.5" y="29" width="50" height="68" stroke-dasharray="1 0.5" fill="#f2faf6" stroke="#278269" stroke-width=".16"/>
+      $|<g font-size="2.4" fill="#1e765e" text-anchor="middle"><text x="36.5" y="59">FET3588-C</text><text x="36.5" y="63">64 × 46 mm holes</text><text x="36.5" y="67">M2 / 1.50 mm stack</text></g>
     ),
   )
   for p in parts {
