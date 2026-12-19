@@ -2,21 +2,30 @@
 fn main {
   let args = @env.args()
   let c = args.contains("--rev-c")
-  let d = args.contains("--rev-d")
-  let rev = if d { "D" } else if c { "C" } else { "B" }
+  let e = args.contains("--rev-e")
+  let d = args.contains("--rev-d") || e
+  let rev = if e { "E" } else if d { "D" } else if c { "C" } else { "B" }
   let name = "T1-" + rev + "."
-  let options = args.filter(s => s != "--rev-c" && s != "--rev-d")
-  guard !(d && c) else { fail("Choose one revision") }
+  let options = args.filter(s => {
+    s != "--rev-c" && s != "--rev-d" && s != "--rev-e"
+  })
+  guard !(d && c) && !(e && args.contains("--rev-d")) else {
+    fail("Choose one revision")
+  }
+  if options is [_, "--search-e", dir] {
+    search_e(dir)
+    return
+  }
   if options is [_, "--search-d", dir] {
     search_d(dir)
     return
   }
   if options is [_, "--compare", dir] {
-    compare_files(dir, d~)
+    compare_files(dir, d~, e~)
     return
   }
   if options is [_, "--check-cam", dir] {
-    guard !d else { fail("Six-layer CAM checks do not apply to D") }
+    guard !d else { fail("Six-layer CAM checks do not apply to " + rev) }
     let pcb = dir + "/" + name + "kicad_pcb"
     let board = @pcb.Board::parse(
       @fs.read_file_to_string(pcb),
@@ -48,7 +57,7 @@ fn main {
     return
   }
   if options is [_, "--check-copper", file, output] {
-    readback(file, output, d~)
+    readback(file, output, d~, e~)
     return
   }
   guard options is [_, dir] else { fail("Supply an existing output directory") }
@@ -56,10 +65,15 @@ fn main {
     @fs.write_string_to_file(dir + "/" + name + ext, data)
   }
   let (ps, traces, width, height) = if d {
-    let ps = @opt.rev_d()
+    let ps = if e { @opt.rev_e() } else { @opt.rev_d() }
     (
       ps,
-      route(ps, width=@opt.D_WIDTH, height=@opt.D_HEIGHT, mode=3),
+      route(
+        ps,
+        width=@opt.D_WIDTH,
+        height=@opt.D_HEIGHT,
+        mode=if e { 4 } else { 3 },
+      ),
       @opt.D_WIDTH,
       @opt.D_HEIGHT,
     )
@@ -74,7 +88,11 @@ fn main {
   }
   write(
     "kicad_pro",
-    (if d { dense_rules } else { rules }).replace_all(old="T1-B.", new=name),
+    if d {
+      dense_rules(rev)
+    } else {
+      rules.replace_all(old="T1-B.", new=name)
+    },
   )
   write("bom.csv", bom(ps, rev~, width~, height~))
   if !d {

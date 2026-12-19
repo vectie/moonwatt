@@ -189,7 +189,7 @@ fn t1_plot_drawing(
             .data_set(
               "t1-info",
               "Via · \{t.net} · Ø " +
-              (if t.width == 350 { "0.15" } else { "0.25" }) +
+              comparison_number(@opt.via_drill(t.width).to_double() / 1000) +
               " mm",
             ),
           [
@@ -197,7 +197,7 @@ fn t1_plot_drawing(
             @svg.circle(
               cx=t.x,
               cy=t.y,
-              r=if t.width == 350 { 75 } else { 125 },
+              r=@opt.via_drill(t.width) / 2,
               fill=paper,
             ),
           ],

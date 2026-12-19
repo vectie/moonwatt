@@ -1,11 +1,23 @@
 ///|
 /// Parse a separately refilled board and find a copper witness from the
 /// first pad of each active net to each other pad, across every layer.
-fn readback(file : String, output : String, d~ : Bool = false) -> Unit raise {
+fn readback(
+  file : String,
+  output : String,
+  d~ : Bool = false,
+  e~ : Bool = false,
+) -> Unit raise {
   let b = @pcb.Board::parse(@fs.read_file_to_string(file), path=file)
   let copper = @pcb.Copper::new(b)
   let groups : Map[String, Array[String]] = Map([])
-  for p in (if d { @opt.rev_d() } else { @t1.carrier() }) {
+  for
+    p in (if e {
+      @opt.rev_e()
+    } else if d {
+      @opt.rev_d()
+    } else {
+      @t1.carrier()
+    }) {
     for a in p.pads {
       if a.net != "" {
         groups.get_or_init(a.net, () => []).push(p.id + ":" + a.id)

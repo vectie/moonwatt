@@ -51,11 +51,37 @@ fn compare_packet(prefix : String, copper_file : String) -> Json raise {
 }
 
 ///|
-fn compare_files(dir : String, d~ : Bool = false) -> Unit raise {
+fn compare_files(
+  dir : String,
+  d~ : Bool = false,
+  e~ : Bool = false,
+) -> Unit raise {
   if d {
-    let report = compare_packet(dir + "/T1-D.", dir + "/T1-D.copper.json")
+    let prefix = dir + (if e { "/T1-E." } else { "/T1-D." })
+    let summary = compare_packet(prefix, prefix + "copper.json")
+    let report : Json = if e {
+      fn audit(path : String, measure : Json) -> @opt.EAudit raise {
+        let data : Geometry = @json.from_json(
+          @json.parse(@fs.read_file_to_string(path + "json")),
+        )
+        guard measure is { "coverage": cov, .. } else {
+          fail("Missing coverage")
+        }
+        @opt.e_audit(data.parts, data.traces, @json.from_json(cov))
+      }
+      let base = "public/t1-d/T1-D."
+      let old = @json.parse(@fs.read_file_to_string(base + "compare.json"))
+      let prior = audit(base, old)
+      let current = audit(prefix, summary)
+      guard summary is Object(data) else { fail("Missing comparison") }
+      data["before"] = @json.to_json(prior)
+      data["after"] = @json.to_json(current)
+      summary
+    } else {
+      summary
+    }
     @fs.write_string_to_file(
-      dir + "/T1-D.compare.json",
+      prefix + "compare.json",
       report.stringify(indent=2) + "\n",
     )
     return

@@ -4,10 +4,11 @@
 fn Router::stitch(r : Router) -> Unit {
   let moves = r.traces.filter(t => t.layer == "via" && @opt.is_signal(t.net))
   for t in moves {
-    if @opt.reference_gap(t, r.parts, r.traces).unwrap_or(1000.0) <= 2.5 {
+    if @opt.reference_gap(t, r.parts, r.traces).unwrap_or(1000.0) <=
+      (if r.mode == 4 { 2.0 } else { 2.5 }) {
       continue
     }
-    let block = r.block("GND", 220)
+    let block = r.block("GND", 220, stitch=r.mode == 4)
     let mut best = 157
     let mut point = None
     for dx in -12..<=12 {

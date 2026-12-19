@@ -27,7 +27,19 @@ fn Router::line(
 
 ///|
 fn Router::via(r : Router, n : String, a : XY) -> Unit {
-  r.line(n, "via", a, a, if r.mode == 3 { 350 } else { 500 })
+  r.line(
+    n,
+    "via",
+    a,
+    a,
+    if r.mode == 4 {
+      400
+    } else if r.mode >= 3 {
+      350
+    } else {
+      500
+    },
+  )
 }
 
 ///|
@@ -175,12 +187,18 @@ fn Block::mark(
 }
 
 ///|
-fn Router::block(r : Router, n : String, width : Int32) -> Block {
+fn Router::block(
+  r : Router,
+  n : String,
+  width : Int32,
+  stitch~ : Bool = false,
+) -> Block {
   let b = {
     trace: FixedArray::make(CELLS * 2, false),
     drill: FixedArray::make(CELLS, false),
   }
-  let dense = r.mode == 3
+  let dense = r.mode >= 3
+  let drill_clearance = if r.mode == 4 { 300 } else { 285 }
   let clearance = (if dense { 105 } else { 168 }) + width / 2
   for p in r.parts {
     for a in p.pads {
@@ -207,14 +225,29 @@ fn Router::block(r : Router, n : String, width : Int32) -> Block {
         } else {
           clearance + extra
         },
-        if dense && smd && n == a.net {
+        if r.mode == 4 && p.footprint == "FTG256" {
+          -5000
+        } else if dense && smd && n == a.net && !stitch {
           -5000
         } else if dense {
-          285 + extra
+          drill_clearance + extra
         } else {
           410 + extra
         },
       )
+    }
+  }
+  if r.mode == 4 {
+    for p in r.parts {
+      if p.footprint != "FTG256" {
+        continue
+      }
+      for a in p.pads {
+        if n == a.net && !stitch {
+          continue
+        }
+        b.circle_keepout(a.x, a.y, a.w / 2 + drill_clearance)
+      }
     }
   }
   for t in r.traces {
@@ -225,6 +258,9 @@ fn Router::block(r : Router, n : String, width : Int32) -> Block {
     }
     if t.net == n && layer != 2 {
       continue
+    }
+    if r.mode == 4 && layer == 2 {
+      b.circle_keepout(t.x, t.y, t.width / 2 + drill_clearance)
     }
     let span = (t.x - t.u).abs().min((t.y - t.v).abs())
     let count = 1 + span / 150
@@ -242,8 +278,10 @@ fn Router::block(r : Router, n : String, width : Int32) -> Block {
         } else {
           clearance
         },
-        if dense {
-          285
+        if r.mode == 4 && layer == 2 {
+          -5000
+        } else if dense {
+          drill_clearance
         } else {
           420
         },
@@ -271,7 +309,7 @@ fn Router::join(r : Router, a : @t1.Pad, b : @t1.Pad, w : Int32) -> Unit raise {
   fn barrel(q : @t1.Pad) -> Bool {
     return q.drill > 0 ||
       (
-        r.mode == 3 &&
+        r.mode >= 3 &&
         r.traces
         .iter()
         .any(t => {
@@ -366,7 +404,9 @@ fn Router::join(r : Router, a : @t1.Pad, b : @t1.Pad, w : Int32) -> Unit raise {
       let next = s.cost +
         turn +
         (if drill {
-          if r.mode == 0 {
+          if r.mode == 4 {
+            730
+          } else if r.mode == 0 {
             330
           } else {
             480
@@ -528,7 +568,7 @@ fn route(
     r.path("CTRL12", "F.Cu", [(97800, 73400), (x, 72500)], w=520)
     r.via("CTRL12", (x, 72500))
   }
-  let planes = (if mode == 3 { @opt.d_planes() } else { @t1.planes() }).map(p => {
+  let planes = (if mode >= 3 { @opt.d_planes() } else { @t1.planes() }).map(p => {
     p.net
   })
   for p in parts {
@@ -542,7 +582,10 @@ fn route(
         if a.drill == 0 {
           // Short direct VCC/GND bypass on the CAN cell. Use the two
           // capacitor-end plane barrels, one per rail, without a stub.
-          if mode == 3 && p.footprint != "ELF_100" {
+          if mode == 4 && r.phy_bypass(p, a) {
+            continue
+          }
+          if mode >= 3 && p.footprint != "ELF_100" {
             r.escape_dense(p, a)
             continue
           }
@@ -574,7 +617,7 @@ fn route(
   }
   for priority in -2..<4 {
     for n, pads in r.pads {
-      let group = if mode == 3 &&
+      let group = if mode >= 3 &&
         (
           n.has_suffix("_HSE") ||
           n == "FP_CLK" ||
@@ -587,6 +630,8 @@ fn route(
           n == "VBUS"
         ) {
         -2
+      } else if mode == 4 && @opt.can_control(n) {
+        0
       } else if mode > 0 && n == "SLEW" {
         -1
       } else if mode == 2 && (n.has_prefix("IMU") || n.has_prefix("STB")) {
@@ -611,7 +656,7 @@ fn route(
       if priority != group {
         continue
       }
-      let w = if mode == 3 {
+      let w = if mode >= 3 {
         match n {
           "VBUS" => 450
           "SW0" | "SW1" | "SW2" | "SW3" => 400

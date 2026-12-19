@@ -259,12 +259,12 @@ fn t1_assembly(d : T1Layout, m : T1Desk, p : @t1.Part) -> Html {
   }
   nodes.push(
     label(
-      if m.rev == "D" {
+      if t1_onboard(m.rev) {
         15500
       } else {
         33000
       },
-      if m.rev == "D" {
+      if t1_onboard(m.rev) {
         25200
       } else {
         d.height() - 6500

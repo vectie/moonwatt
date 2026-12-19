@@ -90,7 +90,7 @@ fn bom(
         "PCB",
         "\{width/1000} x \{height/1000} x 1.6 mm",
         "T1-" + rev,
-        if rev == "D" {
+        if rev == "D" || rev == "E" {
           "HOLD 8-layer capped vias / stackup TBD"
         } else {
           "JLC06161H-3313 / USB 90 ohm differential"
@@ -140,7 +140,7 @@ fn bom(
         "Harness",
       ],
     ] {
-    if rev == "D" && line[2].has_prefix("M") {
+    if (rev == "D" || rev == "E") && line[2].has_prefix("M") {
       continue
     }
     out.write_string(row(line))

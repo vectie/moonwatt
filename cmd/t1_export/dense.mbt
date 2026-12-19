@@ -1,6 +1,6 @@
 ///|
 fn Router::side(r : Router, a : @t1.Pad) -> Int32 {
-  if r.mode == 3 && r.parts.iter().any(p => @opt.rear(p) && p.pads.contains(a)) {
+  if r.mode >= 3 && r.parts.iter().any(p => @opt.rear(p) && p.pads.contains(a)) {
     1
   } else {
     0
@@ -36,7 +36,26 @@ fn Router::escape_dense(r : Router, p : @t1.Part, a : @t1.Pad) -> Unit raise {
   }
   let b = r.block(net, w)
   let offset = if back { CELLS } else { 0 }
-  for d in 0..<=12 {
+  if r.mode == 4 && r.local_drop(p, a, b, offset, layer) {
+    return
+  }
+  let first = if r.mode == 4 &&
+    (
+      p.id.has_prefix("R") ||
+      p.id.has_prefix("TP") ||
+      (p.id.has_prefix("C") && !p.group.contains("bypass") && p.group != "Buck") ||
+      p.group.has_prefix("Rear CAN")
+    ) {
+    3
+  } else {
+    0
+  }
+  for attempt in 0..<=12 {
+    let d = if attempt < 13 - first {
+      attempt + first
+    } else {
+      attempt - 13 + first
+    }
     for
       (dx, dy) in [
         (0, -1),

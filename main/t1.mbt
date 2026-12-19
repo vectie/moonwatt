@@ -78,8 +78,13 @@ let t1_copper_layers : Array[String] = [
 ]
 
 ///|
+fn t1_onboard(rev : String) -> Bool {
+  rev == "D" || rev == "E"
+}
+
+///|
 fn t1_layers(rev : String) -> Array[String] {
-  if rev == "D" {
+  if t1_onboard(rev) {
     ["F.Cu", "In1.Cu", "In2.Cu", "In3.Cu", "In4.Cu", "In5.Cu", "In6.Cu", "B.Cu"]
   } else {
     t1_copper_layers
@@ -102,8 +107,8 @@ fn t1_initial(
   rev~ : String = "B",
 ) -> T1Desk {
   {
-    rev: if rev == "D" {
-      "D"
+    rev: if t1_onboard(rev) {
+      rev
     } else if rev == "C" {
       "C"
     } else {
@@ -116,7 +121,7 @@ fn t1_initial(
     design: None,
     fills: None,
     pending: false,
-    view: if rev == "D" && view == "pilot" {
+    view: if t1_onboard(rev) && view == "pilot" {
       "board"
     } else if [
         "copper", "nets", "layout", "circuit", "power", "bom", "pilot", "compare",
@@ -153,7 +158,7 @@ fn t1_initial(
     lifted: false,
     rear: false,
     error: false,
-    loads: if rev == "D" {
+    loads: if t1_onboard(rev) {
       d_allocations()
     } else {
       ["3000", "350", "100", "100", "500", "550", "500", "88"]
@@ -168,7 +173,9 @@ fn t1_initial(
 
 ///|
 fn t1_path(rev : String) -> String {
-  if rev == "D" {
+  if rev == "E" {
+    "/t1-e/T1-E."
+  } else if t1_onboard(rev) {
     "/t1-d/T1-D."
   } else if rev == "C" {
     "/t1-c/T1-C."
@@ -228,7 +235,7 @@ fn T1Desk::change(m : T1Desk, msg : T1Msg) -> T1Desk {
       loads[i] = value
       { ..m, loads, }
     }
-    SetT1("view", "pilot") if m.rev == "D" => m
+    SetT1("view", "pilot") if t1_onboard(m.rev) => m
     SetT1("view", view) => { ..m, view, }
     SetT1("plot", key) => { ..m, plot: m.plot.toggle(key, m.net), }
     SetT1("pad", address) => {
@@ -343,7 +350,7 @@ fn mount_t1() -> Unit {
           t1_initial(desk_route(), layer=route_param("layer"), rev~),
           @commands.batch([
             @commands.perform(emit.0, async fn() noraise {
-              if rev == "D" {
+              if t1_onboard(rev) {
                 return HostRun(None)
               }
               HostRun(Some(@json.from_json(t1_fetch("host.json")))) catch {

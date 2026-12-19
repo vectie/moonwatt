@@ -606,3 +606,18 @@ The 3D view and the original desk selection use separate focus state.
   RT5 region beneath the rear CAN bank and the AUX5 connection to C5.
 - D uses its own rail budget and G474 bring-up plan. Never show B/C M7
   loopback results, module sockets, six-layer CAM or top-only CPL for D.
+
+## T1 Compute Rev E
+
+- [Rev E review](../T1_REV_E.md) retains D's outline, connector datum and pin
+  assignments. Use `--search-e` and `--rev-e` with cmd/t1_export. The review
+  script checks the regenerated files against public/t1-e before KiCad
+  refill. Only the selected trial gets independent refill and net readback.
+- Keep D's rear H/V names for passives with pin 1 on the right or above.
+  Reversed lands need a separate library module. Using power group names
+  to distinguish the rotations also renames D's unchanged MCU bypasses.
+  Replay all four revisions when changing shared footprint code.
+- Use each revision's own filled ground faces. Fixed polygon boundaries do
+  not imply identical voids after changing drill positions or diameter.
+  The control comparison covers TX, RX and STB only. Keep CAN_H/L, long
+  IMU links, holes intersecting SMD lands and bench limits visible separately.

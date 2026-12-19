@@ -1,0 +1,471 @@
+{
+  "runs": [
+    {
+      "trial": {
+        "ax": 39300,
+        "ay": 75750,
+        "bx": 95100,
+        "by": 63750,
+        "a_turns": 3,
+        "b_turns": 3
+      },
+      "index": 0,
+      "status": "routed",
+      "metrics": {
+        "area": 13786,
+        "total": 3080.081742655608,
+        "vias": 555,
+        "transitions": 63,
+        "largest_gap": 1.8973665961010278,
+        "remote": 0,
+        "can_io": 483.25062017847694,
+        "power": 214.7345813746076,
+        "decoupling": 23.110360633484255,
+        "slew": 2.2
+      },
+      "score": 3104.2669687095986,
+      "eligible": true,
+      "drills": {
+        "ground": 310,
+        "supply": 182,
+        "signal": 63,
+        "can_changes": 4,
+        "through_smd": 328,
+        "small": 0
+      }
+    },
+    {
+      "trial": {
+        "ax": 39300,
+        "ay": 75750,
+        "bx": 95100,
+        "by": 63750,
+        "a_turns": 3,
+        "b_turns": 0
+      },
+      "index": 1,
+      "status": "unrouted"
+    },
+    {
+      "trial": {
+        "ax": 39300,
+        "ay": 75750,
+        "bx": 95100,
+        "by": 65050,
+        "a_turns": 3,
+        "b_turns": 3
+      },
+      "index": 2,
+      "status": "routed",
+      "metrics": {
+        "area": 13786,
+        "total": 3093.58123759222,
+        "vias": 554,
+        "transitions": 62,
+        "largest_gap": 1.8973665961010278,
+        "remote": 0,
+        "can_io": 476.9452377915607,
+        "power": 215.74879493698066,
+        "decoupling": 23.110360633484255,
+        "slew": 2.2
+      },
+      "score": 3092.661485310005,
+      "eligible": true,
+      "drills": {
+        "ground": 310,
+        "supply": 182,
+        "signal": 62,
+        "can_changes": 4,
+        "through_smd": 323,
+        "small": 0
+      }
+    },
+    {
+      "trial": {
+        "ax": 39300,
+        "ay": 75750,
+        "bx": 95100,
+        "by": 65050,
+        "a_turns": 3,
+        "b_turns": 0
+      },
+      "index": 3,
+      "status": "unrouted"
+    },
+    {
+      "trial": {
+        "ax": 39300,
+        "ay": 75750,
+        "bx": 94300,
+        "by": 63950,
+        "a_turns": 3,
+        "b_turns": 3
+      },
+      "index": 4,
+      "status": "overlap"
+    },
+    {
+      "trial": {
+        "ax": 39300,
+        "ay": 75750,
+        "bx": 94300,
+        "by": 63950,
+        "a_turns": 3,
+        "b_turns": 0
+      },
+      "index": 5,
+      "status": "unrouted"
+    },
+    {
+      "trial": {
+        "ax": 43700,
+        "ay": 77550,
+        "bx": 95100,
+        "by": 63750,
+        "a_turns": 3,
+        "b_turns": 3
+      },
+      "index": 6,
+      "status": "routed",
+      "metrics": {
+        "area": 13786,
+        "total": 3046.3067209918154,
+        "vias": 560,
+        "transitions": 67,
+        "largest_gap": 1.8973665961010278,
+        "remote": 0,
+        "can_io": 489.99965337928916,
+        "power": 214.7345813746076,
+        "decoupling": 23.110360633484255,
+        "slew": 2.2
+      },
+      "score": 3132.2609975776522,
+      "eligible": false,
+      "drills": {
+        "ground": 311,
+        "supply": 182,
+        "signal": 67,
+        "can_changes": 8,
+        "through_smd": 329,
+        "small": 0
+      }
+    },
+    {
+      "trial": {
+        "ax": 43700,
+        "ay": 77550,
+        "bx": 95100,
+        "by": 63750,
+        "a_turns": 3,
+        "b_turns": 0
+      },
+      "index": 7,
+      "status": "unrouted"
+    },
+    {
+      "trial": {
+        "ax": 43700,
+        "ay": 77550,
+        "bx": 95100,
+        "by": 65050,
+        "a_turns": 3,
+        "b_turns": 3
+      },
+      "index": 8,
+      "status": "routed",
+      "metrics": {
+        "area": 13786,
+        "total": 3059.806215928427,
+        "vias": 559,
+        "transitions": 66,
+        "largest_gap": 1.8973665961010278,
+        "remote": 0,
+        "can_io": 483.69427099237294,
+        "power": 215.74879493698066,
+        "decoupling": 23.110360633484255,
+        "slew": 2.2
+      },
+      "score": 3120.655514178058,
+      "eligible": false,
+      "drills": {
+        "ground": 311,
+        "supply": 182,
+        "signal": 66,
+        "can_changes": 8,
+        "through_smd": 324,
+        "small": 0
+      }
+    },
+    {
+      "trial": {
+        "ax": 43700,
+        "ay": 77550,
+        "bx": 95100,
+        "by": 65050,
+        "a_turns": 3,
+        "b_turns": 0
+      },
+      "index": 9,
+      "status": "unrouted"
+    },
+    {
+      "trial": {
+        "ax": 43700,
+        "ay": 77550,
+        "bx": 94300,
+        "by": 63950,
+        "a_turns": 3,
+        "b_turns": 3
+      },
+      "index": 10,
+      "status": "overlap"
+    },
+    {
+      "trial": {
+        "ax": 43700,
+        "ay": 77550,
+        "bx": 94300,
+        "by": 63950,
+        "a_turns": 3,
+        "b_turns": 0
+      },
+      "index": 11,
+      "status": "unrouted"
+    },
+    {
+      "trial": {
+        "ax": 41100,
+        "ay": 76750,
+        "bx": 95100,
+        "by": 63750,
+        "a_turns": 3,
+        "b_turns": 3
+      },
+      "index": 12,
+      "status": "routed",
+      "metrics": {
+        "area": 13786,
+        "total": 3065.755249129238,
+        "vias": 555,
+        "transitions": 63,
+        "largest_gap": 2,
+        "remote": 0,
+        "can_io": 484.9962045907486,
+        "power": 214.7345813746076,
+        "decoupling": 23.110360633484255,
+        "slew": 2.2
+      },
+      "score": 3103.1472544165963,
+      "eligible": true,
+      "drills": {
+        "ground": 310,
+        "supply": 182,
+        "signal": 63,
+        "can_changes": 4,
+        "through_smd": 328,
+        "small": 0
+      }
+    },
+    {
+      "trial": {
+        "ax": 41100,
+        "ay": 76750,
+        "bx": 95100,
+        "by": 63750,
+        "a_turns": 3,
+        "b_turns": 0
+      },
+      "index": 13,
+      "status": "unrouted"
+    },
+    {
+      "trial": {
+        "ax": 41100,
+        "ay": 76750,
+        "bx": 95100,
+        "by": 65050,
+        "a_turns": 3,
+        "b_turns": 3
+      },
+      "index": 14,
+      "status": "routed",
+      "metrics": {
+        "area": 13786,
+        "total": 3079.2547440658495,
+        "vias": 554,
+        "transitions": 62,
+        "largest_gap": 2,
+        "remote": 0,
+        "can_io": 478.6908222038324,
+        "power": 215.74879493698066,
+        "decoupling": 23.110360633484255,
+        "slew": 2.2
+      },
+      "score": 3091.5417710170022,
+      "eligible": true,
+      "drills": {
+        "ground": 310,
+        "supply": 182,
+        "signal": 62,
+        "can_changes": 4,
+        "through_smd": 323,
+        "small": 0
+      }
+    },
+    {
+      "trial": {
+        "ax": 41100,
+        "ay": 76750,
+        "bx": 95100,
+        "by": 65050,
+        "a_turns": 3,
+        "b_turns": 0
+      },
+      "index": 15,
+      "status": "unrouted"
+    },
+    {
+      "trial": {
+        "ax": 41100,
+        "ay": 76750,
+        "bx": 94300,
+        "by": 63950,
+        "a_turns": 3,
+        "b_turns": 3
+      },
+      "index": 16,
+      "status": "overlap"
+    },
+    {
+      "trial": {
+        "ax": 41100,
+        "ay": 76750,
+        "bx": 94300,
+        "by": 63950,
+        "a_turns": 3,
+        "b_turns": 0
+      },
+      "index": 17,
+      "status": "unrouted"
+    },
+    {
+      "trial": {
+        "ax": 39300,
+        "ay": 77550,
+        "bx": 95100,
+        "by": 63750,
+        "a_turns": 3,
+        "b_turns": 3
+      },
+      "index": 18,
+      "status": "routed",
+      "metrics": {
+        "area": 13786,
+        "total": 3076.5753501419167,
+        "vias": 555,
+        "transitions": 63,
+        "largest_gap": 1.8973665961010278,
+        "remote": 0,
+        "can_io": 473.03396795433997,
+        "power": 214.7345813746076,
+        "decoupling": 23.110360633484255,
+        "slew": 2.2
+      },
+      "score": 3093.3490379827235,
+      "eligible": true,
+      "drills": {
+        "ground": 310,
+        "supply": 182,
+        "signal": 63,
+        "can_changes": 4,
+        "through_smd": 328,
+        "small": 0
+      }
+    },
+    {
+      "trial": {
+        "ax": 39300,
+        "ay": 77550,
+        "bx": 95100,
+        "by": 63750,
+        "a_turns": 3,
+        "b_turns": 0
+      },
+      "index": 19,
+      "status": "unrouted"
+    },
+    {
+      "trial": {
+        "ax": 39300,
+        "ay": 77550,
+        "bx": 95100,
+        "by": 65050,
+        "a_turns": 3,
+        "b_turns": 3
+      },
+      "index": 20,
+      "status": "routed",
+      "metrics": {
+        "area": 13786,
+        "total": 3090.0748450785272,
+        "vias": 554,
+        "transitions": 62,
+        "largest_gap": 1.8973665961010278,
+        "remote": 0,
+        "can_io": 466.72858556742375,
+        "power": 215.74879493698066,
+        "decoupling": 23.110360633484255,
+        "slew": 2.2
+      },
+      "score": 3081.743554583129,
+      "eligible": true,
+      "drills": {
+        "ground": 310,
+        "supply": 182,
+        "signal": 62,
+        "can_changes": 4,
+        "through_smd": 323,
+        "small": 0
+      }
+    },
+    {
+      "trial": {
+        "ax": 39300,
+        "ay": 77550,
+        "bx": 95100,
+        "by": 65050,
+        "a_turns": 3,
+        "b_turns": 0
+      },
+      "index": 21,
+      "status": "unrouted"
+    },
+    {
+      "trial": {
+        "ax": 39300,
+        "ay": 77550,
+        "bx": 94300,
+        "by": 63950,
+        "a_turns": 3,
+        "b_turns": 3
+      },
+      "index": 22,
+      "status": "overlap"
+    },
+    {
+      "trial": {
+        "ax": 39300,
+        "ay": 77550,
+        "bx": 94300,
+        "by": 63950,
+        "a_turns": 3,
+        "b_turns": 0
+      },
+      "index": 23,
+      "status": "unrouted"
+    }
+  ],
+  "selected": 20,
+  "width": 122000,
+  "height": 113000
+}

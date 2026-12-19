@@ -13,11 +13,17 @@ pub const D_SELECTED : Int32 = 6
 
 pub const D_WIDTH : Int32 = 122000
 
+pub const E_SELECTED : Int32 = 20
+
 pub fn budget_d(Array[Int32]) -> RailBudget?
 
 pub fn bypass_spans(Array[@t1.Part], String) -> Array[(String, String, Double)]
 
+pub fn can_control(String) -> Bool
+
 pub fn candidate(Trial) -> Array[@t1.Part]
+
+pub fn controls(Array[@t1.Track], Coverage) -> Array[ControlRun] raise
 
 pub fn coverage(Array[@t1.Track], String, String) -> Coverage raise
 
@@ -25,11 +31,17 @@ pub fn d_planes() -> Array[@t1.Zone]
 
 pub fn distance(Int32, Int32, Int32, Int32) -> Double
 
+pub fn drill_stats(Array[@t1.Part], Array[@t1.Track]) -> DrillStats
+
+pub fn e_audit(Array[@t1.Part], Array[@t1.Track], Coverage) -> EAudit raise
+
 pub fn fits(Array[@t1.Part], Int32, Int32) -> Bool
 
 pub fn is_signal(String) -> Bool
 
 pub fn length(@t1.Track) -> Double
+
+pub fn link_groups() -> Array[(String, Array[String])]
 
 pub fn measure(Array[@t1.Part], Array[@t1.Track], Int32, Int32) -> Metrics
 
@@ -39,6 +51,8 @@ pub fn place(@t1.Part, Int32, Int32, turns? : Int32) -> @t1.Part
 
 pub fn placements_d() -> Array[DPlacement]
 
+pub fn placements_e() -> Array[EPlacement]
+
 pub fn rank(Metrics, String) -> Double
 
 pub fn rear(@t1.Part) -> Bool
@@ -47,9 +61,13 @@ pub fn reference_gap(@t1.Track, Array[@t1.Part], Array[@t1.Track]) -> Double?
 
 pub fn rev_d(index? : Int32) -> Array[@t1.Part]
 
+pub fn rev_e(index? : Int32) -> Array[@t1.Part]
+
 pub fn search() -> (Array[Trial], Int32, Int32)
 
 pub fn supplies_d() -> Array[Supply]
+
+pub fn via_drill(Int32) -> Int32
 
 pub fn wire_cost(Array[@t1.Part], Array[String]) -> Int32
 
@@ -58,6 +76,14 @@ pub fn zones(Int32, Int32) -> Array[@t1.Zone]
 // Errors
 
 // Types and methods
+#derive(Eq, @json.FromJson, @json.ToJson)
+pub(all) struct ControlRun {
+  net : String
+  mm : Double
+  vias : Int32
+  gap_mm : Double
+}
+
 #derive(Eq, @json.FromJson, @json.ToJson)
 pub(all) struct Coverage {
   signal_mm : Double
@@ -71,6 +97,35 @@ pub(all) struct DPlacement {
   ay : Int32
   bx : Int32
   by : Int32
+}
+
+#derive(Eq, @json.FromJson, @json.ToJson)
+pub(all) struct DrillStats {
+  ground : Int32
+  supply : Int32
+  signal : Int32
+  can_changes : Int32
+  through_smd : Int32
+  small : Int32
+}
+
+#derive(Eq, @json.FromJson, @json.ToJson)
+pub(all) struct EAudit {
+  drills : DrillStats
+  logic : Array[ControlRun]
+  bypass_max : Array[Double]
+  switch_mm : Array[Double]
+  secondary_mm : Array[Double]
+}
+
+#derive(Eq, @json.FromJson, @json.ToJson)
+pub(all) struct EPlacement {
+  ax : Int32
+  ay : Int32
+  bx : Int32
+  by : Int32
+  a_turns : Int32
+  b_turns : Int32
 }
 
 #derive(Eq, @json.FromJson, @json.ToJson)

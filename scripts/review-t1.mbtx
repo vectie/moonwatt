@@ -13,10 +13,16 @@ import {
 /// re-reads the saved copper before any release of preview data.
 async fn main {
   let c = @env.args().contains("--rev-c")
-  let d = @env.args().contains("--rev-d")
-  guard !(c && d) else { fail("Choose one revision") }
-  let args = @env.args().filter(s => s != "--rev-c" && s != "--rev-d")
-  let flags = if d { ["--rev-d"] } else if c { ["--rev-c"] } else { [] }
+  let e = @env.args().contains("--rev-e")
+  let dense_flag = if e { "--rev-e" } else { "--rev-d" }
+  let d = e || @env.args().contains("--rev-d")
+  guard !(c && d) && !(e && @env.args().contains("--rev-d")) else {
+    fail("Choose one revision")
+  }
+  let args = @env.args().filter(s => {
+    s != "--rev-c" && s != "--rev-d" && s != "--rev-e"
+  })
+  let flags = if d { [dense_flag] } else if c { ["--rev-c"] } else { [] }
   let mut name = "t1-review"
   let mut index = 0
   while @fs.path_exists("_build/" + name) {
@@ -28,14 +34,24 @@ async fn main {
     @fs.create_dir("_build")
   }
   @fs.create_dir(dir)
-  let output = if d {
+  let output = if e {
+    "public/t1-e/"
+  } else if d {
     "public/t1-d/"
   } else if c {
     "public/t1-c/"
   } else {
     "public/t1/"
   }
-  let file = if d { "T1-D" } else if c { "T1-C" } else { "T1-B" }
+  let file = if e {
+    "T1-E"
+  } else if d {
+    "T1-D"
+  } else if c {
+    "T1-C"
+  } else {
+    "T1-B"
+  }
   @shell.Cmd(
     "moon",
     ["run", "cmd/t1_export", "--target", "native", "--", dir] + flags,
@@ -100,42 +116,59 @@ async fn main {
       "--target",
       "native",
       "--",
-      "--rev-d",
+      dense_flag,
       "--check-copper",
-      dir + "/T1-D.kicad_pcb",
-      dir + "/T1-D.copper.json",
+      dir + "/" + file + ".kicad_pcb",
+      dir + "/" + file + ".copper.json",
     ]).run()
-    for command in ["--search-d", "--compare"] {
+    for command in [if e { "--search-e" } else { "--search-d" }, "--compare"] {
       @shell.Cmd("moon", [
-        "run", "cmd/t1_export", "--target", "native", "--", "--rev-d", command, dir,
+        "run", "cmd/t1_export", "--target", "native", "--", dense_flag, command,
+        dir,
       ]).run()
     }
-    guard @fs.read_file(dir + "/T1-D.search.json") ==
-      @fs.read_file(output + "T1-D.search.json") else {
+    guard @fs.read_file(dir + "/" + file + ".search.json") ==
+      @fs.read_file(output + file + ".search.json") else {
       fail("Review placement search drift")
     }
     @fs.write_bytes_to_file(
       dir + "/REVIEW.md",
-      @fs.read_file("docs/T1_REV_D.md"),
+      @fs.read_file(if e { "docs/T1_REV_E.md" } else { "docs/T1_REV_D.md" }),
     )
     let reviewed = [
-      "erc.json", "drc.json", "T1-D.compare.json", "T1-D.copper.json",
+      "erc.json",
+      "drc.json",
+      file + ".compare.json",
+      file + ".copper.json",
     ]
     @shell.Cmd(
       "zip",
       [
-        "-q", "-r", "T1-D.review.zip", "T1.pretty", "T1.kicad_sym", "sym-lib-table",
-        "fp-lib-table", "REVIEW.md", "T1-D.kicad_pcb", "T1-D.kicad_pro", "T1-D.kicad_sch",
-        "T1-D.pins.csv", "T1-D.placement.csv", "T1-D.bom.csv", "T1-D.json", "T1-D.search.json",
+        "-q",
+        "-r",
+        file + ".review.zip",
+        "T1.pretty",
+        "T1.kicad_sym",
+        "sym-lib-table",
+        "fp-lib-table",
+        "REVIEW.md",
+        file + ".kicad_pcb",
+        file + ".kicad_pro",
+        file + ".kicad_sch",
+        file + ".pins.csv",
+        file + ".placement.csv",
+        file + ".bom.csv",
+        file + ".json",
+        file + ".search.json",
       ] +
       reviewed,
       cwd=dir,
     ).run()
-    @shell.Cmd("zip", ["-T", "T1-D.review.zip"], cwd=dir).run()
-    for f in reviewed + ["T1-D.review.zip"] {
+    @shell.Cmd("zip", ["-T", file + ".review.zip"], cwd=dir).run()
+    for f in reviewed + [file + ".review.zip"] {
       @fs.write_bytes_to_file(output + f, @fs.read_file(dir + "/" + f))
     }
-    println("Reviewed Rev D in " + dir)
+    println("Reviewed " + file + " in " + dir)
     return
   }
   check([

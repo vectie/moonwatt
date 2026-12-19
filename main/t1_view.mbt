@@ -34,7 +34,7 @@ fn t1_workspace(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
       strong("T1 Compute"),
       div(
         class="t1-revs",
-        ["B", "C", "D"].map(rev => {
+        ["B", "C", "D", "E"].map(rev => {
           a(
             escape=true,
             href=t1_plot_url({ ..m, rev, }) +
@@ -63,13 +63,13 @@ fn t1_workspace(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
             ("bom", "BOM"),
             ("pilot", "Pilot"),
           ]
-          .filter(k => m.rev != "D" || k.0 != "pilot")
+          .filter(k => !t1_onboard(m.rev) || k.0 != "pilot")
           .map(k => t1_switch(emit, "view", k.0, k.1, k.0 == m.view)),
         ],
       ),
       span(
         class="t1-state",
-        if m.rev == "D" {
+        if t1_onboard(m.rev) {
           "Engineering review"
         } else {
           "Awaiting bench tests"
@@ -145,7 +145,7 @@ fn t1_workspace(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
                   )
                 }),
               )
-            } else if m.view == "board" && m.rev == "D" {
+            } else if m.view == "board" && t1_onboard(m.rev) {
               div(class="t1-quick", [
                 t1_switch(
                   emit,
@@ -214,7 +214,7 @@ fn t1_workspace(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
             "pilot" => t1_pilot(emit, m)
             "bom" => t1_table(emit, d)
             "power" =>
-              if m.rev == "D" {
+              if t1_onboard(m.rev) {
                 t1_power_d(emit, m)
               } else {
                 t1_power(emit, m)
@@ -340,7 +340,7 @@ fn t1_sidebar(
   }
   aside(class="t1-side", [
     code(
-      (if m.rev == "D" && !@opt.rear(p) { "Front · " } else { "" }) +
+      (if t1_onboard(m.rev) && !@opt.rear(p) { "Front · " } else { "" }) +
       p.group +
       "  /  " +
       p.fit,
@@ -348,9 +348,10 @@ fn t1_sidebar(
     h2(p.id + " · " + p.value),
     code(p.mpn),
     @html.p(
-      if m.rev == "D" && p.group == "Control" {
+      if t1_onboard(m.rev) && p.group == "Control" {
         "3.3 V IMU interface on STM32 A."
-      } else if m.rev == "D" && (p.group == "Timing" || p.group == "Telemetry") {
+      } else if t1_onboard(m.rev) &&
+        (p.group == "Timing" || p.group == "Telemetry") {
         "Series isolation for passive monitoring."
       } else {
         t1_context(p)
@@ -408,11 +409,11 @@ fn t1_sidebar(
     } else {
       span("")
     },
-    if m.rev == "D" {
+    if t1_onboard(m.rev) {
       div(
         class="t1-files",
         [
-          h3("Rev D · review only"),
+          h3("Rev " + m.rev + " · review only"),
           ..[
             ("review.zip", "KiCad project + libraries"),
             ("kicad_pcb", "PCB layout"),
@@ -421,7 +422,7 @@ fn t1_sidebar(
             ("pins.csv", "Pin assignments"),
             ("placement.csv", "Two-sided placement"),
             ("compare.json", "Routing audit"),
-          ].map(f => t1_download(f.0, f.1, rev="D")),
+          ].map(f => t1_download(f.0, f.1, rev=m.rev)),
         ],
       )
     } else {

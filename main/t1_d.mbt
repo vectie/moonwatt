@@ -13,7 +13,7 @@ fn t1_power_d(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
   section(
     class="t1-scroll",
     [
-      h2("Rev D · rail budget"),
+      h2("Rev " + m.rev + " · rail budget"),
       p(
         "Illustrative DC loads. J1 feeds the SOM separately. J2 feeds U6, then two 5 V converters. Motors and stop circuitry are external.",
       ),
@@ -144,6 +144,7 @@ fn t1_compare_d(
   m : T1Desk,
   boards : Array[T1Layout],
   reports : Array[T1Measured],
+  changes~ : T1Change? = None,
 ) -> Html {
   let a = reports.map(r => r.metrics.area.to_double())
   fn saving(i : Int32) -> String {
@@ -152,15 +153,26 @@ fn t1_compare_d(
   fn line(label : String, metric : (T1Measured) -> Double) -> Html {
     tr([td(label), ..reports.map(r => td(comparison_number(metric(r))))])
   }
-  let back = boards[2].parts.filter(p => @opt.rear(p)).length()
+  let revisions = if changes is Some(_) {
+    ["B", "C", "D", "E"]
+  } else {
+    ["B", "C", "D"]
+  }
+  let back = boards[boards.length() - 1].parts
+    .filter(p => @opt.rear(p))
+    .length()
   section(class="t1-scroll t1-compare", [
-    div(class="t1-compare-title", [
-      h2("Rev D · \{saving(1)} smaller than C"),
-      code("\{saving(0)} smaller than B · same scale"),
-    ]),
+    if changes is Some(delta) {
+      t1_e_heading(delta)
+    } else {
+      div(class="t1-compare-title", [
+        h2("Rev D · \{saving(1)} smaller than C"),
+        code("\{saving(0)} smaller than B · same scale"),
+      ])
+    },
     div(
-      class="t1-trio",
-      ["B", "C", "D"].mapi((i, rev) => {
+      class=if changes is Some(_) { "t1-quad" } else { "t1-trio" },
+      revisions.mapi((i, rev) => {
         t1_minimap(boards[i], rev, m.net, reports[i].coverage)
       }),
     ),
@@ -170,12 +182,28 @@ fn t1_compare_d(
         ..["RX0", "TX5", "IMU_CS", "TICK", "RT5", "FP10", "LOGIC33"].map(n => {
           t1_switch(emit, "net", n, n, n == m.net)
         }),
-        button(on_click=emit(SetT1("view", "layout")), "Inspect D →"),
+        button(
+          on_click=emit(SetT1("view", "layout")),
+          "Inspect " + m.rev + " →",
+        ),
       ],
     ),
+    if changes is Some(delta) {
+      t1_can_review(
+        emit,
+        m,
+        delta,
+        boards[2],
+        boards[3],
+        reports[2].coverage,
+        reports[3].coverage,
+      )
+    } else {
+      span("")
+    },
     table([
       thead([
-        tr([th("Carrier geometry"), th("Rev B"), th("Rev C"), th("Rev D")]),
+        tr([th("Carrier geometry"), ..revisions.map(rev => th("Rev " + rev))]),
       ]),
       tbody([
         line("Area · mm²", r => r.metrics.area.to_double()),
@@ -193,16 +221,22 @@ fn t1_compare_d(
         }),
       ]),
     ]),
-    p(
-      "D places \{back} footprints on the rear, including six CAN transceivers. Two STM32G474s, ESP32-S3FN8 and Artix-7 replace four modules. FET3588-C stays socketed.",
-    ),
+    if changes is Some(_) {
+      p(
+        "E moves both controllers and their clocks to the rear, beside their CAN banks. All eight bus connectors stay fixed. The longer links to the host, IMU and peer controller still need timing checks.",
+      )
+    } else {
+      p(
+        "D places \{back} footprints on the rear, including six CAN transceivers. Two STM32G474s, ESP32-S3FN8 and Artix-7 replace four modules. FET3588-C stays socketed.",
+      )
+    },
     p(
       "The carrier now includes the modules’ support circuitry. Counts exclude tracks inside modules, plane lengths and barrel depth. Ground gaps sample the refilled adjacent layers at ≤ 0.2 mm. These are geometry checks, with no measured impedance or timing.",
     ),
     div(class="t1-quick", [
       button(on_click=emit(SetT1("view", "power")), "Explore power rails"),
-      t1_download("compare.json", "Rev D audit", rev="D"),
-      t1_download("search.json", "Placement trials", rev="D"),
+      t1_download("compare.json", "Rev " + m.rev + " audit", rev=m.rev),
+      t1_download("search.json", "Placement trials", rev=m.rev),
     ]),
   ])
 }

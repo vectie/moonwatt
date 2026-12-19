@@ -95,6 +95,9 @@ type StickPointer
 #derive(Eq)
 type Study
 
+#derive(Eq, @json.FromJson)
+type T1Change
+
 #derive(Eq)
 type T1Compare
 

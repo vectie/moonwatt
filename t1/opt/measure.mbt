@@ -115,11 +115,7 @@ pub fn measure(
     if !is_signal(t.net) && t.net != "GND" {
       power += l
     }
-    if (
-        t.net.length() == 3 &&
-        (t.net.has_prefix("RX") || t.net.has_prefix("TX"))
-      ) ||
-      t.net.has_prefix("STB") {
+    if can_control(t.net) {
       can_io += l
     }
   }

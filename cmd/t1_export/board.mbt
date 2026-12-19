@@ -16,6 +16,18 @@ fn uid(i : Int32) -> String {
 ///|
 fn land_name(p : @t1.Part) -> String {
   if @opt.rear(p) {
+    // D names rear passives with pin 1 on the right or above by axis.
+    // Reversed passives and rotated controller ICs need distinct modules.
+    let a = p.pads[0]
+    if (p.pads.length() == 2 && (a.x < p.x || a.y > p.y)) ||
+      ["LQFP64", "XO3225"].contains(p.footprint) {
+      return "Rear_" +
+        p.footprint +
+        "_" +
+        (a.x - p.x).to_string() +
+        "_" +
+        (a.y - p.y).to_string()
+    }
     return "Rear_" +
       p.footprint +
       "_" +
@@ -86,7 +98,7 @@ fn board(
   width~ : Int32 = @t1.WIDTH,
   height~ : Int32 = @t1.HEIGHT,
 ) -> String {
-  let d = rev == "D"
+  let d = rev == "D" || rev == "E"
   let layers = if d { "(5 \"In5.Cu\" power)(6 \"In6.Cu\" power) " } else { "" }
   let back = if d {
     "(34 \"B.Paste\" user \"B.Paste\")(46 \"B.CrtYd\" user \"B.Courtyard\")(48 \"B.Fab\" user) "
@@ -128,7 +140,7 @@ fn board(
   for t in traces {
     if t.layer == "via" {
       push(
-        "(via (at \{pos(t.x,t.y)}) (size \{mm(t.width)}) (drill \{mm(if t.width==350 {150} else {250})}) (layers \"F.Cu\" \"B.Cu\") (net \{nets[t.net]}))",
+        "(via (at \{pos(t.x,t.y)}) (size \{mm(t.width)}) (drill \{mm(@opt.via_drill(t.width))}) (layers \"F.Cu\" \"B.Cu\") (net \{nets[t.net]}))",
       )
     } else {
       push(
@@ -241,7 +253,11 @@ fn finish_board(
     out.write_string(s + "\n")
   }
   for
-    z in (if rev == "D" { @opt.d_planes() } else { @opt.zones(width, height) }) {
+    z in (if rev == "D" || rev == "E" {
+      @opt.d_planes()
+    } else {
+      @opt.zones(width, height)
+    }) {
     let xy = z.polygon.map(p => "(xy \{pos(p.0,p.1)})").join(" ")
     push(
       "(zone (net \{nets[z.net]})(net_name \"\{z.net}\")(layer \"\{z.layer}\")(hatch edge 0.5)(connect_pads yes(clearance 0.16))(min_thickness 0.15)(fill yes(thermal_gap 0.3)(thermal_bridge_width 0.3))(polygon (pts \{xy})))",
@@ -253,7 +269,7 @@ fn finish_board(
     )
   }
   silk(18600, 7800, "T1 / " + rev)
-  if rev == "D" {
+  if rev == "D" || rev == "E" {
     silk(16000, 103600, "+ SOM12 -")
     silk(96500, 91600, "+ IN12 -")
     for p in parts {
@@ -325,12 +341,20 @@ fn finish_board(
 }
 
 ///|
-let dense_rules : String =
-  #|{
-  #| "board":{"design_settings":{"rules":{"min_hole_clearance":0.2,"min_clearance":0.1,"min_track_width":0.12,"min_via_diameter":0.35,"min_through_hole_diameter":0.15,"min_via_annular_width":0.1,"min_hole_to_hole":0.2,"min_copper_edge_clearance":0.4}}},
-  #| "net_settings":{"classes":[{"name":"Default","clearance":0.1,"track_width":0.12,"via_diameter":0.35,"via_drill":0.15}],"meta":{"version":3}},
-  #| "meta":{"filename":"T1-D.kicad_pro","version":1}
-  #|}
+fn dense_rules(rev : String) -> String {
+  let (diameter, drill) = if rev == "E" {
+    ("0.4", "0.2")
+  } else {
+    ("0.35", "0.15")
+  }
+  let settings =
+    $|{
+    $| "board":{"design_settings":{"rules":{"min_hole_clearance":0.2,"min_clearance":0.1,"min_track_width":0.12,"min_via_diameter":\{diameter},"min_through_hole_diameter":\{drill},"min_via_annular_width":0.1,"min_hole_to_hole":0.2,"min_copper_edge_clearance":0.4}}},
+    $| "net_settings":{"classes":[{"name":"Default","clearance":0.1,"track_width":0.12,"via_diameter":\{diameter},"via_drill":\{drill}}],"meta":{"version":3}},
+    $| "meta":{"filename":"T1-\{rev}.kicad_pro","version":1}
+    $|}
+  settings
+}
 
 ///|
 let rules : String =
