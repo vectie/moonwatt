@@ -39,7 +39,8 @@ fn Router::phy_bypass(r : Router, p : @t1.Part, a : @t1.Pad) -> Bool {
 
 ///|
 /// Only connect a local auxiliary pad to a pre-existing same-net barrel.
-/// Power pins retain their drops. BGA bypasses keep independent grounds.
+/// Power pins retain their drops. F also permits short bypass ground
+/// connections into existing drops in the BGA or RF cell.
 fn Router::local_drop(
   r : Router,
   p : @t1.Part,
@@ -48,7 +49,17 @@ fn Router::local_drop(
   offset : Int32,
   layer : String,
 ) -> Bool {
-  let limit = if p.id.has_prefix("TP") || p.id.has_prefix("R") {
+  let limit = if r.mode == 5 && p.group == "Rear FPGA bypass" {
+    5
+  } else if r.mode == 5 && p.group == "Rear RF bypass" && a.net == "GND" {
+    6
+  } else if r.mode == 5 &&
+    (p.group == "Rear RF bypass" || p.group == "RF bypass") &&
+    a.net != "GND" {
+    7
+  } else if r.mode == 5 && p.id.has_prefix("R") {
+    21
+  } else if p.id.has_prefix("TP") || p.id.has_prefix("R") {
     16
   } else if ["Link", "Compute", "RT5", "AUX5"].contains(p.group) &&
     p.id.has_prefix("C") {

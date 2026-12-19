@@ -12,17 +12,21 @@ import {
 /// embedded libraries, refills zones and plots the review PDF. MoonBit
 /// re-reads the saved copper before any release of preview data.
 async fn main {
-  let c = @env.args().contains("--rev-c")
-  let e = @env.args().contains("--rev-e")
-  let dense_flag = if e { "--rev-e" } else { "--rev-d" }
-  let d = e || @env.args().contains("--rev-d")
-  guard !(c && d) && !(e && @env.args().contains("--rev-d")) else {
-    fail("Choose one revision")
-  }
-  let args = @env.args().filter(s => {
-    s != "--rev-c" && s != "--rev-d" && s != "--rev-e"
+  let revisions = @env.args().filter(s => {
+    ["--rev-c", "--rev-d", "--rev-e", "--rev-f"].contains(s)
   })
-  let flags = if d { [dense_flag] } else if c { ["--rev-c"] } else { [] }
+  let rev = match revisions {
+    [] => "B"
+    ["--rev-c"] => "C"
+    ["--rev-d"] => "D"
+    ["--rev-e"] => "E"
+    ["--rev-f"] => "F"
+    _ => fail("Choose one revision")
+  }
+  let d = ["D", "E", "F"].contains(rev)
+  let c = rev == "C"
+  let args = @env.args().filter(s => !revisions.contains(s))
+  let flags = revisions
   let mut name = "t1-review"
   let mut index = 0
   while @fs.path_exists("_build/" + name) {
@@ -34,24 +38,12 @@ async fn main {
     @fs.create_dir("_build")
   }
   @fs.create_dir(dir)
-  let output = if e {
-    "public/t1-e/"
-  } else if d {
-    "public/t1-d/"
-  } else if c {
-    "public/t1-c/"
-  } else {
+  let output = if rev == "B" {
     "public/t1/"
-  }
-  let file = if e {
-    "T1-E"
-  } else if d {
-    "T1-D"
-  } else if c {
-    "T1-C"
   } else {
-    "T1-B"
+    "public/t1-" + rev.to_lower() + "/"
   }
+  let file = "T1-" + rev
   @shell.Cmd(
     "moon",
     ["run", "cmd/t1_export", "--target", "native", "--", dir] + flags,
@@ -116,14 +108,20 @@ async fn main {
       "--target",
       "native",
       "--",
-      dense_flag,
+      revisions[0],
       "--check-copper",
       dir + "/" + file + ".kicad_pcb",
       dir + "/" + file + ".copper.json",
     ]).run()
-    for command in [if e { "--search-e" } else { "--search-d" }, "--compare"] {
+    for command in ["--search-" + rev.to_lower(), "--compare"] {
       @shell.Cmd("moon", [
-        "run", "cmd/t1_export", "--target", "native", "--", dense_flag, command,
+        "run",
+        "cmd/t1_export",
+        "--target",
+        "native",
+        "--",
+        revisions[0],
+        command,
         dir,
       ]).run()
     }
@@ -133,7 +131,7 @@ async fn main {
     }
     @fs.write_bytes_to_file(
       dir + "/REVIEW.md",
-      @fs.read_file(if e { "docs/T1_REV_E.md" } else { "docs/T1_REV_D.md" }),
+      @fs.read_file("docs/T1_REV_" + rev + ".md"),
     )
     let reviewed = [
       "erc.json",

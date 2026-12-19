@@ -98,7 +98,7 @@ fn board(
   width~ : Int32 = @t1.WIDTH,
   height~ : Int32 = @t1.HEIGHT,
 ) -> String {
-  let d = rev == "D" || rev == "E"
+  let d = onboard(rev)
   let layers = if d { "(5 \"In5.Cu\" power)(6 \"In6.Cu\" power) " } else { "" }
   let back = if d {
     "(34 \"B.Paste\" user \"B.Paste\")(46 \"B.CrtYd\" user \"B.Courtyard\")(48 \"B.Fab\" user) "
@@ -253,7 +253,7 @@ fn finish_board(
     out.write_string(s + "\n")
   }
   for
-    z in (if rev == "D" || rev == "E" {
+    z in (if onboard(rev) {
       @opt.d_planes()
     } else {
       @opt.zones(width, height)
@@ -269,7 +269,7 @@ fn finish_board(
     )
   }
   silk(18600, 7800, "T1 / " + rev)
-  if rev == "D" || rev == "E" {
+  if onboard(rev) {
     silk(16000, 103600, "+ SOM12 -")
     silk(96500, 91600, "+ IN12 -")
     for p in parts {
@@ -342,7 +342,7 @@ fn finish_board(
 
 ///|
 fn dense_rules(rev : String) -> String {
-  let (diameter, drill) = if rev == "E" {
+  let (diameter, drill) = if rev == "E" || rev == "F" {
     ("0.4", "0.2")
   } else {
     ("0.35", "0.15")

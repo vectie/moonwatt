@@ -29,6 +29,8 @@ fn t1_can_review(
 ) -> Html {
   let old = change.before
   let now = change.after
+  let prev_rev = if m.rev == "F" { "E" } else { "D" }
+  let next_rev = m.rev
   let a = old.drills
   let b = now.drills
   fn gap(r : @opt.EAudit) -> String {
@@ -47,10 +49,10 @@ fn t1_can_review(
         thead([
           tr([
             th("Select net"),
-            th("D mm"),
-            th("E mm"),
-            th("Vias D → E"),
-            th("Gaps E mm"),
+            th(prev_rev + " mm"),
+            th(next_rev + " mm"),
+            th("Vias " + prev_rev + " → " + next_rev),
+            th("Gaps " + next_rev + " mm"),
           ]),
         ]),
         tbody(
@@ -77,7 +79,12 @@ fn t1_can_review(
       ),
       table([
         thead([
-          tr([th("Bus"), th("D gap mm"), th("E gap mm"), th("Vias D → E")]),
+          tr([
+            th("Bus"),
+            th(prev_rev + " gap mm"),
+            th(next_rev + " gap mm"),
+            th("Vias " + prev_rev + " → " + next_rev),
+          ]),
         ]),
         tbody(
           Array::makei(12, i => {
@@ -101,11 +108,25 @@ fn t1_can_review(
       ]),
     ]),
     details([
-      summary("Other links · D and E"),
+      summary(
+        if m.rev == "F" {
+          "Telemetry and timing"
+        } else {
+          "Other links · D and E"
+        },
+      ),
       table([
-        thead([tr([th("Group"), th("D mm"), th("E mm"), th("Change mm")])]),
+        thead([
+          tr([
+            th("Group"),
+            th(prev_rev + " mm"),
+            th(next_rev + " mm"),
+            th("Change mm"),
+          ]),
+        ]),
         tbody(
-          @opt.link_groups().mapi((i, group) => {
+          (if m.rev == "F" { [3, 4] } else { [0, 1, 2, 3, 4] }).map(i => {
+            let group = @opt.link_groups()[i]
             let x = old.secondary_mm[i]
             let y = now.secondary_mm[i]
             tr([
@@ -119,15 +140,19 @@ fn t1_can_review(
       ]),
       div(
         class="t1-quick",
-        ["A_TX", "AB", "BA", "IMU_SCK", "MON_TX", "TICK"].map(n => {
-          t1_switch(emit, "net", n, n, m.net == n)
-        }),
+        (if m.rev == "F" {
+          ["MON_TX", "RADIO_RX", "TICK", "OBS_CS"]
+        } else {
+          ["A_TX", "AB", "BA", "IMU_SCK", "MON_TX", "TICK"]
+        }).map(n => t1_switch(emit, "net", n, n, m.net == n)),
       ),
     ]),
     details([
       summary("Drills, bypass and power trade-offs"),
       table([
-        thead([tr([th("Manufacturing"), th("Rev D"), th("Rev E")])]),
+        thead([
+          tr([th("Manufacturing"), th("Rev " + prev_rev), th("Rev " + next_rev)]),
+        ]),
         tbody(
           [
             count("GND vias", a.ground, b.ground),
@@ -137,7 +162,7 @@ fn t1_can_review(
             count("Ø 0.15 mm vias", a.small, b.small),
             tr([
               td("Via drill / land · mm"),
-              td("0.15 / 0.35"),
+              td(if m.rev == "F" { "0.20 / 0.40" } else { "0.15 / 0.35" }),
               td("0.20 / 0.40"),
             ]),
             ..["SW0", "SW1", "SW2", "SW3"].mapi((i, n) => {
@@ -161,9 +186,9 @@ fn t1_can_review(
         thead([
           tr([
             th("Rail"),
-            th("Vias D → E"),
-            th("D trace mm"),
-            th("E trace mm"),
+            th("Vias " + prev_rev + " → " + next_rev),
+            th(prev_rev + " trace mm"),
+            th(next_rev + " trace mm"),
           ]),
         ]),
         tbody(
@@ -195,7 +220,7 @@ fn t1_can_review(
         "Trace lengths exclude planes and via depth. Each buck output keeps three vias and the ESP32 thermal pad keeps nine.",
       ),
       p(
-        "E connects each PHY directly to its bypass capacitors, adding short supply traces. Some holes still intersect SMD lands. Filled and capped vias, stackup, signal integrity and thermal performance require review.",
+        "Each PHY connects directly to its bypass capacitors. Some holes still intersect SMD lands. Filled and capped vias, stackup, signal integrity and thermal performance require review.",
       ),
     ]),
   ])

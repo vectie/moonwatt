@@ -1,16 +1,29 @@
 ///|
+fn onboard(rev : String) -> Bool {
+  ["D", "E", "F"].contains(rev)
+}
+
+///|
 fn main {
   let args = @env.args()
-  let c = args.contains("--rev-c")
-  let e = args.contains("--rev-e")
-  let d = args.contains("--rev-d") || e
-  let rev = if e { "E" } else if d { "D" } else if c { "C" } else { "B" }
-  let name = "T1-" + rev + "."
-  let options = args.filter(s => {
-    s != "--rev-c" && s != "--rev-d" && s != "--rev-e"
+  let revisions = args.filter(s => {
+    ["--rev-c", "--rev-d", "--rev-e", "--rev-f"].contains(s)
   })
-  guard !(d && c) && !(e && args.contains("--rev-d")) else {
-    fail("Choose one revision")
+  let rev = match revisions {
+    [] => "B"
+    ["--rev-c"] => "C"
+    ["--rev-d"] => "D"
+    ["--rev-e"] => "E"
+    ["--rev-f"] => "F"
+    _ => fail("Choose one revision")
+  }
+  let c = rev == "C"
+  let d = onboard(rev)
+  let name = "T1-" + rev + "."
+  let options = args.filter(s => !revisions.contains(s))
+  if options is [_, "--search-f", dir] {
+    search_f(dir)
+    return
   }
   if options is [_, "--search-e", dir] {
     search_e(dir)
@@ -21,7 +34,7 @@ fn main {
     return
   }
   if options is [_, "--compare", dir] {
-    compare_files(dir, d~, e~)
+    compare_files(dir, rev)
     return
   }
   if options is [_, "--check-cam", dir] {
@@ -57,7 +70,7 @@ fn main {
     return
   }
   if options is [_, "--check-copper", file, output] {
-    readback(file, output, d~, e~)
+    readback(file, output, rev)
     return
   }
   guard options is [_, dir] else { fail("Supply an existing output directory") }
@@ -65,14 +78,18 @@ fn main {
     @fs.write_string_to_file(dir + "/" + name + ext, data)
   }
   let (ps, traces, width, height) = if d {
-    let ps = if e { @opt.rev_e() } else { @opt.rev_d() }
+    let ps = dense_parts(rev)
     (
       ps,
       route(
         ps,
         width=@opt.D_WIDTH,
         height=@opt.D_HEIGHT,
-        mode=if e { 4 } else { 3 },
+        mode=match rev {
+          "F" => 5
+          "E" => 4
+          _ => 3
+        },
       ),
       @opt.D_WIDTH,
       @opt.D_HEIGHT,

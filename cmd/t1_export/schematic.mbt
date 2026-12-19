@@ -105,7 +105,7 @@ fn schematic(parts : Array[@t1.Part], rev~ : String = "B") -> String {
   fn push(s : String) -> Unit {
     out.write_string(s + "\n")
   }
-  let dense = rev == "D" || rev == "E"
+  let dense = onboard(rev)
   let paper = if dense { "A0" } else { "A1" }
   push(
     "(kicad_sch (version 20231120) (generator \"moonwatt\")(uuid \"\{uid(0)}\")(paper \"\{paper}\")(title_block(title \"T1 Compute / pilot\")(rev \"\{rev}\"))",

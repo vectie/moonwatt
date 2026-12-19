@@ -32,7 +32,7 @@ fn Router::via(r : Router, n : String, a : XY) -> Unit {
     "via",
     a,
     a,
-    if r.mode == 4 {
+    if r.mode >= 4 {
       400
     } else if r.mode >= 3 {
       350
@@ -198,7 +198,7 @@ fn Router::block(
     drill: FixedArray::make(CELLS, false),
   }
   let dense = r.mode >= 3
-  let drill_clearance = if r.mode == 4 { 300 } else { 285 }
+  let drill_clearance = if r.mode >= 4 { 300 } else { 285 }
   let clearance = (if dense { 105 } else { 168 }) + width / 2
   for p in r.parts {
     for a in p.pads {
@@ -225,7 +225,7 @@ fn Router::block(
         } else {
           clearance + extra
         },
-        if r.mode == 4 && p.footprint == "FTG256" {
+        if r.mode >= 4 && p.footprint == "FTG256" {
           -5000
         } else if dense && smd && n == a.net && !stitch {
           -5000
@@ -237,7 +237,7 @@ fn Router::block(
       )
     }
   }
-  if r.mode == 4 {
+  if r.mode >= 4 {
     for p in r.parts {
       if p.footprint != "FTG256" {
         continue
@@ -259,7 +259,7 @@ fn Router::block(
     if t.net == n && layer != 2 {
       continue
     }
-    if r.mode == 4 && layer == 2 {
+    if r.mode >= 4 && layer == 2 {
       b.circle_keepout(t.x, t.y, t.width / 2 + drill_clearance)
     }
     let span = (t.x - t.u).abs().min((t.y - t.v).abs())
@@ -278,7 +278,7 @@ fn Router::block(
         } else {
           clearance
         },
-        if r.mode == 4 && layer == 2 {
+        if r.mode >= 4 && layer == 2 {
           -5000
         } else if dense {
           drill_clearance
@@ -300,8 +300,22 @@ struct Step {
 }
 
 ///|
-fn Router::join(r : Router, a : @t1.Pad, b : @t1.Pad, w : Int32) -> Unit raise {
+fn Router::join(
+  r : Router,
+  a : @t1.Pad,
+  b : @t1.Pad,
+  w : Int32,
+  transfer : FixedArray[Int32],
+) -> Unit raise {
   let net = a.net
+  let prefer_return = r.mode == 5 &&
+    @opt.is_signal(net) &&
+    !net.has_prefix("CAN") &&
+    !net.has_prefix("STB") &&
+    !net.has_prefix("PG") &&
+    !net.has_prefix("ESP") &&
+    !net.has_prefix("T")
+  let direct = r.mode == 5 && @opt.can_control(net) && !net.has_prefix("STB")
   let block = r.block(net, w)
   let queue : @pq.PriorityQueue[Step] = @pq.PriorityQueue([])
   let cost = FixedArray::make(2 * CELLS, 10000000)
@@ -331,6 +345,22 @@ fn Router::join(r : Router, a : @t1.Pad, b : @t1.Pad, w : Int32) -> Unit raise {
     if (l == face_a || through_a) && !block.trace[cell] {
       cost[cell] = 0
       queue.push({ cell, cost: 0, score: 0, })
+    }
+  }
+  // Every previous branch in this net belongs to the same tree.
+  // Allow the next branch to start on either side of a routed barrel.
+  if r.mode == 5 && !net.has_prefix("CAN") && !@opt.can_control(net) {
+    for t in r.traces {
+      if t.layer != "via" || t.net != net {
+        continue
+      }
+      for l in 0..<2 {
+        let cell = index(near(t.x), near(t.y), l)
+        if !block.trace[cell] && cost[cell] != 0 {
+          cost[cell] = 0
+          queue.push({ cell, cost: 0, score: 0, })
+        }
+      }
     }
   }
   while queue.pop() is Some(s) {
@@ -393,7 +423,7 @@ fn Router::join(r : Router, a : @t1.Pad, b : @t1.Pad, w : Int32) -> Unit raise {
         continue
       }
       let drill = delta.abs() == CELLS
-      if drill && block.drill[k % CELLS] {
+      if drill && (direct || block.drill[k % CELLS]) {
         continue
       }
       let diag = nx != x && ny != y
@@ -404,7 +434,9 @@ fn Router::join(r : Router, a : @t1.Pad, b : @t1.Pad, w : Int32) -> Unit raise {
       let next = s.cost +
         turn +
         (if drill {
-          if r.mode == 4 {
+          if prefer_return {
+            730 + transfer[k % CELLS]
+          } else if r.mode >= 4 {
             730
           } else if r.mode == 0 {
             330
@@ -582,7 +614,7 @@ fn route(
         if a.drill == 0 {
           // Short direct VCC/GND bypass on the CAN cell. Use the two
           // capacitor-end plane barrels, one per rail, without a stub.
-          if mode == 4 && r.phy_bypass(p, a) {
+          if mode >= 4 && r.phy_bypass(p, a) {
             continue
           }
           if mode >= 3 && p.footprint != "ELF_100" {
@@ -615,6 +647,7 @@ fn route(
       }
     }
   }
+  let transfer = r.transfer_cost()
   for priority in -2..<4 {
     for n, pads in r.pads {
       let group = if mode >= 3 &&
@@ -630,7 +663,9 @@ fn route(
           n == "VBUS"
         ) {
         -2
-      } else if mode == 4 && @opt.can_control(n) {
+      } else if mode == 5 && n.has_prefix("CAN") {
+        -1
+      } else if mode >= 4 && @opt.can_control(n) {
         0
       } else if mode > 0 && n == "SLEW" {
         -1
@@ -688,11 +723,14 @@ fn route(
         }
         let a = tree[start]
         let b = pending[target]
-        r.join(a, b, w)
+        r.join(a, b, w, transfer)
         tree.push(b)
         ignore(pending.remove(target))
       }
     }
+  }
+  if mode == 5 {
+    r.relieve_lands()
   }
   if mode > 0 {
     r.stitch()

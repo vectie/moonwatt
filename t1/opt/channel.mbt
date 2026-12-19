@@ -65,6 +65,16 @@ pub(all) struct EAudit {
 }
 
 ///|
+/// Centreline length per functional group, excluding barrel depth.
+pub fn link_lengths(ts : Array[@t1.Track]) -> Array[Double] {
+  link_groups().map(group => {
+    ts
+    .filter(t => group.1.contains(t.net) && t.layer != "via")
+    .fold(init=0.0, fn(sum, t) { sum + length(t) })
+  })
+}
+
+///|
 pub fn e_audit(
   ps : Array[@t1.Part],
   ts : Array[@t1.Track],
@@ -77,11 +87,7 @@ pub fn e_audit(
   let switch_mm = ["SW0", "SW1", "SW2", "SW3"].map(net => {
     ts.filter(t => t.net == net).fold(init=0.0, fn(m, t) { m + length(t) })
   })
-  let secondary_mm = link_groups().map(group => {
-    ts
-    .filter(t => group.1.contains(t.net))
-    .fold(init=0.0, fn(sum, t) { sum + length(t) })
-  })
+  let secondary_mm = link_lengths(ts)
   {
     drills: drill_stats(ps, ts),
     logic: controls(ts, c),

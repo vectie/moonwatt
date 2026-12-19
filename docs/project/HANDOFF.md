@@ -621,3 +621,19 @@ The 3D view and the original desk selection use separate focus state.
   not imply identical voids after changing drill positions or diameter.
   The control comparison covers TX, RX and STB only. Keep CAN_H/L, long
   IMU links, holes intersecting SMD lands and bench limits visible separately.
+
+## T1 Compute Rev F
+
+- Read [the F review](../T1_REV_F.md) before using the layout. Run
+  `--search-f` against the preserved E geometry. Regenerate the selected
+  `--rev-f` project, then run the review script with the same revision.
+  F keeps the pin graph but moves J5, U1 and SWD targets. Recheck harness
+  and test fixture clearance even when comparing identical board outlines.
+- The A* search may start a branch on an existing barrel of its connected
+  tree. Keep the CAN and fixed USB routes separate. Preserve existing
+  return barrels before relocating isolated plane drops. Refill before
+  comparing ground gaps. IMU and AB local gaps can increase despite a
+  lower board-wide total. Compare IMU_CS with both monitor branches intact.
+- For the board carousel, B/C use the joint C report. D onwards load each
+  refill only for the requested comparison history. E's delta uses D and
+  F's uses E. Keep the selected revision last when building the panels.

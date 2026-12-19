@@ -36,10 +36,22 @@ fn Router::escape_dense(r : Router, p : @t1.Part, a : @t1.Pad) -> Unit raise {
   }
   let b = r.block(net, w)
   let offset = if back { CELLS } else { 0 }
-  if r.mode == 4 && r.local_drop(p, a, b, offset, layer) {
+  if r.mode >= 4 && r.local_drop(p, a, b, offset, layer) {
     return
   }
-  let first = if r.mode == 4 &&
+  let first = if r.mode == 5 &&
+    (
+      p.group == "Rear RF bypass" ||
+      p.group == "Link" ||
+      p.group == "Control" ||
+      p.group == "Rear MCU bypass" ||
+      p.group == "Rear FPGA bulk" ||
+      p.group == "Rear Clock" ||
+      p.group == "RT5" ||
+      p.group == "Input"
+    ) {
+    4
+  } else if r.mode >= 4 &&
     (
       p.id.has_prefix("R") ||
       p.id.has_prefix("TP") ||

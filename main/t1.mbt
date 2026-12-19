@@ -79,7 +79,7 @@ let t1_copper_layers : Array[String] = [
 
 ///|
 fn t1_onboard(rev : String) -> Bool {
-  rev == "D" || rev == "E"
+  ["D", "E", "F"].contains(rev)
 }
 
 ///|
@@ -130,12 +130,16 @@ fn t1_initial(
     } else {
       "board"
     },
-    selection: if view == "compare" {
+    selection: if view == "compare" && rev == "F" {
+      "U20"
+    } else if view == "compare" {
       "U10"
     } else {
       "P3"
     },
-    net: if view == "compare" {
+    net: if view == "compare" && rev == "F" {
+      "AB"
+    } else if view == "compare" {
       "RX0"
     } else {
       "SOM12"
@@ -173,7 +177,9 @@ fn t1_initial(
 
 ///|
 fn t1_path(rev : String) -> String {
-  if rev == "E" {
+  if rev == "F" {
+    "/t1-f/T1-F."
+  } else if rev == "E" {
     "/t1-e/T1-E."
   } else if t1_onboard(rev) {
     "/t1-d/T1-D."

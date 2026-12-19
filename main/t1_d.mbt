@@ -153,16 +153,15 @@ fn t1_compare_d(
   fn line(label : String, metric : (T1Measured) -> Double) -> Html {
     tr([td(label), ..reports.map(r => td(comparison_number(metric(r))))])
   }
-  let revisions = if changes is Some(_) {
-    ["B", "C", "D", "E"]
-  } else {
-    ["B", "C", "D"]
-  }
+  let last = boards.length() - 1
+  let revisions = ["B", "C", "D", "E", "F"][:boards.length()].to_owned()
   let back = boards[boards.length() - 1].parts
     .filter(p => @opt.rear(p))
     .length()
   section(class="t1-scroll t1-compare", [
-    if changes is Some(delta) {
+    if changes is Some(delta) && m.rev == "F" {
+      t1_f_heading(delta)
+    } else if changes is Some(delta) {
       t1_e_heading(delta)
     } else {
       div(class="t1-compare-title", [
@@ -171,7 +170,13 @@ fn t1_compare_d(
       ])
     },
     div(
-      class=if changes is Some(_) { "t1-quad" } else { "t1-trio" },
+      class=if m.rev == "F" {
+        "t1-quad t1-five"
+      } else if changes is Some(_) {
+        "t1-quad"
+      } else {
+        "t1-trio"
+      },
       revisions.mapi((i, rev) => {
         t1_minimap(boards[i], rev, m.net, reports[i].coverage)
       }),
@@ -179,24 +184,39 @@ fn t1_compare_d(
     div(
       class="t1-quick",
       [
-        ..["RX0", "TX5", "IMU_CS", "TICK", "RT5", "FP10", "LOGIC33"].map(n => {
-          t1_switch(emit, "net", n, n, n == m.net)
-        }),
+        ..(if m.rev == "F" {
+          ["AB", "BA", "IMU_SCK", "IMU_CS", "A_TX", "RX0", "TX5", "RT5"]
+        } else {
+          ["RX0", "TX5", "IMU_CS", "TICK", "RT5", "FP10", "LOGIC33"]
+        }).map(n => t1_switch(emit, "net", n, n, n == m.net)),
         button(
           on_click=emit(SetT1("view", "layout")),
           "Inspect " + m.rev + " →",
         ),
       ],
     ),
+    if changes is Some(delta) && m.rev == "F" {
+      t1_f_links(
+        emit,
+        m,
+        delta,
+        boards[last - 1],
+        boards[last],
+        reports[last - 1].coverage,
+        reports[last].coverage,
+      )
+    } else {
+      span("")
+    },
     if changes is Some(delta) {
       t1_can_review(
         emit,
         m,
         delta,
-        boards[2],
-        boards[3],
-        reports[2].coverage,
-        reports[3].coverage,
+        boards[last - 1],
+        boards[last],
+        reports[last - 1].coverage,
+        reports[last].coverage,
       )
     } else {
       span("")
@@ -221,7 +241,11 @@ fn t1_compare_d(
         }),
       ]),
     ]),
-    if changes is Some(_) {
+    if m.rev == "F" {
+      p(
+        "J5 moves 5.2 mm left and 6.4 mm up. Check the IMU cable and clearance above U1. All eight CAN outlets and the SOM sockets keep their coordinates.",
+      )
+    } else if changes is Some(_) {
       p(
         "E moves both controllers and their clocks to the rear, beside their CAN banks. All eight bus connectors stay fixed. The longer links to the host, IMU and peer controller still need timing checks.",
       )

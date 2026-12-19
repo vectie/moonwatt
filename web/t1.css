@@ -23,6 +23,18 @@
 .t1-trio {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .t1-quad {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
 .t1-quad .t1-mini {padding:10px}
+.t1-five {grid-template-columns:repeat(5,minmax(0,1fr))}
+.t1-five .t1-mini {padding:8px}
+.t1 .t1-compare .t1-f-summary :is(th,td):first-child {width:24%}
+.t1 .t1-compare .t1-f-summary :is(th,td):last-child {width:28%}
+@media(max-width:1150px) {
+  .t1-five {grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:850px) {
+  .t1 .t1-five {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .t1 .t1-five .t1-mini:last-child {grid-column:1/-1}
+  .t1 .t1-five .t1-mini:last-child svg {max-width:50%;margin-inline:auto}
+}
 .t1-quad .t1-mini>div {font-size:13px}
 .t1-quad .t1-mini code,.t1-quad .t1-mini span {font-size:11px}
 .t1-quad .t1-mini span {line-height:1.4}
@@ -30,7 +42,7 @@
 .t1 .t1-e-review table {margin:10px 0}
 .t1 .t1-e-review details:first-of-type :is(th,td):first-child {width:19%}
 @media(max-width:1050px) {
-  .t1-quad {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .t1-quad:not(.t1-five) {grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:480px) {
   .t1-quad .t1-mini {padding:8px}

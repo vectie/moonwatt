@@ -31,8 +31,9 @@ struct T1Change {
 #derive(Eq)
 struct T1Compare {
   other : T1Layout
-  dense : (T1Layout, T1Measured)?
-  update_e : (T1Layout, T1Measured, T1Change)?
+  earlier : Array[T1Layout]
+  reports : Array[T1Measured]
+  delta : T1Change?
   data : T1Pair
   runs : Array[T1Run]
   tried : Int32
@@ -64,8 +65,9 @@ fn t1_comparison(
   guard !runs.is_empty() else { fail("No routed candidates") }
   {
     other,
-    dense: None,
-    update_e: None,
+    earlier: [],
+    reports: [],
+    delta: None,
     data,
     runs,
     tried: total.to_int(),
@@ -83,32 +85,32 @@ async fn t1_compare_load(rev : String) -> T1Compare {
     t1_fetch("compare.json", rev="C"),
     t1_fetch("search.json", rev="C"),
   )
-  if t1_onboard(rev) {
-    let update_e = if rev == "E" {
-      let data = t1_fetch("compare.json", rev="E")
-      Some(
-        (
-          @json.from_json(t1_fetch("json", rev="D")),
-          @json.from_json(data),
-          @json.from_json(data),
-        ),
-      )
-    } else {
-      None
-    }
-    {
-      ..pair,
-      update_e,
-      dense: Some(
-        (
-          @json.from_json(t1_fetch("json", rev="B")),
-          @json.from_json(t1_fetch("compare.json", rev="D")),
-        ),
-      ),
-    }
-  } else {
-    pair
+  if !t1_onboard(rev) {
+    return pair
   }
+  let earlier : Array[T1Layout] = [
+    @json.from_json(t1_fetch("json", rev="B")),
+    other,
+  ]
+  let reports = [pair.data.b, pair.data.c]
+  for tag in ["D", "E", "F"] {
+    let report = t1_fetch("compare.json", rev=tag)
+    reports.push(@json.from_json(report))
+    if tag == rev {
+      return {
+        ..pair,
+        earlier,
+        reports,
+        delta: if rev == "D" {
+          None
+        } else {
+          Some(@json.from_json(report))
+        },
+      }
+    }
+    earlier.push(@json.from_json(t1_fetch("json", rev=tag)))
+  }
+  fail("No comparison for " + rev)
 }
 
 ///|
@@ -331,21 +333,14 @@ fn t1_compare_view(
     }
     return section(class="t1-scroll", [p("Loading revisions…")])
   }
-  if pair.dense is Some((b, report)) {
-    if pair.update_e is Some((previous, now, changes)) {
-      return t1_compare_d(
-        emit,
-        m,
-        [b, pair.other, previous, d],
-        [pair.data.b, pair.data.c, report, now],
-        changes=Some(changes),
-      )
-    }
-    return t1_compare_d(emit, m, [b, pair.other, d], [
-      pair.data.b,
-      pair.data.c,
-      report,
-    ])
+  if !pair.earlier.is_empty() {
+    return t1_compare_d(
+      emit,
+      m,
+      [..pair.earlier, d],
+      pair.reports,
+      changes=pair.delta,
+    )
   }
   let (b, c) = if m.rev == "C" { (pair.other, d) } else { (d, pair.other) }
   let old = pair.data.b.metrics

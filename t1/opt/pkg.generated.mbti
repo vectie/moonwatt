@@ -15,6 +15,8 @@ pub const D_WIDTH : Int32 = 122000
 
 pub const E_SELECTED : Int32 = 20
 
+pub const F_SELECTED : Int32 = 2
+
 pub fn budget_d(Array[Int32]) -> RailBudget?
 
 pub fn bypass_spans(Array[@t1.Part], String) -> Array[(String, String, Double)]
@@ -43,6 +45,8 @@ pub fn length(@t1.Track) -> Double
 
 pub fn link_groups() -> Array[(String, Array[String])]
 
+pub fn link_lengths(Array[@t1.Track]) -> Array[Double]
+
 pub fn measure(Array[@t1.Part], Array[@t1.Track], Int32, Int32) -> Metrics
 
 pub fn nearest_ground(@t1.Track, Array[@t1.Part], Array[@t1.Track]) -> (Int32, Int32, Double)?
@@ -53,6 +57,8 @@ pub fn placements_d() -> Array[DPlacement]
 
 pub fn placements_e() -> Array[EPlacement]
 
+pub fn placements_f() -> Array[DPlacement]
+
 pub fn rank(Metrics, String) -> Double
 
 pub fn rear(@t1.Part) -> Bool
@@ -62,6 +68,8 @@ pub fn reference_gap(@t1.Track, Array[@t1.Part], Array[@t1.Track]) -> Double?
 pub fn rev_d(index? : Int32) -> Array[@t1.Part]
 
 pub fn rev_e(index? : Int32) -> Array[@t1.Part]
+
+pub fn rev_f(index? : Int32) -> Array[@t1.Part]
 
 pub fn search() -> (Array[Trial], Int32, Int32)
 
