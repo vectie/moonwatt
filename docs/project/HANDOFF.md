@@ -539,3 +539,23 @@ The 3D view and the original desk selection use separate focus state.
   must drop interactive highlights and include its own legend. Exercise
   the U12.6 to CAN2_L selection across tabs and verify the layer split in
   [the workspace guide](../BOARD_WORKSPACE.md).
+
+## Evidence-aware board drawings
+
+- The default ELF session owns only UART offsets. The separate power
+  study has its own digest and region IDs. De-duplicate path and projection
+  segments by review ID. A matching full local PCB replaces both excerpts.
+  Preserve source offsets for duplicate pad names. Keep full-board source
+  and rendered derivatives local.
+- Some ELF installation-hole origins are off-board. Bound the footprint
+  from rotated pads. Paint drill voids above the underlying copper, including
+  in two-sided overlays. The catalog and path-bundle tests compare all 353
+  power anchors to within one micrometre.
+- The PRX100 U7 catalog uses overlapping perimeter points for logical pins.
+  Index its 676 ball names as a logical matrix. S3.MODULE mirrors are
+  distinct from the 44 photo labels. Do not feed guides, nominal pitch or
+  estimated bodies into the copper solver or infer a layer from them.
+- Exercise both views with the local ELF review, two-sided and single-layer
+  exports, isolated UART RX, S3 header label picks and the PRX schematic
+  handoff. The default test set reads tracked board catalogs. Set
+  `MOONWATT_ELF_REVIEW` to include the whole carrier test.

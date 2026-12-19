@@ -1,8 +1,9 @@
 ///|
-/// The three routes share a single board session. Local bytes never enter
+/// The board views share a single session. Local bytes never enter
 /// history, URLs or persistent storage.
 #derive(Eq)
 struct BoardDesk {
+  sheet : SheetState
   power : PowerStudy
   page : String
   family : String
@@ -27,6 +28,7 @@ struct BoardDesk {
 ///|
 fn BoardDesk::new(page : String) -> BoardDesk {
   {
+    sheet: SheetState::new(),
     power: PowerStudy::new(),
     page: if page == "" {
       ""
@@ -71,7 +73,7 @@ fn BoardDesk::new(page : String) -> BoardDesk {
 ///|
 fn desk_page(s : String) -> String {
   match s {
-    "library" | "investigations" | "copper" | "circuit" => s
+    "library" | "investigations" | "copper" | "circuit" | "nets" | "layout" => s
     _ => "board"
   }
 }
@@ -292,7 +294,8 @@ fn desk_after_load(
   } else {
     "local"
   }
-  let page = if m.desk.page == "library" {
+  let page = if m.desk.page == "library" ||
+    (m.desk.page is ("nets" | "layout") && !fresh.is_elf()) {
     if family == "rc" {
       "circuit"
     } else {
@@ -353,6 +356,19 @@ fn desk_update(
   emit : @rabbita.Emit[PcbMsg],
 ) -> (PcbInspector, @rabbita.Cmd) {
   let (next, cmd) = desk_step(m, msg, emit)
+  let sheet = next.desk.sheet
+  if next.desk.page is ("nets" | "layout") &&
+    next.has_catalog() &&
+    !next.busy &&
+    !sheet.loading &&
+    !sheet.failed &&
+    sheet.board is None {
+    let pending = { ..next.desk, sheet: { ..sheet, loading: true, }, }
+    return (
+      { ..next, desk: pending, },
+      @commands.batch([cmd, sheet_request(next, emit)]),
+    )
+  }
   if next.desk.page == "copper" &&
     !next.desk.power.active &&
     next.loaded &&
@@ -380,6 +396,55 @@ fn desk_step(
     ({ ..m, desk, }, @rabbita.none)
   }
   match msg {
+    Field("sheet-ready", data) => show({ ..d, sheet: m.read_sheet(pj(data)), })
+    Field("sheet", option) => {
+      let sheet = d.sheet.change(option)
+      if m.is_excerpt() &&
+        d.page == "nets" &&
+        sheet.layer != d.sheet.layer &&
+        present(g("window")) {
+        run(g("history"), "replaceState", [
+          g("undefined"),
+          v(""),
+          v("/?view=nets&source=elf&layer=" + sheet.layer),
+        ])
+      }
+      show({ ..d, sheet, })
+    }
+    Field("sheet-land", address) if m.is_elf() && !m.is_excerpt() => {
+      guard address.split(":").to_array() is [offset, id, pin] &&
+        d.sheet.board is Some(b) &&
+        b.regions.any(r => {
+          ps(r, "offset") == offset.to_owned() &&
+          ps(r, "ref") == id.to_owned() &&
+          ps(r, "pin") == pin.to_owned()
+        }) else {
+        return (m, @rabbita.none)
+      }
+      let next = { ..m, desk: { ..d, power: { ..d.power, active: false, }, }, }
+      next.desk_select(id.to_owned(), pin.to_owned(), offset.to_owned(), emit)
+    }
+    Field("sheet-net", net) => {
+      guard d.sheet.board is Some(board) &&
+        board.nets.get(net) is Some([pad, ..]) else {
+        return (m, @rabbita.none)
+      }
+      let point = board.nets[net]
+        .iter()
+        .find_first(p => p.owner == m.reference)
+        .unwrap_or(pad)
+      desk_step(m, Field("desk-part", point.key()), emit)
+    }
+    Action("elf-power") if d.page is ("nets" | "layout") &&
+      m.has_catalog() &&
+      !m.busy => {
+      let (next, _) = m.move_view("copper", true, emit)
+      if d.power.active {
+        (next, @rabbita.none)
+      } else {
+        next.toggle_power(emit)
+      }
+    }
     Action("elf-power") if m.has_catalog() && !m.busy => m.toggle_power(emit)
     Field("power-selector", pin) if m.catalog_only() &&
       d.family == "prx100" &&

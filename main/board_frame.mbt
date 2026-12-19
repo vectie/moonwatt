@@ -144,24 +144,33 @@ fn desk_header(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
       class="mw-nav",
       attrs=attrs([("aria-label", "Board views")]),
       [
-        ..[("board", "3D Board"), ("copper", "Copper"), ("circuit", "Circuit")].map(pair => {
-            button(
-              class="mw-tab",
-              attrs=attrs([
-                (
-                  "aria-pressed",
-                  if d.page == pair.0 {
-                    "true"
-                  } else {
-                    "false"
-                  },
-                ),
-              ]),
-              on_click=emit(Field("desk-page", pair.0)),
-              [desk_icon(pair.0), span(pair.1)],
-            )
-          },
-        ),
+        ..[
+          ("board", "3D Board"),
+          ("copper", "Copper"),
+          ("nets", "Net map"),
+          ("layout", "PCB layout"),
+          ("circuit", "Circuit"),
+        ]
+        .filter(pair => m.has_catalog() || !(pair.0 is ("nets" | "layout")))
+        .map(pair => {
+          button(
+            class="mw-tab",
+            attrs=attrs([
+              ("aria-pressed", if d.page == pair.0 { "true" } else { "false" }),
+            ]),
+            on_click=emit(Field("desk-page", pair.0)),
+            [
+              desk_icon(
+                match pair.0 {
+                  "nets" => "mark"
+                  "layout" => "chip"
+                  _ => pair.0
+                },
+              ),
+              span(pair.1),
+            ],
+          )
+        }),
       ],
     ),
     div(class="mw-actions", [
@@ -512,6 +521,7 @@ fn desk_view(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
             "library" => desk_library(emit, m)
             "investigations" => desk_investigations(emit, m)
             _ if m.is_pp() => pp_view(emit, m)
+            "nets" | "layout" if m.has_catalog() => board_sheet(emit, m)
             _ if m.has_catalog() && d.power.active => power_view(emit, m)
             "copper" => desk_copper(emit, m)
             "circuit" => desk_circuit(emit, m)
@@ -550,6 +560,8 @@ fn desk_view(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
           attrs=attrs([("role", "status")]),
           if m.busy {
             "Reading board…"
+          } else if d.page is ("nets" | "layout") && d.sheet.board is Some(b) {
+            b.basis()
           } else if m.is_elf() && d.power.active {
             d.power.scope_evidence()
           } else {

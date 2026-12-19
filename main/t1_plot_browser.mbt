@@ -108,7 +108,7 @@ fn bind_t1_plot(doc : V) -> Unit {
         s(data, "t1Part")
       }
     } else {
-      "172 × 126 mm · Front projection"
+      s(@host.p(readout, "dataset"), "summary")
     }
     if s(readout, "textContent") != text {
       put(readout, "textContent", text)
@@ -146,7 +146,12 @@ fn bind_t1_plot(doc : V) -> Unit {
     let pick = closest(target, "[data-t1-pad],[data-t1-net]")
     if present(pick) {
       let data = @host.p(pick, "dataset")
-      if yes(data, "t1Pad") {
+      if yes(data, "sheetOffset") {
+        dispatch_input(
+          by_id("sheet-land"),
+          s(data, "sheetOffset") + ":" + s(data, "t1Pad"),
+        )
+      } else if yes(data, "t1Pad") {
         dispatch_input(by_id("t1-pad"), s(data, "t1Pad"))
       } else {
         dispatch_input(by_id("t1-net"), s(data, "t1Net"))

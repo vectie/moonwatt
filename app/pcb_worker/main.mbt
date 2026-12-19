@@ -272,6 +272,13 @@ fn run(request : String, bytes : Bytes, pixels : Bytes) -> Json raise {
       }
       { "command": "neighborhood", "request": req, "report": read_circuit(req) }
     }
+    "inspection-sheet" => {
+      guard session.copper is Some(copper) &&
+        session.source_hash == text(req, "digest") else {
+        fail("Reopen the board to inspect its layers.")
+      }
+      { "command": "inspection-sheet", "drawing": copper.inspection_sheet() }
+    }
     "backdrop" => {
       guard session.copper is Some(copper) &&
         session.source_hash == text(req, "digest") else {

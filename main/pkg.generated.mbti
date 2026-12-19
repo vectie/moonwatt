@@ -70,6 +70,20 @@ type Review
 #derive(Eq)
 type ScopeDesk
 
+#derive(Eq)
+type SheetBoard
+
+#derive(Eq)
+type SheetPart
+
+#derive(Eq)
+type SheetPin
+
+type SheetScope
+
+#derive(Eq)
+type SheetState
+
 type StickPointer
 
 #derive(Eq)

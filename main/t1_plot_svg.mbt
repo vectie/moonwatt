@@ -412,7 +412,11 @@ fn t1_plot_view(
         [t1_plot_drawing(d, m, part, layers, visible, colors)],
       ),
       div(class="t1-plot-readout", [
-        code(id="t1-hover", "172 × 126 mm · Front projection"),
+        code(
+          id="t1-hover",
+          attrs=attrs([("data-summary", "172 × 126 mm · Front projection")]),
+          "172 × 126 mm · Front projection",
+        ),
         span("Scroll to zoom · Drag to pan"),
       ]),
     ],

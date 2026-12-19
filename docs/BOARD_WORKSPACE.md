@@ -34,6 +34,41 @@ widths. **Save SVG** always exports the complete drawing at design widths
 with the current layer choices and a printable key. The drawing is an
 inspection aid. Use the pilot package for KiCad and manufacturing review.
 
+### ELF, ESP32-S3 and Artix-7 drawings
+
+Open **Net map** or **PCB layout** from the board header. Select a net,
+physical pad or logical endpoint. **Focus selection** centers its component.
+**Isolate net** dims other nets. Open **Terminals** for the endpoint list.
+Move to **Circuit**, **Copper** or **3D Board** to keep investigating that
+selection. **Power** takes the selected terminal into the power study.
+
+| Board | Verified scope | Inferred | Unknown |
+| --- | --- | --- | --- |
+| ELF 2 V1.2 | Design pad anchors, saved tracks, vias and poured copper where available | Footprint envelopes and optional endpoint guides on uncovered nets | Routing outside the excerpts, module interior and as-built behavior |
+| ESP32-S3 N16R8 | 44 visible J1/J3 header labels | 40 module-side logical ports, approximate component positions | Hidden copper, actual module pad numbers and 32 unassigned landmarks |
+| PRX100-D Artix-7 | 3,424 schematic terminals on 971 nets in DDRV1.0 | Placement, package envelopes and the orientation of the logical U7 matrix | Physical board revision, routing, vias, stack and assembly |
+
+The **Evidence** buttons independently control source features, inferred
+guides and unknown markers. A dotted ring marks a missing route at the
+selection. Dashed links are only visual guides between a selected terminal
+and its peers, never measured paths or additional netlist connections.
+Large nets with more than twelve peers use endpoint highlighting instead.
+The S3 and PRX drawings have no physical ruler or copper-length readout.
+Their face switches, where available, refer to estimated placements.
+
+The default ELF view combines the UART excerpt with a separate set of
+reviewed power witnesses. It remains partial. Choose **Open PCB** and import
+the matching local ELF KiCad carrier to inspect the entire parsed board.
+The worker uses only that file's regions in place of both excerpts. All four
+layers share a front projection and board-relative millimetre ruler.
+Length sums include the visible straight segments with centerline data.
+Pours and vertical barrels are excluded. These are design checks only.
+
+Try P26:8 on ELF, J3:15 on S3, or U7:L17 on PRX100-D. Toggle **Inferred**
+and compare what remains. **Save SVG** preserves the visible evidence
+and labels its source. For large net maps, the printed key shows a subset
+and the SVG metadata includes the full color index.
+
 Choose **Power** in any view of the ELF carrier, PRX100-D or ESP32-S3.
 The [three-board study](STAGE03_POWER.md) keeps real ELF copper, PRX100
 schematic contacts and S3 photo labels separate. Try **XADC 1.8 V** on

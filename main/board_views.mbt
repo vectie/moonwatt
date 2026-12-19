@@ -53,6 +53,7 @@ fn reveal_pin(pin : V) -> Unit {
 /// Scale displayed labels only. Uploaded geometry and exported SVG retain
 /// source coordinates. Navigation never carries private file content.
 fn bind_board_views(load_scene : () -> Unit) -> Unit {
+  bind_t1_plot(g("document"))
   let app = by_id("app")
   on(app, "click", event => {
     let pad = closest(@host.p(event, "target"), "[data-power-site]")

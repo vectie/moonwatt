@@ -263,3 +263,68 @@
 .mw-layerbar {flex-wrap:wrap}
 .mw-traces .mw-endpoints {flex-wrap:wrap}
 .mw-traces .mw-endpoints button {padding-inline:0}
+
+/* Source-backed board drawings */
+.mw-sheet {--rail:clamp(312px,26vw,390px)}
+.mw-sheet .t1-tools {padding:10px 14px;gap:6px}
+.mw-sheet .t1-tools select {max-width:clamp(123px,14vw,218px);padding:7px 8px}
+.mw-desk .mw-sheet button:not(.button) {font:inherit;line-height:1.3;font-weight:550;cursor:pointer;padding:7px 9px;border:1px solid var(--border);display:flex;align-items:center;gap:6px;justify-content:center;font-size:13px}
+.mw-desk .mw-sheet button[aria-pressed=true] {color:var(--action);background:var(--hover)}
+.mw-desk .mw-sheet button:disabled {opacity:.55;cursor:default}
+.mw-desk .mw-sheet .t1-plot-tools button:not(.button) {padding:7px}
+.mw-sheet .mw-icon {height:17px;width:17px}
+.mw-sheet-panel {min-width:0;display:flex;flex-direction:column;gap:12px;padding:18px 16px;overflow:auto;border-left:1px solid var(--border);scrollbar-width:thin}
+.mw-sheet-panel :is(p,summary) {font-size:13px}
+.mw-sheet-caption,.mw-sheet-selection>div,.mw-sheet-layers>div,.mw-sheet-ends {display:flex;align-items:center;gap:7px}
+.mw-sheet-caption {justify-content:space-between}
+.mw-sheet-caption code,.mw-sheet-caption>span {font-size:12px;color:var(--hint)}
+.mw-sheet-selection {padding:14px;border-radius:9px;display:grid;gap:5px;background:var(--plane);overflow-wrap:anywhere}
+.mw-sheet-selection strong {font-size:16px}
+.mw-sheet-selection>span {font-size:12px;line-height:1.5;color:var(--hint)}
+.mw-sheet-selection>div:last-child {margin-top:5px}
+.mw-desk .mw-sheet-selection button:not(.button) {flex:1;background:var(--paper)}
+.mw-sheet-panel summary {cursor:pointer;color:var(--hint)}
+.mw-desk .mw-sheet-panel p {margin:6px 0 2px}
+.mw-sheet-evidence,.mw-sheet-layers {display:grid;gap:5px}
+.mw-desk .mw-sheet .mw-sheet-evidence button {border-color:transparent;padding:5px 7px;justify-content:flex-start;color:var(--text);background:transparent}
+.mw-desk .mw-sheet-evidence button[aria-pressed=false] {opacity:.52;text-decoration:line-through}
+.mw-sheet-evidence button span:last-child {margin-left:auto;color:var(--hint);font-size:12px}
+.mw-sheet-evidence button span:first-child {width:20px;border-top:3px solid #2782c8;margin-right:3px}
+.mw-sheet-evidence button.mw-sheet-inferred span:first-child {border-top:2px dashed #cc8417}
+.mw-sheet-evidence button.mw-sheet-unknown span:first-child {border-top:3px dotted #8b96a7}
+.mw-sheet-index,.mw-sheet-layers {border-top:1px solid var(--border);padding-top:10px}
+.mw-sheet-layers button {flex:1}
+.mw-sheet-ends {flex-wrap:wrap;max-height:145px;overflow:auto;padding-top:8px}
+.mw-desk .mw-sheet .mw-sheet-ends button {font:12px ui-monospace,monospace;padding:5px;overflow-wrap:anywhere}
+.mw-sheet-index {display:flex;flex-direction:column;min-height:154px;gap:5px;flex:1}
+.mw-desk .mw-sheet .t1-net-list button:not(.button) {width:100%;display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:9px;text-align:left;padding:6px 8px;border-color:transparent;overflow-wrap:anywhere}
+.mw-sheet .t1-net-list button code {color:var(--hint)}
+.mw-sheet .t1-plot-message {height:100%}
+.mw-desk:is(.mw-nets,.mw-layout) .mw-work>.t1-plot-message {height:100%}
+@media(max-width:1370px) {
+  .mw-desk .mw-header:has(.mw-nav button:nth-child(5)) {gap:9px;padding-inline:12px}
+  .mw-desk .mw-nav:has(button:nth-child(5)) button {padding:7px 9px;gap:6px}
+  .mw-desk .mw-header:has(.mw-nav button:nth-child(5)) .mw-actions .mw-btn:not(.ep-toggle)>span:last-child:not(.mw-icon) {display:none}
+}
+@media(max-width:1110px) {
+  .mw-nav:has(button:nth-child(5)) .mw-icon {display:none}
+  .mw-desk .mw-header:has(.mw-nav button:nth-child(5)) .mw-logo span:not(.mw-icon) {display:none}
+  .mw-sheet .t1-plot-readout>span {display:none}
+}
+@media(min-width:741px) and (max-width:950px) {
+  .mw-desk .mw-header:has(.mw-nav button:nth-child(5)) {display:grid;grid-template-columns:auto minmax(0,1fr) auto;height:auto;padding-block:7px}
+  .mw-header:has(.mw-nav button:nth-child(5)) .mw-source {justify-self:start}
+  .mw-nav:has(button:nth-child(5)) {grid-row:2;grid-column:1/-1}
+}
+@media(max-width:740px) {
+  .mw-desk .mw-header:has(.mw-nav button:nth-child(5)) {padding:5px 7px;gap:5px}
+  .mw-desk .mw-nav:has(button:nth-child(5)) {gap:0}
+  .mw-desk .mw-nav:has(button:nth-child(5)) button.mw-tab {flex:1 1 auto;font-size:clamp(11px,3vw,13px);min-width:0;padding:6px 2px}
+  .mw-sheet .t1-tools {padding:8px}
+  .mw-sheet .t1-tools select {max-width:47%;font-size:12px}
+  .mw-sheet .t1-plot-tools {margin-left:0}
+  .mw-desk .mw-sheet .t1-plot-tools button:not(.button) {padding:6px}
+  .mw-sheet .t1-plot {height:clamp(322px,90vw,520px)}
+  .mw-sheet-panel {padding:15px;border-left:0;border-top:1px solid var(--border)}
+  .mw-sheet .t1-net-list {max-height:45vh}
+}

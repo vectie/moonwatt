@@ -57,7 +57,8 @@ fn t1_net_colors(names : Array[String]) -> Map[String, String] {
       "VBUS" => "#ca9d13"
       "A33" => "#7364c6"
       "B33" => "#5e9746"
-      _ => "hsl(\{i * 137 % 360},\{52 + 7 * (i % 4)}%,\{39 + 6 * (i % 3)}%)"
+      _ =>
+        "hsl(\{(i * 13751 % 36000).to_double()/100},\{52 + 7 * (i % 4)}%,\{39 + 6 * (i % 3)}%)"
     }
   }
   colors
@@ -170,27 +171,32 @@ fn t1_plot_tools(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
         attrs=attrs([("aria-pressed", m.plot.enhance.to_string())]),
         "Bold traces",
       ),
-      ..[
-        ("out", "Zoom out"),
-        ("fit", "Fit board"),
-        ("in", "Zoom in"),
-        ("find", "Focus selection"),
-        ("export", "Save SVG"),
-      ].map(pair => {
-        button(
-          disabled=m.view == "nets" &&
-            m.layer.has_prefix("In") &&
-            m.fills is None,
-          attrs=attrs([
-            ("aria-label", pair.1),
-            ("title", pair.1),
-            ("data-t1-tool", pair.0),
-          ]),
-          [desk_icon(pair.0)],
-        )
-      }),
+      ..plot_control_buttons(
+        m.view == "nets" && m.layer.has_prefix("In") && m.fills is None,
+      ),
     ],
   )
+}
+
+///|
+fn plot_control_buttons(disabled : Bool) -> Array[Html] {
+  [
+    ("out", "Zoom out"),
+    ("fit", "Fit board"),
+    ("in", "Zoom in"),
+    ("find", "Focus selection"),
+    ("export", "Save SVG"),
+  ].map(pair => {
+    button(
+      disabled~,
+      attrs=attrs([
+        ("aria-label", pair.1),
+        ("title", pair.1),
+        ("data-t1-tool", pair.0),
+      ]),
+      [desk_icon(pair.0)],
+    )
+  })
 }
 
 ///|
