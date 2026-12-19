@@ -1,6 +1,6 @@
 ///|
 fn onboard(rev : String) -> Bool {
-  ["D", "E", "F", "G", "H", "I"].contains(rev)
+  ["D", "E", "F", "G", "H", "I", "J"].contains(rev)
 }
 
 ///|
@@ -9,6 +9,7 @@ fn main {
   let revisions = args.filter(s => {
     [
       "--rev-c", "--rev-d", "--rev-e", "--rev-f", "--rev-g", "--rev-h", "--rev-i",
+      "--rev-j",
     ].contains(s)
   })
   let rev = match revisions {
@@ -20,12 +21,27 @@ fn main {
     ["--rev-g"] => "G"
     ["--rev-h"] => "H"
     ["--rev-i"] => "I"
+    ["--rev-j"] => "J"
     _ => fail("Choose one revision")
   }
   let c = rev == "C"
   let d = onboard(rev)
   let name = "T1-" + rev + "."
   let options = args.filter(s => !revisions.contains(s))
+  if options is [_, "--check-windows", dir] && rev == "J" {
+    for ext in ["F_Mask.gts", "F_Paste.gtp"] {
+      check_j_windows(
+        @fs.read_file_to_string(dir + "/T1-J-" + ext),
+        ext == "F_Paste.gtp",
+      )
+    }
+    println("U23: matched 16 mask and 16 stencil regions in KiCad plots")
+    return
+  }
+  if options is [_, "--search-j", dir] {
+    search_j(dir)
+    return
+  }
   if options is [_, "--search-i", dir] {
     search_i(dir)
     return
@@ -103,6 +119,7 @@ fn main {
         width=@opt.D_WIDTH,
         height=@opt.D_HEIGHT,
         mode=match rev {
+          "J" => 9
           "I" => 8
           "H" => 7
           "G" => 6

@@ -696,3 +696,17 @@ The 3D view and the original desk selection use separate focus state.
   when the view and layer stay unchanged. Check the last L8 guide after
   opening F11. Hide the rear reference text during core inspection so
   CF06 does not obscure that pair. Footprints can be toggled back on.
+
+## T1 Compute Rev J
+
+- See [Rev J](../T1_REV_J.md). The I polygons for FP18 and FP10 overlap
+  near LP0. Refills can change which rail owns the strip. The J source
+  separates the boundaries by 200 µm and checks both rail sections again.
+- Keep Rev H's clearance default tied to the actual test radius. A fixed
+  325 µm same-net margin changed H replay and pushed I's U23.20 escape
+  into the EP keepout. Rebuild the earlier revisions in regression tests.
+- Test raw barrel intersections and solder windows separately. The EP
+  remains solid copper. Verify both KiCad top plots, including the library
+  footprint and all 16 windows per layer. Keep the nine thermal vias.
+- In J, the TDO and PG2 probe lands face the rear. RF0, RF3 and RP22
+  change sides too. Use placement.csv and inspect the target side.

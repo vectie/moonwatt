@@ -99,7 +99,7 @@ fn board(
   height~ : Int32 = @t1.HEIGHT,
 ) -> String {
   let d = onboard(rev)
-  let layers = if d && rev != "H" && rev != "I" {
+  let layers = if d && rev != "H" && rev != "I" && rev != "J" {
     "(5 \"In5.Cu\" power)(6 \"In6.Cu\" power) "
   } else {
     ""
@@ -139,7 +139,7 @@ fn board(
     push("(net \{id} \"\{n}\")")
   }
   for i, p in parts {
-    push(footprint(p, i, nets, false))
+    push(footprint(p, i, nets, false, rev~))
   }
   for t in traces {
     if t.layer == "via" {
@@ -161,6 +161,7 @@ fn footprint(
   i : Int32,
   nets : Map[String, Int32],
   lib : Bool,
+  rev~ : String = "B",
 ) -> String {
   let out = StringBuilder()
   fn push(s : String) -> Unit {
@@ -217,7 +218,21 @@ fn footprint(
     } else {
       "thru_hole circle"
     }
-    let pads = if a.drill == 0 {
+    let pads = if rev == "J" && p.id == "U23" && a.id == "57" {
+      for layer in ["F.Mask", "F.Paste"] {
+        for window in @opt.ep_windows(layer == "F.Paste") {
+          let pts = window.map(q => "(xy " + pos(q.0, q.1) + ")").join(" ")
+          push(
+            "(fp_poly (pts " +
+            pts +
+            ")(stroke (width 0)(type default))(fill solid)(layer \"" +
+            layer +
+            "\"))",
+          )
+        }
+      }
+      "(layers \"F.Cu\")"
+    } else if a.drill == 0 {
       if p.fit == "BARE" || p.fit == "DNP" {
         "(layers \"F.Cu\" \"F.Mask\")"
       } else {
@@ -264,7 +279,7 @@ fn finish_board(
     }) {
     let xy = z.polygon.map(p => "(xy \{pos(p.0,p.1)})").join(" ")
     push(
-      "(zone (net \{nets[z.net]})(net_name \"\{z.net}\")(layer \"\{z.layer}\")(hatch edge 0.5)(connect_pads yes(clearance \{if rev == "I" { "0.135" } else { "0.16" }}))(min_thickness 0.15)(fill yes(thermal_gap 0.3)(thermal_bridge_width 0.3))(polygon (pts \{xy})))",
+      "(zone (net \{nets[z.net]})(net_name \"\{z.net}\")(layer \"\{z.layer}\")(hatch edge 0.5)(connect_pads yes(clearance \{if rev == "I" || rev == "J" { "0.135" } else { "0.16" }}))(min_thickness 0.15)(fill yes(thermal_gap 0.3)(thermal_bridge_width 0.3))(polygon (pts \{xy})))",
     )
   }
   fn silk(x : Int32, y : Int32, s : String) -> Unit {
@@ -346,7 +361,7 @@ fn finish_board(
 
 ///|
 fn dense_rules(rev : String) -> String {
-  let (diameter, drill) = if rev == "I" {
+  let (diameter, drill) = if rev == "I" || rev == "J" {
     ("0.45", "0.2")
   } else if ["E", "F", "G", "H"].contains(rev) {
     ("0.4", "0.2")

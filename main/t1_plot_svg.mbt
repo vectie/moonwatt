@@ -264,6 +264,14 @@ fn t1_plot_drawing(
           ),
         )
       }
+      if !map &&
+        m.rev == "J" &&
+        c.id == "U23" &&
+        a.id == "57" &&
+        m.selection == "U23" &&
+        m.plot.pad == "57" {
+        shape.append(t1_j_window_paths(a.x, a.y, false))
+      }
       if !map && m.plot.pins && !hole {
         shape.push(t1_pad_label(a))
       }

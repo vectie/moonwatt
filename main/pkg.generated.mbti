@@ -124,6 +124,9 @@ type T1Msg
 type T1NetInk
 
 #derive(Eq, @json.FromJson)
+type T1Openings
+
+#derive(Eq, @json.FromJson)
 type T1Pair
 
 #derive(Eq)
@@ -140,6 +143,9 @@ type T1Standard
 
 #derive(Eq, @json.FromJson)
 type T1ViaReview
+
+#derive(Eq, @json.FromJson)
+type T1ViaSite
 
 type WorkerCall
 

@@ -1,0 +1,108 @@
+{
+  "baseline": "I",
+  "layers": 6,
+  "selected": 0,
+  "runs": [
+    {
+      "step_um": 50,
+      "reverse": false,
+      "eligible": true,
+      "metrics": {
+        "area": 13786,
+        "total": 2834.8906266872596,
+        "vias": 497,
+        "transitions": 38,
+        "largest_gap": 1.8439088914585775,
+        "remote": 0,
+        "can_io": 434.13219169393835,
+        "power": 202.66953496045576,
+        "decoupling": 21.312318194995225,
+        "slew": 2.2
+      },
+      "drills": {
+        "ground": 277,
+        "supply": 182,
+        "signal": 38,
+        "can_changes": 4,
+        "through_smd": 9,
+        "small": 0
+      }
+    },
+    {
+      "step_um": 50,
+      "reverse": true,
+      "eligible": false,
+      "metrics": {
+        "area": 13786,
+        "total": 2832.00380287903,
+        "vias": 496,
+        "transitions": 37,
+        "largest_gap": 1.8439088914585775,
+        "remote": 0,
+        "can_io": 434.13219169393835,
+        "power": 200.2127111522264,
+        "decoupling": 21.312318194995225,
+        "slew": 2.2
+      },
+      "drills": {
+        "ground": 277,
+        "supply": 182,
+        "signal": 37,
+        "can_changes": 4,
+        "through_smd": 10,
+        "small": 0
+      }
+    },
+    {
+      "step_um": 100,
+      "reverse": false,
+      "eligible": false,
+      "metrics": {
+        "area": 13786,
+        "total": 2840.22500555985,
+        "vias": 497,
+        "transitions": 38,
+        "largest_gap": 1.9416487838947598,
+        "remote": 0,
+        "can_io": 434.13219169393835,
+        "power": 206.8943345871471,
+        "decoupling": 21.312318194995225,
+        "slew": 2.2
+      },
+      "drills": {
+        "ground": 277,
+        "supply": 182,
+        "signal": 38,
+        "can_changes": 4,
+        "through_smd": 10,
+        "small": 0
+      }
+    },
+    {
+      "step_um": 100,
+      "reverse": true,
+      "eligible": false,
+      "metrics": {
+        "area": 13786,
+        "total": 2837.3472031109945,
+        "vias": 496,
+        "transitions": 37,
+        "largest_gap": 1.9416487838947598,
+        "remote": 0,
+        "can_io": 434.13219169393835,
+        "power": 204.49653213829168,
+        "decoupling": 21.312318194995225,
+        "slew": 2.2
+      },
+      "drills": {
+        "ground": 277,
+        "supply": 182,
+        "signal": 37,
+        "can_changes": 4,
+        "through_smd": 11,
+        "small": 0
+      }
+    }
+  ],
+  "review": "Only the selected geometry has independent copper review."
+}

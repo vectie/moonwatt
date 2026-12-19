@@ -147,10 +147,10 @@ fn desk_library(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
           "Reconstructed layout · schematic pins",
         ),
       ]),
-      a(escape=true, class="t1-entry", href="/?source=t1&rev=I&view=compare", [
+      a(escape=true, class="t1-entry", href="/?source=t1&rev=J&view=compare", [
         desk_icon("board"),
-        strong("T1 Compute · Rev I"),
-        span("Compare B–I · 0.45 mm vias and FPGA power"),
+        strong("T1 Compute · Rev J"),
+        span("Compare B–J · FPGA returns and thermal vias"),
         desk_icon("arrow"),
       ]),
       div(class="mw-library-links", [

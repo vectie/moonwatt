@@ -28,6 +28,7 @@ fn h_clear(
   x : Int32,
   y : Int32,
   radius : Int32,
+  same~ : Int32 = 0,
 ) -> Bool {
   let drill = layer == "via"
   for p in r.parts {
@@ -42,7 +43,12 @@ fn h_clear(
       let circle = p.footprint == "FTG256"
       let dx = ((a.x - x).abs() - (if circle { 0 } else { a.w / 2 })).max(0)
       let dy = ((a.y - y).abs() - (if circle { 0 } else { a.h / 2 })).max(0)
-      let limit = radius + 100 + (if circle { a.w / 2 } else { 0 })
+      let limit = (if drill && same > 0 && a.net == net {
+          same
+        } else {
+          radius + 100
+        }) +
+        (if circle { a.w / 2 } else { 0 })
       if dx < limit && dy < limit && dx * dx + dy * dy < limit * limit {
         return false
       }

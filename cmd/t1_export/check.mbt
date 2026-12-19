@@ -1,6 +1,7 @@
 ///|
 fn dense_parts(rev : String) -> Array[@t1.Part] {
   match rev {
+    "J" => j_parts()
     "G" | "H" | "I" => @opt.rev_g()
     "F" => @opt.rev_f()
     "E" => @opt.rev_e()

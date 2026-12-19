@@ -13,7 +13,10 @@ import {
 /// re-reads the saved copper before any release of preview data.
 async fn main {
   let revisions = @env.args().filter(s => {
-    ["--rev-c", "--rev-d", "--rev-e", "--rev-f", "--rev-g", "--rev-h", "--rev-i"].contains(s)
+    [
+      "--rev-c", "--rev-d", "--rev-e", "--rev-f", "--rev-g", "--rev-h", "--rev-i",
+      "--rev-j",
+    ].contains(s)
   })
   let rev = match revisions {
     [] => "B"
@@ -24,9 +27,10 @@ async fn main {
     ["--rev-g"] => "G"
     ["--rev-h"] => "H"
     ["--rev-i"] => "I"
+    ["--rev-j"] => "J"
     _ => fail("Choose one revision")
   }
-  let d = ["D", "E", "F", "G", "H", "I"].contains(rev)
+  let d = ["D", "E", "F", "G", "H", "I", "J"].contains(rev)
   let c = rev == "C"
   let args = @env.args().filter(s => !revisions.contains(s))
   let flags = revisions
@@ -105,6 +109,16 @@ async fn main {
     file + ".kicad_pcb",
   ])
   if d {
+    if rev == "J" {
+      check([
+        "pcb", "export", "gerbers", "--layers", "F.Mask,F.Paste", "-o", "windows",
+        file + ".kicad_pcb",
+      ])
+      @shell.Cmd("moon", [
+        "run", "cmd/t1_export", "--target", "native", "--", "--rev-j",
+        "--check-windows", dir + "/windows",
+      ]).run()
+    }
     @shell.Cmd("moon", [
       "run",
       "cmd/t1_export",

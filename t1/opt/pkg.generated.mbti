@@ -49,6 +49,8 @@ pub fn drill_stats(Array[@t1.Part], Array[@t1.Track]) -> DrillStats
 
 pub fn e_audit(Array[@t1.Part], Array[@t1.Track], Coverage) -> EAudit raise
 
+pub fn ep_windows(Bool) -> Array[Array[(Int32, Int32)]]
+
 pub fn fits(Array[@t1.Part], Int32, Int32) -> Bool
 
 pub fn fixed_conflicts(Array[@t1.Part], Array[@t1.Track], Int32) -> Array[WidthConflict]

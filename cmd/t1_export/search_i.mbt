@@ -95,13 +95,21 @@ fn search_i(dir : String) -> Unit raise {
 }
 
 ///|
-fn i_review(base : String, path : String) -> Json raise {
+fn i_review(base : String, path : String, j~ : Bool = false) -> Json raise {
   let h = i_baseline(base)
   let model = i_baseline(path)
-  guard h.parts == model.parts &&
-    model.planes == @opt.i_planes() &&
-    i_valid(h, model.traces) else {
-    fail("I changed the board contract")
+  if j {
+    guard model.parts == j_parts() &&
+      model.planes == dense_planes("J") &&
+      j_valid(h, model.parts, model.traces) else {
+      fail("Rev J routing contract")
+    }
+  } else {
+    guard h.parts == model.parts &&
+      model.planes == @opt.i_planes() &&
+      i_valid(h, model.traces) else {
+      fail("I changed the board contract")
+    }
   }
   fn inspect(g : Geometry, prefix : String) -> Json raise {
     guard @json.parse(@fs.read_file_to_string(prefix + "copper.json"))
@@ -142,7 +150,7 @@ fn i_review(base : String, path : String) -> Json raise {
     println(
       "FP10 \{fp10}, FP18 \{fp18}, U22 \{holes.length()}, unique \{unique_mm}",
     )
-    {
+    let report : Json = {
       "conflicts": i_conflicts(g.parts, g.traces),
       "core": core,
       "bga": holes.length(),
@@ -150,6 +158,33 @@ fn i_review(base : String, path : String) -> Json raise {
       "fp18_um": fp18,
       "distinct_mm": unique_mm,
     }
+    if j && report is Object(data) {
+      data["openings"] = j_openings(g.parts, g.traces, prefix == path)
+    }
+    report
   }
-  { "before": inspect(h, base), "after": inspect(model, path) }
+  let before = inspect(h, base)
+  let after = inspect(model, path)
+  if j {
+    guard before
+      is {
+        "fp10_um": Number(feed, ..),
+        "fp18_um": Number(branch, ..),
+        "distinct_mm": Number(signals, ..),
+        ..
+      } &&
+      after
+      is {
+        "fp10_um": Number(launch, ..),
+        "fp18_um": Number(neck, ..),
+        "distinct_mm": Number(current, ..),
+        ..
+      } &&
+      launch >= feed &&
+      neck >= branch &&
+      current <= signals else {
+      fail("Check the refilled FPGA feed, G8 branch and signal lengths")
+    }
+  }
+  { "before": before, "after": after }
 }

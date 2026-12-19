@@ -162,8 +162,22 @@ fn t1_can_review(
             count("Ø 0.15 mm vias", a.small, b.small),
             tr([
               td("Via drill / land · mm"),
-              td(if m.rev != "E" { "0.20 / 0.40" } else { "0.15 / 0.35" }),
-              td(if m.rev == "I" { "0.20 / 0.45" } else { "0.20 / 0.40" }),
+              td(
+                if m.rev == "J" {
+                  "0.20 / 0.45"
+                } else if m.rev != "E" {
+                  "0.20 / 0.40"
+                } else {
+                  "0.15 / 0.35"
+                },
+              ),
+              td(
+                if m.rev == "I" || m.rev == "J" {
+                  "0.20 / 0.45"
+                } else {
+                  "0.20 / 0.40"
+                },
+              ),
             ]),
             ..["SW0", "SW1", "SW2", "SW3"].mapi((i, n) => {
               tr([

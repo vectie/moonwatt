@@ -576,6 +576,14 @@ fn route(
   height~ : Int32 = @t1.HEIGHT,
   mode~ : Int32 = 0,
 ) -> Array[@t1.Track] raise {
+  if mode == 9 {
+    return j_trial(
+      parts,
+      route(@opt.rev_g(), width~, height~, mode=8),
+      50,
+      false,
+    )
+  }
   if mode == 8 {
     return refine_i(parts, route(parts, width~, height~, mode=7))
   }

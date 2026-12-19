@@ -238,7 +238,7 @@ fn libraries(
       names.insert(land_name(p))
       @fs.write_string_to_file(
         folder + "/" + land_name(p) + ".kicad_mod",
-        footprint(p, i, Map([]), true),
+        footprint(p, i, Map([]), true, rev~),
       )
     }
     symbols.write_string(symbol(p, true))

@@ -157,13 +157,17 @@ fn t1_compare_d(
     tr([td(label), ..reports.map(r => td(comparison_number(metric(r))))])
   }
   let last = boards.length() - 1
-  let revisions = ["B", "C", "D", "E", "F", "G", "H", "I"][:boards.length()].to_owned()
+  let revisions = ["B", "C", "D", "E", "F", "G", "H", "I", "J"][:boards.length()].to_owned()
   let back = boards[boards.length() - 1].parts
     .filter(p => @opt.rear(p))
     .length()
   section(class="t1-scroll t1-compare", [
     if changes is Some(delta) && standard is Some(s) {
-      t1_i_heading(s, delta)
+      if m.rev == "J" {
+        t1_j_heading(s, delta)
+      } else {
+        t1_i_heading(s, delta)
+      }
     } else if changes is Some(delta) && fabrication is Some(fab) {
       t1_h_heading(fab, delta)
     } else if changes is Some(delta) && m.rev == "G" {
@@ -179,7 +183,9 @@ fn t1_compare_d(
       ])
     },
     div(
-      class=if m.rev == "I" {
+      class=if m.rev == "J" {
+        "t1-quad t1-six t1-seven t1-nine"
+      } else if m.rev == "I" {
         "t1-quad t1-six t1-seven t1-eight"
       } else if m.rev == "H" {
         "t1-quad t1-six t1-seven"
@@ -192,14 +198,17 @@ fn t1_compare_d(
       } else {
         "t1-trio"
       },
-      revisions.mapi((i, rev) => {
+      (if m.rev == "J" { revisions.rev() } else { revisions }).mapi((index, rev) => {
+        let i = if m.rev == "J" { last - index } else { index }
         t1_minimap(boards[i], rev, m.net, reports[i].coverage)
       }),
     ),
     div(
       class="t1-quick",
       [
-        ..(if m.rev == "I" {
+        ..(if m.rev == "J" {
+          ["FP10", "FP18", "GND", "IMU_SCK", "BA", "PG2", "TDO"]
+        } else if m.rev == "I" {
           ["FP10", "FP18", "GND", "ESP_BOOT", "IMU_CS", "AB", "BA"]
         } else if m.rev == "H" {
           ["FP33", "FP18", "FP10", "GND", "VIO", "IMU_SCK", "AB", "BA"]
@@ -217,7 +226,7 @@ fn t1_compare_d(
       ],
     ),
     if standard is Some(detail) {
-      t1_i_results(emit, detail, boards[last - 1], boards[last])
+      t1_i_results(emit, detail, boards[last - 1], boards[last], rev=m.rev)
     } else if fabrication is Some(fab) {
       t1_h_results(emit, fab, boards[last - 1], boards[last])
     } else if returns is Some(detail) {
@@ -225,7 +234,7 @@ fn t1_compare_d(
     } else {
       span("")
     },
-    if changes is Some(delta) && ["F", "G", "H", "I"].contains(m.rev) {
+    if changes is Some(delta) && ["F", "G", "H", "I", "J"].contains(m.rev) {
       t1_f_links(
         emit,
         m,
@@ -277,7 +286,11 @@ fn t1_compare_d(
         }),
       ]),
     ]),
-    if m.rev == "I" {
+    if m.rev == "J" {
+      p(
+        "J moves eleven rear bypass capacitors. RF0, RF3, RP22, TP_TDO and TP_PG2 move to the rear. Review the test fixture before assembly. Track lengths include only drawn segments. Some leads now end 105 µm inside the pad.",
+      )
+    } else if m.rev == "I" {
       p(
         "All placements match H. I removes five duplicate signal segments and reroutes the radio leads. Compare distinct signal lengths in the clearance review.",
       )
@@ -310,7 +323,7 @@ fn t1_compare_d(
       t1_download("compare.json", "Rev " + m.rev + " audit", rev=m.rev),
       t1_download(
         "search.json",
-        if m.rev == "H" || m.rev == "I" {
+        if ["H", "I", "J"].contains(m.rev) {
           "Fan-out trials"
         } else if m.rev == "G" {
           "Supply cell trials"
