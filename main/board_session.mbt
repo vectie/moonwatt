@@ -42,12 +42,14 @@ fn PcbInspector::device_session(
   page : String,
 ) -> PcbInspector {
   if family == "pp002111" {
+    let desk = BoardDesk::new(page)
+    let book = ProbeBook::load(storage_read(pp_store_key))
     return {
       ..pcb_initial(),
       library: m.library,
       reference: "U1",
       net: "",
-      desk: { ..BoardDesk::new(page), family, pin: "", },
+      desk: { ..desk, family, pin: "", pp: { ..desk.pp, book, }, },
     }
   }
   let s3 = family == "s3"

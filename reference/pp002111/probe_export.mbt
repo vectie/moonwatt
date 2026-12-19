@@ -101,13 +101,21 @@ fn probe_manifest() -> Json {
 }
 
 ///|
-/// Paper worksheet. Only visible sites belong here. Results are blank
-/// and cannot update electrical state.
-pub fn probe_sheet() -> String {
+/// Preserve the original blank worksheet format without readings.
+/// Custom pairs go after the presets. Orient the values to match the
+/// displayed columns even if a pair was originally recorded backwards.
+pub fn probe_sheet(readings~ : Array[Reading] = []) -> String {
+  let saved = Map(readings.map(r => (r.key(), r)))
+  let extra = readings
+    .filter(r => probe_pair(r.key()) is None)
+    .map(r => r.pair())
   let rows = [
     "check,area,question,A,face_A,x_A_px,y_A_px,landmark_A,B,face_B,x_B_px,y_B_px,landmark_B,basis,limit,related_candidates,safety,lead_ohms,reading_ohms,reverse_ohms,notes",
   ]
-  for p in probe_pairs {
+  if !readings.is_empty() {
+    rows[0] += ",tolerance_ohms,observed_result"
+  }
+  for p in [..probe_pairs, ..extra] {
     let (a, b) = p.points()
     let cells = [
       p.id,
@@ -127,11 +135,21 @@ pub fn probe_sheet() -> String {
       p.limit,
       p.related.join(" | "),
       probe_safety,
-      "",
-      "",
-      "",
-      "",
     ]
+    if saved.get(p.id) is Some(entry) {
+      let r = entry.orient(a.id)
+      let note = if r.note.trim().get_char(0) is Some('=' | '+' | '-' | '@') {
+        "'" + r.note
+      } else {
+        r.note
+      }
+      cells.append([r.lead, r.forward, r.reverse, note, r.margin, r.status()])
+    } else {
+      cells.append(["", "", "", ""])
+      if !readings.is_empty() {
+        cells.append(["", ""])
+      }
+    }
     rows.push(
       cells
       .map(s => "\"" + s.replace_all(old="\"", new="\"\"") + "\"")

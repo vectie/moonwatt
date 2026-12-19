@@ -410,7 +410,7 @@ pub let proposals : Array[Proposal] = [
 ]
 
 ///|
-pub fn manifest() -> Json {
+pub fn manifest(readings~ : Array[Reading] = []) -> Json {
   let positions = projections()
   let comparisons : Array[Json] = []
   for pt in positions {
@@ -462,6 +462,9 @@ pub fn manifest() -> Json {
     "unassigned_terminals": unresolved(),
     "reference_studies": reference_studies(),
     "probe_guide": probe_manifest(),
+    "probe_readings": reading_log(readings),
+    "probe_findings": findings(readings),
+    "measurement_scope": "User-entered resistance observations and conditional interpretations only. No automatic net assignment.",
     "verified_nets": [],
   }
 }

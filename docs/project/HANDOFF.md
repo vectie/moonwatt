@@ -401,4 +401,15 @@ because of viewing angle. Use the independent surface sites for aiming.
 Keep U5 NW and U4 SE as explicit conditions for the cable sweeps. Opening
 the opposite photo in the probe guide must preserve the active pair.
 Keep the simulator probe, electrical nets and H6 ball map independent
-of all surface checks and blank worksheet rows.
+of all surface checks and worksheet rows.
+
+The PP002111 [reading log](../PP002111_WIRING.md#recording-and-comparing-readings)
+keys a pair by the two physical sites, independent of direction and the
+word “Custom”. Swap the raw direction values when reopening it in reverse.
+The original lead order remains in the JSON. The worksheet uses the order
+shown in its A and B columns. A low control at H08 must weaken an otherwise
+promising H01. Restore and merge raw readings only, recompute findings on
+each change, and keep them out of Verified and the solver. Local storage
+depends on the port. Test reload, deletion, missing-only import and a
+one-direction custom entry. A custom entry has no preset route ID, so its
+editor must restore both site IDs directly.

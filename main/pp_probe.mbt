@@ -110,6 +110,7 @@ fn pp_probe_panel(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
   let s = m.desk.pp
   let g = s.guide
   let p = g.pair()
+  let r = s.book.form(p)
   let preset = @pp.probe_pair(g.key).unwrap()
   let within = if p.area == "Cable" { preset.b[:2].to_owned() } else { "" }
   let choices = @pp.probe_pairs.filter(q => {
@@ -141,8 +142,9 @@ fn pp_probe_panel(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
     class=if circuit { "mw-browser pp-panel" } else { "mw-panel pp-panel" },
     [
       div(class="pp-evidence", [
-        div(class="mw-row", [
+        div(class="pp-meter-head", [
           h2("Probe guide"),
+          pp_log_button(emit, s.book, r.key()),
           desk_btn(emit, Field("pp-mode", "pins"), "Pin map", ""),
         ]),
         div(
@@ -186,7 +188,15 @@ fn pp_probe_panel(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
           "pp-check",
           "Probe pair",
           g.key,
-          choices.map(q => (q.id, q.id + " · " + q.title)),
+          choices.map(q => {
+            (
+              q.id,
+              q.id +
+              " · " +
+              q.title +
+              s.book.saved(q.id).map(v => " · " + v.status()).unwrap_or(""),
+            )
+          }),
         ),
         div(class="pp-lanes", [
           desk_btn(
@@ -205,6 +215,7 @@ fn pp_probe_panel(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
             disabled=index + 1 == choices.length(),
           ),
         ]),
+        pp_meter(emit, s.book, r),
         details([
           summary("Choose any two points"),
           custom("pp-a", "Point A", p.a, p.b),
@@ -276,7 +287,7 @@ fn pp_probe_panel(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
         details([
           summary("Reading the meter"),
           @html.p(
-            "Record shorted-lead resistance first. Write the reading in both directions on the worksheet. A beep can include planes, beads, coils or semiconductor paths. Verify contact and inspect the route independently.",
+            "Enter the shorted-lead reading, then measure A to B and swap the leads. Use OL for overrange. Both values must be within the chosen tolerance of the lead reading for a low result. A beep can include planes, beads, coils or semiconductor paths. Verify contact and inspect the route independently.",
           ),
         ]),
       ]),
@@ -289,12 +300,14 @@ fn pp_probe_workspace(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
   let s = m.desk.pp
   let p = s.guide.pair()
   let (a, b) = p.points()
+  let key = s.book.form(p).key()
+  let entry = s.book.saved(key)
   let panel = pp_probe_panel(emit, m)
   let circuit = m.desk.page == "circuit"
   let stage = div(class="mw-diagram pp-map pp-probe", [
     div(class="pp-legend", [
       strong(p.id + " · " + p.title),
-      span("Unmeasured"),
+      span(entry.map(r => "Recorded · " + r.status()).unwrap_or("Unmeasured")),
       if circuit {
         desk_btn(emit, Action("pp-locate"), "Show in Copper", "copper")
       } else {
@@ -342,6 +355,11 @@ fn pp_probe_workspace(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
         pp_site_view(m, a, "A"),
         pp_site_view(m, b, "B"),
       ]),
+      if entry is Some(row) {
+        pp_interpretation(emit, s.book, row)
+      } else {
+        span("")
+      },
       div(class="pp-probe-note", [
         strong(
           if p.id == "Custom" {

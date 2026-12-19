@@ -167,6 +167,7 @@ fn pp_comparison_body(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
           p(
             "DJI describes H6 as an Eagle SoC. The tooling photo and teardowns give no ball names. Select a signal to inspect its proposed device end.",
           ),
+          pp_study_readings(emit, m),
           ..@pp.h6_groups.map(g => {
             div(class="pp-more", [
               strong(g.name),
@@ -241,6 +242,7 @@ fn pp_comparison_body(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
               "Cable checks use sampled fillets for U4 pin 1 SE and U5 pin 1 NW only.",
             )
           },
+          pp_study_readings(emit, m),
           pp_window_checks(emit, m),
           p(
             "DJI’s SkyPort V2 examples place high-speed signals on consecutive contacts on one port and spaced contacts on another. The nearest row here can be unrelated.",
@@ -301,6 +303,7 @@ fn pp_comparison_body(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
           p(
             "Each rotation compares four switch groups against four nearby shapes. Lower RMS means shorter distances. The shapes could serve other functions.",
           ),
+          pp_study_readings(emit, m),
           ..fit.checks.map(c => {
             desk_btn(
               emit,
@@ -391,6 +394,7 @@ fn pp_comparison_body(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
             "Compare FPGA core and BRAM",
             "",
           ),
+          pp_study_readings(emit, m),
           ..@pp.rail_constraints.map(r => {
             div(class="pp-more", [
               strong(r.reference),

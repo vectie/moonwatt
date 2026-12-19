@@ -13,6 +13,7 @@ struct ReferenceDisplay {
   orientations : Array[(String, String)]
   route : String
   mode : String
+  book : ProbeBook
   guide : ProbeGuide
   pmic_corner : String
   bundle : String
@@ -438,6 +439,9 @@ fn pp_palette(
 ///|
 fn pp_view(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
   let part = @pp.part(m.reference).unwrap()
+  if m.desk.pp.mode == "readings" && m.desk.page is ("copper" | "circuit") {
+    return pp_log_workspace(emit, m, part)
+  }
   if m.desk.pp.mode == "probe" && m.desk.page is ("copper" | "circuit") {
     return pp_probe_workspace(emit, m)
   }

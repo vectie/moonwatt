@@ -46,8 +46,12 @@ Open **Probe guide** in Copper or Circuit. Select **H6 → H01**. Load the
 original front and back PNGs one at a time with **Compare photo**. Amber A
 and cyan B mark the two positions in separate enlargements. Try **Board**
 to orient the assembly, then **Detail** to locate the dot or solder joint.
-**Export probe worksheet** saves blank readings for 296 checks, including
-144 optional cable comparisons based only on proximity. See the
+Enter the shorted-lead reference and resistance in both directions. Use
+**Save reading** to add the pair to **Readings**. Open the log in Copper
+to see the measured sites or Circuit to compare competing explanations.
+**Export probe worksheet** includes saved values for the 296 presets and
+any additional custom pairs. Of the presets, 144 cable comparisons use
+proximity alone to select the test region. See the
 [probe sequence and limitations](PP002111_WIRING.md#probe-guide).
 The guide uses the original screenshot coordinates. A point may be covered
 or recessed on the real board. Skip any metal you cannot clearly identify.
@@ -57,6 +61,9 @@ mounting pairs, projected centres, trace fragments and proposed links.
 The separate `reference_studies` object holds all rotations, connector
 regions and component limits. The separate `probe_guide` object indexes
 399 surface locations, suggested comparisons and access limits.
+`probe_readings` holds the saved entries and `probe_findings` holds
+conditional interpretations. **Export readings JSON** saves a smaller
+backup for use with **Readings → Import readings** on the same specimen.
 **Export pin study CSV** lists 1,478 conditional terminals and local
 contacts using the default photo orientations.
 `verified_nets` is empty. The export contains no photographs.

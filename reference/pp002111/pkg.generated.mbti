@@ -23,13 +23,15 @@ pub fn f3_lookup(String, String) -> FitPin?
 
 pub fn facing(Estimate) -> Estimate?
 
+pub fn findings(Array[Reading]) -> Map[String, Finding]
+
 pub let fragments : Array[Fragment]
 
 pub let h6_groups : Array[HostGroup]
 
 pub let inferred_nets : Array[Candidate]
 
-pub fn manifest() -> @json.Json
+pub fn manifest(readings? : Array[Reading]) -> @json.Json
 
 pub let mounts : Array[((Int32, Int32), (Int32, Int32))]
 
@@ -65,7 +67,7 @@ pub let probe_pairs : Array[ProbePair]
 
 pub let probe_safety : String
 
-pub fn probe_sheet() -> String
+pub fn probe_sheet(readings? : Array[Reading]) -> String
 
 pub fn probe_site(String) -> ProbeSite?
 
@@ -76,6 +78,10 @@ pub fn projections() -> Array[Estimate]
 pub let proposals : Array[Proposal]
 
 pub let rail_constraints : Array[RailConstraint]
+
+pub fn reading_log(Array[Reading]) -> @json.Json
+
+pub fn restore_readings(@json.Json) -> Array[Reading]?
 
 pub fn shield(Bool) -> Array[(Int32, Int32)]
 
@@ -135,6 +141,12 @@ pub(all) struct Expectation {
   role : String
   limit : String
   refs : Array[String]
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Finding {
+  text : String
+  next : Array[String]
 }
 
 #derive(Eq, @debug.Debug, @json.ToJson)
@@ -251,6 +263,23 @@ pub(all) struct RailConstraint {
   condition : String
   refs : Array[String]
 }
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct Reading {
+  a : String
+  b : String
+  lead : String
+  forward : String
+  reverse : String
+  margin : String
+  note : String
+}
+pub fn Reading::finding(Self, Array[Self]) -> Finding
+pub fn Reading::key(Self) -> String
+pub fn Reading::orient(Self, String) -> Self
+pub fn Reading::pair(Self) -> ProbePair
+pub fn Reading::problem(Self) -> String
+pub fn Reading::status(Self) -> String
 
 #derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct SignalGroup {

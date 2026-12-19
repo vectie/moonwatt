@@ -57,6 +57,7 @@ fn BoardDesk::new(page : String) -> BoardDesk {
       orientations: [],
       route: "",
       mode: "pins",
+      book: ProbeBook::empty(),
       guide: { key: "H01", a: "", b: "", zoom: "Detail", mask: false, },
       pmic_corner: "NW",
       bundle: "Ethernet PHY",
@@ -420,6 +421,44 @@ fn desk_step(
       }
       pcb_action(m, if family == "rc" { "demo-rc" } else { "demo" }, emit)
     }
+    Field(key, value) if m.is_pp() &&
+      d.pp.mode == "probe" &&
+      key is ("pp-lead" | "pp-margin" | "pp-forward" | "pp-reverse" | "pp-note") => {
+      let book = d.pp.book.edit(d.pp.guide.pair(), key, value)
+      show({ ..d, pp: { ..d.pp, book, }, })
+    }
+    Action(action) if m.is_pp() &&
+      d.pp.mode == "probe" &&
+      action
+      is ("pp-save" | "pp-discard" | "pp-remove" | "pp-erase" | "pp-cancel") => {
+      let book = d.pp.book.commit(d.pp.guide.pair(), action).persist(d.pp.book)
+      show({ ..d, pp: { ..d.pp, book, }, })
+    }
+    Field("pp-log", key) if m.is_pp() =>
+      show({ ..d, collapsed: false, pp: d.pp.journal(key), })
+    Field("pp-reopen", key) if m.is_pp() =>
+      show({ ..d, collapsed: false, pp: d.pp.reopen(key), })
+    Field("pp-log-face", face) if m.is_pp() && d.pp.mode == "readings" =>
+      show({
+        ..d,
+        pp: { ..d.pp, book: { ..d.pp.book, back: face == "back", }, },
+      })
+    Action("pp-backup") if m.is_pp() => {
+      pcb_download(
+        "PP002111.02-readings.json",
+        @pp.reading_log(d.pp.book.rows).stringify(indent=2),
+        "application/json",
+      )
+      (m, @rabbita.none)
+    }
+    Action("pp-import") if m.is_pp() && !m.busy =>
+      (
+        { ..m, busy: true, error: "", },
+        pcb_effect(
+          { "command": "file", "kind": "pp-readings", "input": "pp-log-file" },
+          emit,
+        ),
+      )
     Action("pp-mask") if m.is_pp() && d.pp.mode == "probe" =>
       show({
         ..d,
@@ -428,7 +467,7 @@ fn desk_step(
     Action("pp-worksheet") if m.is_pp() => {
       pcb_download(
         "PP002111.02-probes.csv",
-        @pp.probe_sheet(),
+        @pp.probe_sheet(readings=d.pp.book.rows),
         "text/csv;charset=utf-8",
       )
       (m, @rabbita.none)
@@ -440,6 +479,7 @@ fn desk_step(
         pp: {
           ..d.pp,
           mode: "probe",
+          book: { ..d.pp.book, confirm: "", },
           guide: { ..d.pp.guide, key, a: "", b: "", },
         },
       })
@@ -460,7 +500,10 @@ fn desk_step(
       } else {
         { ..g, a: pair.a, b: id, }
       }
-      show({ ..d, pp: { ..d.pp, guide: next, }, })
+      show({
+        ..d,
+        pp: { ..d.pp, guide: next, book: { ..d.pp.book, confirm: "", }, },
+      })
     }
     Action("pp-table") if m.is_pp() => {
       pcb_download(
@@ -473,7 +516,7 @@ fn desk_step(
     Action("pp-export") if m.is_pp() => {
       pcb_download(
         "PP002111.02-reference.json",
-        @pp.manifest().stringify(indent=2),
+        @pp.manifest(readings=d.pp.book.rows).stringify(indent=2),
         "application/json",
       )
       (m, @rabbita.none)
@@ -623,6 +666,19 @@ fn desk_step(
           } else {
             (ready, @rabbita.none)
           }
+        }
+        "pp-readings" if m.is_pp() => {
+          let merged = d.pp.book.merge(pg(reply, "log"))
+          let book = merged.persist(d.pp.book)
+          (
+            {
+              ..m,
+              busy: false,
+              error: "",
+              desk: { ..d, pp: { ..d.pp, book, }, },
+            },
+            @rabbita.none,
+          )
         }
         "pp-photo" if m.is_pp() => (m.pp_attach(reply), @rabbita.none)
         "loaded" => desk_after_load(m, reply, emit)

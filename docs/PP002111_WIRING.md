@@ -38,14 +38,59 @@ obscured, masked or recessed target. For fine connector springs, use a
 matching passive breakout with an independently known contact map.
 Never apply power from this guide. No input voltage or polarity is known.
 
-Record the shorted-lead resistance, then each reading in both directions
-in **Export probe worksheet**. Note settling, the neighbouring control,
-board revision and any series parts. A reading close to lead resistance
-in both directions supports a low-resistance path. Planes, coils and beads
-can give the same result. An open reading can reflect poor contact, a
-series component or an incorrect hypothesis. A beep cannot identify
-a ball, a voltage or a protocol. The worksheet starts blank on every
-export. Manual comparisons and readings never update the netlist.
+### Recording and comparing readings
+
+1. In **Probe guide**, choose a preset or two individual points. Enter the
+   resistance of the shorted leads in Ω. Use zero only if the meter is
+   already nulled. The **Tolerance ±** field defaults to 0.5 Ω as an
+   editable comparison setting. Adjust it to your meter and contact
+   repeatability. Each entry keeps its own reference and tolerance.
+2. Put the red tip on A and the black tip on B for **A → B**, then swap
+   them for **B → A**. Use plain ohms or `OL` for overrange. Leave a direction
+   blank if you could only make one measurement. Record the board revision,
+   contact quality, settling and any series components in **Notes**.
+3. Choose **Save reading**. **Check next** opens a relevant unmeasured
+   control. For example, a low H01 with a higher or overrange H08 gives
+   the west-edge match priority. Two low readings leave a common path
+   possible. Editing or removing H08 immediately changes the H01 finding.
+4. Open **Readings** in **Copper** for the surface positions. Amber A and
+   cyan B follow the recorded lead order. White rings mark other measured
+   locations. Switch faces for an opposite-side measurement. **Circuit**
+   shows the actual pair, both resistance values, notes and competing checks.
+   Select a measured comparison to review it or an empty one to measure it.
+   **Edit in probe guide** reopens the pair for correction or removal.
+
+| Result | Rule and limitation |
+| --- | --- |
+| Low Ω | Both directions are within the lead reference ± tolerance. A shared plane, coil or bead can also read low. |
+| Above band | Both values exceed the upper bound. This weakens a direct low-resistance path. |
+| OL both ways | Both are overrange. Poor contact and series components remain possible. |
+| One way | One direction is missing. The observation cannot support a low path. |
+| Recheck | One direction is overrange, the directions disagree on the band, or a value is below the lower bound. Repeat the measurement. |
+
+Tests compare measured endpoints individually. They never combine paths by
+transitivity. A low reading across a ferrite, for example, cannot merge the
+[LAN9500A supply branches](https://ww1.microchip.com/downloads/aemDocuments/documents/OTH/ProductDocuments/SupportingCollateral/LAN9500AQFNRevASchematicChecklist.pdf#page=7).
+For a custom check, compare a connector or rear pad with a U4 or U5 fillet.
+The guide identifies the conditional package function where available and
+suggests local supply controls. A rear dot projecting under H6 gives a region
+only. A meter reading cannot identify a hidden ball, voltage or protocol.
+
+**Storage and transfer.** One notebook is local to the current browser
+profile and site, including the port. Keep one physical specimen per log.
+The most recent saved value replaces the previous value for a pair.
+Swapping A and B swaps the displayed directions. Unsaved changes remain
+in this board session and are excluded from exports. Back up with
+**Export readings JSON**. **Import readings → Add missing readings** accepts
+a readings backup or reference JSON for this photo study. Existing pairs
+and drafts win. Stored findings and net assignments are ignored. If local
+storage is unavailable or another tab changed the log, export before
+leaving and merge the backup after reloading.
+
+**Export probe worksheet** includes the saved directions, notes, tolerance
+and result, with custom pairs following the presets. With no entries it
+retains the original 21-column blank sheet. Use JSON for reimport. No
+reading modifies a simulated node, the T1 harness or a verified net.
 
 ### First measurements
 
@@ -377,6 +422,8 @@ or photograph is included in the repository.
 | `unassigned_terminals` | 848 terminal and local contact records without a proposed electrical node |
 | `reference_studies` | H6 role index, six signal families, 96 geometric windows, device requirements and four F3 overlays. Both `h6_ball_assignments` and `connector_assignments` are empty. |
 | `probe_guide` | 399 surface locations and 296 unmeasured comparisons. `candidate_access` explains all 241 pin map entries, including inaccessible endpoints. |
+| `probe_readings` | User-entered measurements and notes, bound to the two reference photo hashes. |
+| `probe_findings` | Recomputed explanations and follow-up checks by pair. No measured path assigns a hidden pin. |
 | `verified_nets` | Empty. Promotion requires board-specific evidence for both ends. |
 
 **Export pin study CSV** writes one row for each of the 1,478 indexed

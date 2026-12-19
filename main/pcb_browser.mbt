@@ -296,6 +296,13 @@ async fn PcbChannel::request(
       }
       let kind = ps(request, "kind")
       match kind {
+        "pp-readings" => {
+          let result : Json = {
+            "command": kind,
+            "log": @json.parse(utf8_text(bytes)),
+          }
+          reply(result.stringify())
+        }
         "pp-photo" => {
           let content : Bytes = bytes.cast()
           let source = @crypto.bytes_to_hex_string(@crypto.sha256(content))

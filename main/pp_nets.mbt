@@ -25,7 +25,7 @@ fn pp_pin(m : PcbInspector) -> String {
 ///|
 fn pp_case(m : PcbInspector) -> @pp.Candidate? {
   let state = m.desk.pp
-  if state.mode == "verified" || state.comparing() {
+  if state.mode is ("verified" | "readings") || state.comparing() {
     return None
   }
   let pin = pp_pin(m)
@@ -99,6 +99,7 @@ fn pp_controls(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
         active=state.comparing(),
       ),
       desk_btn(emit, Field("pp-check", pp_suggest(m)), "Probe guide", ""),
+      pp_log_button(emit, state.book, ""),
       desk_btn(
         emit,
         Field("pp-mode", "verified"),
@@ -115,7 +116,9 @@ fn pp_controls(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
     if state.comparing() {
       pp_comparison_controls(emit, m)
     } else if verified {
-      p("No end-to-end measurements or matching board netlist.")
+      p(
+        "No independently verified connections. Meter readings stay in the reading log.",
+      )
     } else if blocks {
       span("")
     } else {
@@ -159,6 +162,7 @@ fn pp_controls(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
               },
             ),
             p(n.basis),
+            pp_reading_links(emit, m, n),
             pp_projection_note(m, n),
             details([
               summary("\{n.ends.length()} endpoints and checks"),
@@ -257,7 +261,7 @@ fn pp_net_sheet(
         div(class="pp-empty", [
           h2("No verified nets on PP002111.02"),
           p(
-            "The two photos reveal only the surface. Board measurements or a matching design file would establish continuity.",
+            "No independent route evidence has been recorded. Low resistance alone can include components or shared returns.",
           ),
           desk_btn(emit, Field("pp-mode", "pins"), "Show pin candidates", ""),
         ])
@@ -280,6 +284,7 @@ fn pp_net_sheet(
                 desk_btn(emit, Action("pp-locate"), "Show in Copper", "copper"),
               ]),
               p(n.basis),
+              pp_reading_links(emit, m, n),
               pp_probe_links(emit, n),
               pp_projection_note(m, n),
               div(

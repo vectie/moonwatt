@@ -100,7 +100,7 @@ fn pp_footprint(part : @pp.Part, m : PcbInspector, photo : Bool) -> @svg.Svg {
 ///|
 fn PcbInspector::pp_visible_estimate(m : PcbInspector) -> @pp.Estimate? {
   let s = m.desk.pp
-  if s.mode == "verified" || s.comparing() {
+  if s.mode is ("verified" | "readings") || s.comparing() {
     return None
   }
   @pp.estimate(m.reference, s.terminal, s.corner)
@@ -113,10 +113,11 @@ fn pp_surface(
   part : @pp.Part,
 ) -> Html {
   let state = m.desk.pp
-  let back = part.back
+  let log = state.mode == "readings"
+  let back = if log { state.book.back } else { part.back }
   let url = if back { state.back } else { state.front }
   let photo = url != "" && state.overlay
-  let box = if state.detail {
+  let box = if state.detail && !log {
     let size = (part.w.max(part.h) + 105).max(225)
     "\{part.x-size/2} \{part.y-size/2} \{size} \{size}"
   } else if back {
@@ -165,7 +166,7 @@ fn pp_surface(
       objects.push(pp_footprint(feature, m, photo))
     }
   }
-  if state.opposite {
+  if state.opposite && !log {
     for other in @pp.parts {
       if other.back == back ||
         !(other.kind
@@ -239,7 +240,9 @@ fn pp_surface(
       ]),
     )
   }
-  if state.comparing() {
+  if log {
+    pp_reading_marks(objects, state.book, back)
+  } else if state.comparing() {
     pp_comparison_overlay(objects, m, part)
   } else if pp_case(m) is Some(net) {
     pp_airwires(objects, m, back, net)
@@ -273,25 +276,56 @@ fn pp_surface(
   div(class="mw-diagram pp-map", [
     pp_pick(emit),
     div(class="pp-tools", [
-      desk_btn(emit, Field("desk-camera", "top"), "Front", "", active=!back),
-      desk_btn(emit, Field("desk-camera", "bottom"), "Back", "", active=back),
       desk_btn(
         emit,
-        Action("pp-detail"),
-        if state.detail {
-          "Whole board"
+        if log {
+          Field("pp-log-face", "front")
         } else {
-          "Zoom to part"
+          Field("desk-camera", "top")
         },
-        "focus",
+        "Front",
+        "",
+        active=!back,
       ),
       desk_btn(
         emit,
-        Action("pp-opposite"),
-        "Opposite side",
-        "layers",
-        active=state.opposite,
+        if log {
+          Field("pp-log-face", "back")
+        } else {
+          Field("desk-camera", "bottom")
+        },
+        "Back",
+        "",
+        active=back,
       ),
+      if log {
+        desk_btn(
+          emit,
+          Field("desk-page", "circuit"),
+          "Inspect readings",
+          "circuit",
+        )
+      } else {
+        div(class="pp-lanes", [
+          desk_btn(
+            emit,
+            Action("pp-detail"),
+            if state.detail {
+              "Whole board"
+            } else {
+              "Zoom to part"
+            },
+            "focus",
+          ),
+          desk_btn(
+            emit,
+            Action("pp-opposite"),
+            "Opposite side",
+            "layers",
+            active=state.opposite,
+          ),
+        ])
+      },
       if url != "" {
         desk_btn(
           emit,
@@ -309,12 +343,20 @@ fn pp_surface(
     ]),
     @svg.svg(class="pp-drawing", view_box=box, objects),
     div(class="pp-legend", [
-      if estimate is Some(pt) {
+      if log {
+        strong("Measured sites · no routed copper")
+      } else if estimate is Some(pt) {
         strong("Estimated · \{part.id}:\{pt.number} · pin 1 \{pt.pin_one}")
       } else {
         strong(m.desk_title())
       },
-      span(pp_wire_label(m)),
+      span(
+        if log {
+          "Amber A · cyan B · white rings mark other measured sites"
+        } else {
+          pp_wire_label(m)
+        },
+      ),
     ]),
   ])
 }
