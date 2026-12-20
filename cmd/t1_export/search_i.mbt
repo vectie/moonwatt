@@ -105,11 +105,28 @@ fn i_review(
   n~ : Bool = false,
   o~ : Bool = false,
   p~ : Bool = false,
+  q~ : Bool = false,
 ) -> Json raise {
   let h = i_baseline(base)
   let model = i_baseline(path)
   if j {
-    if p {
+    if q {
+      let winner = q_selected(h)
+      // The DRL8 escape uses up to 12 mm more track, including 7 mm
+      // on PG0 and FB0. Keep the allowance inside the converter area.
+      fn outside(t : @t1.Track) -> Bool {
+        !["AUX5", "GND", "PG0", "SW0", "FB0"].contains(t.net) ||
+        !["F.Cu", "via"].contains(t.layer) ||
+        [t.x, t.u].any(x => x < 63000 || x > 70000) ||
+        [t.y, t.v].any(y => y < 31000 || y > 37000)
+      }
+      guard model.parts == winner.parts &&
+        model.traces == winner.traces &&
+        model.traces.filter(outside) == h.traces.filter(outside) &&
+        model.planes == h.planes else {
+        fail("Unexpected Q layout")
+      }
+    } else if p {
       guard model.parts == p_selected(h).parts &&
         model.traces == h.traces &&
         model.planes == h.planes else {
@@ -144,7 +161,9 @@ fn i_review(
     } else if model.parts != j_parts() {
       fail("Rev J placement changed")
     }
-    let new_branch_mm = if n {
+    let new_branch_mm = if q {
+      12.0
+    } else if n {
       guard model.traces.filter(t => t.net == "DAMP0") is [tap] &&
         @opt.length(tap) <= 0.30 &&
         h.traces.all(t => {
@@ -264,7 +283,7 @@ fn i_review(
       } &&
       launch >= feed &&
       neck >= branch &&
-      current <= signals else {
+      current <= signals + (if q { 7.0 } else { 0.0 }) else {
       fail("Check the refilled FPGA feed, G8 branch and signal lengths")
     }
   }

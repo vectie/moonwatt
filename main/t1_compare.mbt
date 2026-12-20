@@ -99,7 +99,10 @@ async fn t1_compare_load(rev : String) -> T1Compare {
     other,
   ]
   let reports = [pair.data.b, pair.data.c]
-  for tag in ["D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P"] {
+  for
+    tag in [
+      "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q",
+    ] {
     let report = t1_fetch("compare.json", rev=tag)
     reports.push(@json.from_json(report))
     if tag == rev {
@@ -107,7 +110,7 @@ async fn t1_compare_load(rev : String) -> T1Compare {
         ..pair,
         earlier,
         reports,
-        standard: if ["I", "J", "K", "L", "M", "N", "O", "P"].contains(rev) {
+        standard: if ["I", "J", "K", "L", "M", "N", "O", "P", "Q"].contains(rev) {
           Some(t1_standard(report, rev~))
         } else {
           None

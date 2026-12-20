@@ -237,6 +237,7 @@ fn l_model(r : Router, sheet : @opt.Sheet) -> @power.Pdn raise {
     let legs = if damped { [a, return_leg, b] } else { [a, b] }
     let branch = l_branch(p.id, port, -1, legs, k_pitch(a, b), port == 1)
     let (uf, esr, esl) : (Double, Double, Double) = match p.value {
+      "47u" => (32.0, 4.0, 0.7)
       "22u" => (22.0 * 0.70, 4.0, 0.7)
       "10u" => (10.0 * 0.80, 5.0, 0.7)
       "4.7u" => (2.6, 6.0, 0.4)
@@ -263,5 +264,5 @@ fn l_model(r : Router, sheet : @opt.Sheet) -> @power.Pdn raise {
     "2.2uH" => 2.2
     _ => fail("Unexpected LP0")
   }
-  { lp_uh, branches, }
+  { lp_uh, branches, load_mohm: None, restoration_us: None, }
 }

@@ -50,7 +50,8 @@ pub fn Pdn::band(
   let mut at_237_mohm = 0.0
   for i in 1..<=2000 {
     let f = i.to_double() * 5000
-    let z = pdn_port(arms, tau * f, ff, src).magnitude() * 1000
+    let z = pdn_port(arms, tau * f, ff, src, recovery=p.recovery()).magnitude() *
+      1000
     if f >= 1.0e6 && f <= 5.0e6 && z > peak_mohm {
       peak_mohm = z
       peak_hz = f
@@ -61,7 +62,7 @@ pub fn Pdn::band(
     worst_10m = worst_10m.max(z)
   }
   fn ratio(f : Double) -> Phasor raise {
-    pdn_port(arms, tau * f, ff, src, loop_gain=true)
+    pdn_port(arms, tau * f, ff, src, recovery=p.recovery(), loop_gain=true)
   }
   let mut cross_hz = 0.0
   let mut margin_deg = 0.0

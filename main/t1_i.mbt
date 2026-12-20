@@ -26,6 +26,7 @@ fn t1_standard(report : Json, rev~ : String = "I") -> T1Standard raise {
   }
   let data : T1Standard = @json.from_json(raw)
   let rows = match (rev, report) {
+    ("Q", { "returns_q": rows, .. }) => rows
     ("P", { "returns_p": rows, .. }) => rows
     ("O", { "returns_o": rows, .. }) => rows
     ("N", { "returns_n": rows, .. }) => rows
@@ -36,7 +37,7 @@ fn t1_standard(report : Json, rev~ : String = "I") -> T1Standard raise {
     ("I", { "returns_i": rows, .. }) => rows
     _ => fail("Missing return data")
   }
-  if ["J", "K", "L", "M", "N", "O", "P"].contains(rev) {
+  if ["J", "K", "L", "M", "N", "O", "P", "Q"].contains(rev) {
     guard data.before.openings is Some(_) && data.after.openings is Some(_) else {
       fail("Missing aperture review")
     }
@@ -51,7 +52,7 @@ fn t1_standard(report : Json, rev~ : String = "I") -> T1Standard raise {
     returns.map(r => r.net) == @opt.local_returns() else {
     fail("Incomplete carrier copper review")
   }
-  if ["L", "M", "N", "O", "P"].contains(rev) {
+  if ["L", "M", "N", "O", "P", "Q"].contains(rev) {
     { ..data, pdn: Some(t1_pdn(report, rev~)), }
   } else if rev == "K" {
     guard report is { "standard_k": review, .. } else {
@@ -173,7 +174,7 @@ fn t1_i_results(
           "FP10 sums horizontal fill spans above LP0 on In3. FP18 uses the narrowest sampled vertical span near G8. Coordinates in mm from the upper left.",
         ),
       ]),
-      ..if ["L", "M", "N", "O", "P"].contains(rev) && s.pdn is Some(study) {
+      ..if ["L", "M", "N", "O", "P", "Q"].contains(rev) && s.pdn is Some(study) {
         [t1_pdn_parts(emit, study)]
       } else if rev == "K" && s.design is Some(k) {
         [t1_k_details(emit, k, i)]

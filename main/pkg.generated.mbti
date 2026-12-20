@@ -98,6 +98,9 @@ type Study
 #derive(Eq, @json.FromJson)
 type T1Change
 
+#derive(Eq, @json.FromJson)
+type T1Cold
+
 #derive(Eq)
 type T1Compare
 
@@ -176,6 +179,9 @@ type T1Returns
 
 #derive(Eq, @json.FromJson)
 type T1Run
+
+#derive(Eq, @json.FromJson)
+type T1Sensitivity
 
 #derive(Eq, @json.FromJson)
 type T1Standard

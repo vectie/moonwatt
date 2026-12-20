@@ -19,6 +19,8 @@ pub(all) struct PdnBranch {
 #derive(Eq, ToJson, FromJson)
 pub(all) struct Pdn {
   lp_uh : Double
+  load_mohm : Double?
+  restoration_us : Double?
   branches : Array[PdnBranch]
 }
 
@@ -97,6 +99,15 @@ fn Pdn::arms(p : Pdn, d : PdnDrive) -> Array[Arm] raise {
     p.lp_uh <= 4 else {
     fail("Invalid FP10 load or parasitic scale")
   }
+  let slope = p.load_mohm.unwrap_or(12.0) * 1.0e-3
+  let tau = p.restoration_us.unwrap_or(0.0) * 1.0e-6
+  guard slope > 0 &&
+    slope <= 0.012 &&
+    tau >= 0 &&
+    tau <= 50.0e-6 &&
+    (slope == 0.012 || tau > 0) else {
+    fail("Invalid load line")
+  }
   let arms = []
   let nodes : Set[Int32] = Set([])
   for b in p.branches {
@@ -130,7 +141,7 @@ fn Pdn::arms(p : Pdn, d : PdnDrive) -> Array[Arm] raise {
     })
   }
   guard nodes.length() == 5 else { fail("Missing FP10 ports") }
-  // 12 mΩ load line with a variable current-response pole.
+  // Legacy studies use a 12 mΩ load line with a variable current-response pole.
   guard p.branches.filter(b => b.id == "LP0").length() == 1 else {
     fail("Missing FP10 source")
   }
@@ -223,6 +234,16 @@ pub fn Pdn::simulate(
   let g = arms.map(t => 1.0 / (t.r + t.l / h + h * t.inv_c))
   let n = arms.length()
   let src = p.branches.map(b => b.id).search("LP0").unwrap()
+  // Zs = Rdyn + sL - (Rdyn - Rdc)/(1+s*tau). Track the low-pass
+  // current with the same BDF2 rule as flux, including during slew limits.
+  let tau = p.restoration_us.unwrap_or(0.0) * 1.0e-6
+  let delta = (12.0 - p.load_mohm.unwrap_or(12.0)) * 0.001
+  let weight = h / (h + tau)
+  let mut last_i = 0.0
+  let mut prior_i = 0.0
+  if delta != 0 {
+    g[src] = 1.0 / (1.0 / g[src] - delta * weight)
+  }
   let plain = g[src]
   g[src] *= gain
   let m = pdn_factor(arms, g)
@@ -288,11 +309,12 @@ pub fn Pdn::simulate(
         ff.pole * (4 * last_fb - prior_fb) - ff.zero * (4 * last_v - prior_v)
       ) /
       (3 * (h + ff.pole))
+    let memory = (1.0 - weight) * (4.0 * last_i - prior_i) / 3
     for i, b in arms {
       let e = (b.l / h * (4 * amps[i] - old[i]) - (4.0 * charge[i] - prev[i])) /
         3 *
         (if i == src { plain } else { g[i] }) +
-        (if i == src { plain * offset } else { 0.0 })
+        (if i == src { plain * (offset + delta * memory) } else { 0.0 })
       history[i] = e
       v[b.a] -= e
       if b.b >= 0 {
@@ -331,6 +353,8 @@ pub fn Pdn::simulate(
       prev[i] = charge[i]
       charge[i] = c
     }
+    prior_i = last_i
+    last_i = memory - weight * dc
     prior_v = last_v
     last_v = v[0]
     prior_fb = last_fb

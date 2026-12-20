@@ -27,7 +27,7 @@ fn reference_pdn() -> Pdn {
       nh: 0.1,
     })
   }
-  { branches, lp_uh: 2.2, }
+  { branches, load_mohm: None, restoration_us: None, lp_uh: 2.2, }
 }
 
 ///|

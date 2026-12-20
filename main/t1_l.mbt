@@ -7,6 +7,13 @@ struct T1Pdn {
   n : @power.Pdn?
   o : @power.Pdn?
   p : @power.Pdn?
+  q : @power.Pdn?
+  cold : Array[T1Cold]?
+  q_sensitivity : Array[T1Sensitivity]?
+  startup : Array[@power.BuckStart]?
+  prior_regulator : @power.PdnRegulator?
+  band_q : @power.PdnBand?
+  at_282_q : Double?
   delay_scan : Array[T1Delay]?
   mixed : Array[T1Mixed]?
   low_p : @power.PdnLowBand?
@@ -40,6 +47,9 @@ struct T1Pdn {
 
 ///|
 fn T1Pdn::prior(s : T1Pdn) -> @power.Pdn {
+  if s.q is Some(_) {
+    return s.p.unwrap()
+  }
   if s.p is Some(_) {
     return s.o.unwrap()
   }
@@ -55,6 +65,9 @@ fn T1Pdn::prior(s : T1Pdn) -> @power.Pdn {
 
 ///|
 fn T1Pdn::current(s : T1Pdn) -> @power.Pdn {
+  if s.q is Some(q) {
+    return q
+  }
   if s.p is Some(p) {
     return p
   }
@@ -70,6 +83,9 @@ fn T1Pdn::current(s : T1Pdn) -> @power.Pdn {
 
 ///|
 fn T1Pdn::rev(s : T1Pdn) -> String {
+  if s.q is Some(_) {
+    return "Q"
+  }
   if s.p is Some(_) {
     return "P"
   }
@@ -89,13 +105,43 @@ fn T1Pdn::rev(s : T1Pdn) -> String {
 fn t1_pdn(report : Json, rev~ : String = "L") -> T1Pdn raise {
   guard report is { "pdn": data, .. } else { fail("Missing FP10 study") }
   let s : T1Pdn = @json.from_json(data)
+  let s = if rev == "Q" && data is { "checks": cases, .. } {
+    { ..s, q_sensitivity: Some(@json.from_json(cases)), }
+  } else {
+    s
+  }
   guard !s.measured &&
     rev == s.rev() &&
-    (rev == "O" || rev == "P") == (s.regulator is Some(_)) else {
+    ["O", "P", "Q"].contains(rev) == (s.regulator is Some(_)) else {
     fail("Review simulation inputs")
   }
   match (s.k, s.l, s.m, s.n) {
-    (None, None, None, None) if s.p is Some(p) &&
+    (None, None, None, None) if rev == "Q" &&
+      s.o is None &&
+      s.p is Some(_) &&
+      s.q
+      is Some({ lp_uh: 1, load_mohm: Some(0.51), restoration_us: Some(4), .. }) &&
+      s.regulator
+      is Some({ upper_ohm: 3300, lower_ohm: 4700, pwm_mhz: 2.25, .. }) &&
+      s.prior_regulator
+      is Some({ upper_ohm: 3600, lower_ohm: 4990, pwm_mhz: 2.4, .. }) &&
+      s.startup is Some(starts) &&
+      starts.length() == 30 &&
+      s.cold is Some(cold) &&
+      cold.length() == 48 &&
+      s.q_sensitivity is Some(_) &&
+      s.band_q is Some(_) &&
+      s.band_p is Some(_) &&
+      s.at_282_q is Some(_) &&
+      s.at_282_p is Some(_) &&
+      s.envelopes is Some(rows) &&
+      !rows.is_empty() &&
+      rows.all(r => r.stats.samples == 32) &&
+      s.cff_pf == Some(680) &&
+      s.reference_pf == Some(820) &&
+      s.rdm_mohm == Some(33) => ()
+    (None, None, None, None) if rev == "P" &&
+      s.p is Some(p) &&
       s.o is Some(o) &&
       p.lp_uh == 1 &&
       o.lp_uh == 1 &&
@@ -214,6 +260,9 @@ fn t1_pdn_summary(
 
 ///|
 fn t1_l_heading(emit : @rabbita.Emit[T1Msg], s : T1Pdn) -> Html {
+  if s.rev() == "Q" {
+    return t1_q_heading(emit, s)
+  }
   if s.rev() == "P" {
     return t1_p_heading(emit, s)
   }
@@ -291,7 +340,9 @@ fn t1_pdn_parts(emit : @rabbita.Emit[T1Msg], s : T1Pdn) -> Html {
   details([
     summary("FP10 · nominal parts and mounted loop estimates"),
     p(
-      (if s.rev() == "P" {
+      (if s.rev() == "Q" {
+        "TPS628503DRLR · FPWM 2.25 MHz · COMP/FSET low. LP0 1 µH, CP01 47 µF, CFB0 10 µF, RDM0 33 mΩ, CF00–04 10 µF each, CF05 4.7 µF and CF06 2.2 µF. CFF0 680 pF across 3.3 kΩ. Confirm the input retains ≥5 µF at 5 V."
+      } else if s.rev() == "P" {
         "TPS62A02APDDCR · LP0 1 µH. CP01 and CFB0 22 µF each, CF00–06 10 µF each, RDM0 33 mΩ, CFF0 820 pF. HOLD · distributed 114 µF exceeds the converter’s 47 µF design range. Verify stability and startup."
       } else if s.rev() == "O" {
         "TPS62A02APDDCR · LP0 1 µH. CP01 4.7 µF, CFB0 22 µF, RDM0 15 mΩ. CF00–02 4.7 µF, CF03–04 2.2 µF, CF05 1 µF and CF06 470 nF. CFF0 330 pF across RP00."
@@ -389,6 +440,8 @@ struct T1Instrument {
   sweep : (@power.ImpedanceSweep, @power.ImpedanceSweep)?
   bands : (@power.PdnBand, @power.PdnBand)?
   ripple20 : (Double, Double)?
+  start : @power.BuckStart?
+  start_cursor : Int32
   detail : T1LowSweep?
   zoom : Bool
 }
@@ -453,12 +506,20 @@ fn T1Instrument::new(s : T1Pdn) -> T1Instrument {
         ),
       )
     }
-    let prefix = if s.rev() == "P" { "Both · " } else { "O · " }
+    let prefix = if s.rev() == "P" { "Both · " } else { s.rev() + " · " }
     parts.push(dial("RP00", prefix + "RP00", "Ω", r.upper_ohm, 1000, 10000))
     parts.push(dial("RP01", prefix + "RP01", "Ω", r.lower_ohm, 1000, 10000))
     parts.push(dial("ref", prefix + "VFB", "mV", r.ref_v * 1000, 580, 620))
     parts.push(dial("leak", prefix + "FB bias", "nA", r.leak_na, -100, 100))
     parts.push(dial("pwm", prefix + "PWM", "MHz", r.pwm_mhz, 1, 4))
+    if s.rev() == "Q" {
+      parts.push(dial("slope", "Q · DC slope", "mΩ", 0.51, 0.1, 12))
+      parts.push(dial("tau", "Q · DC recovery", "µs", 4, 0.1, 50))
+      parts.push(dial("delay", "Q · EN delay", "µs", 200, 135, 520))
+      parts.push(dial("ramp", "Q · ramp to PG", "µs", 1300, 800, 1800))
+      parts.push(dial("threshold", "Q · PG rise", "%", 95, 92, 98))
+      parts.push(dial("p-cold", "P · cold limit", "±", 0, -1, 1))
+    }
   }
   for b in s.current().branches {
     if b.id.has_prefix("C") {
@@ -510,6 +571,8 @@ fn T1Instrument::new(s : T1Pdn) -> T1Instrument {
     sweep: None,
     bands: None,
     ripple20: None,
+    start: None,
+    start_cursor: 1500,
     detail: None,
     zoom: s.rdm_mohm is Some(_),
   }
@@ -538,6 +601,8 @@ fn T1Instrument::run(t : T1Instrument) -> T1Instrument raise {
   }
   let prior = t.study.prior()
   let current : @power.Pdn = {
+    load_mohm: v.get("slope"),
+    restoration_us: v.get("tau"),
     lp_uh: v["LP0"],
     branches: t.study.current().branches
     .filter(b => !v.contains(b.id) || v[b.id] > 0)
@@ -567,7 +632,13 @@ fn T1Instrument::run(t : T1Instrument) -> T1Instrument raise {
     current
   }
   let reference = t.study.reference_pf.unwrap_or(0)
-  let previous_regulator = if t.study.rev() == "P" { regulator } else { None }
+  let previous_regulator = if t.study.rev() == "Q" {
+    Some(t1_q_prior(t.study.prior_regulator.unwrap(), v["p-cold"]))
+  } else if t.study.rev() == "P" {
+    regulator
+  } else {
+    None
+  }
   let cff_pf = v.get("CFF0").unwrap_or(0)
   let (held, before) = prior.simulate(
     prior_drive,
@@ -587,7 +658,7 @@ fn T1Instrument::run(t : T1Instrument) -> T1Instrument raise {
   )
   if probe_bulk {
     held.signals["RDM0 drop"] = held.signals["CFB0 current"].map(i => {
-      if previous_regulator is Some(_) {
+      if t.study.rev() == "P" {
         i * 0.015
       } else if regulator is Some(_) {
         i * 0.033
@@ -627,11 +698,28 @@ fn T1Instrument::run(t : T1Instrument) -> T1Instrument raise {
     after,
     sweep,
     bands,
+    start: if t.study.rev() == "Q" {
+      let near = v["CP01"] * drive.retain
+      Some(
+        @power.buck_start(
+          after.effective_uf,
+          near,
+          drive.high,
+          current.lp_uh,
+          regulator.unwrap(),
+          delay_us=v["delay"],
+          ramp_us=v["ramp"],
+          pg=v["threshold"] / 100,
+        ),
+      )
+    } else {
+      None
+    },
     ripple20: if previous_regulator is Some(r) {
       Some(
         (
           prior.pwm_ripple_mv(prior_drive, r, reference),
-          current.pwm_ripple_mv(drive, r, cff_pf),
+          current.pwm_ripple_mv(drive, regulator.unwrap(), cff_pf),
         ),
       )
     } else {
@@ -672,6 +760,10 @@ fn T1Instrument::update(
   v : String,
 ) -> T1Instrument {
   let lab = t.lab
+  if k == "startup-cursor" {
+    let n = @string.parse_int(v) catch { _ => return t }
+    return { ..t, start_cursor: n.clamp(min=0, max=2600), }
+  }
   if k == "reset" {
     return T1Instrument::new(t.study)
   }
@@ -819,7 +911,36 @@ fn t1_scope(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
         h2("FP10 · Virtual scope"),
         code(prev + " → " + rev + "   /   Simulation · board side of U22"),
       ]),
-      ..if rev == "P" {
+      ..if rev == "Q" {
+        [
+          div(class="t1-quick", [
+            preset("step", "1.4 A step"),
+            preset("heavy", "Release"),
+            preset("reduced", "50% C"),
+            preset("cold-low", "Cold low"),
+            preset("cold-high", "Cold high"),
+            preset("mixed", "Mixed high"),
+            preset("fast-start", "Fast startup"),
+            preset("slow-start", "Slow startup"),
+            preset("steady", "Hold 1.4 A"),
+          ]),
+          div(class="t1-quick", [
+            span("Replay limits"),
+            preset("worst-low", "Minimum"),
+            preset("worst-high", "Maximum"),
+            preset("delay", "2000 ns"),
+            preset("slope-limit", "4 mΩ"),
+          ]),
+          p(
+            "Q · TPS628503 · independent dividers. Cold uses 50% C, 20 ns edges and 1600 ns response. P retains its own 2.4 MHz source. The voltage window applies after startup.",
+          ),
+          ..if !lab.dirty && t.start is Some(start) {
+            [t1_q_start(emit, start, t.start_cursor)]
+          } else {
+            []
+          },
+        ]
+      } else if rev == "P" {
         [
           div(class="t1-quick", [
             preset("step", "1.4 A step"),
@@ -1138,6 +1259,16 @@ fn t1_scope(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
         )
       } else {
         p("Run to capture FP10.")
+      },
+      ..if t.study.cold is Some(rows) {
+        [t1_q_cold(rows)]
+      } else {
+        []
+      },
+      ..if t.study.q_sensitivity is Some(rows) {
+        [t1_q_checks(rows)]
+      } else {
+        []
       },
       ..if t.study.envelopes is Some(rows) {
         [t1_o_windows(rows, rev~)]

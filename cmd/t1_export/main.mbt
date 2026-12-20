@@ -1,6 +1,6 @@
 ///|
 fn onboard(rev : String) -> Bool {
-  ["D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P"].contains(
+  ["D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q"].contains(
     rev,
   )
 }
@@ -12,6 +12,7 @@ fn main {
     [
       "--rev-c", "--rev-d", "--rev-e", "--rev-f", "--rev-g", "--rev-h", "--rev-i",
       "--rev-j", "--rev-k", "--rev-l", "--rev-m", "--rev-n", "--rev-o", "--rev-p",
+      "--rev-q",
     ].contains(s)
   })
   let rev = match revisions {
@@ -30,12 +31,17 @@ fn main {
     ["--rev-n"] => "N"
     ["--rev-o"] => "O"
     ["--rev-p"] => "P"
+    ["--rev-q"] => "Q"
     _ => fail("Choose one revision")
   }
   let c = rev == "C"
   let d = onboard(rev)
   let name = "T1-" + rev + "."
   let options = args.filter(s => !revisions.contains(s))
+  if options is [_, "--search-q", dir] {
+    search_q(dir)
+    return
+  }
   if options is [_, "--search-p", dir] {
     search_p(dir)
     return
@@ -53,7 +59,7 @@ fn main {
     return
   }
   if options is [_, "--check-windows", dir] &&
-    ["J", "K", "L", "M", "N", "O", "P"].contains(rev) {
+    ["J", "K", "L", "M", "N", "O", "P", "Q"].contains(rev) {
     for ext in ["F_Mask.gts", "F_Paste.gtp"] {
       check_j_windows(
         @fs.read_file_to_string(dir + "/T1-" + rev + "-" + ext),
@@ -143,7 +149,10 @@ fn main {
   fn write(ext : String, data : String) -> Unit raise {
     @fs.write_string_to_file(dir + "/" + name + ext, data)
   }
-  let (ps, traces, width, height) = if rev == "P" {
+  let (ps, traces, width, height) = if rev == "Q" {
+    let r = q_selected(i_baseline("public/t1-p/T1-P."))
+    (r.parts, r.traces, r.width, r.height)
+  } else if rev == "P" {
     let r = p_selected(i_baseline("public/t1-o/T1-O."))
     (r.parts, r.traces, r.width, r.height)
   } else if rev == "O" {
@@ -210,7 +219,8 @@ fn main {
     rev == "M" ||
     rev == "N" ||
     rev == "O" ||
-    rev == "P" {
+    rev == "P" ||
+    rev == "Q" {
     write("contacts.csv", k_contacts(ps))
   }
   write("pins.csv", pinmap(ps))

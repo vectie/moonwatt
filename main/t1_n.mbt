@@ -1,5 +1,8 @@
 ///|
 fn t1_pdn_preset(rev : String, id : String) -> Map[String, String]? {
+  if rev == "Q" {
+    return t1_q_preset(id)
+  }
   if rev == "P" {
     return t1_p_preset(id)
   }
@@ -92,7 +95,9 @@ fn t1_n_loss(
     " mΩ · " +
     pi_round3(mW) +
     " mW mean over 36 µs. " +
-    (if rev == "P" {
+    (if rev == "Q" {
+      "P uses 33 mΩ."
+    } else if rev == "P" {
       "O uses 15 mΩ."
     } else if rev == "O" {
       "N uses 33 mΩ."

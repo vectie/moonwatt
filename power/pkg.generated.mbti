@@ -7,6 +7,8 @@ import {
 }
 
 // Values
+pub fn buck_start(Double, Double, Double, Double, PdnRegulator, delay_us? : Double, ramp_us? : Double, pg? : Double, vin? : Double) -> BuckStart raise
+
 pub fn fit_rail(Map[String, Double], WaveWindow) -> Replay raise
 
 pub fn pdn_default() -> PdnDrive
@@ -28,6 +30,23 @@ pub(all) suberror SimulationError {
 }
 
 // Types and methods
+#derive(Eq, @json.FromJson, @json.ToJson)
+pub(all) struct BuckStart {
+  total_uf : Double
+  local_uf : Double
+  delay_us : Double
+  ramp_us : Double
+  pg_us : Double
+  finish_us : Double
+  pg_v : Double
+  charge_a : Double
+  peak_a : Double
+  local_min_uf : Double
+  cap_ok : Bool
+  limited : Bool
+}
+pub fn BuckStart::sample(Self, Double) -> (Double, Double, Bool) raise
+
 #derive(Eq, @json.FromJson, @json.ToJson)
 pub(all) struct Capture {
   rate : Int32
@@ -60,6 +79,8 @@ pub(all) struct ImpedanceSweep {
 #derive(Eq, @json.FromJson, @json.ToJson)
 pub(all) struct Pdn {
   lp_uh : Double
+  load_mohm : Double?
+  restoration_us : Double?
   branches : Array[PdnBranch]
 }
 pub fn Pdn::band(Self, PdnDrive, cff_pf? : Double, regulator? : PdnRegulator?) -> PdnBand raise

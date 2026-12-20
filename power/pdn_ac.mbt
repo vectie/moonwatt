@@ -30,6 +30,7 @@ fn pdn_port(
   src : Int32,
   loop_gain~ : Bool = false,
   inject_pwm~ : Bool = false,
+  recovery~ : (Double, Double) = (0, 0),
 ) -> Phasor raise {
   let zero : Phasor = { re: 0, im: 0, }
   let y = Array::make(25, zero)
@@ -43,6 +44,11 @@ fn pdn_port(
     let z : Phasor = { re: t.r, im: w * t.l - t.inv_c / w, }
     let mut g = z.inv()
     if i == src {
+      if recovery.0 != 0 {
+        let lag : Phasor = { re: 1, im: w * recovery.1, }
+        let drop : Phasor = { re: recovery.0, im: 0, }
+        g = z.minus(drop.times(lag.inv())).inv()
+      }
       if ff.zero > 0 {
         let top : Phasor = { re: 1, im: w * ff.zero, }
         let bottom : Phasor = { re: 1, im: w * ff.pole, }
@@ -131,7 +137,8 @@ fn Pdn::port_sweep(
     } else {
       1000.0 * @math.pow(10.0, i.to_double() / 48)
     }
-    let z = pdn_port(arms, tau * f, ff, src).magnitude() * 1000
+    let z = pdn_port(arms, tau * f, ff, src, recovery=p.recovery()).magnitude() *
+      1000
     hz.push(f)
     milliohms.push(z)
     if z > milliohms[peak] {
@@ -190,7 +197,14 @@ pub fn Pdn::pwm_ripple_mv(
       im: gain * @math.sin(angle * duty),
     }
     let v = i.times(
-      pdn_port(arms, angle * r.pwm_mhz * 1.0e6, ff, src, inject_pwm=true),
+      pdn_port(
+        arms,
+        angle * r.pwm_mhz * 1.0e6,
+        ff,
+        src,
+        recovery=p.recovery(),
+        inject_pwm=true,
+      ),
     )
     for j in 0..<samples.length() {
       let t = angle * j.to_double() / samples.length().to_double()
@@ -202,4 +216,12 @@ pub fn Pdn::pwm_ripple_mv(
     samples.fold(init=0.0, fn(a, b) { a.min(b) })
   ) *
   1000
+}
+
+///|
+fn Pdn::recovery(p : Pdn) -> (Double, Double) {
+  (
+    (12.0 - p.load_mohm.unwrap_or(12.0)) * 0.001,
+    p.restoration_us.unwrap_or(0.0) * 1.0e-6,
+  )
 }

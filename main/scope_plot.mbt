@@ -80,7 +80,7 @@ fn scope_channel(
     }
   }
   let window = lab.mode == "fp10" &&
-    (lab.title == "Rev O" || lab.title == "Rev P") &&
+    (lab.title == "Rev O" || lab.title == "Rev P" || lab.title == "Rev Q") &&
     name == "U22 FP10"
   if window {
     top = top.max(1.05)
@@ -199,7 +199,9 @@ fn scope_channel(
   }
   let readout = if held is Some(data) {
     (if lab.mode == "fp10" {
-      if lab.title == "Rev P" {
+      if lab.title == "Rev Q" {
+        "Q − P "
+      } else if lab.title == "Rev P" {
         "P − O "
       } else if lab.title == "Rev O" {
         "O − N "
@@ -318,7 +320,9 @@ fn scope_screen(
       },
       span(
         if lab.mode == "fp10" {
-          if lab.title == "Rev P" {
+          if lab.title == "Rev Q" {
+            "Solid Q · dashed P"
+          } else if lab.title == "Rev P" {
             "Solid P · dashed O"
           } else if lab.title == "Rev O" {
             "Solid O · dashed N"

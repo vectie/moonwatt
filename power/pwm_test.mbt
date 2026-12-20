@@ -24,7 +24,7 @@ test "transfer ripple is independent of external series load resistance and PWM 
     for i in 1..<=4 {
       branches.push({ ..feed, id: "link", src: i, dst: i - 1, mohm, })
     }
-    { branches, lp_uh: 1, }
+    { branches, load_mohm: None, restoration_us: None, lp_uh: 1, }
   }
   let a = chain(1).pwm_ripple_mv(d, r, 820)
   let b = chain(100).pwm_ripple_mv({ ..d, phase: 0.8, }, r, 820)

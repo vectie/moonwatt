@@ -797,3 +797,20 @@ The 3D view and the original desk selection use separate focus state.
   Always use raw samples for voltage-window checks.
 - The 114 µF distributed bank exceeds U30’s 47 µF design range. Model
   headroom and KiCad checks cannot qualify the converter for this bank.
+
+## T1 Compute Rev Q
+
+- [Rev Q](../T1_REV_Q.md) uses DRL8 on U30 only. Pin 5 now senses FB0,
+  6 drives PG0 and 4 grounds COMP/FSET. EN follows AUX5. Startup timing
+  from the data sheet assumes VIN already present. Capture the actual
+  common VIN/EN ramp separately. PG0 may release below 980 mV.
+- Check CP01 alone against the local minimum, then the whole distributed
+  bank against the maximum. The DC slope and the fast impedance in Q
+  use distinct parameters. Keep the P overlay on its original source.
+- Refill Q before calculating its sheet. Removing antipads changed the
+  FP10 section even with the same zone outlines. Repeated refills shifted
+  the last digits of the search scores. Rank at full precision and round
+  only the summary to 0.001 mV and 0.001°. Keep full comparison data.
+- Old revisions already use a different JSON schema under sensitivity.
+  Decode Q checks only for Q. In hand-built JSON unwrap optional regulator
+  records before export. MoonBit serializes a standalone Some as an array.

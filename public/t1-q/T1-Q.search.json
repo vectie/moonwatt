@@ -1,0 +1,83 @@
+{
+  "baseline": "P",
+  "selected": 6,
+  "runs": [
+    {
+      "pf": 0,
+      "min_pm": 36.082,
+      "margin_mv": -4.162,
+      "single": true,
+      "eligible": false
+    },
+    {
+      "pf": 10,
+      "min_pm": 36.86,
+      "margin_mv": -3.959,
+      "single": true,
+      "eligible": false
+    },
+    {
+      "pf": 68,
+      "min_pm": 41.191,
+      "margin_mv": -2.89,
+      "single": true,
+      "eligible": false
+    },
+    {
+      "pf": 150,
+      "min_pm": 46.188,
+      "margin_mv": -1.683,
+      "single": true,
+      "eligible": false
+    },
+    {
+      "pf": 330,
+      "min_pm": 50.023,
+      "margin_mv": -0.092,
+      "single": true,
+      "eligible": false
+    },
+    {
+      "pf": 470,
+      "min_pm": 48.671,
+      "margin_mv": 0.583,
+      "single": true,
+      "eligible": true
+    },
+    {
+      "pf": 680,
+      "min_pm": 45.762,
+      "margin_mv": 0.974,
+      "single": true,
+      "eligible": true
+    },
+    {
+      "pf": 820,
+      "min_pm": 44.183,
+      "margin_mv": 1.008,
+      "single": true,
+      "eligible": false
+    },
+    {
+      "pf": 990,
+      "min_pm": 42.694,
+      "margin_mv": 1.061,
+      "single": true,
+      "eligible": false
+    }
+  ],
+  "masks": [
+    6,
+    11,
+    14,
+    15
+  ],
+  "phases": 4,
+  "source": {
+    "upper_ohm": 3300,
+    "lower_ohm": 4700,
+    "ref_v": 0.6,
+    "leak_na": 0,
+    "pwm_mhz": 2.25
+  }
+}

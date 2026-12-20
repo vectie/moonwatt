@@ -433,7 +433,7 @@ fn scope_unit(name : String) -> String {
   if [
       "Source K", "Source L", "Source M", "Source N", "CFB0 current", "CFB0 current M",
       "CFB0 current N", "Load N", "Load K", "Load L", "Load M", "Source O", "CFB0 current O",
-      "Load O", "Load P", "Source P", "CFB0 current P",
+      "Load O", "Load P", "Source P", "CFB0 current P", "Load Q", "Source Q", "CFB0 current Q",
     ].contains(name) {
     return "A"
   }

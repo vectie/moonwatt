@@ -383,3 +383,13 @@
   .t1 .t1-fifteen {display:flex;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:6px}
   .t1 .t1-fifteen .t1-mini {flex:0 0 144px;scroll-snap-align:start}
 }
+.t1 .t1-sixteen {grid-template-columns:repeat(16,minmax(0,1fr))}
+@media(min-width:2311px) and (max-width:2470px) {
+  .t1 .t1-sixteen {display:flex;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:6px}
+  .t1 .t1-sixteen .t1-mini {flex:0 0 144px;scroll-snap-align:start}
+}
+.t1-pdn .sc-screen.t1-start {background:#0a1826;border-radius:8px;gap:6px;padding:12px 16px}
+.t1-start .sc-axis {margin-left:0}
+.t1-start .sc-axis span {width:0;white-space:nowrap;display:flex;justify-content:center}
+.t1-start .sc-axis span:first-child {justify-content:flex-start}
+.t1-start .sc-axis span:last-child {justify-content:flex-end}
