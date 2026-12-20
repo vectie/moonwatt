@@ -179,7 +179,8 @@ fn scope_channel(
     "\{scope_text(pp)} \{unit}"
   }
   let readout = if held is Some(data) {
-    "Held Δ \{scope_text(ys[lab.cursor]-data[lab.cursor])} \{unit}"
+    (if lab.mode == "fp10" { "L − K " } else { "Held Δ " }) +
+    "\{scope_text(ys[lab.cursor]-data[lab.cursor])} \{unit}"
   } else {
     ""
   }
@@ -255,12 +256,26 @@ fn scope_screen(
   }
   div(class="sc-screen", [
     div(class="sc-time", [
-      scope_pick(emit, "span", "Time window", lab.span.to_string(), [
-        ("180", "180 µs · full"),
-        ("60", "60 µs"),
-        ("12", "12 µs"),
-        ("3", "3 µs"),
-      ]),
+      scope_pick(
+        emit,
+        "span",
+        "Time window",
+        lab.span.to_string(),
+        [
+          ..if lab.mode == "fp10" {
+            [("36", "36 µs · full")]
+          } else {
+            [("180", "180 µs · full"), ("60", "60 µs")]
+          },
+          ("12", "12 µs"),
+          ("3", "3 µs"),
+          ..if lab.mode == "fp10" {
+            [("1", "1 µs")]
+          } else {
+            []
+          },
+        ],
+      ),
       edge(trace.start, "Start"),
       edge(trace.stop, "End"),
       if lab.bench.window is Some(w) && !w.voltage.is_empty() {
@@ -269,7 +284,9 @@ fn scope_screen(
         span("")
       },
       span(
-        if lab.held is Some(_) {
+        if lab.mode == "fp10" {
+          "Solid L · dashed K"
+        } else if lab.held is Some(_) {
           "Dashed · held run"
         } else {
           "Auto scale"

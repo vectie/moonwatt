@@ -34,7 +34,7 @@ fn t1_workspace(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
       strong("T1 Compute"),
       div(
         class="t1-revs",
-        ["B", "C", "D", "E", "F", "G", "H", "I", "J", "K"].map(rev => {
+        ["B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L"].map(rev => {
           a(
             escape=true,
             href=t1_plot_url({ ..m, rev, }) +
@@ -60,6 +60,11 @@ fn t1_workspace(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
             ("compare", "Compare"),
             ("circuit", "Circuit"),
             ("power", "Power"),
+            ..if m.rev == "L" {
+              [("scope", "Scope")]
+            } else {
+              []
+            },
             ("bom", "BOM"),
             ("pilot", "Pilot"),
           ]
@@ -209,6 +214,7 @@ fn t1_workspace(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
           ]),
           match m.view {
             "compare" => t1_compare_view(emit, m, d)
+            "scope" => t1_scope(emit, m)
             "nets" | "layout" =>
               t1_plot_view(d, m, current, layers, visible, colors)
             "pilot" => t1_pilot(emit, m)
@@ -318,7 +324,7 @@ fn t1_context(p : @t1.Part) -> String {
       "UART9_M2 · 3.3 V per Forlinx. U5 follows P3.87. Confirm TP11 and the actual bank before attaching the host."
     "Mount" =>
       "H1–4 chassis M3 · H5–8 SOM M2. Verify spacer height, insulation and clearance."
-    "FPGA bypass" => {
+    "FPGA bypass" | "FPGA bulk" => {
       let rail = p.pads[0].net
       "FPGA decoupling between \{rail} and GND. Inspect both rear leads in PCB layout."
     }
@@ -356,7 +362,7 @@ fn t1_sidebar(
     h2(p.id + " · " + p.value),
     code(p.mpn),
     @html.p(
-      if m.rev == "K" && p.id == "J3" {
+      if ["K", "L"].contains(m.rev) && p.id == "J3" {
         "USB3 host · check finished holes and the shell datum 11.78 mm from the edge. See Connector tolerances below."
       } else if t1_onboard(m.rev) && p.group == "Control" {
         "3.3 V IMU interface on STM32 A."
@@ -431,8 +437,15 @@ fn t1_sidebar(
             ("bom.csv", "Candidate BOM"),
             ("pins.csv", "Pin assignments"),
             ("placement.csv", "Two-sided placement"),
-            ("compare.json", "Routing audit"),
-            ..if m.rev == "K" {
+            (
+              "compare.json",
+              if m.rev == "L" {
+                "Power and routing audit"
+              } else {
+                "Routing audit"
+              },
+            ),
+            ..if ["K", "L"].contains(m.rev) {
               [("contacts.csv", "Connector tolerances")]
             } else {
               []

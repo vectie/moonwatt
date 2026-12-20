@@ -1,6 +1,8 @@
 import {
   "moonbitlang/core/json",
   "vectie/moonwatt/t1",
+  "vectie/moonwatt/power",
+  "moonbitlang/core/math",
   "vectie/moonwatt/t1/opt",
   "vectie/moonwatt/pcb",
   "moonbitlang/core/priority_queue" @pq,

@@ -113,6 +113,9 @@ type T1Fab
 #derive(Eq, @json.FromJson)
 type T1Fill
 
+#derive(Eq)
+type T1Instrument
+
 #derive(Eq, @json.FromJson)
 type T1KCap
 
@@ -146,6 +149,9 @@ type T1Openings
 
 #derive(Eq, @json.FromJson)
 type T1Pair
+
+#derive(Eq, @json.FromJson)
+type T1Pdn
 
 #derive(Eq)
 type T1Plot

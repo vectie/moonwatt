@@ -13,6 +13,7 @@ struct T1ViaReview {
 ///|
 #derive(Eq, FromJson)
 struct T1Standard {
+  pdn : T1Pdn?
   before : T1ViaReview
   after : T1ViaReview
   design : T1KReview?
@@ -25,12 +26,13 @@ fn t1_standard(report : Json, rev~ : String = "I") -> T1Standard raise {
   }
   let data : T1Standard = @json.from_json(raw)
   let rows = match (rev, report) {
+    ("L", { "returns_l": rows, .. }) => rows
     ("K", { "returns_k": rows, .. }) => rows
     ("J", { "returns_j": rows, .. }) => rows
     ("I", { "returns_i": rows, .. }) => rows
     _ => fail("Missing return data")
   }
-  if rev == "J" || rev == "K" {
+  if ["J", "K", "L"].contains(rev) {
     guard data.before.openings is Some(_) && data.after.openings is Some(_) else {
       fail("Missing aperture review")
     }
@@ -45,7 +47,9 @@ fn t1_standard(report : Json, rev~ : String = "I") -> T1Standard raise {
     returns.map(r => r.net) == @opt.local_returns() else {
     fail("Incomplete carrier copper review")
   }
-  if rev == "K" {
+  if rev == "L" {
+    { ..data, pdn: Some(t1_pdn(report)), }
+  } else if rev == "K" {
     guard report is { "standard_k": review, .. } else {
       fail("Missing K review")
     }
@@ -111,7 +115,7 @@ fn t1_i_results(
             span("Clear of ball pads"),
           ]),
           p(
-            "FP10 feed width · \{mm(prior.fp10_um)} → \{mm(b.fp10_um)} mm. The longest distance from a core supply via to a ground barrel falls from \{pi_round3(@opt.core_max(prior.core))} to \{pi_round3(@opt.core_max(b.core))} mm.",
+            "FP10 feed width · \{mm(prior.fp10_um)} → \{mm(b.fp10_um)} mm. Maximum core to ground via pitch · \{pi_round3(@opt.core_max(prior.core))} → \{pi_round3(@opt.core_max(b.core))} mm.",
           ),
           p(
             "FP18 at G8 · \{prior.fp18_um} → \{b.fp18_um} µm of continuous copper in the sampled section. Verify voltage drop and transients under load.",
@@ -165,7 +169,9 @@ fn t1_i_results(
           "FP10 sums horizontal fill spans above LP0 on In3. FP18 uses the narrowest sampled vertical span near G8. Coordinates in mm from the upper left.",
         ),
       ]),
-      ..if rev == "K" && s.design is Some(k) {
+      ..if rev == "L" && s.pdn is Some(study) {
+        [t1_pdn_parts(emit, study)]
+      } else if rev == "K" && s.design is Some(k) {
         [t1_k_details(emit, k, i)]
       } else if rev == "J" {
         [t1_j_openings(emit, s, i)]

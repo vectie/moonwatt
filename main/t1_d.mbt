@@ -14,6 +14,16 @@ fn t1_power_d(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
     class="t1-scroll",
     [
       h2("Rev " + m.rev + " · rail budget"),
+      ..if m.rev == "L" {
+        [
+          button(
+            on_click=emit(SetT1("view", "scope")),
+            "FP10 · Open virtual scope →",
+          ),
+        ]
+      } else {
+        []
+      },
       p(
         "Illustrative DC loads. J1 feeds the SOM separately. J2 feeds U6, then two 5 V converters. Motors and stop circuitry are external.",
       ),
@@ -157,13 +167,15 @@ fn t1_compare_d(
     tr([td(label), ..reports.map(r => td(comparison_number(metric(r))))])
   }
   let last = boards.length() - 1
-  let revisions = ["B", "C", "D", "E", "F", "G", "H", "I", "J", "K"][:boards.length()].to_owned()
+  let revisions = ["B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L"][:boards.length()].to_owned()
   let back = boards[boards.length() - 1].parts
     .filter(p => @opt.rear(p))
     .length()
   section(class="t1-scroll t1-compare", [
     if changes is Some(delta) && standard is Some(s) {
-      if m.rev == "K" {
+      if m.rev == "L" && s.pdn is Some(study) {
+        t1_l_heading(emit, study)
+      } else if m.rev == "K" {
         t1_k_heading(s)
       } else if m.rev == "J" {
         t1_j_heading(s, delta)
@@ -185,7 +197,9 @@ fn t1_compare_d(
       ])
     },
     div(
-      class=if m.rev == "K" {
+      class=if m.rev == "L" {
+        "t1-quad t1-six t1-seven t1-nine t1-ten t1-eleven"
+      } else if m.rev == "K" {
         "t1-quad t1-six t1-seven t1-nine t1-ten"
       } else if m.rev == "J" {
         "t1-quad t1-six t1-seven t1-nine"
@@ -202,19 +216,23 @@ fn t1_compare_d(
       } else {
         "t1-trio"
       },
-      (if ["J", "K"].contains(m.rev) { revisions.rev() } else { revisions }).mapi((
-          index,
-          rev,
-        ) => {
-          let i = if ["J", "K"].contains(m.rev) { last - index } else { index }
-          t1_minimap(boards[i], rev, m.net, reports[i].coverage)
-        },
-      ),
+      (if ["J", "K", "L"].contains(m.rev) {
+        revisions.rev()
+      } else {
+        revisions
+      }).mapi((index, rev) => {
+        let i = if ["J", "K", "L"].contains(m.rev) {
+          last - index
+        } else {
+          index
+        }
+        t1_minimap(boards[i], rev, m.net, reports[i].coverage)
+      }),
     ),
     div(
       class="t1-quick",
       [
-        ..(if m.rev == "K" {
+        ..(if ["K", "L"].contains(m.rev) {
           ["FP10", "FP18", "GND", "D_P", "RX_P", "TX_P", "SSTX_P"]
         } else if m.rev == "J" {
           ["FP10", "FP18", "GND", "IMU_SCK", "BA", "PG2", "TDO"]
@@ -244,7 +262,8 @@ fn t1_compare_d(
     } else {
       span("")
     },
-    if changes is Some(delta) && ["F", "G", "H", "I", "J", "K"].contains(m.rev) {
+    if changes is Some(delta) &&
+      ["F", "G", "H", "I", "J", "K", "L"].contains(m.rev) {
       t1_f_links(
         emit,
         m,
@@ -296,7 +315,11 @@ fn t1_compare_d(
         }),
       ]),
     ]),
-    if m.rev == "K" {
+    if m.rev == "L" {
+      p(
+        "K and L share all pad and drill centres, stackup and signal routes. Review LP0 lands, capacitor models and the converter loop on hardware.",
+      )
+    } else if m.rev == "K" {
       p(
         "TP_OUT0 moved to (72.9, 33.7) mm. Check the new USB opening and probe fixture. All nine U23 thermal vias stay in place.",
       )
@@ -337,7 +360,9 @@ fn t1_compare_d(
       t1_download("compare.json", "Rev " + m.rev + " audit", rev=m.rev),
       t1_download(
         "search.json",
-        if ["H", "I", "J", "K"].contains(m.rev) {
+        if m.rev == "L" {
+          "FP10 trials"
+        } else if ["H", "I", "J", "K"].contains(m.rev) {
           "Fan-out trials"
         } else if m.rev == "G" {
           "Supply cell trials"

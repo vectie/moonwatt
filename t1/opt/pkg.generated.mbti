@@ -93,6 +93,8 @@ pub fn rank(Metrics, String) -> Double
 
 pub fn rear(@t1.Part) -> Bool
 
+pub fn reduce_sheet(String, (Int32, Int32, Int32, Int32), Array[Array[(Int32, Int32)]], Int32, Int32) -> Sheet raise
+
 pub fn reference_gap(@t1.Track, Array[@t1.Part], Array[@t1.Track]) -> Double?
 
 pub fn rev_d(index? : Int32) -> Array[@t1.Part]
@@ -208,6 +210,13 @@ pub(all) struct RailBudget {
   input_w : Double
   losses_w : Double
   within : Bool
+}
+
+#derive(Eq, @json.FromJson, @json.ToJson)
+pub(all) struct Sheet {
+  step_um : Int32
+  area_mm2 : Double
+  links : Array[(Int32, Int32, Double)]
 }
 
 #derive(Eq, @json.ToJson)

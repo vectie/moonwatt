@@ -9,6 +9,8 @@ import {
 // Values
 pub fn fit_rail(Map[String, Double], WaveWindow) -> Replay raise
 
+pub fn pdn_default() -> PdnDrive
+
 pub fn rail_impedance(Map[String, Double], Double, Double) -> ImpedanceSweep raise SimulationError
 
 pub fn read_wave(String) -> WaveTable raise SimulationError
@@ -53,6 +55,56 @@ pub(all) struct ImpedanceSweep {
   peaks : Array[Int32]
   effective_uf : Double
   resonances : Map[String, Double]
+}
+
+#derive(Eq, @json.FromJson, @json.ToJson)
+pub(all) struct Pdn {
+  lp_uh : Double
+  branches : Array[PdnBranch]
+}
+pub fn Pdn::simulate(Self, PdnDrive, rate? : Int32) -> (Capture, PdnStats) raise
+pub fn Pdn::sweep(Self, PdnDrive, Double) -> ImpedanceSweep raise
+
+#derive(Eq, @json.FromJson, @json.ToJson)
+pub(all) struct PdnBranch {
+  id : String
+  src : Int32
+  dst : Int32
+  mohm : Double
+  via_nh : Double
+  nh : Double
+  esr : Double
+  esl : Double
+  uf : Double
+}
+
+#derive(Eq, @json.FromJson, @json.ToJson)
+pub(all) struct PdnDrive {
+  idle : Double
+  high : Double
+  rise_ns : Double
+  retain : Double
+  esr : Double
+  esl : Double
+  via : Double
+  plane : Double
+  response_ns : Double
+  phase : Double
+  ripple : Bool
+}
+
+#derive(Eq, @json.FromJson, @json.ToJson)
+pub(all) struct PdnStats {
+  dip_mv : Double
+  overshoot_mv : Double
+  ripple_mv : Double
+  minimum_v : Double
+  maximum_v : Double
+  idle_v : Double
+  effective_uf : Double
+  peak_a : Double
+  rise_a_us : Double
+  fall_a_us : Double
 }
 
 #derive(Eq, @json.FromJson, @json.ToJson)

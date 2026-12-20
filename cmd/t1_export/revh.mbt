@@ -2,7 +2,7 @@
 fn dense_planes(rev : String) -> Array[@t1.Zone] {
   // Keep FP18 north of the wider LP0 launch. With overlapping zones,
   // refilling the same outlines can change the usable FP10 cross-section.
-  if rev == "J" || rev == "K" {
+  if rev == "J" || rev == "K" || rev == "L" {
     return @opt.i_planes().map(z => {
       if z.net != "FP18" && z.net != "FP10" {
         return z

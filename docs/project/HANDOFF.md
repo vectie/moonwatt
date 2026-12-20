@@ -726,3 +726,18 @@ The 3D view and the original desk selection use separate focus state.
   the K stackup, but actual impedance still needs coupons.
 - The sidebar strips the Rear prefix before matching component groups.
   Match FPGA bypass after normalization to avoid the old regulator note.
+
+## T1 Compute Rev L
+
+- [Rev L](../T1_REV_L.md) keeps K contacts and routing centres. CP01.1
+  has a segment pointing into its pad, sharing the FP10 via with TP_OUT0.
+  Resolve both endpoint orientations before assigning a capacitor loop.
+- The two independently refilled FP10 contours differ slightly even with
+  identical polygon vertices and hole centres. Use each board's own sheet
+  for the final comparison. The 150 µm search mesh is a screening model.
+- LP0 sets PWM ripple and average slew limits. The dynamic source branch
+  already includes assumed closed-loop impedance. Adding the entire
+  inductor there again will change transient and sweep results.
+- The 36 µs FP10 scope uses its own load and ripple windows. Do not use
+  the older 180 µs bench excursion routine or promote simulated runs to
+  measurements. The 2–3 MHz anti-resonance remains above budget.

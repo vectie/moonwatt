@@ -41,6 +41,9 @@ struct BenchReport {
 ///|
 #derive(Eq)
 struct T1Desk {
+  instrument : T1Instrument?
+  scope_pending : Bool
+  scope_failed : Bool
   rev : String
   comparison : T1Compare?
   comparing : Bool
@@ -79,12 +82,12 @@ let t1_copper_layers : Array[String] = [
 
 ///|
 fn t1_onboard(rev : String) -> Bool {
-  ["D", "E", "F", "G", "H", "I", "J", "K"].contains(rev)
+  ["D", "E", "F", "G", "H", "I", "J", "K", "L"].contains(rev)
 }
 
 ///|
 fn t1_layers(rev : String) -> Array[String] {
-  if t1_onboard(rev) && !["H", "I", "J", "K"].contains(rev) {
+  if t1_onboard(rev) && !["H", "I", "J", "K", "L"].contains(rev) {
     ["F.Cu", "In1.Cu", "In2.Cu", "In3.Cu", "In4.Cu", "In5.Cu", "In6.Cu", "B.Cu"]
   } else {
     t1_copper_layers
@@ -107,6 +110,9 @@ fn t1_initial(
   rev~ : String = "B",
 ) -> T1Desk {
   {
+    instrument: None,
+    scope_pending: false,
+    scope_failed: false,
     rev: if t1_onboard(rev) {
       rev
     } else if rev == "C" {
@@ -121,7 +127,13 @@ fn t1_initial(
     design: None,
     fills: None,
     pending: false,
-    view: if t1_onboard(rev) && view == "pilot" {
+    view: if view == "scope" {
+      if rev == "L" {
+        "scope"
+      } else {
+        "compare"
+      }
+    } else if t1_onboard(rev) && view == "pilot" {
       "board"
     } else if [
         "copper", "nets", "layout", "circuit", "power", "bom", "pilot", "compare",
@@ -130,7 +142,7 @@ fn t1_initial(
     } else {
       "board"
     },
-    selection: if ["H", "I", "J", "K"].contains(rev) {
+    selection: if ["H", "I", "J", "K", "L"].contains(rev) {
       "U22"
     } else if view == "compare" && rev == "G" {
       "U3"
@@ -141,7 +153,7 @@ fn t1_initial(
     } else {
       "P3"
     },
-    net: if ["I", "J", "K"].contains(rev) {
+    net: if ["I", "J", "K", "L"].contains(rev) {
       "FP10"
     } else if rev == "H" {
       "FP33"
@@ -187,7 +199,9 @@ fn t1_initial(
 
 ///|
 fn t1_path(rev : String) -> String {
-  if rev == "K" {
+  if rev == "L" {
+    "/t1-l/T1-L."
+  } else if rev == "K" {
     "/t1-k/T1-K."
   } else if rev == "J" {
     "/t1-j/T1-J."
@@ -222,6 +236,8 @@ async fn t1_fetch(suffix : String, rev~ : String = "B") -> Json {
 
 ///|
 enum T1Msg {
+  Instrument(T1Instrument?)
+  Probe(String, String)
   Compared(T1Compare?)
   OpenT1(T1Layout?)
   T1Fills(Array[T1Fill]?)
@@ -235,6 +251,15 @@ enum T1Msg {
 ///|
 fn T1Desk::change(m : T1Desk, msg : T1Msg) -> T1Desk {
   match msg {
+    Instrument(instrument) =>
+      {
+        ..m,
+        instrument,
+        scope_pending: false,
+        scope_failed: instrument is None,
+      }
+    Probe("retry", _) => { ..m, scope_failed: false, }
+    Probe(k, v) => { ..m, instrument: m.instrument.map(t => t.update(k, v)), }
     Compared(comparison) =>
       { ..m, comparison, comparing: false, compare_failed: comparison is None, }
     SetT1("rank", criterion) => { ..m, criterion, }
@@ -262,9 +287,10 @@ fn T1Desk::change(m : T1Desk, msg : T1Msg) -> T1Desk {
       { ..m, loads, }
     }
     SetT1("view", "pilot") if t1_onboard(m.rev) => m
+    SetT1("view", "scope") if m.rev != "L" => m
     SetT1("view", view) => { ..m, view, }
     SetT1("plot", key) => { ..m, plot: m.plot.toggle(key, m.net), }
-    SetT1("inspect", address) if m.rev == "J" || m.rev == "K" => {
+    SetT1("inspect", address) if ["J", "K", "L"].contains(m.rev) => {
       let picked = m.change(SetT1("pad", address))
       guard picked.selection + ":" + picked.plot.pad == address &&
         picked.plot.pad != "" else {
@@ -282,7 +308,7 @@ fn T1Desk::change(m : T1Desk, msg : T1Msg) -> T1Desk {
         },
       }
     }
-    SetT1("escape", ball) if ["H", "I", "J", "K"].contains(m.rev) => {
+    SetT1("escape", ball) if ["H", "I", "J", "K", "L"].contains(m.rev) => {
       let picked = m.change(SetT1("pad", "U22:" + ball))
       guard picked.selection == "U22" && picked.plot.pad == ball && ball != "" else {
         return m
@@ -299,7 +325,7 @@ fn T1Desk::change(m : T1Desk, msg : T1Msg) -> T1Desk {
         },
       }
     }
-    SetT1("plane", layer) if ["H", "I", "J", "K"].contains(m.rev) &&
+    SetT1("plane", layer) if ["H", "I", "J", "K", "L"].contains(m.rev) &&
       ["In2.Cu", "In3.Cu"].contains(layer) => {
       guard m.design is Some(d) else { return m }
       let current = if d.planes.any(z => z.layer == layer && z.net == m.net) {
@@ -494,6 +520,30 @@ fn mount_t1() -> Unit {
           )
         } else {
           @rabbita.none
+        }
+        if next.view == "scope" &&
+          next.rev == "L" &&
+          next.design is Some(_) &&
+          next.instrument is None &&
+          !next.scope_pending &&
+          !next.scope_failed {
+          let existing = next.comparison.bind(c => c.standard).bind(s => s.pdn)
+          return (
+            { ..next, scope_pending: true, },
+            @commands.batch([
+              cmd,
+              @commands.perform(emit.0, async fn() noraise {
+                let study = match existing {
+                  Some(data) => data
+                  None =>
+                    t1_pdn(t1_fetch("compare.json", rev="L")) catch {
+                      _ => return Instrument(None)
+                    }
+                }
+                Instrument(Some(T1Instrument::new(study)))
+              }),
+            ]),
+          )
         }
         if next.view == "compare" &&
           next.design is Some(_) &&

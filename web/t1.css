@@ -337,3 +337,23 @@
 .t1 .t1-k-sections {display:grid;grid-template-columns:1fr 1fr;gap:10px 20px}
 .t1 .t1-k-sections>div {min-width:0;overflow-x:auto}
 @media(max-width:940px){.t1 .t1-k-sections{grid-template-columns:1fr}}
+.t1 .t1-eleven {grid-template-columns:repeat(11,minmax(0,1fr))}
+@media(max-width:1830px){
+  .t1 .t1-eleven {display:flex;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:6px}
+  .t1 .t1-eleven .t1-mini {flex:0 0 144px;scroll-snap-align:start}
+}
+.t1-pdn-metrics,.t1-pdn-inputs {display:grid;grid-template-columns:repeat(auto-fit,minmax(152px,1fr));gap:12px 20px;margin:12px 0 18px}
+.t1-pdn-metrics>div {display:grid;gap:3px;border-left:2px solid var(--action);padding-left:10px}
+.t1-pdn-metrics span,.t1-pdn summary,.t1-pdn p {font-size:13px;color:var(--hint)}
+.t1-pdn-metrics strong {font-size:14px;font-variant-numeric:tabular-nums}
+.t1-pdn-metrics>div.t1-pdn-higher {border-color:#c47211}
+.t1-pdn-higher span {color:var(--text);font-weight:600}
+.t1-pdn .sc-input {grid-template-columns:1fr 62px 22px;gap:5px}
+.t1-pdn .sc-input input {background:var(--plane);cursor:text}
+.t1-pdn summary {cursor:pointer;color:var(--action);margin-block:12px}
+.t1-pdn .sc-stage {border-radius:8px}
+.t1-pdn .sc-ch {min-height:205px}
+.t1-pdn .sc-ch:only-of-type {min-height:300px}
+.t1-pdn .sc-screen code {color:#cfe0f2}
+.t1.mw-desk .sc-time button.sc-edge {background:#1a3248;color:#e9f5ff;border:1px solid #39526a;font:13px ui-monospace,monospace}
+.t1-pdn .t1-quick {flex-wrap:wrap}

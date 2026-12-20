@@ -1,6 +1,6 @@
 ///|
 fn onboard(rev : String) -> Bool {
-  ["D", "E", "F", "G", "H", "I", "J", "K"].contains(rev)
+  ["D", "E", "F", "G", "H", "I", "J", "K", "L"].contains(rev)
 }
 
 ///|
@@ -9,7 +9,7 @@ fn main {
   let revisions = args.filter(s => {
     [
       "--rev-c", "--rev-d", "--rev-e", "--rev-f", "--rev-g", "--rev-h", "--rev-i",
-      "--rev-j", "--rev-k",
+      "--rev-j", "--rev-k", "--rev-l",
     ].contains(s)
   })
   let rev = match revisions {
@@ -23,13 +23,14 @@ fn main {
     ["--rev-i"] => "I"
     ["--rev-j"] => "J"
     ["--rev-k"] => "K"
+    ["--rev-l"] => "L"
     _ => fail("Choose one revision")
   }
   let c = rev == "C"
   let d = onboard(rev)
   let name = "T1-" + rev + "."
   let options = args.filter(s => !revisions.contains(s))
-  if options is [_, "--check-windows", dir] && (rev == "J" || rev == "K") {
+  if options is [_, "--check-windows", dir] && ["J", "K", "L"].contains(rev) {
     for ext in ["F_Mask.gts", "F_Paste.gtp"] {
       check_j_windows(
         @fs.read_file_to_string(dir + "/T1-" + rev + "-" + ext),
@@ -37,6 +38,10 @@ fn main {
       )
     }
     println("U23: matched 16 mask and 16 stencil regions in KiCad plots")
+    return
+  }
+  if options is [_, "--search-l", dir] {
+    search_l(dir)
     return
   }
   if options is [_, "--search-k", dir] {
@@ -115,7 +120,10 @@ fn main {
   fn write(ext : String, data : String) -> Unit raise {
     @fs.write_string_to_file(dir + "/" + name + ext, data)
   }
-  let (ps, traces, width, height) = if rev == "K" {
+  let (ps, traces, width, height) = if rev == "L" {
+    let r = l_selected(i_baseline("public/t1-k/T1-K."))
+    (r.parts, r.traces, r.width, r.height)
+  } else if rev == "K" {
     let r = k_selected(i_baseline("public/t1-j/T1-J."))
     (r.parts, r.traces, r.width, r.height)
   } else if d {
@@ -162,7 +170,7 @@ fn main {
     write("JLC-BOM.csv", parts)
     write("JLC-CPL.csv", place)
   }
-  if rev == "K" {
+  if rev == "K" || rev == "L" {
     write("contacts.csv", k_contacts(ps))
   }
   write("pins.csv", pinmap(ps))
