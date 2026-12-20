@@ -193,6 +193,7 @@ pub fn Pdn::simulate(
   rate~ : Int32 = 600,
   cff_pf~ : Double = 0,
   probe_fb~ : Bool = false,
+  probe_bulk~ : Bool = false,
 ) -> (Capture, PdnStats) raise {
   guard [300, 600, 1200, 2400].contains(rate) else {
     fail("Use a PWM-aligned rate")
@@ -208,6 +209,8 @@ pub fn Pdn::simulate(
   let mut prior_fb = 0.0
   let sense = []
   let launch = []
+  let bulk_amps = []
+  let bulk_index = p.branches.map(b => b.id).search("CFB0")
   let g = arms.map(t => 1.0 / (t.r + t.l / h + h * t.inv_c))
   let n = arms.length()
   let src = p.branches.map(b => b.id).search("LP0").unwrap()
@@ -312,6 +315,9 @@ pub fn Pdn::simulate(
     prior_fb = last_fb
     last_fb = gain * v[0] + offset
     if k >= 0 {
+      if probe_bulk {
+        bulk_amps.push(if bulk_index is Some(i) { amps[i] } else { 0 })
+      }
       if probe_fb {
         sense.push(0.6 * (1 + last_fb))
         launch.push(1.0 + last_v)
@@ -362,6 +368,9 @@ pub fn Pdn::simulate(
   if probe_fb {
     trace.signals["FB0"] = sense
     trace.signals["LP0 out"] = launch
+  }
+  if probe_bulk {
+    trace.signals["CFB0 current"] = bulk_amps
   }
   let effective_uf = p.branches.fold(init=0.0, fn(t, b) {
     if b.id.has_prefix("C") {

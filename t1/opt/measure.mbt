@@ -17,7 +17,7 @@ pub fn is_signal(net : String) -> Bool {
   ![
     "GND", "CTRL_IN", "CTRL12", "SOM12", "AUX5", "RT5", "VIO", "A33", "B33", "HOST33",
     "FP10", "FP18", "FP33", "LOGIC33", "RF33", "VDD_SPI", "SW0", "SW1", "SW2", "SW3",
-    "FPGA5", "FPGA_FEED", "RADIO5", "VBUS",
+    "FPGA5", "FPGA_FEED", "RADIO5", "VBUS", "DAMP0",
   ].contains(net)
 }
 

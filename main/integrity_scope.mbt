@@ -47,6 +47,7 @@ fn pi_plot(
   k : Int32,
   fp10~ : Bool = false,
   reference~ : String = "K",
+  linear~ : Bool = false,
 ) -> Html {
   let mut low = 1.0e9
   let mut high = 0.0
@@ -54,29 +55,44 @@ fn pi_plot(
     high = high.max(v)
     low = low.min(v.max(0.001))
   }
-  let bottom = @math.log10(low).floor()
-  let top = @math.log10(high.max(0.001)).ceil().max(bottom + 1)
+  let bottom = if linear { low.floor() } else { @math.log10(low).floor() }
+  let top = if linear {
+    high.ceil().max(bottom + 1)
+  } else {
+    @math.log10(high.max(0.001)).ceil().max(bottom + 1)
+  }
+  let last = z.hz.length() - 1
+  fn x(i : Int32) -> Int32 {
+    i * 1200 / last
+  }
   fn y(v : Double) -> Int32 {
-    ((top - @math.log10(v.max(0.001))) * 300 / (top - bottom)).round().to_int()
+    let value = if linear { v } else { @math.log10(v.max(0.001)) }
+    ((top - value) * 300 / (top - bottom)).round().to_int()
   }
   fn line(data : Array[Double]) -> String {
     let path = StringBuilder()
     path.write_string("M")
     for i, v in data {
-      path.write_string("\{i*5} \{y(v)} ")
+      path.write_string("\{x(i)} \{y(v)} ")
     }
     path.to_string()
   }
   let objects : Array[@svg.Svg] = []
   let labels : Array[Html] = []
-  for j in 0..<=(top - bottom).to_int() {
-    let val = @math.pow(10, top - j.to_double())
+  let ticks = if linear { 4 } else { (top - bottom).to_int() }
+  for j in 0..<=ticks {
+    let val = if linear {
+      top - j.to_double() * (top - bottom) / 4
+    } else {
+      @math.pow(10, top - j.to_double())
+    }
     let level = y(val)
     labels.push(span(pi_round3(val)))
     objects.push(@svg.path(d="M0 \{level}h1200", stroke="#375066"))
   }
-  for i in 1..<5 {
-    objects.push(@svg.path(d="M\{240*i} 0v300", stroke="#375066"))
+  let columns = if linear { 4 } else { 5 }
+  for i in 1..<columns {
+    objects.push(@svg.path(d="M\{1200*i/columns} 0v300", stroke="#375066"))
   }
   if z.target is Some(limit) {
     objects.push(
@@ -96,8 +112,8 @@ fn pi_plot(
     ),
   )
   objects.push(@svg.path(d=line(z.milliohms), stroke="#ffbf4d", fill="none"))
-  objects.push(@svg.path(d="M\{k*5} 0v300", stroke="#fff"))
-  objects.push(@svg.circle(cx=k * 5, cy=y(z.milliohms[k]), r=6, fill="#ffbf4d"))
+  objects.push(@svg.path(d="M\{x(k)} 0v300", stroke="#fff"))
+  objects.push(@svg.circle(cx=x(k), cy=y(z.milliohms[k]), r=6, fill="#ffbf4d"))
   div(class="sc-ch sc-one", [
     div(class="sc-legend", [
       strong("|Z| · mΩ"),
@@ -127,14 +143,18 @@ fn pi_plot(
     ]),
     div(
       class="sc-axis",
-      ["1k", "10k", "100k", "1M", "10M", "100M Hz"].map(t => span(t)),
+      (if linear {
+        ["100", "200", "300", "400", "500 kHz"]
+      } else {
+        ["1k", "10k", "100k", "1M", "10M", "100M Hz"]
+      }).map(t => span(t)),
     ),
     div(class="sc-slider", [
       code(pi_frequency(z.hz[k])),
       input(
         input_type=Range,
         min=0,
-        max=240,
+        max=last,
         value=k.to_string(),
         attrs=attrs([("aria-label", "Frequency cursor")]),
         on_input=emit.map(v => Field("scope-frequency", v)),

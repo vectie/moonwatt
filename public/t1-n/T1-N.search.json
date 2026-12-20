@@ -1,0 +1,1951 @@
+{
+  "baseline": "M",
+  "drive": {
+    "idle": 0.4,
+    "high": 1.4,
+    "rise_ns": 50,
+    "retain": 1,
+    "esr": 1,
+    "esl": 1,
+    "via": 1,
+    "plane": 1,
+    "response_ns": 800,
+    "phase": 0,
+    "ripple": true
+  },
+  "runs": [
+    {
+      "rdm_mohm": 0,
+      "cff_pf": 47,
+      "eligible": false,
+      "score_mohm": 20.790743012084835,
+      "central": {
+        "dip_mv": 20.36665734430365,
+        "overshoot_mv": 3.140791949249988,
+        "ripple_mv": 0.9770936643489492,
+        "peak_a": 1.7334839205367216,
+        "phase_deg": 0,
+        "samples": 8
+      },
+      "small_ac": {
+        "dip_mv": 21.19129612896331,
+        "overshoot_mv": 4.312838279357467,
+        "ripple_mv": 1.065916202224737,
+        "peak_a": 1.7580602496029452,
+        "phase_deg": 90,
+        "samples": 8
+      },
+      "band": {
+        "at_237_mohm": 2.4626180029751907,
+        "peak_mohm": 6.725070498311055,
+        "peak_hz": 5000000,
+        "worst_10m": 19.43499954732314,
+        "cross_hz": 257270.05855606814,
+        "margin_deg": 66.60961659292485,
+        "crossings": 1
+      },
+      "band_small_ac": {
+        "at_237_mohm": 2.3834926225519806,
+        "peak_mohm": 6.810999760941251,
+        "peak_hz": 5000000,
+        "worst_10m": 20.790743012084835,
+        "cross_hz": 279685.82276788016,
+        "margin_deg": 63.63442901982741,
+        "crossings": 1
+      },
+      "low_band": {
+        "at_270_mohm": 19.010412959301078,
+        "peak_mohm": 19.43549355311337,
+        "peak_hz": 227000,
+        "excess_mohm": 1.4981280478114911
+      }
+    },
+    {
+      "rdm_mohm": 0,
+      "cff_pf": 56,
+      "eligible": false,
+      "score_mohm": 20.682410785478112,
+      "central": {
+        "dip_mv": 20.133002713153548,
+        "overshoot_mv": 2.9227379367900985,
+        "ripple_mv": 0.9770408519713669,
+        "peak_a": 1.7380606053949506,
+        "phase_deg": 45,
+        "samples": 8
+      },
+      "small_ac": {
+        "dip_mv": 20.95958213839055,
+        "overshoot_mv": 4.1713465392314575,
+        "ripple_mv": 1.0659451404464448,
+        "peak_a": 1.7638961893989047,
+        "phase_deg": 90,
+        "samples": 8
+      },
+      "band": {
+        "at_237_mohm": 2.4626783661551146,
+        "peak_mohm": 6.725117990919413,
+        "peak_hz": 5000000,
+        "worst_10m": 19.215722031790676,
+        "cross_hz": 264229.70635571785,
+        "margin_deg": 65.61642734431456,
+        "crossings": 1
+      },
+      "band_small_ac": {
+        "at_237_mohm": 2.3835514498985075,
+        "peak_mohm": 6.811048095476461,
+        "peak_hz": 5000000,
+        "worst_10m": 20.682410785478112,
+        "cross_hz": 286619.64462039195,
+        "margin_deg": 62.498339727531146,
+        "crossings": 1
+      },
+      "low_band": {
+        "at_270_mohm": 19.01716433478645,
+        "peak_mohm": 19.21619485293989,
+        "peak_hz": 242000,
+        "excess_mohm": 1.7330874750505458
+      }
+    },
+    {
+      "rdm_mohm": 0,
+      "cff_pf": 68,
+      "eligible": false,
+      "score_mohm": 20.75563017475204,
+      "central": {
+        "dip_mv": 19.90062111941715,
+        "overshoot_mv": 2.725025018356808,
+        "ripple_mv": 0.9772398424445772,
+        "peak_a": 1.7465408720486426,
+        "phase_deg": 45,
+        "samples": 8
+      },
+      "small_ac": {
+        "dip_mv": 20.719581448569556,
+        "overshoot_mv": 4.034399095069974,
+        "ripple_mv": 1.0661872913529935,
+        "peak_a": 1.77371700667299,
+        "phase_deg": 90,
+        "samples": 8
+      },
+      "band": {
+        "at_237_mohm": 2.4627334829578986,
+        "peak_mohm": 6.725162957698264,
+        "peak_hz": 5000000,
+        "worst_10m": 19.17404056846148,
+        "cross_hz": 270896.9656145873,
+        "margin_deg": 64.14961190442119,
+        "crossings": 1
+      },
+      "band_small_ac": {
+        "at_237_mohm": 2.3836046226757364,
+        "peak_mohm": 6.81109388261264,
+        "peak_hz": 5000000,
+        "worst_10m": 20.75563017475204,
+        "cross_hz": 293077.39157240454,
+        "margin_deg": 60.955633418056436,
+        "crossings": 1
+      },
+      "low_band": {
+        "at_270_mohm": 19.11113647249331,
+        "peak_mohm": 19.17404056846148,
+        "peak_hz": 255000,
+        "excess_mohm": 2.233614449564797
+      }
+    },
+    {
+      "rdm_mohm": 0,
+      "cff_pf": 82,
+      "eligible": false,
+      "score_mohm": 20.955399390438977,
+      "central": {
+        "dip_mv": 19.69384535168839,
+        "overshoot_mv": 2.5672955385573903,
+        "ripple_mv": 0.9783306330619634,
+        "peak_a": 1.7559981945538339,
+        "phase_deg": 45,
+        "samples": 8
+      },
+      "small_ac": {
+        "dip_mv": 20.507472868004474,
+        "overshoot_mv": 3.9575405733405233,
+        "ripple_mv": 1.0672112080635232,
+        "peak_a": 1.7844100173566302,
+        "phase_deg": 90,
+        "samples": 8
+      },
+      "band": {
+        "at_237_mohm": 2.462776978802889,
+        "peak_mohm": 6.725199598258402,
+        "peak_hz": 5000000,
+        "worst_10m": 19.282373544980278,
+        "cross_hz": 276043.81994070776,
+        "margin_deg": 62.578373226782745,
+        "crossings": 1
+      },
+      "band_small_ac": {
+        "at_237_mohm": 2.3836462053892884,
+        "peak_mohm": 6.811131207169477,
+        "peak_hz": 5000000,
+        "worst_10m": 20.955399390438977,
+        "cross_hz": 297959.32200087304,
+        "margin_deg": 59.37852433663748,
+        "crossings": 1
+      },
+      "low_band": {
+        "at_270_mohm": 19.27178862911289,
+        "peak_mohm": 19.282566864969876,
+        "peak_hz": 264000,
+        "excess_mohm": 2.878535640805435
+      }
+    },
+    {
+      "rdm_mohm": 0,
+      "cff_pf": 100,
+      "eligible": false,
+      "score_mohm": 21.24489216051135,
+      "central": {
+        "dip_mv": 19.49513751690679,
+        "overshoot_mv": 2.465085201799111,
+        "ripple_mv": 0.9823906910232383,
+        "peak_a": 1.767970358377643,
+        "phase_deg": 45,
+        "samples": 8
+      },
+      "small_ac": {
+        "dip_mv": 20.336463489233903,
+        "overshoot_mv": 3.8988430402484564,
+        "ripple_mv": 1.0709701495272839,
+        "peak_a": 1.79626597103675,
+        "phase_deg": 135,
+        "samples": 8
+      },
+      "band": {
+        "at_237_mohm": 2.4628146608862864,
+        "peak_mohm": 6.7252322170569405,
+        "peak_hz": 5000000,
+        "worst_10m": 19.494390731406142,
+        "cross_hz": 280174.17168746144,
+        "margin_deg": 60.923855326654646,
+        "crossings": 1
+      },
+      "band_small_ac": {
+        "at_237_mohm": 2.3836819500275377,
+        "peak_mohm": 6.811164445945071,
+        "peak_hz": 5000000,
+        "worst_10m": 21.24489216051135,
+        "cross_hz": 301822.6193593374,
+        "margin_deg": 57.76287569082274,
+        "crossings": 1
+      },
+      "low_band": {
+        "at_270_mohm": 19.494390731406142,
+        "peak_mohm": 19.494449986110915,
+        "peak_hz": 271000,
+        "excess_mohm": 3.638825416716797
+      }
+    },
+    {
+      "rdm_mohm": 0,
+      "cff_pf": 120,
+      "eligible": false,
+      "score_mohm": 21.541840369431668,
+      "central": {
+        "dip_mv": 19.344973096049102,
+        "overshoot_mv": 2.3876266636222443,
+        "ripple_mv": 0.9919410709118281,
+        "peak_a": 1.7791471273657498,
+        "phase_deg": 90,
+        "samples": 8
+      },
+      "small_ac": {
+        "dip_mv": 20.19918239705898,
+        "overshoot_mv": 3.8567090220578137,
+        "ripple_mv": 1.0799581997898988,
+        "peak_a": 1.807189227480067,
+        "phase_deg": 135,
+        "samples": 8
+      },
+      "band": {
+        "at_237_mohm": 2.4628430350747403,
+        "peak_mohm": 6.725257343898167,
+        "peak_hz": 5000000,
+        "worst_10m": 19.733236820315426,
+        "cross_hz": 282954.13081960287,
+        "margin_deg": 59.510314653204546,
+        "crossings": 1
+      },
+      "band_small_ac": {
+        "at_237_mohm": 2.3837086883951453,
+        "peak_mohm": 6.811190057138633,
+        "peak_hz": 5000000,
+        "worst_10m": 21.541840369431668,
+        "cross_hz": 304399.31137654313,
+        "margin_deg": 56.40535684494617,
+        "crossings": 1
+      },
+      "low_band": {
+        "at_270_mohm": 19.725882052229945,
+        "peak_mohm": 19.733359540036417,
+        "peak_hz": 274000,
+        "excess_mohm": 4.334700156616938
+      }
+    },
+    {
+      "rdm_mohm": 0,
+      "cff_pf": 150,
+      "eligible": false,
+      "score_mohm": 21.907335484938955,
+      "central": {
+        "dip_mv": 19.198048536805846,
+        "overshoot_mv": 2.315884678405933,
+        "ripple_mv": 1.0169595269095,
+        "peak_a": 1.7924108017948874,
+        "phase_deg": 90,
+        "samples": 8
+      },
+      "small_ac": {
+        "dip_mv": 20.053328131045546,
+        "overshoot_mv": 3.8227318857533277,
+        "ripple_mv": 1.1039432795350024,
+        "peak_a": 1.8208173533257799,
+        "phase_deg": 135,
+        "samples": 8
+      },
+      "band": {
+        "at_237_mohm": 2.4628711898482094,
+        "peak_mohm": 6.725282779415994,
+        "peak_hz": 5000000,
+        "worst_10m": 20.040566055029025,
+        "cross_hz": 285341.0273779718,
+        "margin_deg": 57.98060478567548,
+        "crossings": 1
+      },
+      "band_small_ac": {
+        "at_237_mohm": 2.383735065434632,
+        "peak_mohm": 6.811215988725288,
+        "peak_hz": 5000000,
+        "worst_10m": 21.907335484938955,
+        "cross_hz": 306598.3339802467,
+        "margin_deg": 54.95208124796352,
+        "crossings": 1
+      },
+      "low_band": {
+        "at_270_mohm": 20.02007734325763,
+        "peak_mohm": 20.042643077685664,
+        "peak_hz": 277000,
+        "excess_mohm": 5.114590511218923
+      }
+    },
+    {
+      "rdm_mohm": 10,
+      "cff_pf": 47,
+      "eligible": false,
+      "score_mohm": 20.412890265733818,
+      "central": {
+        "dip_mv": 20.157104768469104,
+        "overshoot_mv": 2.952476134176263,
+        "ripple_mv": 1.015803661319814,
+        "peak_a": 1.7223901789993636,
+        "phase_deg": 0,
+        "samples": 8
+      },
+      "small_ac": {
+        "dip_mv": 20.936440837474034,
+        "overshoot_mv": 4.170510748146894,
+        "ripple_mv": 1.1102573547762118,
+        "peak_a": 1.7466008913787514,
+        "phase_deg": 90,
+        "samples": 8
+      },
+      "band": {
+        "at_237_mohm": 2.4482255002162416,
+        "peak_mohm": 6.719614836507623,
+        "peak_hz": 5000000,
+        "worst_10m": 19.114718896395303,
+        "cross_hz": 259700.79224972895,
+        "margin_deg": 68.26156704857823,
+        "crossings": 1
+      },
+      "band_small_ac": {
+        "at_237_mohm": 2.3663344988813275,
+        "peak_mohm": 6.805443935714256,
+        "peak_hz": 5000000,
+        "worst_10m": 20.412890265733818,
+        "cross_hz": 282060.90216179605,
+        "margin_deg": 65.2467144902369,
+        "crossings": 1
+      },
+      "low_band": {
+        "at_270_mohm": 18.678663935672343,
+        "peak_mohm": 19.115537100483223,
+        "peak_hz": 223000,
+        "excess_mohm": 1.247316448914642
+      }
+    },
+    {
+      "rdm_mohm": 10,
+      "cff_pf": 56,
+      "eligible": false,
+      "score_mohm": 20.284571961498788,
+      "central": {
+        "dip_mv": 19.895778701259246,
+        "overshoot_mv": 2.749748481461589,
+        "ripple_mv": 1.0157912915130796,
+        "peak_a": 1.726393399631528,
+        "phase_deg": 45,
+        "samples": 8
+      },
+      "small_ac": {
+        "dip_mv": 20.695169550240756,
+        "overshoot_mv": 4.01731003596828,
+        "ripple_mv": 1.1103271820768201,
+        "peak_a": 1.751852749169259,
+        "phase_deg": 90,
+        "samples": 8
+      },
+      "band": {
+        "at_237_mohm": 2.4482861732919896,
+        "peak_mohm": 6.719665807747935,
+        "peak_hz": 5000000,
+        "worst_10m": 18.87477317608872,
+        "cross_hz": 266808.81644780654,
+        "margin_deg": 67.29513798165786,
+        "crossings": 1
+      },
+      "band_small_ac": {
+        "at_237_mohm": 2.3663920611043183,
+        "peak_mohm": 6.805495921866586,
+        "peak_hz": 5000000,
+        "worst_10m": 20.284571961498788,
+        "cross_hz": 289121.01098832325,
+        "margin_deg": 64.1389119412637,
+        "crossings": 1
+      },
+      "low_band": {
+        "at_270_mohm": 18.66822227315221,
+        "peak_mohm": 18.87502116353813,
+        "peak_hz": 239000,
+        "excess_mohm": 1.4570173222144476
+      }
+    },
+    {
+      "rdm_mohm": 10,
+      "cff_pf": 68,
+      "eligible": false,
+      "score_mohm": 20.327427388675872,
+      "central": {
+        "dip_mv": 19.65325509345317,
+        "overshoot_mv": 2.5593729610695615,
+        "ripple_mv": 1.0160308579864052,
+        "peak_a": 1.7342072019574541,
+        "phase_deg": 45,
+        "samples": 8
+      },
+      "small_ac": {
+        "dip_mv": 20.444913772537877,
+        "overshoot_mv": 3.8690736949984483,
+        "ripple_mv": 1.1106168455252696,
+        "peak_a": 1.7611337311821473,
+        "phase_deg": 90,
+        "samples": 8
+      },
+      "band": {
+        "at_237_mohm": 2.44834137722302,
+        "peak_mohm": 6.719713960650896,
+        "peak_hz": 5000000,
+        "worst_10m": 18.806952009873868,
+        "cross_hz": 273598.1532132181,
+        "margin_deg": 65.85956653785682,
+        "crossings": 1
+      },
+      "band_small_ac": {
+        "at_237_mohm": 2.366443842798759,
+        "peak_mohm": 6.805545054228068,
+        "peak_hz": 5000000,
+        "worst_10m": 20.327427388675872,
+        "cross_hz": 295680.3127682831,
+        "margin_deg": 62.62800147047392,
+        "crossings": 1
+      },
+      "low_band": {
+        "at_270_mohm": 18.74052609963311,
+        "peak_mohm": 18.807451359941794,
+        "peak_hz": 253000,
+        "excess_mohm": 1.9275470122128588
+      }
+    },
+    {
+      "rdm_mohm": 10,
+      "cff_pf": 82,
+      "eligible": false,
+      "score_mohm": 20.50010790406574,
+      "central": {
+        "dip_mv": 19.43715871058471,
+        "overshoot_mv": 2.405521987748127,
+        "ripple_mv": 1.0171583191339595,
+        "peak_a": 1.7431437971043249,
+        "phase_deg": 45,
+        "samples": 8
+      },
+      "small_ac": {
+        "dip_mv": 20.223470849687118,
+        "overshoot_mv": 3.766888283206815,
+        "ripple_mv": 1.1116825251008544,
+        "peak_a": 1.7712102819488904,
+        "phase_deg": 90,
+        "samples": 8
+      },
+      "band": {
+        "at_237_mohm": 2.4483848048414956,
+        "peak_mohm": 6.719753125403342,
+        "peak_hz": 5000000,
+        "worst_10m": 18.890321570807874,
+        "cross_hz": 278825.7343299611,
+        "margin_deg": 64.31875871730226,
+        "crossings": 1
+      },
+      "band_small_ac": {
+        "at_237_mohm": 2.3664841626858166,
+        "peak_mohm": 6.805585029482424,
+        "peak_hz": 5000000,
+        "worst_10m": 20.50010790406574,
+        "cross_hz": 300628.7838361947,
+        "margin_deg": 61.08044784491558,
+        "crossings": 1
+      },
+      "low_band": {
+        "at_270_mohm": 18.878560783187954,
+        "peak_mohm": 18.89109427080915,
+        "peak_hz": 263000,
+        "excess_mohm": 2.543310995028129
+      }
+    },
+    {
+      "rdm_mohm": 10,
+      "cff_pf": 100,
+      "eligible": false,
+      "score_mohm": 20.75895634711893,
+      "central": {
+        "dip_mv": 19.229256843760755,
+        "overshoot_mv": 2.268801022915934,
+        "ripple_mv": 1.0212503575274257,
+        "peak_a": 1.7546107970222335,
+        "phase_deg": 45,
+        "samples": 8
+      },
+      "small_ac": {
+        "dip_mv": 20.030790326307944,
+        "overshoot_mv": 3.6781024449836774,
+        "ripple_mv": 1.1154751146156272,
+        "peak_a": 1.782464515452254,
+        "phase_deg": 135,
+        "samples": 8
+      },
+      "band": {
+        "at_237_mohm": 2.448422326619255,
+        "peak_mohm": 6.719787940120444,
+        "peak_hz": 5000000,
+        "worst_10m": 19.076406672061886,
+        "cross_hz": 283012.5773388039,
+        "margin_deg": 62.69474706132378,
+        "crossings": 1
+      },
+      "band_small_ac": {
+        "at_237_mohm": 2.3665186913508274,
+        "peak_mohm": 6.805620574564787,
+        "peak_hz": 5000000,
+        "worst_10m": 20.75895634711893,
+        "cross_hz": 304538.6669451499,
+        "margin_deg": 59.49325571949784,
+        "crossings": 1
+      },
+      "low_band": {
+        "at_270_mohm": 19.076406672061886,
+        "peak_mohm": 19.076406672061886,
+        "peak_hz": 270000,
+        "excess_mohm": 3.272914321995845
+      }
+    },
+    {
+      "rdm_mohm": 10,
+      "cff_pf": 120,
+      "eligible": false,
+      "score_mohm": 21.028117416331813,
+      "central": {
+        "dip_mv": 19.06420811232856,
+        "overshoot_mv": 2.1647501944009884,
+        "ripple_mv": 1.0308115766918258,
+        "peak_a": 1.765276742289745,
+        "phase_deg": 90,
+        "samples": 8
+      },
+      "small_ac": {
+        "dip_mv": 19.886311413083945,
+        "overshoot_mv": 3.6262836195035675,
+        "ripple_mv": 1.124465296320154,
+        "peak_a": 1.7933980401092733,
+        "phase_deg": 135,
+        "samples": 8
+      },
+      "band": {
+        "at_237_mohm": 2.4484505161601047,
+        "peak_mohm": 6.719814727150623,
+        "peak_hz": 5000000,
+        "worst_10m": 19.290971484586883,
+        "cross_hz": 285826.5508581186,
+        "margin_deg": 61.30625908309736,
+        "crossings": 1
+      },
+      "band_small_ac": {
+        "at_237_mohm": 2.366544437054664,
+        "peak_mohm": 6.805647929614554,
+        "peak_hz": 5000000,
+        "worst_10m": 21.028117416331813,
+        "cross_hz": 307143.5465276394,
+        "margin_deg": 58.15840757346248,
+        "crossings": 1
+      },
+      "low_band": {
+        "at_270_mohm": 19.285340246837514,
+        "peak_mohm": 19.291241038425415,
+        "peak_hz": 274000,
+        "excess_mohm": 3.9414755123860576
+      }
+    },
+    {
+      "rdm_mohm": 10,
+      "cff_pf": 150,
+      "eligible": false,
+      "score_mohm": 21.362061383435616,
+      "central": {
+        "dip_mv": 18.909311216696366,
+        "overshoot_mv": 2.0659165940333235,
+        "ripple_mv": 1.0557946497092852,
+        "peak_a": 1.7779892413869407,
+        "phase_deg": 90,
+        "samples": 8
+      },
+      "small_ac": {
+        "dip_mv": 19.73272190875297,
+        "overshoot_mv": 3.5872640584347915,
+        "ripple_mv": 1.1483855169522883,
+        "peak_a": 1.8065196660281024,
+        "phase_deg": 135,
+        "samples": 8
+      },
+      "band": {
+        "at_237_mohm": 2.4484784318670014,
+        "peak_mohm": 6.719841816549325,
+        "peak_hz": 5000000,
+        "worst_10m": 19.57085155073966,
+        "cross_hz": 288240.17117610876,
+        "margin_deg": 59.80251140266158,
+        "crossings": 1
+      },
+      "band_small_ac": {
+        "at_237_mohm": 2.3665697618047368,
+        "peak_mohm": 6.805675598613594,
+        "peak_hz": 5000000,
+        "worst_10m": 21.362061383435616,
+        "cross_hz": 309364.85753034835,
+        "margin_deg": 56.72809111641176,
+        "crossings": 1
+      },
+      "low_band": {
+        "at_270_mohm": 19.553186189873575,
+        "peak_mohm": 19.572562077352835,
+        "peak_hz": 277000,
+        "excess_mohm": 4.6902472878845405
+      }
+    },
+    {
+      "rdm_mohm": 22,
+      "cff_pf": 47,
+      "eligible": false,
+      "score_mohm": 20.121464713138263,
+      "central": {
+        "dip_mv": 19.996151621641587,
+        "overshoot_mv": 2.842187763134052,
+        "ripple_mv": 1.0511719413385245,
+        "peak_a": 1.7106740019221345,
+        "phase_deg": 45,
+        "samples": 8
+      },
+      "small_ac": {
+        "dip_mv": 20.777562194410514,
+        "overshoot_mv": 4.102671052049978,
+        "ripple_mv": 1.148896129347321,
+        "peak_a": 1.7345299566531185,
+        "phase_deg": 90,
+        "samples": 8
+      },
+      "band": {
+        "at_237_mohm": 2.4371783153882203,
+        "peak_mohm": 6.7171885704116,
+        "peak_hz": 5000000,
+        "worst_10m": 18.86094398835451,
+        "cross_hz": 264091.0176718468,
+        "margin_deg": 69.7458775626691,
+        "crossings": 1
+      },
+      "band_small_ac": {
+        "at_237_mohm": 2.3520385746100696,
+        "peak_mohm": 6.803116338484449,
+        "peak_hz": 5000000,
+        "worst_10m": 20.121464713138263,
+        "cross_hz": 286372.8049519172,
+        "margin_deg": 66.7254323626128,
+        "crossings": 1
+      },
+      "low_band": {
+        "at_270_mohm": 18.503748481152737,
+        "peak_mohm": 18.861319961369627,
+        "peak_hz": 223000,
+        "excess_mohm": 1.0709737020721803
+      }
+    },
+    {
+      "rdm_mohm": 22,
+      "cff_pf": 56,
+      "eligible": false,
+      "score_mohm": 19.992066371446388,
+      "central": {
+        "dip_mv": 19.75440047164878,
+        "overshoot_mv": 2.658800629046887,
+        "ripple_mv": 1.0511764523679634,
+        "peak_a": 1.71463237338205,
+        "phase_deg": 45,
+        "samples": 8
+      },
+      "small_ac": {
+        "dip_mv": 20.52638533517992,
+        "overshoot_mv": 3.976838150441808,
+        "ripple_mv": 1.1489932058745822,
+        "peak_a": 1.7398641060662885,
+        "phase_deg": 90,
+        "samples": 8
+      },
+      "band": {
+        "at_237_mohm": 2.4372417212036646,
+        "peak_mohm": 6.7172437881760905,
+        "peak_hz": 5000000,
+        "worst_10m": 18.622346974949952,
+        "cross_hz": 271427.6749048557,
+        "margin_deg": 68.76623724569706,
+        "crossings": 1
+      },
+      "band_small_ac": {
+        "at_237_mohm": 2.3520978163874293,
+        "peak_mohm": 6.803172771394501,
+        "peak_hz": 5000000,
+        "worst_10m": 19.992066371446388,
+        "cross_hz": 293628.7900417737,
+        "margin_deg": 65.61401695711653,
+        "crossings": 1
+      },
+      "low_band": {
+        "at_270_mohm": 18.47215678124157,
+        "peak_mohm": 18.622541295411146,
+        "peak_hz": 241000,
+        "excess_mohm": 1.277787054487483
+      }
+    },
+    {
+      "rdm_mohm": 22,
+      "cff_pf": 68,
+      "eligible": false,
+      "score_mohm": 20.031757965248374,
+      "central": {
+        "dip_mv": 19.501516742905455,
+        "overshoot_mv": 2.4820452682549066,
+        "ripple_mv": 1.0514342283352018,
+        "peak_a": 1.721754931675945,
+        "phase_deg": 45,
+        "samples": 8
+      },
+      "small_ac": {
+        "dip_mv": 20.26989157254999,
+        "overshoot_mv": 3.856030926090992,
+        "ripple_mv": 1.1493074352614263,
+        "peak_a": 1.7485643799895279,
+        "phase_deg": 135,
+        "samples": 8
+      },
+      "band": {
+        "at_237_mohm": 2.437299285641288,
+        "peak_mohm": 6.717295845794,
+        "peak_hz": 5000000,
+        "worst_10m": 18.55495392036995,
+        "cross_hz": 278394.1646397315,
+        "margin_deg": 67.32692214413217,
+        "crossings": 1
+      },
+      "band_small_ac": {
+        "at_237_mohm": 2.352150951070771,
+        "peak_mohm": 6.803225993376787,
+        "peak_hz": 5000000,
+        "worst_10m": 20.031757965248374,
+        "cross_hz": 300337.38652772264,
+        "margin_deg": 64.10840389779527,
+        "crossings": 1
+      },
+      "low_band": {
+        "at_270_mohm": 18.51985391545132,
+        "peak_mohm": 18.555667734648868,
+        "peak_hz": 257000,
+        "excess_mohm": 1.7438236624232317
+      }
+    },
+    {
+      "rdm_mohm": 22,
+      "cff_pf": 82,
+      "eligible": false,
+      "score_mohm": 20.193042159659136,
+      "central": {
+        "dip_mv": 19.276014585727253,
+        "overshoot_mv": 2.334361743664526,
+        "ripple_mv": 1.0525856522484167,
+        "peak_a": 1.7310725262465734,
+        "phase_deg": 45,
+        "samples": 8
+      },
+      "small_ac": {
+        "dip_mv": 20.074311080957695,
+        "overshoot_mv": 3.757489232108613,
+        "ripple_mv": 1.1503997922063247,
+        "peak_a": 1.7580329592039554,
+        "phase_deg": 135,
+        "samples": 8
+      },
+      "band": {
+        "at_237_mohm": 2.437344481858841,
+        "peak_mohm": 6.717338114608871,
+        "peak_hz": 5000000,
+        "worst_10m": 18.634239719639613,
+        "cross_hz": 283731.24241423636,
+        "margin_deg": 65.79333956878344,
+        "crossings": 1
+      },
+      "band_small_ac": {
+        "at_237_mohm": 2.35219221235779,
+        "peak_mohm": 6.803269220229105,
+        "peak_hz": 5000000,
+        "worst_10m": 20.193042159659136,
+        "cross_hz": 305378.1724674285,
+        "margin_deg": 62.57372883204927,
+        "crossings": 1
+      },
+      "low_band": {
+        "at_270_mohm": 18.63375485697157,
+        "peak_mohm": 18.63547225108349,
+        "peak_hz": 267000,
+        "excess_mohm": 2.3509627127860036
+      }
+    },
+    {
+      "rdm_mohm": 22,
+      "cff_pf": 100,
+      "eligible": true,
+      "score_mohm": 20.437033527082278,
+      "central": {
+        "dip_mv": 19.08937570666014,
+        "overshoot_mv": 2.2009890542108446,
+        "ripple_mv": 1.0567132417422798,
+        "peak_a": 1.7419594241909422,
+        "phase_deg": 90,
+        "samples": 8
+      },
+      "small_ac": {
+        "dip_mv": 19.888377837717574,
+        "overshoot_mv": 3.6713418146543386,
+        "ripple_mv": 1.154224594583475,
+        "peak_a": 1.769818296057491,
+        "phase_deg": 135,
+        "samples": 8
+      },
+      "band": {
+        "at_237_mohm": 2.437383466254014,
+        "peak_mohm": 6.71737563743816,
+        "peak_hz": 5000000,
+        "worst_10m": 18.811570152005114,
+        "cross_hz": 287989.65734515415,
+        "margin_deg": 64.18487440246666,
+        "crossings": 1
+      },
+      "band_small_ac": {
+        "at_237_mohm": 2.3522274632714293,
+        "peak_mohm": 6.8033076025365995,
+        "peak_hz": 5000000,
+        "worst_10m": 20.437033527082278,
+        "cross_hz": 309349.16367986647,
+        "margin_deg": 61.004924824690704,
+        "crossings": 1
+      },
+      "low_band": {
+        "at_270_mohm": 18.80641527800812,
+        "peak_mohm": 18.81162115627457,
+        "peak_hz": 274000,
+        "excess_mohm": 3.066849045299925
+      }
+    },
+    {
+      "rdm_mohm": 22,
+      "cff_pf": 120,
+      "eligible": false,
+      "score_mohm": 20.68866475736223,
+      "central": {
+        "dip_mv": 18.937277702546716,
+        "overshoot_mv": 2.09899560198068,
+        "ripple_mv": 1.066313542605668,
+        "peak_a": 1.7521502468602026,
+        "phase_deg": 90,
+        "samples": 8
+      },
+      "small_ac": {
+        "dip_mv": 19.736964064152374,
+        "overshoot_mv": 3.608071961885728,
+        "ripple_mv": 1.1632418921274645,
+        "peak_a": 1.7806383205584722,
+        "phase_deg": 135,
+        "samples": 8
+      },
+      "band": {
+        "at_237_mohm": 2.43741271317004,
+        "peak_mohm": 6.717404476742493,
+        "peak_hz": 5000000,
+        "worst_10m": 19.014150035910728,
+        "cross_hz": 290844.06240728893,
+        "margin_deg": 62.8141071921835,
+        "crossings": 1
+      },
+      "band_small_ac": {
+        "at_237_mohm": 2.3522536938577123,
+        "peak_mohm": 6.803337107953477,
+        "peak_hz": 5000000,
+        "worst_10m": 20.68866475736223,
+        "cross_hz": 311989.20597231516,
+        "margin_deg": 59.68835241850904,
+        "crossings": 1
+      },
+      "low_band": {
+        "at_270_mohm": 18.993218848326343,
+        "peak_mohm": 19.014739045736025,
+        "peak_hz": 279000,
+        "excess_mohm": 3.7201589875185928
+      }
+    },
+    {
+      "rdm_mohm": 22,
+      "cff_pf": 150,
+      "eligible": false,
+      "score_mohm": 21.00286074911284,
+      "central": {
+        "dip_mv": 18.774767596787644,
+        "overshoot_mv": 2.01012051876015,
+        "ripple_mv": 1.0913309327026388,
+        "peak_a": 1.7644958305461562,
+        "phase_deg": 90,
+        "samples": 8
+      },
+      "small_ac": {
+        "dip_mv": 19.57595281204283,
+        "overshoot_mv": 3.5575062912643896,
+        "ripple_mv": 1.1871924655668664,
+        "peak_a": 1.793304719104655,
+        "phase_deg": 135,
+        "samples": 8
+      },
+      "band": {
+        "at_237_mohm": 2.4374416396844776,
+        "peak_mohm": 6.717433614824466,
+        "peak_hz": 5000000,
+        "worst_10m": 19.278830600294746,
+        "cross_hz": 293287.670945626,
+        "margin_deg": 61.33276605231903,
+        "crossings": 1
+      },
+      "band_small_ac": {
+        "at_237_mohm": 2.3522794482402465,
+        "peak_mohm": 6.80336692377171,
+        "peak_hz": 5000000,
+        "worst_10m": 21.00286074911284,
+        "cross_hz": 314237.13250558835,
+        "margin_deg": 58.27956818994804,
+        "crossings": 1
+      },
+      "low_band": {
+        "at_270_mohm": 19.235972898862755,
+        "peak_mohm": 19.27956114539097,
+        "peak_hz": 282000,
+        "excess_mohm": 4.449044283923772
+      }
+    },
+    {
+      "rdm_mohm": 33,
+      "cff_pf": 47,
+      "eligible": false,
+      "score_mohm": 19.994230917013336,
+      "central": {
+        "dip_mv": 19.968767279029855,
+        "overshoot_mv": 2.8523455484738003,
+        "ripple_mv": 1.0722479471295676,
+        "peak_a": 1.70270136788117,
+        "phase_deg": 45,
+        "samples": 8
+      },
+      "small_ac": {
+        "dip_mv": 20.730622088400263,
+        "overshoot_mv": 4.168446176917917,
+        "ripple_mv": 1.1714124733062103,
+        "peak_a": 1.7263149741284864,
+        "phase_deg": 90,
+        "samples": 8
+      },
+      "band": {
+        "at_237_mohm": 2.4320367961215603,
+        "peak_mohm": 6.7183771847698415,
+        "peak_hz": 5000000,
+        "worst_10m": 18.740826750178456,
+        "cross_hz": 268950.078386908,
+        "margin_deg": 70.57157352837255,
+        "crossings": 1
+      },
+      "band_small_ac": {
+        "at_237_mohm": 2.3446301628273805,
+        "peak_mohm": 6.804556393761436,
+        "peak_hz": 5000000,
+        "worst_10m": 19.994230917013336,
+        "cross_hz": 291194.8672378786,
+        "margin_deg": 67.58594015258706,
+        "crossings": 1
+      },
+      "low_band": {
+        "at_270_mohm": 18.5032366530297,
+        "peak_mohm": 18.740914840981983,
+        "peak_hz": 229000,
+        "excess_mohm": 1.015945732326287
+      }
+    },
+    {
+      "rdm_mohm": 33,
+      "cff_pf": 56,
+      "eligible": false,
+      "score_mohm": 19.886811910241104,
+      "central": {
+        "dip_mv": 19.719584573492543,
+        "overshoot_mv": 2.679507563722039,
+        "ripple_mv": 1.0722609406454975,
+        "peak_a": 1.7070855643008371,
+        "phase_deg": 45,
+        "samples": 8
+      },
+      "small_ac": {
+        "dip_mv": 20.48962950457578,
+        "overshoot_mv": 4.048939561641762,
+        "ripple_mv": 1.1715195837406212,
+        "peak_a": 1.7323100852867144,
+        "phase_deg": 135,
+        "samples": 8
+      },
+      "band": {
+        "at_237_mohm": 2.4321032816242316,
+        "peak_mohm": 6.7184361201699225,
+        "peak_hz": 5000000,
+        "worst_10m": 18.527451962271247,
+        "cross_hz": 276476.96661162714,
+        "margin_deg": 69.54400156438435,
+        "crossings": 1
+      },
+      "band_small_ac": {
+        "at_237_mohm": 2.344692045285232,
+        "peak_mohm": 6.804616709169279,
+        "peak_hz": 5000000,
+        "worst_10m": 19.886811910241104,
+        "cross_hz": 298616.63971712295,
+        "margin_deg": 66.44007571675465,
+        "crossings": 1
+      },
+      "low_band": {
+        "at_270_mohm": 18.453305203229885,
+        "peak_mohm": 18.527890533275563,
+        "peak_hz": 248000,
+        "excess_mohm": 1.2445582314998163
+      }
+    },
+    {
+      "rdm_mohm": 33,
+      "cff_pf": 68,
+      "eligible": false,
+      "score_mohm": 19.943272562288662,
+      "central": {
+        "dip_mv": 19.472576887832325,
+        "overshoot_mv": 2.509356448455069,
+        "ripple_mv": 1.072532278994509,
+        "peak_a": 1.7146721375054041,
+        "phase_deg": 90,
+        "samples": 8
+      },
+      "small_ac": {
+        "dip_mv": 20.25976593500811,
+        "overshoot_mv": 3.933959777890572,
+        "ripple_mv": 1.1718495572748955,
+        "peak_a": 1.7405973439688525,
+        "phase_deg": 135,
+        "samples": 8
+      },
+      "band": {
+        "at_237_mohm": 2.4321636063330896,
+        "peak_mohm": 6.718491608354296,
+        "peak_hz": 5000000,
+        "worst_10m": 18.486311705520844,
+        "cross_hz": 283573.4905462428,
+        "margin_deg": 68.06945061209382,
+        "crossings": 1
+      },
+      "band_small_ac": {
+        "at_237_mohm": 2.3447475064412653,
+        "peak_mohm": 6.80467351457372,
+        "peak_hz": 5000000,
+        "worst_10m": 19.943272562288662,
+        "cross_hz": 305438.3523436254,
+        "margin_deg": 64.91225859059612,
+        "crossings": 1
+      },
+      "low_band": {
+        "at_270_mohm": 18.480983033314583,
+        "peak_mohm": 18.486311705520844,
+        "peak_hz": 265000,
+        "excess_mohm": 1.7315016976428126
+      }
+    },
+    {
+      "rdm_mohm": 33,
+      "cff_pf": 82,
+      "eligible": false,
+      "score_mohm": 20.113070230148296,
+      "central": {
+        "dip_mv": 19.271834241508024,
+        "overshoot_mv": 2.3666616512794114,
+        "ripple_mv": 1.0737054914325972,
+        "peak_a": 1.7238680012570462,
+        "phase_deg": 90,
+        "samples": 8
+      },
+      "small_ac": {
+        "dip_mv": 20.057667349808295,
+        "overshoot_mv": 3.8404316254999626,
+        "ripple_mv": 1.1729626914401825,
+        "peak_a": 1.751083357703993,
+        "phase_deg": 135,
+        "samples": 8
+      },
+      "band": {
+        "at_237_mohm": 2.4322109446758544,
+        "peak_mohm": 6.718536612697965,
+        "peak_hz": 5000000,
+        "worst_10m": 18.58183531594468,
+        "cross_hz": 288978.55004685355,
+        "margin_deg": 66.51976358680633,
+        "crossings": 1
+      },
+      "band_small_ac": {
+        "at_237_mohm": 2.3447905444538946,
+        "peak_mohm": 6.804719599338996,
+        "peak_hz": 5000000,
+        "worst_10m": 20.113070230148296,
+        "cross_hz": 310540.0165566435,
+        "margin_deg": 63.37036586412229,
+        "crossings": 1
+      },
+      "low_band": {
+        "at_270_mohm": 18.576318846605968,
+        "peak_mohm": 18.58183531594468,
+        "peak_hz": 275000,
+        "excess_mohm": 2.3503634541196554
+      }
+    },
+    {
+      "rdm_mohm": 33,
+      "cff_pf": 100,
+      "eligible": true,
+      "score_mohm": 20.358094122721294,
+      "central": {
+        "dip_mv": 19.079764005150768,
+        "overshoot_mv": 2.2451654356046014,
+        "ripple_mv": 1.0778647148633747,
+        "peak_a": 1.734648089614154,
+        "phase_deg": 90,
+        "samples": 8
+      },
+      "small_ac": {
+        "dip_mv": 19.865503964661137,
+        "overshoot_mv": 3.758999618349801,
+        "ripple_mv": 1.1768181016995616,
+        "peak_a": 1.762598825765809,
+        "phase_deg": 135,
+        "samples": 8
+      },
+      "band": {
+        "at_237_mohm": 2.4322517581786713,
+        "peak_mohm": 6.718576528237029,
+        "peak_hz": 5000000,
+        "worst_10m": 18.76478293745177,
+        "cross_hz": 293272.86881549656,
+        "margin_deg": 64.90852659281967,
+        "crossings": 1
+      },
+      "band_small_ac": {
+        "at_237_mohm": 2.344827290866146,
+        "peak_mohm": 6.804760481764641,
+        "peak_hz": 5000000,
+        "worst_10m": 20.358094122721294,
+        "cross_hz": 314545.28804087243,
+        "margin_deg": 61.80439288561445,
+        "crossings": 1
+      },
+      "low_band": {
+        "at_270_mohm": 18.73049590571545,
+        "peak_mohm": 18.765865001898348,
+        "peak_hz": 282000,
+        "excess_mohm": 3.070382257098535
+      }
+    },
+    {
+      "rdm_mohm": 33,
+      "cff_pf": 120,
+      "eligible": true,
+      "score_mohm": 20.609179156412686,
+      "central": {
+        "dip_mv": 18.92249416444414,
+        "overshoot_mv": 2.1885006791118045,
+        "ripple_mv": 1.0874928920548976,
+        "peak_a": 1.745343809386318,
+        "phase_deg": 90,
+        "samples": 8
+      },
+      "small_ac": {
+        "dip_mv": 19.70899469779841,
+        "overshoot_mv": 3.6997836956232932,
+        "ripple_mv": 1.1858690890883539,
+        "peak_a": 1.7731264736091188,
+        "phase_deg": 135,
+        "samples": 8
+      },
+      "band": {
+        "at_237_mohm": 2.4322823655351686,
+        "peak_mohm": 6.718607184622272,
+        "peak_hz": 5000000,
+        "worst_10m": 18.970159392908382,
+        "cross_hz": 296142.82230687316,
+        "margin_deg": 63.54323627484219,
+        "crossings": 1
+      },
+      "band_small_ac": {
+        "at_237_mohm": 2.3448546199114095,
+        "peak_mohm": 6.804791886056267,
+        "peak_hz": 5000000,
+        "worst_10m": 20.609179156412686,
+        "cross_hz": 317201.82556776586,
+        "margin_deg": 60.49586349086202,
+        "crossings": 1
+      },
+      "low_band": {
+        "at_270_mohm": 18.901670880903172,
+        "peak_mohm": 18.9704839915167,
+        "peak_hz": 286000,
+        "excess_mohm": 3.7223301142638885
+      }
+    },
+    {
+      "rdm_mohm": 33,
+      "cff_pf": 150,
+      "eligible": false,
+      "score_mohm": 20.91343568675286,
+      "central": {
+        "dip_mv": 18.754435596072703,
+        "overshoot_mv": 2.138953003319788,
+        "ripple_mv": 1.1125486510005222,
+        "peak_a": 1.7579699446186912,
+        "phase_deg": 90,
+        "samples": 8
+      },
+      "small_ac": {
+        "dip_mv": 19.553139675318356,
+        "overshoot_mv": 3.650469129904077,
+        "ripple_mv": 1.2098424686869391,
+        "peak_a": 1.7854867589501822,
+        "phase_deg": 180,
+        "samples": 8
+      },
+      "band": {
+        "at_237_mohm": 2.4323126272532027,
+        "peak_mohm": 6.7186381399176405,
+        "peak_hz": 5000000,
+        "worst_10m": 19.232166004144002,
+        "cross_hz": 298594.6196707082,
+        "margin_deg": 62.07376684258307,
+        "crossings": 1
+      },
+      "band_small_ac": {
+        "at_237_mohm": 2.3448814401245177,
+        "peak_mohm": 6.804823601082296,
+        "peak_hz": 5000000,
+        "worst_10m": 20.91343568675286,
+        "cross_hz": 319460.02237063344,
+        "margin_deg": 59.09997376009106,
+        "crossings": 1
+      },
+      "low_band": {
+        "at_270_mohm": 19.127282166890833,
+        "peak_mohm": 19.23246354506056,
+        "peak_hz": 289000,
+        "excess_mohm": 4.445685298238608
+      }
+    },
+    {
+      "rdm_mohm": 47,
+      "cff_pf": 47,
+      "eligible": false,
+      "score_mohm": 20.004126936549767,
+      "central": {
+        "dip_mv": 20.001089280072826,
+        "overshoot_mv": 2.9483128850699147,
+        "ripple_mv": 1.0905375145900953,
+        "peak_a": 1.6973710541771014,
+        "phase_deg": 45,
+        "samples": 8
+      },
+      "small_ac": {
+        "dip_mv": 20.78078256478677,
+        "overshoot_mv": 4.322486172031459,
+        "ripple_mv": 1.1907898949541362,
+        "peak_a": 1.7210173120429295,
+        "phase_deg": 135,
+        "samples": 8
+      },
+      "band": {
+        "at_237_mohm": 2.4293692309062895,
+        "peak_mohm": 6.723316508556237,
+        "peak_hz": 5000000,
+        "worst_10m": 18.733327197254784,
+        "cross_hz": 275327.8960661123,
+        "margin_deg": 70.95297856611211,
+        "crossings": 1
+      },
+      "band_small_ac": {
+        "at_237_mohm": 2.3399543135831204,
+        "peak_mohm": 6.809947732770869,
+        "peak_hz": 5000000,
+        "worst_10m": 20.004126936549767,
+        "cross_hz": 297630.44002989493,
+        "margin_deg": 68.04547565122044,
+        "crossings": 1
+      },
+      "low_band": {
+        "at_270_mohm": 18.63715687956851,
+        "peak_mohm": 18.73399634476702,
+        "peak_hz": 243000,
+        "excess_mohm": 1.0827387896877596
+      }
+    },
+    {
+      "rdm_mohm": 47,
+      "cff_pf": 56,
+      "eligible": false,
+      "score_mohm": 19.942201096255083,
+      "central": {
+        "dip_mv": 19.770021575332585,
+        "overshoot_mv": 2.782562496861485,
+        "ripple_mv": 1.0905549150036498,
+        "peak_a": 1.7021391905405148,
+        "phase_deg": 90,
+        "samples": 8
+      },
+      "small_ac": {
+        "dip_mv": 20.550288234869708,
+        "overshoot_mv": 4.209728263852686,
+        "ripple_mv": 1.1908989035241957,
+        "peak_a": 1.7267711731960942,
+        "phase_deg": 135,
+        "samples": 8
+      },
+      "band": {
+        "at_237_mohm": 2.429439248813578,
+        "peak_mohm": 6.72337967234029,
+        "peak_hz": 5000000,
+        "worst_10m": 18.57508658256899,
+        "cross_hz": 282997.02861339477,
+        "margin_deg": 69.84275057602346,
+        "crossings": 1
+      },
+      "band_small_ac": {
+        "at_237_mohm": 2.3400195367964702,
+        "peak_mohm": 6.810012450542103,
+        "peak_hz": 5000000,
+        "worst_10m": 19.942201096255083,
+        "cross_hz": 305180.0884432412,
+        "margin_deg": 66.83393413452659,
+        "crossings": 1
+      },
+      "low_band": {
+        "at_270_mohm": 18.56639701767096,
+        "peak_mohm": 18.575683821534334,
+        "peak_hz": 262000,
+        "excess_mohm": 1.3614989681360505
+      }
+    },
+    {
+      "rdm_mohm": 47,
+      "cff_pf": 68,
+      "eligible": false,
+      "score_mohm": 20.037869460745316,
+      "central": {
+        "dip_mv": 19.53581511150071,
+        "overshoot_mv": 2.6190505853933566,
+        "ripple_mv": 1.0908382858501042,
+        "peak_a": 1.7100029865325614,
+        "phase_deg": 90,
+        "samples": 8
+      },
+      "small_ac": {
+        "dip_mv": 20.312848663474824,
+        "overshoot_mv": 4.1016537721052515,
+        "ripple_mv": 1.191239988232784,
+        "peak_a": 1.7363247765116274,
+        "phase_deg": 135,
+        "samples": 8
+      },
+      "band": {
+        "at_237_mohm": 2.429502785678817,
+        "peak_mohm": 6.723439076186509,
+        "peak_hz": 5000000,
+        "worst_10m": 18.581694237324022,
+        "cross_hz": 290158.548524547,
+        "margin_deg": 68.3059966032608,
+        "crossings": 1
+      },
+      "band_small_ac": {
+        "at_237_mohm": 2.3400780049150685,
+        "peak_mohm": 6.810073333636793,
+        "peak_hz": 5000000,
+        "worst_10m": 20.037869460745316,
+        "cross_hz": 312063.4940098632,
+        "margin_deg": 65.25986540379344,
+        "crossings": 1
+      },
+      "low_band": {
+        "at_270_mohm": 18.572523574708104,
+        "peak_mohm": 18.58263701521074,
+        "peak_hz": 278000,
+        "excess_mohm": 1.8919780634289332
+      }
+    },
+    {
+      "rdm_mohm": 47,
+      "cff_pf": 82,
+      "eligible": false,
+      "score_mohm": 20.22976387426401,
+      "central": {
+        "dip_mv": 19.328403310906573,
+        "overshoot_mv": 2.5255966479349468,
+        "ripple_mv": 1.0920362229849268,
+        "peak_a": 1.7198687425525563,
+        "phase_deg": 90,
+        "samples": 8
+      },
+      "small_ac": {
+        "dip_mv": 20.10406716274582,
+        "overshoot_mv": 4.014412737926798,
+        "ripple_mv": 1.1923736015839737,
+        "peak_a": 1.7464418037104905,
+        "phase_deg": 135,
+        "samples": 8
+      },
+      "band": {
+        "at_237_mohm": 2.4295526497089823,
+        "peak_mohm": 6.723487212347053,
+        "peak_hz": 5000000,
+        "worst_10m": 18.707963728182392,
+        "cross_hz": 295572.2529117686,
+        "margin_deg": 66.72369357522363,
+        "crossings": 1
+      },
+      "band_small_ac": {
+        "at_237_mohm": 2.3401233855431447,
+        "peak_mohm": 6.810122680439364,
+        "peak_hz": 5000000,
+        "worst_10m": 20.22976387426401,
+        "cross_hz": 317179.28274814284,
+        "margin_deg": 63.696065916782615,
+        "crossings": 1
+      },
+      "low_band": {
+        "at_270_mohm": 18.648885312405277,
+        "peak_mohm": 18.709107026975722,
+        "peak_hz": 287000,
+        "excess_mohm": 2.5373046223906393
+      }
+    },
+    {
+      "rdm_mohm": 47,
+      "cff_pf": 100,
+      "eligible": true,
+      "score_mohm": 20.489215714128083,
+      "central": {
+        "dip_mv": 19.129934495734634,
+        "overshoot_mv": 2.451092463805482,
+        "ripple_mv": 1.0962381706136615,
+        "peak_a": 1.731173922177394,
+        "phase_deg": 90,
+        "samples": 8
+      },
+      "small_ac": {
+        "dip_mv": 19.913159581648078,
+        "overshoot_mv": 3.939400526165815,
+        "ripple_mv": 1.1962629906325795,
+        "peak_a": 1.7578317516890039,
+        "phase_deg": 180,
+        "samples": 8
+      },
+      "band": {
+        "at_237_mohm": 2.42959564453366,
+        "peak_mohm": 6.7235298741106595,
+        "peak_hz": 5000000,
+        "worst_10m": 18.912576243984503,
+        "cross_hz": 299850.8046450978,
+        "margin_deg": 65.0992607160881,
+        "crossings": 1
+      },
+      "band_small_ac": {
+        "at_237_mohm": 2.340162139046672,
+        "peak_mohm": 6.8101664237317285,
+        "peak_hz": 5000000,
+        "worst_10m": 20.489215714128083,
+        "cross_hz": 321178.1432169422,
+        "margin_deg": 62.123709086503666,
+        "crossings": 1
+      },
+      "low_band": {
+        "at_270_mohm": 18.785051094758987,
+        "peak_mohm": 18.91289356132474,
+        "peak_hz": 294000,
+        "excess_mohm": 3.2729504810698433
+      }
+    },
+    {
+      "rdm_mohm": 47,
+      "cff_pf": 120,
+      "eligible": true,
+      "score_mohm": 20.74554491657992,
+      "central": {
+        "dip_mv": 18.98727631757524,
+        "overshoot_mv": 2.396197558811264,
+        "ripple_mv": 1.105914353828119,
+        "peak_a": 1.7416105077616082,
+        "phase_deg": 135,
+        "samples": 8
+      },
+      "small_ac": {
+        "dip_mv": 19.78067642549575,
+        "overshoot_mv": 3.885188993518418,
+        "ripple_mv": 1.2053527510398343,
+        "peak_a": 1.768878057982842,
+        "phase_deg": 180,
+        "samples": 8
+      },
+      "band": {
+        "at_237_mohm": 2.4296278901336,
+        "peak_mohm": 6.723562620340287,
+        "peak_hz": 5000000,
+        "worst_10m": 19.1260716494999,
+        "cross_hz": 302700.04847870086,
+        "margin_deg": 63.73403270332673,
+        "crossings": 1
+      },
+      "band_small_ac": {
+        "at_237_mohm": 2.340190965262363,
+        "peak_mohm": 6.8102000053917875,
+        "peak_hz": 5000000,
+        "worst_10m": 20.74554491657992,
+        "cross_hz": 323822.5823257265,
+        "margin_deg": 60.81853446477838,
+        "crossings": 1
+      },
+      "low_band": {
+        "at_270_mohm": 18.941621681857058,
+        "peak_mohm": 19.127507893761308,
+        "peak_hz": 297000,
+        "excess_mohm": 3.9318040490195187
+      }
+    },
+    {
+      "rdm_mohm": 47,
+      "cff_pf": 150,
+      "eligible": false,
+      "score_mohm": 21.05289479322194,
+      "central": {
+        "dip_mv": 18.842802508467816,
+        "overshoot_mv": 2.3484117187794196,
+        "ripple_mv": 1.1310174643124338,
+        "peak_a": 1.7539671675601067,
+        "phase_deg": 135,
+        "samples": 8
+      },
+      "small_ac": {
+        "dip_mv": 19.64044762901096,
+        "overshoot_mv": 3.8693736919679367,
+        "ripple_mv": 1.2293704351432622,
+        "peak_a": 1.7816633215775768,
+        "phase_deg": 180,
+        "samples": 8
+      },
+      "band": {
+        "at_237_mohm": 2.4296597737089565,
+        "peak_mohm": 6.723595669342864,
+        "peak_hz": 5000000,
+        "worst_10m": 19.39513195261619,
+        "cross_hz": 305128.18968923786,
+        "margin_deg": 62.27310738642598,
+        "crossings": 1
+      },
+      "band_small_ac": {
+        "at_237_mohm": 2.340219258718075,
+        "peak_mohm": 6.810233902054471,
+        "peak_hz": 5000000,
+        "worst_10m": 21.05289479322194,
+        "cross_hz": 326065.88904592476,
+        "margin_deg": 59.43281940042293,
+        "crossings": 1
+      },
+      "low_band": {
+        "at_270_mohm": 19.15181776381401,
+        "peak_mohm": 19.39513195261619,
+        "peak_hz": 300000,
+        "excess_mohm": 4.657983452705347
+      }
+    },
+    {
+      "rdm_mohm": 68,
+      "cff_pf": 47,
+      "eligible": false,
+      "score_mohm": 20.28100158489323,
+      "central": {
+        "dip_mv": 20.14864046272613,
+        "overshoot_mv": 3.157220979542852,
+        "ripple_mv": 1.1084927800235622,
+        "peak_a": 1.6955412539667118,
+        "phase_deg": 90,
+        "samples": 8
+      },
+      "small_ac": {
+        "dip_mv": 20.927591480894293,
+        "overshoot_mv": 4.606162698839733,
+        "ripple_mv": 1.2096997521316988,
+        "peak_a": 1.718858875101434,
+        "phase_deg": 135,
+        "samples": 8
+      },
+      "band": {
+        "at_237_mohm": 2.428809348277388,
+        "peak_mohm": 6.7345790192076755,
+        "peak_hz": 5000000,
+        "worst_10m": 18.96488690842884,
+        "cross_hz": 283598.36233805685,
+        "margin_deg": 70.59832974291884,
+        "crossings": 1
+      },
+      "band_small_ac": {
+        "at_237_mohm": 2.3375444210009815,
+        "peak_mohm": 6.821973141104903,
+        "peak_hz": 5000000,
+        "worst_10m": 20.28100158489323,
+        "cross_hz": 306201.0145645563,
+        "margin_deg": 67.80886830436307,
+        "crossings": 1
+      },
+      "low_band": {
+        "at_270_mohm": 18.960303088468834,
+        "peak_mohm": 18.964987194510307,
+        "peak_hz": 264000,
+        "excess_mohm": 1.403019820954949
+      }
+    },
+    {
+      "rdm_mohm": 68,
+      "cff_pf": 56,
+      "eligible": false,
+      "score_mohm": 20.284865091627044,
+      "central": {
+        "dip_mv": 19.914818575072047,
+        "overshoot_mv": 3.019264356048601,
+        "ripple_mv": 1.1085137447905957,
+        "peak_a": 1.7009045842845554,
+        "phase_deg": 90,
+        "samples": 8
+      },
+      "small_ac": {
+        "dip_mv": 20.688680264857815,
+        "overshoot_mv": 4.501223163314694,
+        "ripple_mv": 1.20981597643266,
+        "peak_a": 1.7257930203843026,
+        "phase_deg": 135,
+        "samples": 8
+      },
+      "band": {
+        "at_237_mohm": 2.428883314991995,
+        "peak_mohm": 6.734647187812284,
+        "peak_hz": 5000000,
+        "worst_10m": 18.882660044727647,
+        "cross_hz": 291268.6085170269,
+        "margin_deg": 69.3807280135868,
+        "crossings": 1
+      },
+      "band_small_ac": {
+        "at_237_mohm": 2.3376136151091353,
+        "peak_mohm": 6.8220430461955806,
+        "peak_hz": 5000000,
+        "worst_10m": 20.284865091627044,
+        "cross_hz": 313752.7977297478,
+        "margin_deg": 66.50560411050576,
+        "crossings": 1
+      },
+      "low_band": {
+        "at_270_mohm": 18.864085234530172,
+        "peak_mohm": 18.88281798340079,
+        "peak_hz": 281000,
+        "excess_mohm": 1.7521675295968642
+      }
+    },
+    {
+      "rdm_mohm": 68,
+      "cff_pf": 68,
+      "eligible": false,
+      "score_mohm": 20.43179968220499,
+      "central": {
+        "dip_mv": 19.67206214353112,
+        "overshoot_mv": 2.9193677674563823,
+        "ripple_mv": 1.1088146858969639,
+        "peak_a": 1.7100242834726818,
+        "phase_deg": 90,
+        "samples": 8
+      },
+      "small_ac": {
+        "dip_mv": 20.442565253119938,
+        "overshoot_mv": 4.401938360023672,
+        "ripple_mv": 1.2101718700912034,
+        "peak_a": 1.7352970909949172,
+        "phase_deg": 135,
+        "samples": 8
+      },
+      "band": {
+        "at_237_mohm": 2.4289504795300125,
+        "peak_mohm": 6.734711248544519,
+        "peak_hz": 5000000,
+        "worst_10m": 18.950602422137678,
+        "cross_hz": 298348.68799291446,
+        "margin_deg": 67.76770280488758,
+        "crossings": 1
+      },
+      "band_small_ac": {
+        "at_237_mohm": 2.337675702326653,
+        "peak_mohm": 6.822108757339015,
+        "peak_hz": 5000000,
+        "worst_10m": 20.43179968220499,
+        "cross_hz": 320568.87030298216,
+        "margin_deg": 64.86914923087397,
+        "crossings": 1
+      },
+      "low_band": {
+        "at_270_mohm": 18.84531907276278,
+        "peak_mohm": 18.95073451896164,
+        "peak_hz": 294000,
+        "excess_mohm": 2.3374417961660896
+      }
+    },
+    {
+      "rdm_mohm": 68,
+      "cff_pf": 82,
+      "eligible": false,
+      "score_mohm": 20.65803264345756,
+      "central": {
+        "dip_mv": 19.464964648610696,
+        "overshoot_mv": 2.837817579752988,
+        "ripple_mv": 1.1100521125096963,
+        "peak_a": 1.719838414291629,
+        "phase_deg": 135,
+        "samples": 8
+      },
+      "small_ac": {
+        "dip_mv": 20.25395783454509,
+        "overshoot_mv": 4.3244008496722275,
+        "ripple_mv": 1.2113341232106167,
+        "peak_a": 1.746442567769034,
+        "phase_deg": 180,
+        "samples": 8
+      },
+      "band": {
+        "at_237_mohm": 2.4290032218645377,
+        "peak_mohm": 6.7347631245766175,
+        "peak_hz": 5000000,
+        "worst_10m": 19.11536277123261,
+        "cross_hz": 303655.67986174405,
+        "margin_deg": 66.14746820942011,
+        "crossings": 1
+      },
+      "band_small_ac": {
+        "at_237_mohm": 2.33772393437437,
+        "peak_mohm": 6.822161982391871,
+        "peak_hz": 5000000,
+        "worst_10m": 20.65803264345756,
+        "cross_hz": 325597.44238406967,
+        "margin_deg": 63.27608733955262,
+        "crossings": 1
+      },
+      "low_band": {
+        "at_270_mohm": 18.901052786435933,
+        "peak_mohm": 19.116522686484956,
+        "peak_hz": 302000,
+        "excess_mohm": 3.0166928488686047
+      }
+    },
+    {
+      "rdm_mohm": 68,
+      "cff_pf": 100,
+      "eligible": false,
+      "score_mohm": 20.941838107084017,
+      "central": {
+        "dip_mv": 19.29194834988257,
+        "overshoot_mv": 2.7661427835452557,
+        "ripple_mv": 1.1143217456213161,
+        "peak_a": 1.731643668708808,
+        "phase_deg": 135,
+        "samples": 8
+      },
+      "small_ac": {
+        "dip_mv": 20.084296277595115,
+        "overshoot_mv": 4.2947091768265055,
+        "ripple_mv": 1.2152736267828645,
+        "peak_a": 1.7584606368970899,
+        "phase_deg": 180,
+        "samples": 8
+      },
+      "band": {
+        "at_237_mohm": 2.429048721758855,
+        "peak_mohm": 6.734809076783857,
+        "peak_hz": 5000000,
+        "worst_10m": 19.34682661212209,
+        "cross_hz": 307826.42597157566,
+        "margin_deg": 64.50871115294262,
+        "crossings": 1
+      },
+      "band_small_ac": {
+        "at_237_mohm": 2.337765154784609,
+        "peak_mohm": 6.822209138542051,
+        "peak_hz": 5000000,
+        "worst_10m": 20.941838107084017,
+        "cross_hz": 329508.8768721238,
+        "margin_deg": 61.69447021219902,
+        "crossings": 1
+      },
+      "low_band": {
+        "at_270_mohm": 19.018801551630073,
+        "peak_mohm": 19.348103576125947,
+        "peak_hz": 308000,
+        "excess_mohm": 3.7753134611598096
+      }
+    },
+    {
+      "rdm_mohm": 68,
+      "cff_pf": 120,
+      "eligible": true,
+      "score_mohm": 21.214087385129037,
+      "central": {
+        "dip_mv": 19.15103194566592,
+        "overshoot_mv": 2.713315722184917,
+        "ripple_mv": 1.12407171342499,
+        "peak_a": 1.7426075307149331,
+        "phase_deg": 135,
+        "samples": 8
+      },
+      "small_ac": {
+        "dip_mv": 19.94684905801758,
+        "overshoot_mv": 4.2759670770743385,
+        "ripple_mv": 1.2244203517373098,
+        "peak_a": 1.7692926191445713,
+        "phase_deg": 180,
+        "samples": 8
+      },
+      "band": {
+        "at_237_mohm": 2.429082860923536,
+        "peak_mohm": 6.734844333861606,
+        "peak_hz": 5000000,
+        "worst_10m": 19.57995508932065,
+        "cross_hz": 310593.8345098101,
+        "margin_deg": 63.144365011814685,
+        "crossings": 1
+      },
+      "band_small_ac": {
+        "at_237_mohm": 2.3377958364280156,
+        "peak_mohm": 6.822245324873153,
+        "peak_hz": 5000000,
+        "worst_10m": 21.214087385129037,
+        "cross_hz": 332087.20671399904,
+        "margin_deg": 60.39235351591579,
+        "crossings": 1
+      },
+      "low_band": {
+        "at_270_mohm": 19.16129758400441,
+        "peak_mohm": 19.58005873671793,
+        "peak_hz": 311000,
+        "excess_mohm": 4.448037346665231
+      }
+    },
+    {
+      "rdm_mohm": 68,
+      "cff_pf": 150,
+      "eligible": false,
+      "score_mohm": 21.533891393380994,
+      "central": {
+        "dip_mv": 19.001165478086946,
+        "overshoot_mv": 2.6678096516851157,
+        "ripple_mv": 1.149257855063146,
+        "peak_a": 1.7554055666141735,
+        "phase_deg": 135,
+        "samples": 8
+      },
+      "small_ac": {
+        "dip_mv": 19.80136756683637,
+        "overshoot_mv": 4.266352977012389,
+        "ripple_mv": 1.2485008727705083,
+        "peak_a": 1.7818592800067519,
+        "phase_deg": 180,
+        "samples": 8
+      },
+      "band": {
+        "at_237_mohm": 2.4291166297882016,
+        "peak_mohm": 6.734879904265875,
+        "peak_hz": 5000000,
+        "worst_10m": 19.860396309126763,
+        "cross_hz": 312946.5701622752,
+        "margin_deg": 61.69388248876545,
+        "crossings": 1
+      },
+      "band_small_ac": {
+        "at_237_mohm": 2.3378259691165355,
+        "peak_mohm": 6.822281837508881,
+        "peak_hz": 5000000,
+        "worst_10m": 21.533891393380994,
+        "cross_hz": 334269.71228223527,
+        "margin_deg": 59.01789700495749,
+        "crossings": 1
+      },
+      "low_band": {
+        "at_270_mohm": 19.357495007298372,
+        "peak_mohm": 19.8618277505917,
+        "peak_hz": 313000,
+        "excess_mohm": 5.1853630123471355
+      }
+    }
+  ],
+  "selected": 25
+}

@@ -15,7 +15,7 @@ async fn main {
   let revisions = @env.args().filter(s => {
     [
       "--rev-c", "--rev-d", "--rev-e", "--rev-f", "--rev-g", "--rev-h", "--rev-i",
-      "--rev-j", "--rev-k", "--rev-l", "--rev-m",
+      "--rev-j", "--rev-k", "--rev-l", "--rev-m", "--rev-n",
     ].contains(s)
   })
   let rev = match revisions {
@@ -31,9 +31,10 @@ async fn main {
     ["--rev-k"] => "K"
     ["--rev-l"] => "L"
     ["--rev-m"] => "M"
+    ["--rev-n"] => "N"
     _ => fail("Choose one revision")
   }
-  let d = ["D", "E", "F", "G", "H", "I", "J", "K", "L", "M"].contains(rev)
+  let d = ["D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N"].contains(rev)
   let c = rev == "C"
   let args = @env.args().filter(s => !revisions.contains(s))
   let flags = revisions
@@ -63,7 +64,7 @@ async fn main {
       "kicad_sch", "kicad_pcb", "kicad_pro", "pins.csv", "placement.csv", "bom.csv",
       "json",
     ] +
-    (if (rev == "K" || rev == "L" || rev == "M") { ["contacts.csv"] } else if d { [] } else { ["JLC-BOM.csv", "JLC-CPL.csv", "fit.svg"] }) +
+    (if (rev == "K" || rev == "L" || rev == "M" || rev == "N") { ["contacts.csv"] } else if d { [] } else { ["JLC-BOM.csv", "JLC-CPL.csv", "fit.svg"] }) +
     (if c { ["search.json"] } else { [] }) {
     let f = file + "." + ext
     guard @fs.read_file(dir + "/" + f) == @fs.read_file(output + f) else {
@@ -112,7 +113,7 @@ async fn main {
     file + ".kicad_pcb",
   ])
   if d {
-    if rev == "J" || (rev == "K" || rev == "L" || rev == "M") {
+    if rev == "J" || (rev == "K" || rev == "L" || rev == "M" || rev == "N") {
       check([
         "pcb", "export", "gerbers", "--layers", "F.Mask,F.Paste", "-o", "windows",
         file + ".kicad_pcb",
@@ -139,7 +140,7 @@ async fn main {
         "cmd/t1_export",
         "--target",
         "native",
-        ..if rev == "M" { ["--release"] } else { [] },
+        ..if rev == "M" || rev == "N" { ["--release"] } else { [] },
         "--",
         revisions[0],
         command,
@@ -180,7 +181,7 @@ async fn main {
         file + ".json",
         file + ".search.json",
       ] +
-      reviewed + (if (rev == "K" || rev == "L" || rev == "M") { [file + ".contacts.csv"] } else { [] }),
+      reviewed + (if (rev == "K" || rev == "L" || rev == "M" || rev == "N") { [file + ".contacts.csv"] } else { [] }),
       cwd=dir,
     ).run()
     @shell.Cmd("zip", ["-T", file + ".review.zip"], cwd=dir).run()

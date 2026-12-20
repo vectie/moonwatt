@@ -93,3 +93,66 @@ pub fn Pdn::band(p : Pdn, d : PdnDrive, cff_pf~ : Double = 0) -> PdnBand raise {
     crossings,
   }
 }
+
+///|
+/// Independent of the coarse logarithmic display. The maximum includes
+/// both band edges, so a displaced peak still counts.
+#derive(Eq, ToJson, FromJson)
+pub(all) struct PdnLowBand {
+  at_270_mohm : Double
+  peak_mohm : Double
+  peak_hz : Double
+  excess_mohm : Double
+}
+
+///|
+pub fn Pdn::low_band(
+  p : Pdn,
+  d : PdnDrive,
+  cff_pf~ : Double = 0,
+) -> PdnLowBand raise {
+  p.low_sweep(d, 0, cff_pf~).0
+}
+
+///|
+/// 401 points from 100 through 500 kHz, including the 270 kHz cursor.
+pub fn Pdn::low_sweep(
+  p : Pdn,
+  d : PdnDrive,
+  budget_mv : Double,
+  cff_pf~ : Double = 0,
+) -> (PdnLowBand, ImpedanceSweep) raise {
+  let sweep = p.port_sweep(d, budget_mv, cff_pf, true)
+  let z = sweep.milliohms
+  let peak_mohm = z[sweep.peak]
+  let summary : PdnLowBand = {
+    at_270_mohm: z[170],
+    peak_mohm,
+    peak_hz: sweep.hz[sweep.peak],
+    excess_mohm: peak_mohm - z[0].max(z[400]),
+  }
+  (summary, sweep)
+}
+
+///|
+/// Adjust a discrete series resistor without scaling it as MLCC ESR.
+/// A removed remote capacitor opens its series branch.
+pub fn Pdn::bulk_resistor(
+  p : Pdn,
+  installed_mohm : Double,
+  trial_mohm : Double,
+) -> Pdn raise {
+  guard installed_mohm >= 0 && trial_mohm >= 0 && trial_mohm.is_finite() else {
+    fail("Invalid damping resistance")
+  }
+  let branches = p.branches.copy()
+  for i, b in branches {
+    if b.id == "CFB0" {
+      guard b.mohm >= installed_mohm else {
+        fail("RDM0 is absent from the branch")
+      }
+      branches[i] = { ..b, mohm: b.mohm - installed_mohm + trial_mohm, }
+    }
+  }
+  { ..p, branches, }
+}

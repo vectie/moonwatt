@@ -63,7 +63,10 @@ pub(all) struct Pdn {
   branches : Array[PdnBranch]
 }
 pub fn Pdn::band(Self, PdnDrive, cff_pf? : Double) -> PdnBand raise
-pub fn Pdn::simulate(Self, PdnDrive, rate? : Int32, cff_pf? : Double, probe_fb? : Bool) -> (Capture, PdnStats) raise
+pub fn Pdn::bulk_resistor(Self, Double, Double) -> Self raise
+pub fn Pdn::low_band(Self, PdnDrive, cff_pf? : Double) -> PdnLowBand raise
+pub fn Pdn::low_sweep(Self, PdnDrive, Double, cff_pf? : Double) -> (PdnLowBand, ImpedanceSweep) raise
+pub fn Pdn::simulate(Self, PdnDrive, rate? : Int32, cff_pf? : Double, probe_fb? : Bool, probe_bulk? : Bool) -> (Capture, PdnStats) raise
 pub fn Pdn::sweep(Self, PdnDrive, Double, cff_pf? : Double) -> ImpedanceSweep raise
 
 #derive(Eq, @json.FromJson, @json.ToJson)
@@ -103,6 +106,14 @@ pub(all) struct PdnDrive {
   response_ns : Double
   phase : Double
   ripple : Bool
+}
+
+#derive(Eq, @json.FromJson, @json.ToJson)
+pub(all) struct PdnLowBand {
+  at_270_mohm : Double
+  peak_mohm : Double
+  peak_hz : Double
+  excess_mohm : Double
 }
 
 #derive(Eq, @json.FromJson, @json.ToJson)

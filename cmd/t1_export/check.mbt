@@ -18,7 +18,9 @@ fn readback(file : String, output : String, rev : String) -> Unit raise {
   let copper = @pcb.Copper::new(b)
   let groups : Map[String, Array[String]] = Map([])
   for
-    p in (if rev == "M" {
+    p in (if rev == "N" {
+      n_selected(i_baseline("public/t1-m/T1-M.")).parts
+    } else if rev == "M" {
       m_selected(i_baseline("public/t1-l/T1-L.")).parts
     } else if rev == "L" {
       l_selected(i_baseline("public/t1-k/T1-K.")).parts

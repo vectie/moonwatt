@@ -103,6 +103,7 @@ fn j_valid(
   i : Geometry,
   ps : Array[@t1.Part],
   ts : Array[@t1.Track],
+  new_branch_mm~ : Double = 0,
 ) -> Bool raise {
   let m = @opt.measure(ps, ts, @opt.D_WIDTH, @opt.D_HEIGHT)
   let a = @opt.measure(i.parts, i.traces, @opt.D_WIDTH, @opt.D_HEIGHT)
@@ -146,8 +147,8 @@ fn j_valid(
   }
   let stats = @opt.drill_stats(ps, ts)
   let core = @opt.core_returns(ps, ts)
-  m.total <= a.total &&
-  m.power <= a.power &&
+  m.total <= a.total + new_branch_mm &&
+  m.power <= a.power + new_branch_mm &&
   m.can_io <= a.can_io &&
   m.vias <= a.vias &&
   m.transitions <= a.transitions &&

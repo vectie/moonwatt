@@ -2,8 +2,17 @@
 #derive(Eq, FromJson)
 struct T1Pdn {
   k : @power.Pdn?
-  l : @power.Pdn
+  l : @power.Pdn?
   m : @power.Pdn?
+  n : @power.Pdn?
+  reference_pf : Double?
+  rdm_mohm : Double?
+  low_m : @power.PdnLowBand?
+  low_n : @power.PdnLowBand?
+  phase_m : T1Envelope?
+  phase_n : T1Envelope?
+  phase_small_ac : T1Envelope?
+  band_n : @power.PdnBand?
   cff_pf : Double?
   band_l : @power.PdnBand?
   band_m : @power.PdnBand?
@@ -15,17 +24,27 @@ struct T1Pdn {
 
 ///|
 fn T1Pdn::prior(s : T1Pdn) -> @power.Pdn {
-  s.k.unwrap_or(s.l)
+  match (s.k, s.l) {
+    (Some(k), _) => k
+    (_, Some(l)) => l
+    _ => s.m.unwrap()
+  }
 }
 
 ///|
 fn T1Pdn::current(s : T1Pdn) -> @power.Pdn {
-  s.m.unwrap_or(s.l)
+  match (s.n, s.m) {
+    (Some(n), _) => n
+    (_, Some(m)) => m
+    _ => s.l.unwrap()
+  }
 }
 
 ///|
 fn T1Pdn::rev(s : T1Pdn) -> String {
-  if s.m is Some(_) {
+  if s.n is Some(_) {
+    "N"
+  } else if s.m is Some(_) {
     "M"
   } else {
     "L"
@@ -36,15 +55,30 @@ fn T1Pdn::rev(s : T1Pdn) -> String {
 fn t1_pdn(report : Json, rev~ : String = "L") -> T1Pdn raise {
   guard report is { "pdn": data, .. } else { fail("Missing FP10 study") }
   let s : T1Pdn = @json.from_json(data)
-  guard !s.measured && s.l.lp_uh == 2.2 && rev == s.rev() else {
-    fail("Review simulation inputs")
-  }
-  match (s.k, s.m) {
-    (Some(k), None) if k.lp_uh == 1 && s.cff_pf is None => ()
-    (None, Some(m)) if m.lp_uh == 1 &&
+  guard !s.measured && rev == s.rev() else { fail("Review simulation inputs") }
+  match (s.k, s.l, s.m, s.n) {
+    (Some(k), Some(l), None, None) if l.lp_uh == 2.2 &&
+      k.lp_uh == 1 &&
+      s.cff_pf is None &&
+      s.reference_pf is None => ()
+    (None, Some(l), Some(m), None) if l.lp_uh == 2.2 &&
+      m.lp_uh == 1 &&
+      s.reference_pf is None &&
       s.cff_pf == Some(47) &&
       s.band_l is Some(_) &&
       s.band_m is Some(_) => ()
+    (None, None, Some(m), Some(n)) if m.lp_uh == 1 &&
+      n.lp_uh == 1 &&
+      [s.phase_m, s.phase_n, s.phase_small_ac].all(e => {
+        e is Some({ samples: 32, .. })
+      }) &&
+      s.reference_pf == Some(47) &&
+      s.cff_pf == Some(100) &&
+      s.rdm_mohm == Some(33) &&
+      s.band_m is Some(_) &&
+      s.band_n is Some(_) &&
+      s.low_m is Some(_) &&
+      s.low_n is Some(_) => ()
     _ => fail("Missing reference or feedback model")
   }
   guard s.prior().branches.map(b => b.id) == s.current().branches.map(b => b.id) else {
@@ -70,7 +104,7 @@ fn t1_pdn_summary(
 ) -> Html {
   fn item(label : String, x : Double, y : Double, unit : String) -> Html {
     let higher = unit == "mV" && y > x + 0.005
-    let over = rev == "M" && label == "Load dip" && y > 20
+    let over = rev != "L" && label == "Load dip" && y > 20
     div(class=if higher || over { "t1-pdn-higher" } else { "" }, [
       span(
         if over {
@@ -94,6 +128,27 @@ fn t1_pdn_summary(
 
 ///|
 fn t1_l_heading(emit : @rabbita.Emit[T1Msg], s : T1Pdn) -> Html {
+  if s.rev() == "N" {
+    return div([
+      div(class="t1-compare-title", [
+        h2("Rev N · FPGA rail damping"),
+        button(on_click=emit(SetT1("view", "scope")), "Open virtual scope →"),
+      ]),
+      code(
+        "M → N   /   U22 · FP10   /   Simulated 0.4 → 1.4 → 0.4 A · 50 ns",
+      ),
+      t1_pdn_summary(s.before, s.after, rev="N"),
+      t1_n_reference(s.after),
+      t1_n_band(
+        s.low_m.unwrap(),
+        s.low_n.unwrap(),
+        s.band_m.unwrap(),
+        s.band_n.unwrap(),
+        Some(20),
+      ),
+      t1_n_envelopes(s),
+    ])
+  }
   if s.band_l is Some(a) && s.band_m is Some(b) {
     return div([
       div(class="t1-compare-title", [
@@ -107,7 +162,8 @@ fn t1_l_heading(emit : @rabbita.Emit[T1Msg], s : T1Pdn) -> Html {
       t1_band_summary(a, b, Some(20)),
     ])
   }
-  let warning = if (Some(s.l.sweep(s.drive, 20)) catch { _ => None }) is Some(z) &&
+  let warning = if (Some(s.current().sweep(s.drive, 20)) catch { _ => None })
+    is Some(z) &&
     z.target is Some(limit) &&
     !z.peaks.is_empty() {
     let i = z.peaks.fold(init=z.peaks[0], fn(a, b) {
@@ -143,7 +199,9 @@ fn t1_pdn_parts(emit : @rabbita.Emit[T1Msg], s : T1Pdn) -> Html {
   details([
     summary("FP10 · nominal parts and mounted loop estimates"),
     p(
-      (if s.rev() == "M" {
+      (if s.rev() == "N" {
+        "LP0 · 1 µH. CP01 and CFB0 · 10 µF each. CF00–04 · 4.7 µF each. CF05 · 2.2 µF. CF06 · 1 µF. CFF0 · 100 pF. RDM0 adds 33 mΩ in the CFB0 return, separate from capacitor ESR."
+      } else if s.rev() == "M" {
         "LP0 · 1 µH. CP01 and CFB0 · 10 µF each. CF00–03 · 4.7 µF each. CF04–06 · 2.2 µF each. CFF0 · 47 pF across RP00."
       } else {
         "LP0 changes from 1 to 2.2 µH. CP01 and CFB0 each use 22 µF. Six local parts use 470 nF and CF04 keeps 100 nF."
@@ -154,7 +212,7 @@ fn t1_pdn_parts(emit : @rabbita.Emit[T1Msg], s : T1Pdn) -> Html {
       thead([
         tr([
           th("Part"),
-          th(if s.rev() == "M" { "L → M · µF" } else { "K → L · µF" }),
+          th(t1_previous(s.rev()) + " → " + s.rev() + " · µF"),
           th("ESR · mΩ"),
           th("ESL · nH"),
           th("Via pair · nH"),
@@ -191,7 +249,17 @@ fn t1_pdn_parts(emit : @rabbita.Emit[T1Msg], s : T1Pdn) -> Html {
     div(
       class="t1-quick",
       [
-        ..if s.rev() == "M" {
+        ..if s.rev() == "N" {
+          [
+            button(
+              on_click=emit(SetT1("inspect", "RDM0:2")),
+              "RDM0 · DAMP0 →",
+            ),
+          ]
+        } else {
+          []
+        },
+        ..if s.rev() != "L" {
           [button(on_click=emit(SetT1("inspect", "CFF0:2")), "CFF0 · FB0 →")]
         } else {
           []
@@ -213,6 +281,8 @@ struct T1Instrument {
   after : @power.PdnStats
   sweep : (@power.ImpedanceSweep, @power.ImpedanceSweep)?
   bands : (@power.PdnBand, @power.PdnBand)?
+  detail : T1LowSweep?
+  zoom : Bool
 }
 
 ///|
@@ -233,7 +303,10 @@ fn T1Instrument::new(s : T1Pdn) -> T1Instrument {
     dial("LP0", s.rev() + " · LP0", "µH", s.current().lp_uh, 0.5, 4),
   ]
   if s.cff_pf is Some(pf) {
-    parts.push(dial("CFF0", "M · CFF0", "pF", pf, 0, 220))
+    parts.push(dial("CFF0", s.rev() + " · CFF0", "pF", pf, 0, 220))
+  }
+  if s.rdm_mohm is Some(r) {
+    parts.push(dial("RDM0", "N · RDM0", "mΩ", r, 0, 150))
   }
   for b in s.current().branches {
     if b.id.has_prefix("C") {
@@ -245,7 +318,9 @@ fn T1Instrument::new(s : T1Pdn) -> T1Instrument {
   let lab : ScopeDesk = {
     integrity: false,
     elf_rail: false,
-    frequency: if s.rev() == "M" {
+    frequency: if s.rev() == "N" {
+      170
+    } else if s.rev() == "M" {
       162
     } else {
       144
@@ -280,6 +355,8 @@ fn T1Instrument::new(s : T1Pdn) -> T1Instrument {
     after: s.after,
     sweep: None,
     bands: None,
+    detail: None,
+    zoom: s.rev() == "N",
   }
   inst.update("run", "")
 }
@@ -315,18 +392,43 @@ fn T1Instrument::run(t : T1Instrument) -> T1Instrument raise {
     raise @power.Invalid("Keep CP01 fitted at the converter output.")
   }
   let rate = if drive.rise_ns < 30 { 1200 } else { 600 }
-  let probe_fb = t.study.rev() == "M"
+  let probe_fb = t.study.rev() != "L"
+  let probe_bulk = t.study.rev() == "N"
+  let current = if t.study.rdm_mohm is Some(r) {
+    current.bulk_resistor(r, v["RDM0"])
+  } else {
+    current
+  }
+  let reference = t.study.reference_pf.unwrap_or(0)
   let cff_pf = v.get("CFF0").unwrap_or(0)
-  let (held, before) = prior.simulate(drive, rate~, probe_fb~)
-  let (trace, after) = current.simulate(drive, rate~, cff_pf~, probe_fb~)
+  let (held, before) = prior.simulate(
+    drive,
+    rate~,
+    cff_pf=reference,
+    probe_fb~,
+    probe_bulk~,
+  )
+  let (trace, after) = current.simulate(
+    drive,
+    rate~,
+    cff_pf~,
+    probe_fb~,
+    probe_bulk~,
+  )
+  if probe_bulk {
+    held.signals["RDM0 drop"] = held.signals["CFB0 current"].map(_ => 0.0)
+    trace.signals["RDM0 drop"] = trace.signals["CFB0 current"].map(i => {
+      i * v["RDM0"] / 1000
+    })
+  }
   let sweep = Some(
     (
       current.sweep(drive, v["budget"], cff_pf~),
-      prior.sweep(drive, v["budget"]),
+      prior.sweep(drive, v["budget"], cff_pf=reference),
     ),
   )
   let bands = if probe_fb {
-    Some((prior.band(drive), current.band(drive, cff_pf~)))
+    Some((prior.band(drive, cff_pf=reference), current.band(drive, cff_pf~)))
   } else {
     None
   }
@@ -337,6 +439,13 @@ fn T1Instrument::run(t : T1Instrument) -> T1Instrument raise {
     after,
     sweep,
     bands,
+    detail: if probe_bulk {
+      let (m, base) = prior.low_sweep(drive, v["budget"], cff_pf=reference)
+      let (n, actual) = current.low_sweep(drive, v["budget"], cff_pf~)
+      Some({ m, n, base, actual, })
+    } else {
+      None
+    },
     lab: {
       ..lab,
       trace: Some(trace),
@@ -358,14 +467,35 @@ fn T1Instrument::update(
   if k == "reset" {
     return T1Instrument::new(t.study)
   }
-  if k == "preset" && t.study.rev() == "M" {
-    guard t1_m_preset(v) is Some(edits) else { return t }
+  if k == "preset" && t.study.rev() != "L" {
+    guard t1_pdn_preset(t.study.rev(), v) is Some(edits) else { return t }
     let rate = lab.trace.map(a => a.rate).unwrap_or(600)
+    let load = t.study.rev() == "N" && v != "heavy"
     let next = {
       ..t,
-      lab: { ..lab, edits, span: 12, cursor: 24 * rate, frequency: 162, },
+      lab: {
+        ..lab,
+        edits,
+        span: 12,
+        cursor: (if load { 6 } else { 24 }) * rate,
+        frequency: if t.zoom {
+          170
+        } else if t.study.rev() == "N" {
+          117
+        } else {
+          162
+        },
+      },
     }
     return next.update("run", "")
+  }
+  if k == "range" && t.detail is Some(_) {
+    let zoom = v == "low"
+    return {
+      ..t,
+      zoom,
+      lab: { ..lab, frequency: if zoom { 170 } else { 117 }, },
+    }
   }
   if k == "run" {
     return t.run() catch {
@@ -391,7 +521,8 @@ fn T1Instrument::update(
     "scope-cursor" if lab.trace is Some(a) =>
       { ..lab, cursor: n.clamp(min=0, max=36 * a.rate), }
     "scope-span" if [1, 3, 12, 36].contains(n) => { ..lab, span: n, }
-    "scope-frequency" => { ..lab, frequency: n.clamp(min=0, max=240), }
+    "scope-frequency" =>
+      { ..lab, frequency: n.clamp(min=0, max=if t.zoom { 400 } else { 240 }), }
     "mode" => { ..lab, integrity: v == "z", }
     "csv" if !lab.dirty && lab.trace is Some(a) && lab.held is Some(b) => {
       let signals : Map[String, Array[Double]] = Map([])
@@ -453,7 +584,7 @@ fn t1_scope(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
     )
   }
   fn preset(id : String, label : String) -> Html {
-    let active = Some(lab.edits) == t1_m_preset(id)
+    let active = Some(lab.edits) == t1_pdn_preset(rev, id)
     button(
       attrs=attrs([("aria-pressed", active.to_string())]),
       on_click=emit(Probe("preset", id)),
@@ -467,7 +598,18 @@ fn t1_scope(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
         h2("FP10 · Virtual scope"),
         code(prev + " → " + rev + "   /   Simulation · board side of U22"),
       ]),
-      ..if rev == "M" {
+      ..if rev == "N" {
+        [
+          div(class="t1-quick", [
+            span("Load presets"),
+            preset("step", "1.4 A step"),
+            preset("heavy", "1.4 A release"),
+            preset("small-ac", "Reduced C"),
+            preset("bypass", "RDM0 short"),
+            preset("stress", "Combined stress"),
+          ]),
+        ]
+      } else if rev == "M" {
         [
           div(class="t1-quick", [
             span("Load presets"),
@@ -510,13 +652,27 @@ fn t1_scope(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
             run + " to apply the new inputs."
           },
         )
-      } else if lab.trace is Some(a) && t.sweep is Some((z, base)) {
+      } else if lab.trace is Some(a) && t.sweep is Some(full) {
+        let (z, base) = if t.zoom && t.detail is Some(q) {
+          (q.actual, q.base)
+        } else {
+          full
+        }
         div(
           [
             if lab.integrity && t.bands is Some((x, y)) {
-              t1_band_summary(x, y, z.target)
+              if t.detail is Some(q) {
+                t1_n_band(q.m, q.n, x, y, z.target)
+              } else {
+                t1_band_summary(x, y, z.target)
+              }
             } else {
               t1_pdn_summary(t.before, t.after, rev~)
+            },
+            ..if rev == "N" && !lab.integrity {
+              [t1_n_reference(t.after)]
+            } else {
+              []
             },
             div(class="sc-stage", [
               if lab.integrity {
@@ -528,6 +684,7 @@ fn t1_scope(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
                     lab.frequency,
                     fp10=true,
                     reference=prev,
+                    linear=t.zoom,
                   ),
                   span(
                     if z.first_over is Some(i) {
@@ -541,7 +698,49 @@ fn t1_scope(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
                   div(
                     class="sc-time",
                     [
-                      ..if rev == "M" {
+                      ..if rev == "N" && t.detail is Some(q) {
+                        [
+                          button(
+                            class="sc-edge",
+                            on_click=emit(
+                              Probe(
+                                "range",
+                                if t.zoom {
+                                  "full"
+                                } else {
+                                  "low"
+                                },
+                              ),
+                            ),
+                            if t.zoom {
+                              "Full spectrum"
+                            } else {
+                              "100–500 kHz"
+                            },
+                          ),
+                          ..if t.zoom {
+                            [
+                              button(
+                                class="sc-edge",
+                                on_click=emit(Probe("scope-frequency", "170")),
+                                "270 kHz",
+                              ),
+                              button(
+                                class="sc-edge",
+                                on_click=emit(
+                                  Probe(
+                                    "scope-frequency",
+                                    q.base.peak.to_string(),
+                                  ),
+                                ),
+                                "M max · " + pi_frequency(q.m.peak_hz),
+                              ),
+                            ]
+                          } else {
+                            []
+                          },
+                        ]
+                      } else if rev == "M" {
                         [
                           button(
                             class="sc-edge",
@@ -579,7 +778,12 @@ fn t1_scope(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
               scope_text(t.after.maximum_v) +
               " V.",
             ),
-            ..if rev == "M" {
+            ..if rev == "N" {
+              [t1_n_loss(a, lab)]
+            } else {
+              []
+            },
+            ..if rev != "L" {
               [
                 p(
                   "Source peak · " +

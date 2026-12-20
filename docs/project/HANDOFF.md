@@ -756,3 +756,17 @@ The 3D view and the original desk selection use separate focus state.
   inductors. Never read it as measured loop gain. The local bank and
   47 pF value still require bench validation. Heavy load dip exceeds the
   20 mV study budget. Keep the review package on hold.
+
+## T1 Compute Rev N
+
+- [Rev N](../T1_REV_N.md) retains M as the 47 pF reference. N uses 100 pF.
+  At 1.4 A, compare excursions against the 0.4 A idle mean. The absolute
+  minimum is below 980 mV even when the step dip passes 20 mV.
+- Use the 401-point linear sweep for 100–500 kHz peaks. The 241-point
+  log graph samples 273.842 kHz, missing the exact M and N maxima.
+  Reduced C passes at 270 kHz but exceeds 20 mΩ near 307 kHz.
+- Only CFB0 returns through DAMP0 and RDM0. Include the extra lead and
+  package inductance once and keep fixed R separate from MLCC ESR.
+  Opening the capacitor also removes the series path. Preserve the M
+  derating control in the sensitivity report. N's bias, ESR and loop
+  assumptions need measurements before the engineering hold can lift.

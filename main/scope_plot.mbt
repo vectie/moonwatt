@@ -180,7 +180,9 @@ fn scope_channel(
   }
   let readout = if held is Some(data) {
     (if lab.mode == "fp10" {
-      if lab.title == "Rev M" {
+      if lab.title == "Rev N" {
+        "N − M "
+      } else if lab.title == "Rev M" {
         "M − L "
       } else {
         "L − K "
@@ -293,7 +295,9 @@ fn scope_screen(
       },
       span(
         if lab.mode == "fp10" {
-          if lab.title == "Rev M" {
+          if lab.title == "Rev N" {
+            "Solid N · dashed M"
+          } else if lab.title == "Rev M" {
             "Solid M · dashed L"
           } else {
             "Solid L · dashed K"

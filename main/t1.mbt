@@ -82,12 +82,12 @@ let t1_copper_layers : Array[String] = [
 
 ///|
 fn t1_onboard(rev : String) -> Bool {
-  ["D", "E", "F", "G", "H", "I", "J", "K", "L", "M"].contains(rev)
+  ["D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N"].contains(rev)
 }
 
 ///|
 fn t1_layers(rev : String) -> Array[String] {
-  if t1_onboard(rev) && !["H", "I", "J", "K", "L", "M"].contains(rev) {
+  if t1_onboard(rev) && !["H", "I", "J", "K", "L", "M", "N"].contains(rev) {
     ["F.Cu", "In1.Cu", "In2.Cu", "In3.Cu", "In4.Cu", "In5.Cu", "In6.Cu", "B.Cu"]
   } else {
     t1_copper_layers
@@ -128,7 +128,7 @@ fn t1_initial(
     fills: None,
     pending: false,
     view: if view == "scope" {
-      if rev == "L" || rev == "M" {
+      if rev == "L" || rev == "M" || rev == "N" {
         "scope"
       } else {
         "compare"
@@ -142,7 +142,7 @@ fn t1_initial(
     } else {
       "board"
     },
-    selection: if ["H", "I", "J", "K", "L", "M"].contains(rev) {
+    selection: if ["H", "I", "J", "K", "L", "M", "N"].contains(rev) {
       "U22"
     } else if view == "compare" && rev == "G" {
       "U3"
@@ -153,7 +153,7 @@ fn t1_initial(
     } else {
       "P3"
     },
-    net: if ["I", "J", "K", "L", "M"].contains(rev) {
+    net: if ["I", "J", "K", "L", "M", "N"].contains(rev) {
       "FP10"
     } else if rev == "H" {
       "FP33"
@@ -199,7 +199,9 @@ fn t1_initial(
 
 ///|
 fn t1_path(rev : String) -> String {
-  if rev == "M" {
+  if rev == "N" {
+    "/t1-n/T1-N."
+  } else if rev == "M" {
     "/t1-m/T1-M."
   } else if rev == "L" {
     "/t1-l/T1-L."
@@ -289,10 +291,10 @@ fn T1Desk::change(m : T1Desk, msg : T1Msg) -> T1Desk {
       { ..m, loads, }
     }
     SetT1("view", "pilot") if t1_onboard(m.rev) => m
-    SetT1("view", "scope") if m.rev != "L" && m.rev != "M" => m
+    SetT1("view", "scope") if m.rev != "L" && m.rev != "M" && m.rev != "N" => m
     SetT1("view", view) => { ..m, view, }
     SetT1("plot", key) => { ..m, plot: m.plot.toggle(key, m.net), }
-    SetT1("inspect", address) if ["J", "K", "L", "M"].contains(m.rev) => {
+    SetT1("inspect", address) if ["J", "K", "L", "M", "N"].contains(m.rev) => {
       let picked = m.change(SetT1("pad", address))
       guard picked.selection + ":" + picked.plot.pad == address &&
         picked.plot.pad != "" else {
@@ -310,7 +312,7 @@ fn T1Desk::change(m : T1Desk, msg : T1Msg) -> T1Desk {
         },
       }
     }
-    SetT1("escape", ball) if ["H", "I", "J", "K", "L", "M"].contains(m.rev) => {
+    SetT1("escape", ball) if ["H", "I", "J", "K", "L", "M", "N"].contains(m.rev) => {
       let picked = m.change(SetT1("pad", "U22:" + ball))
       guard picked.selection == "U22" && picked.plot.pad == ball && ball != "" else {
         return m
@@ -327,7 +329,7 @@ fn T1Desk::change(m : T1Desk, msg : T1Msg) -> T1Desk {
         },
       }
     }
-    SetT1("plane", layer) if ["H", "I", "J", "K", "L", "M"].contains(m.rev) &&
+    SetT1("plane", layer) if ["H", "I", "J", "K", "L", "M", "N"].contains(m.rev) &&
       ["In2.Cu", "In3.Cu"].contains(layer) => {
       guard m.design is Some(d) else { return m }
       let current = if d.planes.any(z => z.layer == layer && z.net == m.net) {
@@ -524,7 +526,7 @@ fn mount_t1() -> Unit {
           @rabbita.none
         }
         if next.view == "scope" &&
-          (next.rev == "L" || next.rev == "M") &&
+          (next.rev == "L" || next.rev == "M" || next.rev == "N") &&
           next.design is Some(_) &&
           next.instrument is None &&
           !next.scope_pending &&

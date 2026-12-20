@@ -102,11 +102,17 @@ fn i_review(
   k~ : Bool = false,
   l~ : Bool = false,
   m~ : Bool = false,
+  n~ : Bool = false,
 ) -> Json raise {
   let h = i_baseline(base)
   let model = i_baseline(path)
   if j {
-    if m {
+    if n {
+      let winner = n_selected(h)
+      guard model.parts == winner.parts && model.traces == winner.traces else {
+        fail("Rev N candidate changed")
+      }
+    } else if m {
       let winner = m_selected(h)
       guard model.parts == winner.parts && model.traces == winner.traces else {
         fail("Rev M candidate changed")
@@ -124,8 +130,21 @@ fn i_review(
     } else if model.parts != j_parts() {
       fail("Rev J placement changed")
     }
+    let new_branch_mm = if n {
+      guard model.traces.filter(t => t.net == "DAMP0") is [tap] &&
+        @opt.length(tap) <= 0.30 &&
+        h.traces.all(t => {
+          model.traces.contains(t) ||
+          (t.net == "GND" && t.layer == "B.Cu" && (t.u, t.v) == (75600, 27000))
+        }) else {
+        fail("Unexpected edit outside the CFB0 return")
+      }
+      @opt.length(tap)
+    } else {
+      0.0
+    }
     guard model.planes == dense_planes("J") &&
-      j_valid(h, model.parts, model.traces) else {
+      j_valid(h, model.parts, model.traces, new_branch_mm~) else {
       fail("Route, opening or supply regression")
     }
   } else {

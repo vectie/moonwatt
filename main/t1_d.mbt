@@ -14,7 +14,7 @@ fn t1_power_d(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
     class="t1-scroll",
     [
       h2("Rev " + m.rev + " · rail budget"),
-      ..if m.rev == "L" || m.rev == "M" {
+      ..if ["L", "M", "N"].contains(m.rev) {
         [
           button(
             on_click=emit(SetT1("view", "scope")),
@@ -167,13 +167,15 @@ fn t1_compare_d(
     tr([td(label), ..reports.map(r => td(comparison_number(metric(r))))])
   }
   let last = boards.length() - 1
-  let revisions = ["B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M"][:boards.length()].to_owned()
+  let revisions = [
+    "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N",
+  ][:boards.length()].to_owned()
   let back = boards[boards.length() - 1].parts
     .filter(p => @opt.rear(p))
     .length()
   section(class="t1-scroll t1-compare", [
     if changes is Some(delta) && standard is Some(s) {
-      if (m.rev == "L" || m.rev == "M") && s.pdn is Some(study) {
+      if ["L", "M", "N"].contains(m.rev) && s.pdn is Some(study) {
         t1_l_heading(emit, study)
       } else if m.rev == "K" {
         t1_k_heading(s)
@@ -197,7 +199,9 @@ fn t1_compare_d(
       ])
     },
     div(
-      class=if m.rev == "M" {
+      class=if m.rev == "N" {
+        "t1-quad t1-six t1-seven t1-nine t1-ten t1-eleven t1-twelve t1-thirteen"
+      } else if m.rev == "M" {
         "t1-quad t1-six t1-seven t1-nine t1-ten t1-eleven t1-twelve"
       } else if m.rev == "L" {
         "t1-quad t1-six t1-seven t1-nine t1-ten t1-eleven"
@@ -218,12 +222,12 @@ fn t1_compare_d(
       } else {
         "t1-trio"
       },
-      (if ["J", "K", "L", "M"].contains(m.rev) {
+      (if ["J", "K", "L", "M", "N"].contains(m.rev) {
         revisions.rev()
       } else {
         revisions
       }).mapi((index, rev) => {
-        let i = if ["J", "K", "L", "M"].contains(m.rev) {
+        let i = if ["J", "K", "L", "M", "N"].contains(m.rev) {
           last - index
         } else {
           index
@@ -234,7 +238,9 @@ fn t1_compare_d(
     div(
       class="t1-quick",
       [
-        ..(if m.rev == "M" {
+        ..(if m.rev == "N" {
+          ["FP10", "DAMP0", "FB0", "SW0", "GND", "FP18", "D_P", "RX_P", "TX_P"]
+        } else if m.rev == "M" {
           ["FP10", "FB0", "SW0", "GND", "FP18", "D_P", "RX_P", "TX_P"]
         } else if ["K", "L"].contains(m.rev) {
           ["FP10", "FP18", "GND", "D_P", "RX_P", "TX_P", "SSTX_P"]
@@ -267,7 +273,7 @@ fn t1_compare_d(
       span("")
     },
     if changes is Some(delta) &&
-      ["F", "G", "H", "I", "J", "K", "L", "M"].contains(m.rev) {
+      ["F", "G", "H", "I", "J", "K", "L", "M", "N"].contains(m.rev) {
       t1_f_links(
         emit,
         m,
@@ -319,7 +325,11 @@ fn t1_compare_d(
         }),
       ]),
     ]),
-    if m.rev == "M" {
+    if m.rev == "N" {
+      p(
+        "M drill centres, digital routes and FPGA supply feeds retained. New 0.30 mm DAMP0 link on the rear CFB0 return. Review MLCC bias, damping loss and loop gain on hardware.",
+      )
+    } else if m.rev == "M" {
       p(
         "Same stack, drill centres and digital routes as L. Review the CFF0 sense branch and SW0 at U30. Validate bias, current limits and loop stability before fabrication.",
       )
@@ -368,7 +378,7 @@ fn t1_compare_d(
       t1_download("compare.json", "Rev " + m.rev + " audit", rev=m.rev),
       t1_download(
         "search.json",
-        if m.rev == "L" || m.rev == "M" {
+        if ["L", "M", "N"].contains(m.rev) {
           "FP10 trials"
         } else if ["H", "I", "J", "K"].contains(m.rev) {
           "Fan-out trials"

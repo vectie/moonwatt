@@ -19,7 +19,7 @@ test "L shares the six layer carrier and opens every core probe on the correct b
   let study = s.pdn.unwrap()
   assert_eq(s.after.fp10_um, 22370)
   assert_eq(s.after.openings.unwrap().hits.length(), 9)
-  for b in study.l.branches {
+  for b in study.current().branches {
     if b.id.has_prefix("C") {
       let hit = m.change(SetT1("inspect", b.id + ":1"))
       assert_eq(
@@ -126,7 +126,7 @@ test "invalid or stale scope inputs cannot be displayed as fresh captures" {
 test "independent AC parameters affect their own model terms" {
   let s = t1_pdn(l_load("compare.json"))
   let d = s.drive
-  let z = s.l.sweep(d, 20)
+  let z = s.current().sweep(d, 20)
   assert_eq(z.first_over, Some(157))
   assert_true(z.peaks.contains(162))
   assert_true(z.milliohms[162] > z.target.unwrap())
@@ -138,7 +138,7 @@ test "independent AC parameters affect their own model terms" {
       { ..d, esr: 2.0, },
       { ..d, retain: 0.8, },
     ] {
-    let w = s.l.sweep(other, 20)
+    let w = s.current().sweep(other, 20)
     assert_true((z.milliohms[162] - w.milliohms[162]).abs() > 0.001)
   }
 }

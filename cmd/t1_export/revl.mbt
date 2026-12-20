@@ -212,7 +212,14 @@ fn l_model(r : Router, sheet : @opt.Sheet) -> @power.Pdn raise {
   })
   for p in [cp, l_cap(r, "CFB0")] + k_caps(r) {
     let a = l_out(r, p, p.pads[0])
-    let b = l_out(r, p, p.pads[1])
+    let return_leg = l_out(r, p, p.pads[1])
+    let damped = p.id == "CFB0" && return_leg.net == "DAMP0"
+    let b = if damped {
+      let resistor = l_cap(r, "RDM0")
+      l_out(r, resistor, resistor.pads[0])
+    } else {
+      return_leg
+    }
     guard a.net == "FP10" &&
       b.net == "GND" &&
       [a, b].all(leg => {
@@ -227,7 +234,8 @@ fn l_model(r : Router, sheet : @opt.Sheet) -> @power.Pdn raise {
       "CFB0" => 2
       _ => 3
     }
-    let branch = l_branch(p.id, port, -1, [a, b], k_pitch(a, b), port == 1)
+    let legs = if damped { [a, return_leg, b] } else { [a, b] }
+    let branch = l_branch(p.id, port, -1, legs, k_pitch(a, b), port == 1)
     let (uf, esr, esl) : (Double, Double, Double) = match p.value {
       "22u" => (22.0 * 0.70, 4.0, 0.7)
       "10u" => (10.0 * 0.80, 5.0, 0.7)

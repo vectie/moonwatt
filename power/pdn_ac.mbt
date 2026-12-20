@@ -86,6 +86,17 @@ pub fn Pdn::sweep(
   budget_mv : Double,
   cff_pf~ : Double = 0,
 ) -> ImpedanceSweep raise {
+  p.port_sweep(d, budget_mv, cff_pf, false)
+}
+
+///|
+fn Pdn::port_sweep(
+  p : Pdn,
+  d : PdnDrive,
+  budget_mv : Double,
+  cff_pf : Double,
+  dense : Bool,
+) -> ImpedanceSweep raise {
   let arms = p.arms(d)
   let ff = feedback(cff_pf)
   let src = p.branches.map(b => b.id).search("LP0").unwrap()
@@ -100,8 +111,13 @@ pub fn Pdn::sweep(
   let mut peak = 0
   let mut first_over = None
   let peaks = []
-  for i in 0..<=240 {
-    let f = 1000.0 * @math.pow(10.0, i.to_double() / 48)
+  let last = if dense { 400 } else { 240 }
+  for i in 0..<=last {
+    let f = if dense {
+      (100 + i).to_double() * 1000
+    } else {
+      1000.0 * @math.pow(10.0, i.to_double() / 48)
+    }
     let z = pdn_port(arms, tau * f, ff, src).magnitude() * 1000
     hz.push(f)
     milliohms.push(z)
