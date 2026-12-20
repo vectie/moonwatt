@@ -96,7 +96,11 @@ fn t1_o_pair(
 }
 
 ///|
-fn t1_o_voltage(a : @power.PdnStats, b : @power.PdnStats) -> Html {
+fn t1_o_voltage(
+  a : @power.PdnStats,
+  b : @power.PdnStats,
+  rev~ : String = "O",
+) -> Html {
   let below = b.minimum_v < 0.98
   let above = b.maximum_v > 1.05
   div([
@@ -139,7 +143,8 @@ fn t1_o_voltage(a : @power.PdnStats, b : @power.PdnStats) -> Html {
       ),
     ]),
     p(
-      "O · " +
+      rev +
+      " · " +
       (if below || above {
         "Outside 980–1050 mV"
       } else {
@@ -166,6 +171,7 @@ fn t1_o_band(
   prior : @power.PdnBand,
   current : @power.PdnBand,
   target : Double?,
+  rev~ : String = "O",
 ) -> Html {
   fn over(z : Double) -> Bool {
     target is Some(t) && z > t
@@ -186,7 +192,7 @@ fn t1_o_band(
       ),
       t1_o_pair("Max location", a.peak_hz / 1000, b.peak_hz / 1000, "kHz"),
       div([
-        span("O · interior peaks"),
+        span(rev + " · interior peaks"),
         strong(count.to_string() + " in 100–500 kHz"),
       ]),
     ]),
@@ -206,7 +212,7 @@ fn t1_o_band(
 }
 
 ///|
-fn t1_o_windows(rows : Array[T1Window]) -> Html {
+fn t1_o_windows(rows : Array[T1Window], rev~ : String = "O") -> Html {
   details([
     summary("32 PWM phases · minimum and maximum by corner"),
     table(class="t1-o-scan", [
@@ -237,7 +243,11 @@ fn t1_o_windows(rows : Array[T1Window]) -> Html {
       ),
     ]),
     p(
-      "Independent extrema across 32 phase samples. Reduced C uses 75% of estimated values. Stress holds both response times at 1600 ns. Lower and upper include opposite divider errors, FB leakage and the 0–125 °C reference range. Cold uses the wider limits at −40 °C. Paired assumes the measured RP00 / RP01 ratio tracks within 0.05% over temperature.",
+      if rev == "P" {
+        "Independent extrema over 32 phases. O and P use 800 ns unless marked. Stress and temperature rows combine 50% C, 20 ns edges and 1600 ns response. The − and + rows include opposite divider, reference and leakage errors. Paired uses a screened divider ratio."
+      } else {
+        "Independent extrema across 32 phase samples. Reduced C uses 75% of estimated values. Stress holds both response times at 1600 ns. Lower and upper include opposite divider errors, FB leakage and the 0–125 °C reference range. Cold uses the wider limits at −40 °C. Paired assumes the measured RP00 / RP01 ratio tracks within 0.05% over temperature."
+      },
     ),
   ])
 }

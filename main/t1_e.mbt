@@ -163,7 +163,7 @@ fn t1_can_review(
             tr([
               td("Via drill / land · mm"),
               td(
-                if ["J", "K", "L", "M", "N", "O"].contains(m.rev) {
+                if ["J", "K", "L", "M", "N", "O", "P"].contains(m.rev) {
                   "0.20 / 0.45"
                 } else if m.rev != "E" {
                   "0.20 / 0.40"
@@ -173,7 +173,7 @@ fn t1_can_review(
               ),
               td(
                 if m.rev == "I" ||
-                  ["J", "K", "L", "M", "N", "O"].contains(m.rev) {
+                  ["J", "K", "L", "M", "N", "O", "P"].contains(m.rev) {
                   "0.20 / 0.45"
                 } else {
                   "0.20 / 0.40"

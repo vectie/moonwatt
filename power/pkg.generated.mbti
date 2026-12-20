@@ -66,6 +66,7 @@ pub fn Pdn::band(Self, PdnDrive, cff_pf? : Double, regulator? : PdnRegulator?) -
 pub fn Pdn::bulk_resistor(Self, Double, Double) -> Self raise
 pub fn Pdn::low_band(Self, PdnDrive, cff_pf? : Double, regulator? : PdnRegulator?) -> PdnLowBand raise
 pub fn Pdn::low_sweep(Self, PdnDrive, Double, cff_pf? : Double, regulator? : PdnRegulator?) -> (PdnLowBand, ImpedanceSweep) raise
+pub fn Pdn::pwm_ripple_mv(Self, PdnDrive, PdnRegulator, Double, band_mhz? : Double) -> Double raise
 pub fn Pdn::simulate(Self, PdnDrive, rate? : Int32, cff_pf? : Double, probe_fb? : Bool, probe_bulk? : Bool, regulator? : PdnRegulator?) -> (Capture, PdnStats) raise
 pub fn Pdn::sweep(Self, PdnDrive, Double, cff_pf? : Double, regulator? : PdnRegulator?) -> ImpedanceSweep raise
 

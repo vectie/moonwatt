@@ -1,0 +1,4307 @@
+{
+  "baseline": "O",
+  "drive": {
+    "idle": 0.4,
+    "high": 1.4,
+    "rise_ns": 50,
+    "retain": 1,
+    "esr": 1,
+    "esl": 1,
+    "via": 1,
+    "plane": 1,
+    "response_ns": 800,
+    "phase": 0,
+    "ripple": true
+  },
+  "stress": {
+    "idle": 0.4,
+    "high": 1.4,
+    "rise_ns": 20,
+    "retain": 0.5,
+    "esr": 0.5,
+    "esl": 1.5,
+    "via": 1.5,
+    "plane": 1.5,
+    "response_ns": 1600,
+    "phase": 0.5,
+    "ripple": true
+  },
+  "selected": 73,
+  "runs": [
+    {
+      "bank": 0,
+      "nominal_uf": 46.67,
+      "over_47uf": false,
+      "rdm_mohm": 10,
+      "cff_pf": 330,
+      "band": {
+        "at_237_mohm": 3.246446823138644,
+        "peak_mohm": 8.122292007561418,
+        "peak_hz": 1000000,
+        "worst_10m": 17.589542485107668,
+        "cross_hz": 298086.86931744457,
+        "margin_deg": 75.14957496388273,
+        "crossings": 1
+      },
+      "stress_band": {
+        "at_237_mohm": 3.2219420529569,
+        "peak_mohm": 15.551386801585577,
+        "peak_hz": 1080000,
+        "worst_10m": 42.90218952384345,
+        "cross_hz": 309137.2654285923,
+        "margin_deg": 48.796887165083916,
+        "crossings": 1
+      },
+      "nominal": {
+        "samples": 4,
+        "minimum_v": 1.0075371937033526,
+        "maximum_v": 1.027622119555208,
+        "phase_deg": 270,
+        "dip_mv": 18.35461796512994,
+        "overshoot_mv": 1.7388331970602522,
+        "ripple_mv": 0.841955175127751,
+        "peak_a": 1.591903884365906
+      },
+      "low": {
+        "samples": 4,
+        "minimum_v": 0.9754404373159996,
+        "maximum_v": 1.0237105377604372,
+        "phase_deg": 180,
+        "dip_mv": 31.92910127454718,
+        "overshoot_mv": 16.340713525569093,
+        "ripple_mv": 0.88753223180571,
+        "peak_a": 1.8118048546088248
+      },
+      "high": {
+        "samples": 4,
+        "minimum_v": 1.010869074132028,
+        "maximum_v": 1.058196599940704,
+        "phase_deg": 180,
+        "dip_mv": 31.8857045286951,
+        "overshoot_mv": 15.4413073806694,
+        "ripple_mv": 0.8953510901128503,
+        "peak_a": 1.815373649278761
+      },
+      "margin_mv": -8.196599940703875,
+      "eligible": false
+    },
+    {
+      "bank": 0,
+      "nominal_uf": 46.67,
+      "over_47uf": false,
+      "rdm_mohm": 10,
+      "cff_pf": 470,
+      "band": {
+        "at_237_mohm": 3.2466186468028377,
+        "peak_mohm": 8.144584942836545,
+        "peak_hz": 1000000,
+        "worst_10m": 17.531790179718914,
+        "cross_hz": 310322.16632814554,
+        "margin_deg": 72.44750388068718,
+        "crossings": 1
+      },
+      "stress_band": {
+        "at_237_mohm": 3.221966870670431,
+        "peak_mohm": 15.586837816714604,
+        "peak_hz": 1080000,
+        "worst_10m": 43.94662359857333,
+        "cross_hz": 318651.3616304676,
+        "margin_deg": 46.14348963856227,
+        "crossings": 1
+      },
+      "nominal": {
+        "samples": 4,
+        "minimum_v": 1.0079776184004559,
+        "maximum_v": 1.0272922064897045,
+        "phase_deg": 0,
+        "dip_mv": 17.909177642501994,
+        "overshoot_mv": 1.4089186380865648,
+        "ripple_mv": 0.843423026451795,
+        "peak_a": 1.6039066452353756
+      },
+      "low": {
+        "samples": 4,
+        "minimum_v": 0.976249004799493,
+        "maximum_v": 1.0236062281538294,
+        "phase_deg": 270,
+        "dip_mv": 31.12939342037091,
+        "overshoot_mv": 16.236406862241147,
+        "ripple_mv": 0.8878544109744979,
+        "peak_a": 1.828466241086692
+      },
+      "high": {
+        "samples": 4,
+        "minimum_v": 1.011676523060441,
+        "maximum_v": 1.0580481230222623,
+        "phase_deg": 270,
+        "dip_mv": 31.087514063455444,
+        "overshoot_mv": 15.292833558574692,
+        "ripple_mv": 0.8956695068738085,
+        "peak_a": 1.8323086961767971
+      },
+      "margin_mv": -8.04812302226221,
+      "eligible": false
+    },
+    {
+      "bank": 0,
+      "nominal_uf": 46.67,
+      "over_47uf": false,
+      "rdm_mohm": 10,
+      "cff_pf": 680,
+      "band": {
+        "at_237_mohm": 3.246740457394965,
+        "peak_mohm": 8.159122506268563,
+        "peak_hz": 1000000,
+        "worst_10m": 17.7922884856183,
+        "cross_hz": 317636.99331446877,
+        "margin_deg": 69.70662131765177,
+        "crossings": 1
+      },
+      "stress_band": {
+        "at_237_mohm": 3.221980256487651,
+        "peak_mohm": 15.610035851118273,
+        "peak_hz": 1080000,
+        "worst_10m": 45.65703985355644,
+        "cross_hz": 324355.8511127783,
+        "margin_deg": 43.463244451876704,
+        "crossings": 1
+      },
+      "nominal": {
+        "samples": 4,
+        "minimum_v": 1.0079826502968552,
+        "maximum_v": 1.0270244738939645,
+        "phase_deg": 0,
+        "dip_mv": 17.903761473964774,
+        "overshoot_mv": 1.141180653067897,
+        "ripple_mv": 0.8579632760017386,
+        "peak_a": 1.6210066757322914
+      },
+      "low": {
+        "samples": 4,
+        "minimum_v": 0.9767910785904181,
+        "maximum_v": 1.0235369552957925,
+        "phase_deg": 270,
+        "dip_mv": 30.58732263340813,
+        "overshoot_mv": 16.16713519329105,
+        "ripple_mv": 0.8922846235674964,
+        "peak_a": 1.8516494328875612
+      },
+      "high": {
+        "samples": 4,
+        "minimum_v": 1.0122218040463602,
+        "maximum_v": 1.0579600817796,
+        "phase_deg": 270,
+        "dip_mv": 30.542236333541474,
+        "overshoot_mv": 15.204793541294892,
+        "ripple_mv": 0.9003614165297158,
+        "peak_a": 1.8557053261986192
+      },
+      "margin_mv": -7.960081779599948,
+      "eligible": false
+    },
+    {
+      "bank": 0,
+      "nominal_uf": 46.67,
+      "over_47uf": false,
+      "rdm_mohm": 10,
+      "cff_pf": 820,
+      "band": {
+        "at_237_mohm": 3.246786198574727,
+        "peak_mohm": 8.164232099736195,
+        "peak_hz": 1000000,
+        "worst_10m": 17.959886424320874,
+        "cross_hz": 319869.67319022876,
+        "margin_deg": 68.51494127435177,
+        "crossings": 1
+      },
+      "stress_band": {
+        "at_237_mohm": 3.2219843133129764,
+        "peak_mohm": 15.618223702574207,
+        "peak_hz": 1080000,
+        "worst_10m": 46.5638245755992,
+        "cross_hz": 326103.70821456733,
+        "margin_deg": 42.295582233778276,
+        "crossings": 1
+      },
+      "nominal": {
+        "samples": 4,
+        "minimum_v": 1.0079937816870377,
+        "maximum_v": 1.0269314873028939,
+        "phase_deg": 0,
+        "dip_mv": 17.89197446172941,
+        "overshoot_mv": 1.048159606329202,
+        "ripple_mv": 0.8790073656672615,
+        "peak_a": 1.630175842596263
+      },
+      "low": {
+        "samples": 4,
+        "minimum_v": 0.9770164407470796,
+        "maximum_v": 1.0235130664650955,
+        "phase_deg": 270,
+        "dip_mv": 30.36197508901317,
+        "overshoot_mv": 16.143234130584716,
+        "ripple_mv": 0.9046354051254202,
+        "peak_a": 1.8629385312429838
+      },
+      "high": {
+        "samples": 4,
+        "minimum_v": 1.0124484769124629,
+        "maximum_v": 1.0579355021635737,
+        "phase_deg": 270,
+        "dip_mv": 30.315578975902866,
+        "overshoot_mv": 15.180200987268355,
+        "ripple_mv": 0.9130182570540324,
+        "peak_a": 1.866993973067055
+      },
+      "margin_mv": -7.935502163573638,
+      "eligible": false
+    },
+    {
+      "bank": 0,
+      "nominal_uf": 46.67,
+      "over_47uf": false,
+      "rdm_mohm": 10,
+      "cff_pf": 990,
+      "band": {
+        "at_237_mohm": 3.2468239893663444,
+        "peak_mohm": 8.168288459268014,
+        "peak_hz": 1000000,
+        "worst_10m": 18.129251544330653,
+        "cross_hz": 321450.57329274924,
+        "margin_deg": 67.47043476684465,
+        "crossings": 1
+      },
+      "stress_band": {
+        "at_237_mohm": 3.2219872459878225,
+        "peak_mohm": 15.624743349096791,
+        "peak_hz": 1080000,
+        "worst_10m": 47.446544671632054,
+        "cross_hz": 327343.7266553594,
+        "margin_deg": 41.2706955833811,
+        "crossings": 1
+      },
+      "nominal": {
+        "samples": 4,
+        "minimum_v": 1.0080202450021623,
+        "maximum_v": 1.0268976351433803,
+        "phase_deg": 0,
+        "dip_mv": 17.864388743765282,
+        "overshoot_mv": 1.0139159168782719,
+        "ripple_mv": 0.9145360942977021,
+        "peak_a": 1.639339320353435
+      },
+      "low": {
+        "samples": 4,
+        "minimum_v": 0.9772128425427683,
+        "maximum_v": 1.0235016173229878,
+        "phase_deg": 270,
+        "dip_mv": 30.165677989785312,
+        "overshoot_mv": 16.131685620904832,
+        "ripple_mv": 0.9297655079196776,
+        "peak_a": 1.8735515853599862
+      },
+      "high": {
+        "samples": 4,
+        "minimum_v": 1.0126460123310248,
+        "maximum_v": 1.0579238811927287,
+        "phase_deg": 270,
+        "dip_mv": 30.11815338451673,
+        "overshoot_mv": 15.168476009516318,
+        "ripple_mv": 0.9386008322311845,
+        "peak_a": 1.8776102564141322
+      },
+      "margin_mv": -7.923881192728688,
+      "eligible": false
+    },
+    {
+      "bank": 0,
+      "nominal_uf": 46.67,
+      "over_47uf": false,
+      "rdm_mohm": 15,
+      "cff_pf": 330,
+      "band": {
+        "at_237_mohm": 3.2364870905346814,
+        "peak_mohm": 7.980008900160723,
+        "peak_hz": 1000000,
+        "worst_10m": 17.498299649491617,
+        "cross_hz": 310851.53671909997,
+        "margin_deg": 76.46618423307193,
+        "crossings": 1
+      },
+      "stress_band": {
+        "at_237_mohm": 3.210937113275698,
+        "peak_mohm": 15.584336682768667,
+        "peak_hz": 1000000,
+        "worst_10m": 41.797372044856296,
+        "cross_hz": 313233.0870172295,
+        "margin_deg": 50.61082372267029,
+        "crossings": 1
+      },
+      "nominal": {
+        "samples": 4,
+        "minimum_v": 1.0075653961744027,
+        "maximum_v": 1.0277462497484366,
+        "phase_deg": 270,
+        "dip_mv": 18.326489243214006,
+        "overshoot_mv": 1.8630211655099593,
+        "ripple_mv": 0.846756713010377,
+        "peak_a": 1.576650994825738
+      },
+      "low": {
+        "samples": 4,
+        "minimum_v": 0.9759269334590551,
+        "maximum_v": 1.0234888955030454,
+        "phase_deg": 0,
+        "dip_mv": 31.44709968581283,
+        "overshoot_mv": 16.119060040517,
+        "ripple_mv": 0.889382786856463,
+        "peak_a": 1.794590693192528
+      },
+      "high": {
+        "samples": 4,
+        "minimum_v": 1.0113468179320761,
+        "maximum_v": 1.057947147165533,
+        "phase_deg": 0,
+        "dip_mv": 31.412886545519214,
+        "overshoot_mv": 15.191842159176128,
+        "ripple_mv": 0.8971131353019413,
+        "peak_a": 1.7980829426132325
+      },
+      "margin_mv": -7.9471471655330195,
+      "eligible": false
+    },
+    {
+      "bank": 0,
+      "nominal_uf": 46.67,
+      "over_47uf": false,
+      "rdm_mohm": 15,
+      "cff_pf": 470,
+      "band": {
+        "at_237_mohm": 3.236659251159242,
+        "peak_mohm": 8.002075728598228,
+        "peak_hz": 1000000,
+        "worst_10m": 17.54670452637364,
+        "cross_hz": 323537.07166764734,
+        "margin_deg": 73.65752664299772,
+        "crossings": 1
+      },
+      "stress_band": {
+        "at_237_mohm": 3.2109586060933744,
+        "peak_mohm": 15.631729809460326,
+        "peak_hz": 1000000,
+        "worst_10m": 42.70807689289163,
+        "cross_hz": 322972.72699401446,
+        "margin_deg": 48.00039939299808,
+        "crossings": 1
+      },
+      "nominal": {
+        "samples": 4,
+        "minimum_v": 1.0079022370602362,
+        "maximum_v": 1.027583129473483,
+        "phase_deg": 0,
+        "dip_mv": 17.981299189569143,
+        "overshoot_mv": 1.6995932236776312,
+        "ripple_mv": 0.8482703044865314,
+        "peak_a": 1.5889748072855416
+      },
+      "low": {
+        "samples": 4,
+        "minimum_v": 0.9764425316072917,
+        "maximum_v": 1.0233768299081027,
+        "phase_deg": 0,
+        "dip_mv": 30.931497248882888,
+        "overshoot_mv": 16.00699745409928,
+        "ripple_mv": 0.8894609809561027,
+        "peak_a": 1.8110492166685164
+      },
+      "high": {
+        "samples": 4,
+        "minimum_v": 1.0118656321734973,
+        "maximum_v": 1.0577910417371212,
+        "phase_deg": 0,
+        "dip_mv": 30.89406791101368,
+        "overshoot_mv": 15.035739894395217,
+        "ripple_mv": 0.8971909778987541,
+        "peak_a": 1.8149898977182164
+      },
+      "margin_mv": -7.791041737121196,
+      "eligible": false
+    },
+    {
+      "bank": 0,
+      "nominal_uf": 46.67,
+      "over_47uf": false,
+      "rdm_mohm": 15,
+      "cff_pf": 680,
+      "band": {
+        "at_237_mohm": 3.236781081606599,
+        "peak_mohm": 8.016291868279916,
+        "peak_hz": 1000000,
+        "worst_10m": 17.84731755287175,
+        "cross_hz": 331000.2388757076,
+        "margin_deg": 70.91387014219762,
+        "crossings": 1
+      },
+      "stress_band": {
+        "at_237_mohm": 3.2109694950863275,
+        "peak_mohm": 15.66287336359102,
+        "peak_hz": 1000000,
+        "worst_10m": 44.25738220885667,
+        "cross_hz": 328789.0247840603,
+        "margin_deg": 45.366017901404945,
+        "crossings": 1
+      },
+      "nominal": {
+        "samples": 4,
+        "minimum_v": 1.007978221603863,
+        "maximum_v": 1.027503719820887,
+        "phase_deg": 0,
+        "dip_mv": 17.90812787951812,
+        "overshoot_mv": 1.6201839583445121,
+        "ripple_mv": 0.8629196664218242,
+        "peak_a": 1.6072810801012933
+      },
+      "low": {
+        "samples": 4,
+        "minimum_v": 0.9768677965787482,
+        "maximum_v": 1.0233057748626877,
+        "phase_deg": 0,
+        "dip_mv": 30.506230374704568,
+        "overshoot_mv": 15.935943641667505,
+        "ripple_mv": 0.8948262995096545,
+        "peak_a": 1.8331842579213535
+      },
+      "high": {
+        "samples": 4,
+        "minimum_v": 1.012293487667537,
+        "maximum_v": 1.0576972908133917,
+        "phase_deg": 0,
+        "dip_mv": 30.466210527942074,
+        "overshoot_mv": 14.941990241159608,
+        "ripple_mv": 0.9027999001478548,
+        "peak_a": 1.8370927523740195
+      },
+      "margin_mv": -7.697290813391655,
+      "eligible": false
+    },
+    {
+      "bank": 0,
+      "nominal_uf": 46.67,
+      "over_47uf": false,
+      "rdm_mohm": 15,
+      "cff_pf": 820,
+      "band": {
+        "at_237_mohm": 3.236826779762873,
+        "peak_mohm": 8.021242639852757,
+        "peak_hz": 1000000,
+        "worst_10m": 18.01928520273313,
+        "cross_hz": 333262.0160685149,
+        "margin_deg": 69.73941457370869,
+        "crossings": 1
+      },
+      "stress_band": {
+        "at_237_mohm": 3.2109725821843385,
+        "peak_mohm": 15.673877120380459,
+        "peak_hz": 1000000,
+        "worst_10m": 45.07623134626825,
+        "cross_hz": 330567.74798140326,
+        "margin_deg": 44.218571623321225,
+        "crossings": 1
+      },
+      "nominal": {
+        "samples": 4,
+        "minimum_v": 1.0079894043770439,
+        "maximum_v": 1.027481126826783,
+        "phase_deg": 0,
+        "dip_mv": 17.89628747412997,
+        "overshoot_mv": 1.5975579699620823,
+        "ripple_mv": 0.8840194146877423,
+        "peak_a": 1.6164327564815146
+      },
+      "low": {
+        "samples": 4,
+        "minimum_v": 0.9770428384956669,
+        "maximum_v": 1.0232812018097255,
+        "phase_deg": 0,
+        "dip_mv": 30.3312008202139,
+        "overshoot_mv": 15.911358349632199,
+        "ripple_mv": 0.9073672463523197,
+        "peak_a": 1.8439446730091051
+      },
+      "high": {
+        "samples": 4,
+        "minimum_v": 1.0124695806905857,
+        "maximum_v": 1.0576765768413023,
+        "phase_deg": 0,
+        "dip_mv": 30.290130623965126,
+        "overshoot_mv": 14.921263323300682,
+        "ripple_mv": 0.9156383600008589,
+        "peak_a": 1.8478463594116286
+      },
+      "margin_mv": -7.676576841302296,
+      "eligible": false
+    },
+    {
+      "bank": 0,
+      "nominal_uf": 46.67,
+      "over_47uf": false,
+      "rdm_mohm": 15,
+      "cff_pf": 990,
+      "band": {
+        "at_237_mohm": 3.2368645131911764,
+        "peak_mohm": 8.02515119136084,
+        "peak_hz": 1000000,
+        "worst_10m": 18.186797133917445,
+        "cross_hz": 334859.2233711792,
+        "margin_deg": 68.71661508960698,
+        "crossings": 1
+      },
+      "stress_band": {
+        "at_237_mohm": 3.2109746998054667,
+        "peak_mohm": 15.6826388079855,
+        "peak_hz": 1000000,
+        "worst_10m": 45.86023200700728,
+        "cross_hz": 331828.72292590846,
+        "margin_deg": 43.21129198839819,
+        "crossings": 1
+      },
+      "nominal": {
+        "samples": 4,
+        "minimum_v": 1.0080159320778064,
+        "maximum_v": 1.027476885457389,
+        "phase_deg": 0,
+        "dip_mv": 17.868636527970992,
+        "overshoot_mv": 1.5931183381203695,
+        "ripple_mv": 0.9195831526940257,
+        "peak_a": 1.625625136844658
+      },
+      "low": {
+        "samples": 4,
+        "minimum_v": 0.977194594692715,
+        "maximum_v": 1.0232690154604915,
+        "phase_deg": 0,
+        "dip_mv": 30.17954570201975,
+        "overshoot_mv": 15.899072527932656,
+        "ripple_mv": 0.9326981729188555,
+        "peak_a": 1.8540993864430728
+      },
+      "high": {
+        "samples": 4,
+        "minimum_v": 1.0126222429503116,
+        "maximum_v": 1.057666873078343,
+        "phase_deg": 0,
+        "dip_mv": 30.137574241913654,
+        "overshoot_mv": 14.91145544444561,
+        "ripple_mv": 0.9414122772646305,
+        "peak_a": 1.8579985499466967
+      },
+      "margin_mv": -7.666873078342906,
+      "eligible": false
+    },
+    {
+      "bank": 0,
+      "nominal_uf": 46.67,
+      "over_47uf": false,
+      "rdm_mohm": 33,
+      "cff_pf": 330,
+      "band": {
+        "at_237_mohm": 3.215493441017914,
+        "peak_mohm": 7.836213128370784,
+        "peak_hz": 1000000,
+        "worst_10m": 19.010159812296735,
+        "cross_hz": 353485.3141479392,
+        "margin_deg": 74.88693526987659,
+        "crossings": 1
+      },
+      "stress_band": {
+        "at_237_mohm": 3.1729275938381685,
+        "peak_mohm": 16.113794396389025,
+        "peak_hz": 1000000,
+        "worst_10m": 40.029963984879075,
+        "cross_hz": 333257.5517046405,
+        "margin_deg": 55.132784382000025,
+        "crossings": 1
+      },
+      "nominal": {
+        "samples": 4,
+        "minimum_v": 1.0065604341428904,
+        "maximum_v": 1.02932444134268,
+        "phase_deg": 0,
+        "dip_mv": 19.32316123874167,
+        "overshoot_mv": 3.440845961047989,
+        "ripple_mv": 0.8659699821287337,
+        "peak_a": 1.5645217442884365
+      },
+      "low": {
+        "samples": 4,
+        "minimum_v": 0.9748647455066011,
+        "maximum_v": 1.0247409101635618,
+        "phase_deg": 90,
+        "dip_mv": 32.50506580135904,
+        "overshoot_mv": 17.37109885560173,
+        "ripple_mv": 0.8998712077186166,
+        "peak_a": 1.7501323782450835
+      },
+      "high": {
+        "samples": 4,
+        "minimum_v": 1.0102830729437593,
+        "maximum_v": 1.0595895002626423,
+        "phase_deg": 90,
+        "dip_mv": 32.47220941294149,
+        "overshoot_mv": 16.83421790594153,
+        "ripple_mv": 0.9074824543215954,
+        "peak_a": 1.75366563657462
+      },
+      "margin_mv": -9.58950026264227,
+      "eligible": false
+    },
+    {
+      "bank": 0,
+      "nominal_uf": 46.67,
+      "over_47uf": false,
+      "rdm_mohm": 33,
+      "cff_pf": 470,
+      "band": {
+        "at_237_mohm": 3.2156729704380167,
+        "peak_mohm": 7.8585510335384,
+        "peak_hz": 1000000,
+        "worst_10m": 19.41002924917084,
+        "cross_hz": 365480.0528871524,
+        "margin_deg": 71.68641890801646,
+        "crossings": 1
+      },
+      "stress_band": {
+        "at_237_mohm": 3.1729417712116423,
+        "peak_mohm": 16.166291646594264,
+        "peak_hz": 1000000,
+        "worst_10m": 40.93050464724505,
+        "cross_hz": 343809.319904484,
+        "margin_deg": 52.496306822797976,
+        "crossings": 1
+      },
+      "nominal": {
+        "samples": 4,
+        "minimum_v": 1.0068681748525836,
+        "maximum_v": 1.0292269328195491,
+        "phase_deg": 0,
+        "dip_mv": 19.015413322762022,
+        "overshoot_mv": 3.3438836642756264,
+        "ripple_mv": 0.8676804281677608,
+        "peak_a": 1.5839558735112937
+      },
+      "low": {
+        "samples": 4,
+        "minimum_v": 0.9752809808494447,
+        "maximum_v": 1.024663882297258,
+        "phase_deg": 90,
+        "dip_mv": 32.08882725571605,
+        "overshoot_mv": 17.294074192097277,
+        "ripple_mv": 0.8999109311047526,
+        "peak_a": 1.7679787965109022
+      },
+      "high": {
+        "samples": 4,
+        "minimum_v": 1.0107019545991967,
+        "maximum_v": 1.0595124946140044,
+        "phase_deg": 90,
+        "dip_mv": 32.053324392170566,
+        "overshoot_mv": 16.75721562263721,
+        "ripple_mv": 0.9075434955561068,
+        "peak_a": 1.7719002176486354
+      },
+      "margin_mv": -9.512494614004385,
+      "eligible": false
+    },
+    {
+      "bank": 0,
+      "nominal_uf": 46.67,
+      "over_47uf": false,
+      "rdm_mohm": 33,
+      "cff_pf": 680,
+      "band": {
+        "at_237_mohm": 3.2157996088389265,
+        "peak_mohm": 7.8726748534552815,
+        "peak_hz": 1000000,
+        "worst_10m": 19.861654746375596,
+        "cross_hz": 372249.5525715152,
+        "margin_deg": 68.89570656274137,
+        "crossings": 1
+      },
+      "stress_band": {
+        "at_237_mohm": 3.172947030986562,
+        "peak_mohm": 16.199637115991177,
+        "peak_hz": 1000000,
+        "worst_10m": 42.262015395815695,
+        "cross_hz": 349983.279616713,
+        "margin_deg": 49.932357737141245,
+        "crossings": 1
+      },
+      "nominal": {
+        "samples": 4,
+        "minimum_v": 1.0070845129565673,
+        "maximum_v": 1.0291964596656822,
+        "phase_deg": 90,
+        "dip_mv": 18.79854185103369,
+        "overshoot_mv": 3.3134048580811815,
+        "ripple_mv": 0.8827571581968563,
+        "peak_a": 1.605170365401334
+      },
+      "low": {
+        "samples": 4,
+        "minimum_v": 0.975563425619635,
+        "maximum_v": 1.0246060457265755,
+        "phase_deg": 180,
+        "dip_mv": 31.805814629230376,
+        "overshoot_mv": 17.23623898467008,
+        "ripple_mv": 0.9060057194960613,
+        "peak_a": 1.7901233643837111
+      },
+      "high": {
+        "samples": 4,
+        "minimum_v": 1.0109757885470607,
+        "maximum_v": 1.0594547129262941,
+        "phase_deg": 180,
+        "dip_mv": 31.778684033147986,
+        "overshoot_mv": 16.69943534018192,
+        "ripple_mv": 0.9138444510490285,
+        "peak_a": 1.7940168116844073
+      },
+      "margin_mv": -9.454712926294073,
+      "eligible": false
+    },
+    {
+      "bank": 0,
+      "nominal_uf": 46.67,
+      "over_47uf": false,
+      "rdm_mohm": 33,
+      "cff_pf": 820,
+      "band": {
+        "at_237_mohm": 3.2158470165720034,
+        "peak_mohm": 7.87752221067369,
+        "peak_hz": 1000000,
+        "worst_10m": 20.070793419915507,
+        "cross_hz": 374267.31881366845,
+        "margin_deg": 67.75472926969192,
+        "crossings": 1
+      },
+      "stress_band": {
+        "at_237_mohm": 3.1729479022679055,
+        "peak_mohm": 16.21111644903721,
+        "peak_hz": 1000000,
+        "worst_10m": 42.941662036035574,
+        "cross_hz": 351853.70408755215,
+        "margin_deg": 48.83259491498373,
+        "crossings": 1
+      },
+      "nominal": {
+        "samples": 4,
+        "minimum_v": 1.0071575519833358,
+        "maximum_v": 1.0291914409026213,
+        "phase_deg": 90,
+        "dip_mv": 18.725538946236853,
+        "overshoot_mv": 3.30834997304863,
+        "ripple_mv": 0.9040576139955903,
+        "peak_a": 1.6155898561992639
+      },
+      "low": {
+        "samples": 4,
+        "minimum_v": 0.9756503080464509,
+        "maximum_v": 1.0245869616470684,
+        "phase_deg": 180,
+        "dip_mv": 31.718947239306683,
+        "overshoot_mv": 17.217142625356008,
+        "ripple_mv": 0.9187716837173454,
+        "peak_a": 1.8007175654080156
+      },
+      "high": {
+        "samples": 4,
+        "minimum_v": 1.011063221783388,
+        "maximum_v": 1.059435781077938,
+        "phase_deg": 180,
+        "dip_mv": 31.691266622116743,
+        "overshoot_mv": 16.68049050261544,
+        "ripple_mv": 0.9268986637651633,
+        "peak_a": 1.8046061210090971
+      },
+      "margin_mv": -9.435781077937966,
+      "eligible": false
+    },
+    {
+      "bank": 0,
+      "nominal_uf": 46.67,
+      "over_47uf": false,
+      "rdm_mohm": 33,
+      "cff_pf": 990,
+      "band": {
+        "at_237_mohm": 3.2158861210017164,
+        "peak_mohm": 7.881315032838817,
+        "peak_hz": 1000000,
+        "worst_10m": 20.2613571205731,
+        "cross_hz": 375683.78271276667,
+        "margin_deg": 66.77982483120547,
+        "crossings": 1
+      },
+      "stress_band": {
+        "at_237_mohm": 3.1729481451679655,
+        "peak_mohm": 16.220114082976863,
+        "peak_hz": 1000000,
+        "worst_10m": 43.582449588494825,
+        "cross_hz": 353174.88784800225,
+        "margin_deg": 47.87303326693748,
+        "crossings": 1
+      },
+      "nominal": {
+        "samples": 4,
+        "minimum_v": 1.0072206505928059,
+        "maximum_v": 1.0292011167132196,
+        "phase_deg": 90,
+        "dip_mv": 18.662642853311873,
+        "overshoot_mv": 3.317823267101838,
+        "ripple_mv": 0.9397356101528143,
+        "peak_a": 1.6251744814954643
+      },
+      "low": {
+        "samples": 4,
+        "minimum_v": 0.9757249052161614,
+        "maximum_v": 1.0245801419815372,
+        "phase_deg": 180,
+        "dip_mv": 31.64445481235134,
+        "overshoot_mv": 17.21022308036968,
+        "ripple_mv": 0.9443362228286345,
+        "peak_a": 1.8106325122787832
+      },
+      "high": {
+        "samples": 4,
+        "minimum_v": 1.0111382912791855,
+        "maximum_v": 1.0594293469776195,
+        "phase_deg": 180,
+        "dip_mv": 31.6163066587658,
+        "overshoot_mv": 16.67395186407483,
+        "ripple_mv": 0.952895434902068,
+        "peak_a": 1.8145202505438953
+      },
+      "margin_mv": -9.429346977619435,
+      "eligible": false
+    },
+    {
+      "bank": 1,
+      "nominal_uf": 45.1,
+      "over_47uf": false,
+      "rdm_mohm": 10,
+      "cff_pf": 330,
+      "band": {
+        "at_237_mohm": 2.274916920927288,
+        "peak_mohm": 6.326561989772623,
+        "peak_hz": 5000000,
+        "worst_10m": 18.742662777542282,
+        "cross_hz": 280452.3003641402,
+        "margin_deg": 68.67526040332636,
+        "crossings": 1
+      },
+      "stress_band": {
+        "at_237_mohm": 1.640016006228497,
+        "peak_mohm": 8.222981056061743,
+        "peak_hz": 1000000,
+        "worst_10m": 47.02976942776303,
+        "cross_hz": 305220.95326046913,
+        "margin_deg": 44.76531357830015,
+        "crossings": 1
+      },
+      "nominal": {
+        "samples": 4,
+        "minimum_v": 1.0066338637959737,
+        "maximum_v": 1.0283366330340056,
+        "phase_deg": 0,
+        "dip_mv": 19.25077975710576,
+        "overshoot_mv": 2.4525809500213214,
+        "ripple_mv": 0.6341840562802403,
+        "peak_a": 1.6338101144165638
+      },
+      "low": {
+        "samples": 4,
+        "minimum_v": 0.9735931658331116,
+        "maximum_v": 1.0251001249606102,
+        "phase_deg": 270,
+        "dip_mv": 33.78267279303149,
+        "overshoot_mv": 17.727233811114075,
+        "ripple_mv": 0.7358658980709532,
+        "peak_a": 1.8516597065849254
+      },
+      "high": {
+        "samples": 4,
+        "minimum_v": 1.0090085255449561,
+        "maximum_v": 1.0597703612434572,
+        "phase_deg": 270,
+        "dip_mv": 33.752933801901364,
+        "overshoot_mv": 17.01187373991275,
+        "ripple_mv": 0.7457608783918435,
+        "peak_a": 1.8553632632496384
+      },
+      "margin_mv": -9.770361243457204,
+      "eligible": false
+    },
+    {
+      "bank": 1,
+      "nominal_uf": 45.1,
+      "over_47uf": false,
+      "rdm_mohm": 10,
+      "cff_pf": 470,
+      "band": {
+        "at_237_mohm": 2.274970733991402,
+        "peak_mohm": 6.32661224866007,
+        "peak_hz": 5000000,
+        "worst_10m": 18.82582016745049,
+        "cross_hz": 291687.17025624856,
+        "margin_deg": 65.7807940584337,
+        "crossings": 1
+      },
+      "stress_band": {
+        "at_237_mohm": 1.6400062743950738,
+        "peak_mohm": 8.230589987080513,
+        "peak_hz": 1000000,
+        "worst_10m": 48.715661683075865,
+        "cross_hz": 314600.17988725775,
+        "margin_deg": 41.939104462965446,
+        "crossings": 1
+      },
+      "nominal": {
+        "samples": 4,
+        "minimum_v": 1.0071021702142522,
+        "maximum_v": 1.0279660663970638,
+        "phase_deg": 0,
+        "dip_mv": 18.78187835658851,
+        "overshoot_mv": 2.0820178262230815,
+        "ripple_mv": 0.635539351218517,
+        "peak_a": 1.6507386518180964
+      },
+      "low": {
+        "samples": 4,
+        "minimum_v": 0.9742055190663322,
+        "maximum_v": 1.024945008927558,
+        "phase_deg": 270,
+        "dip_mv": 33.1703205225119,
+        "overshoot_mv": 17.572119993055857,
+        "ripple_mv": 0.7372361614628176,
+        "peak_a": 1.8729617826004097
+      },
+      "high": {
+        "samples": 4,
+        "minimum_v": 1.009630810217654,
+        "maximum_v": 1.0596034989737901,
+        "phase_deg": 270,
+        "dip_mv": 33.130650206120606,
+        "overshoot_mv": 16.845013744490657,
+        "ripple_mv": 0.7472685271212587,
+        "peak_a": 1.8765796506167272
+      },
+      "margin_mv": -9.603498973790092,
+      "eligible": false
+    },
+    {
+      "bank": 1,
+      "nominal_uf": 45.1,
+      "over_47uf": false,
+      "rdm_mohm": 10,
+      "cff_pf": 680,
+      "band": {
+        "at_237_mohm": 2.2750087015153673,
+        "peak_mohm": 6.3266505330399445,
+        "peak_hz": 5000000,
+        "worst_10m": 19.231033031075214,
+        "cross_hz": 298540.58378142054,
+        "margin_deg": 62.82170863987437,
+        "crossings": 1
+      },
+      "stress_band": {
+        "at_237_mohm": 1.639997821132876,
+        "peak_mohm": 8.233971946420205,
+        "peak_hz": 1000000,
+        "worst_10m": 51.1261276835003,
+        "cross_hz": 320242.9136133329,
+        "margin_deg": 39.13261924620019,
+        "crossings": 1
+      },
+      "nominal": {
+        "samples": 4,
+        "minimum_v": 1.0074808476586479,
+        "maximum_v": 1.0276728768268113,
+        "phase_deg": 90,
+        "dip_mv": 18.404158998682306,
+        "overshoot_mv": 1.7888263433707419,
+        "ripple_mv": 0.6500370908697484,
+        "peak_a": 1.6724448213329683
+      },
+      "low": {
+        "samples": 4,
+        "minimum_v": 0.9746282399400292,
+        "maximum_v": 1.0248249358376922,
+        "phase_deg": 270,
+        "dip_mv": 32.74760163629953,
+        "overshoot_mv": 17.452047332127574,
+        "ripple_mv": 0.740260981687002,
+        "peak_a": 1.8970345852793549
+      },
+      "high": {
+        "samples": 4,
+        "minimum_v": 1.01005613831295,
+        "maximum_v": 1.0594824436655237,
+        "phase_deg": 270,
+        "dip_mv": 32.705324275410504,
+        "overshoot_mv": 16.72395882132216,
+        "ripple_mv": 0.7506232368370558,
+        "peak_a": 1.9013215959835803
+      },
+      "margin_mv": -9.482443665523643,
+      "eligible": false
+    },
+    {
+      "bank": 1,
+      "nominal_uf": 45.1,
+      "over_47uf": false,
+      "rdm_mohm": 10,
+      "cff_pf": 820,
+      "band": {
+        "at_237_mohm": 2.2750229168061247,
+        "peak_mohm": 6.326665535742899,
+        "peak_hz": 5000000,
+        "worst_10m": 19.468435018700248,
+        "cross_hz": 300651.81896093435,
+        "margin_deg": 61.53251686468997,
+        "crossings": 1
+      },
+      "stress_band": {
+        "at_237_mohm": 1.6399942890037684,
+        "peak_mohm": 8.234748095407351,
+        "peak_hz": 1000000,
+        "worst_10m": 52.36257396838055,
+        "cross_hz": 321974.50670899183,
+        "margin_deg": 37.91993374374917,
+        "crossings": 1
+      },
+      "nominal": {
+        "samples": 4,
+        "minimum_v": 1.00762133953585,
+        "maximum_v": 1.0275596679185337,
+        "phase_deg": 90,
+        "dip_mv": 18.26370142795719,
+        "overshoot_mv": 1.6755839153690388,
+        "ripple_mv": 0.6711709809474886,
+        "peak_a": 1.6832015835515652
+      },
+      "low": {
+        "samples": 4,
+        "minimum_v": 0.9748028881882964,
+        "maximum_v": 1.0247805161066235,
+        "phase_deg": 270,
+        "dip_mv": 32.57296768001905,
+        "overshoot_mv": 17.407614626933963,
+        "ripple_mv": 0.7506289727453597,
+        "peak_a": 1.909947803340366
+      },
+      "high": {
+        "samples": 4,
+        "minimum_v": 1.0102318476030852,
+        "maximum_v": 1.0594389314083794,
+        "phase_deg": 270,
+        "dip_mv": 32.52963014942289,
+        "overshoot_mv": 16.680432819064617,
+        "ripple_mv": 0.7615911466563041,
+        "peak_a": 1.9143126242384423
+      },
+      "margin_mv": -9.43893140837937,
+      "eligible": false
+    },
+    {
+      "bank": 1,
+      "nominal_uf": 45.1,
+      "over_47uf": false,
+      "rdm_mohm": 10,
+      "cff_pf": 990,
+      "band": {
+        "at_237_mohm": 2.2750346431944624,
+        "peak_mohm": 6.32667820568101,
+        "peak_hz": 5000000,
+        "worst_10m": 19.704315559891917,
+        "cross_hz": 302152.0115923929,
+        "margin_deg": 60.402856060095075,
+        "crossings": 1
+      },
+      "stress_band": {
+        "at_237_mohm": 1.639991216241365,
+        "peak_mohm": 8.23516983224104,
+        "peak_hz": 1000000,
+        "worst_10m": 53.540703522350064,
+        "cross_hz": 323203.7062474765,
+        "margin_deg": 36.85988034039485,
+        "crossings": 1
+      },
+      "nominal": {
+        "samples": 4,
+        "minimum_v": 1.007744749983685,
+        "maximum_v": 1.027474649693275,
+        "phase_deg": 90,
+        "dip_mv": 18.140488465477667,
+        "overshoot_mv": 1.590367318643704,
+        "ripple_mv": 0.7073200832419246,
+        "peak_a": 1.6934581500183699
+      },
+      "low": {
+        "samples": 4,
+        "minimum_v": 0.9749546113696717,
+        "maximum_v": 1.0247514152561508,
+        "phase_deg": 270,
+        "dip_mv": 32.42134944692143,
+        "overshoot_mv": 17.378411773329105,
+        "ripple_mv": 0.7755348517468619,
+        "peak_a": 1.922034181176142
+      },
+      "high": {
+        "samples": 4,
+        "minimum_v": 1.010384486899781,
+        "maximum_v": 1.0594096184780974,
+        "phase_deg": 270,
+        "dip_mv": 32.377100934833706,
+        "overshoot_mv": 16.65101305614458,
+        "ripple_mv": 0.7875320358350368,
+        "peak_a": 1.9264164334082652
+      },
+      "margin_mv": -9.409618478097403,
+      "eligible": false
+    },
+    {
+      "bank": 1,
+      "nominal_uf": 45.1,
+      "over_47uf": false,
+      "rdm_mohm": 15,
+      "cff_pf": 330,
+      "band": {
+        "at_237_mohm": 2.2711432042638253,
+        "peak_mohm": 6.326376961742185,
+        "peak_hz": 5000000,
+        "worst_10m": 18.615570624338186,
+        "cross_hz": 282533.54737521993,
+        "margin_deg": 69.43710059306103,
+        "crossings": 1
+      },
+      "stress_band": {
+        "at_237_mohm": 1.636759425002581,
+        "peak_mohm": 8.82037100157448,
+        "peak_hz": 1000000,
+        "worst_10m": 46.54047052690068,
+        "cross_hz": 305892.01199996425,
+        "margin_deg": 45.31536534590532,
+        "crossings": 1
+      },
+      "nominal": {
+        "samples": 4,
+        "minimum_v": 1.006740319328948,
+        "maximum_v": 1.0282583676729542,
+        "phase_deg": 0,
+        "dip_mv": 19.14374639187755,
+        "overshoot_mv": 2.3743019521287323,
+        "ripple_mv": 0.6393536882061124,
+        "peak_a": 1.6280695430478165
+      },
+      "low": {
+        "samples": 4,
+        "minimum_v": 0.9738290199098613,
+        "maximum_v": 1.0249590852351784,
+        "phase_deg": 270,
+        "dip_mv": 33.546832605812924,
+        "overshoot_mv": 17.586144994314658,
+        "ripple_mv": 0.7358224098973354,
+        "peak_a": 1.8462259945523587
+      },
+      "high": {
+        "samples": 4,
+        "minimum_v": 1.0092453905109922,
+        "maximum_v": 1.0596229846373413,
+        "phase_deg": 270,
+        "dip_mv": 33.516081692614996,
+        "overshoot_mv": 16.864446281233736,
+        "ripple_mv": 0.7430607771288233,
+        "peak_a": 1.849903677728881
+      },
+      "margin_mv": -9.622984637341236,
+      "eligible": false
+    },
+    {
+      "bank": 1,
+      "nominal_uf": 45.1,
+      "over_47uf": false,
+      "rdm_mohm": 15,
+      "cff_pf": 470,
+      "band": {
+        "at_237_mohm": 2.271197453432642,
+        "peak_mohm": 6.326429492275315,
+        "peak_hz": 5000000,
+        "worst_10m": 18.691528908502598,
+        "cross_hz": 293886.9011466625,
+        "margin_deg": 66.55632082352001,
+        "crossings": 1
+      },
+      "stress_band": {
+        "at_237_mohm": 1.6367482170451628,
+        "peak_mohm": 8.830462750091902,
+        "peak_hz": 1000000,
+        "worst_10m": 48.151909770344076,
+        "cross_hz": 315307.83978148305,
+        "margin_deg": 42.506658637950494,
+        "crossings": 1
+      },
+      "nominal": {
+        "samples": 4,
+        "minimum_v": 1.0072175790177527,
+        "maximum_v": 1.027895918677307,
+        "phase_deg": 0,
+        "dip_mv": 18.666483100038267,
+        "overshoot_mv": 2.0118565595159676,
+        "ripple_mv": 0.640721314607795,
+        "peak_a": 1.6448093895800353
+      },
+      "low": {
+        "samples": 4,
+        "minimum_v": 0.9744077801638952,
+        "maximum_v": 1.024800403285034,
+        "phase_deg": 270,
+        "dip_mv": 32.96807337234065,
+        "overshoot_mv": 17.42746526540717,
+        "ripple_mv": 0.736958668538068,
+        "peak_a": 1.867010377820551
+      },
+      "high": {
+        "samples": 4,
+        "minimum_v": 1.0098337126084247,
+        "maximum_v": 1.0594515891484173,
+        "phase_deg": 270,
+        "dip_mv": 32.9277607324816,
+        "overshoot_mv": 16.6930530716769,
+        "ripple_mv": 0.7443382663596676,
+        "peak_a": 1.8705991040237573
+      },
+      "margin_mv": -9.451589148417261,
+      "eligible": false
+    },
+    {
+      "bank": 1,
+      "nominal_uf": 45.1,
+      "over_47uf": false,
+      "rdm_mohm": 15,
+      "cff_pf": 680,
+      "band": {
+        "at_237_mohm": 2.271235652480879,
+        "peak_mohm": 6.326469428169338,
+        "peak_hz": 5000000,
+        "worst_10m": 19.083167236035546,
+        "cross_hz": 300793.5875929644,
+        "margin_deg": 63.618198075509085,
+        "crossings": 1
+      },
+      "stress_band": {
+        "at_237_mohm": 1.6367386693119783,
+        "peak_mohm": 8.835518545075677,
+        "peak_hz": 1000000,
+        "worst_10m": 50.47198204053219,
+        "cross_hz": 320968.7038225485,
+        "margin_deg": 39.714385954993816,
+        "crossings": 1
+      },
+      "nominal": {
+        "samples": 4,
+        "minimum_v": 1.0075715965404302,
+        "maximum_v": 1.027604939664884,
+        "phase_deg": 90,
+        "dip_mv": 18.31336967931052,
+        "overshoot_mv": 1.720875678206113,
+        "ripple_mv": 0.6552485707147504,
+        "peak_a": 1.6660238905088876
+      },
+      "low": {
+        "samples": 4,
+        "minimum_v": 0.9748388670918925,
+        "maximum_v": 1.0246792508622826,
+        "phase_deg": 270,
+        "dip_mv": 32.5369884755643,
+        "overshoot_mv": 17.30631327291343,
+        "ripple_mv": 0.7401331701049063,
+        "peak_a": 1.8912491106078524
+      },
+      "high": {
+        "samples": 4,
+        "minimum_v": 1.010267451619283,
+        "maximum_v": 1.05932799515874,
+        "phase_deg": 270,
+        "dip_mv": 32.494023931805,
+        "overshoot_mv": 16.56945946746302,
+        "ripple_mv": 0.7478460018512934,
+        "peak_a": 1.8955523031581427
+      },
+      "margin_mv": -9.327995158739943,
+      "eligible": false
+    },
+    {
+      "bank": 1,
+      "nominal_uf": 45.1,
+      "over_47uf": false,
+      "rdm_mohm": 15,
+      "cff_pf": 820,
+      "band": {
+        "at_237_mohm": 2.271249936820292,
+        "peak_mohm": 6.3264850612578,
+        "peak_hz": 5000000,
+        "worst_10m": 19.31327756725596,
+        "cross_hz": 302918.5204268559,
+        "margin_deg": 62.339286900906586,
+        "crossings": 1
+      },
+      "stress_band": {
+        "at_237_mohm": 1.6367347151568448,
+        "peak_mohm": 8.836897268898666,
+        "peak_hz": 1000000,
+        "worst_10m": 51.66169657998163,
+        "cross_hz": 322705.2915885615,
+        "margin_deg": 38.507156839769976,
+        "crossings": 1
+      },
+      "nominal": {
+        "samples": 4,
+        "minimum_v": 1.0077152805908132,
+        "maximum_v": 1.027491413413997,
+        "phase_deg": 90,
+        "dip_mv": 18.16972001045003,
+        "overshoot_mv": 1.6073158439886548,
+        "ripple_mv": 0.6763982276807301,
+        "peak_a": 1.6765720964113733
+      },
+      "low": {
+        "samples": 4,
+        "minimum_v": 0.9750169990396412,
+        "maximum_v": 1.0246340163438974,
+        "phase_deg": 270,
+        "dip_mv": 32.35887084368672,
+        "overshoot_mv": 17.26106577349862,
+        "ripple_mv": 0.7511855289482616,
+        "peak_a": 1.9040524147242832
+      },
+      "high": {
+        "samples": 4,
+        "minimum_v": 1.0104438893448977,
+        "maximum_v": 1.0592842296638394,
+        "phase_deg": 0,
+        "dip_mv": 32.314827810968396,
+        "overshoot_mv": 16.525680219861894,
+        "ripple_mv": 0.7595779923350587,
+        "peak_a": 1.908368497402972
+      },
+      "margin_mv": -9.28422966383935,
+      "eligible": false
+    },
+    {
+      "bank": 1,
+      "nominal_uf": 45.1,
+      "over_47uf": false,
+      "rdm_mohm": 15,
+      "cff_pf": 990,
+      "band": {
+        "at_237_mohm": 2.2712617125237977,
+        "peak_mohm": 6.326498256628885,
+        "peak_hz": 5000000,
+        "worst_10m": 19.541930066105717,
+        "cross_hz": 304427.70304785087,
+        "margin_deg": 61.21893133631427,
+        "crossings": 1
+      },
+      "stress_band": {
+        "at_237_mohm": 1.6367312889562933,
+        "peak_mohm": 8.837804105296273,
+        "peak_hz": 1000000,
+        "worst_10m": 52.79655892631949,
+        "cross_hz": 323937.8793748701,
+        "margin_deg": 37.4515468341275,
+        "crossings": 1
+      },
+      "nominal": {
+        "samples": 4,
+        "minimum_v": 1.0078415089168375,
+        "maximum_v": 1.0274235153182607,
+        "phase_deg": 90,
+        "dip_mv": 18.04368944770207,
+        "overshoot_mv": 1.5392191046359471,
+        "ripple_mv": 0.7125427365510806,
+        "peak_a": 1.6866453461655828
+      },
+      "low": {
+        "samples": 4,
+        "minimum_v": 0.9751717598046306,
+        "maximum_v": 1.0246042221662386,
+        "phase_deg": 270,
+        "dip_mv": 32.204215075300354,
+        "overshoot_mv": 17.231169558768578,
+        "ripple_mv": 0.7763305438737156,
+        "peak_a": 1.9159880805512195
+      },
+      "high": {
+        "samples": 4,
+        "minimum_v": 1.010592253529236,
+        "maximum_v": 1.0592545276266345,
+        "phase_deg": 0,
+        "dip_mv": 32.16640278284832,
+        "overshoot_mv": 16.495871314550214,
+        "ripple_mv": 0.7856487376713961,
+        "peak_a": 1.9203198148518075
+      },
+      "margin_mv": -9.254527626634479,
+      "eligible": false
+    },
+    {
+      "bank": 1,
+      "nominal_uf": 45.1,
+      "over_47uf": false,
+      "rdm_mohm": 33,
+      "cff_pf": 330,
+      "band": {
+        "at_237_mohm": 2.2636624843674706,
+        "peak_mohm": 6.330043365350553,
+        "peak_hz": 5000000,
+        "worst_10m": 18.423823470258768,
+        "cross_hz": 291752.8287276502,
+        "margin_deg": 71.11038693346025,
+        "crossings": 1
+      },
+      "stress_band": {
+        "at_237_mohm": 1.6241466188767077,
+        "peak_mohm": 9.951997682127322,
+        "peak_hz": 1000000,
+        "worst_10m": 45.199669221487646,
+        "cross_hz": 309199.2438981144,
+        "margin_deg": 47.04965238169871,
+        "crossings": 1
+      },
+      "nominal": {
+        "samples": 4,
+        "minimum_v": 1.006878822995003,
+        "maximum_v": 1.0282309226949566,
+        "phase_deg": 90,
+        "dip_mv": 19.00603284642477,
+        "overshoot_mv": 2.3468768863479372,
+        "ripple_mv": 0.6574589893399985,
+        "peak_a": 1.6136099734970362
+      },
+      "low": {
+        "samples": 4,
+        "minimum_v": 0.9741922087425823,
+        "maximum_v": 1.0246563260143826,
+        "phase_deg": 270,
+        "dip_mv": 33.18373664777874,
+        "overshoot_mv": 17.283266359702676,
+        "ripple_mv": 0.7359217205088475,
+        "peak_a": 1.8290555365658303
+      },
+      "high": {
+        "samples": 4,
+        "minimum_v": 1.009616738420028,
+        "maximum_v": 1.0592999023420213,
+        "phase_deg": 270,
+        "dip_mv": 33.14482577108202,
+        "overshoot_mv": 16.541238933690305,
+        "ripple_mv": 0.7352639132256478,
+        "peak_a": 1.8326227718189512
+      },
+      "margin_mv": -9.299902342021271,
+      "eligible": false
+    },
+    {
+      "bank": 1,
+      "nominal_uf": 45.1,
+      "over_47uf": false,
+      "rdm_mohm": 33,
+      "cff_pf": 470,
+      "band": {
+        "at_237_mohm": 2.2637202553736953,
+        "peak_mohm": 6.330103552757027,
+        "peak_hz": 5000000,
+        "worst_10m": 18.54621327448875,
+        "cross_hz": 303430.7428116617,
+        "margin_deg": 68.18386826856852,
+        "crossings": 1
+      },
+      "stress_band": {
+        "at_237_mohm": 1.62413189921685,
+        "peak_mohm": 9.967522999702469,
+        "peak_hz": 1000000,
+        "worst_10m": 46.62374083204154,
+        "cross_hz": 318776.37663713924,
+        "margin_deg": 44.28078023752474,
+        "crossings": 1
+      },
+      "nominal": {
+        "samples": 4,
+        "minimum_v": 1.0073005946785616,
+        "maximum_v": 1.0278768547251675,
+        "phase_deg": 90,
+        "dip_mv": 18.584262063888303,
+        "overshoot_mv": 1.9928127832833376,
+        "ripple_mv": 0.6588685436414998,
+        "peak_a": 1.6304219293805065
+      },
+      "low": {
+        "samples": 4,
+        "minimum_v": 0.9747419907712133,
+        "maximum_v": 1.024487196546263,
+        "phase_deg": 270,
+        "dip_mv": 32.63395579188322,
+        "overshoot_mv": 17.1141391842784,
+        "ripple_mv": 0.7364805817760001,
+        "peak_a": 1.8481811174106595
+      },
+      "high": {
+        "samples": 4,
+        "minimum_v": 1.0101641391327447,
+        "maximum_v": 1.0591313855429465,
+        "phase_deg": 0,
+        "dip_mv": 32.5945219257493,
+        "overshoot_mv": 16.374433288315117,
+        "ripple_mv": 0.7358050294599128,
+        "peak_a": 1.852286677751293
+      },
+      "margin_mv": -9.131385542946457,
+      "eligible": false
+    },
+    {
+      "bank": 1,
+      "nominal_uf": 45.1,
+      "over_47uf": false,
+      "rdm_mohm": 33,
+      "cff_pf": 680,
+      "band": {
+        "at_237_mohm": 2.263760818733545,
+        "peak_mohm": 6.330149081950237,
+        "peak_hz": 5000000,
+        "worst_10m": 18.941161046112036,
+        "cross_hz": 310444.2059836232,
+        "margin_deg": 65.26979302427794,
+        "crossings": 1
+      },
+      "stress_band": {
+        "at_237_mohm": 1.6241196967549478,
+        "peak_mohm": 9.976185203214877,
+        "peak_hz": 1000000,
+        "worst_10m": 48.70349062832456,
+        "cross_hz": 324513.9421364129,
+        "margin_deg": 41.52936347566478,
+        "crossings": 1
+      },
+      "nominal": {
+        "samples": 4,
+        "minimum_v": 1.0075949325391793,
+        "maximum_v": 1.02763897141188,
+        "phase_deg": 180,
+        "dip_mv": 18.29183068097784,
+        "overshoot_mv": 1.7549277121433615,
+        "ripple_mv": 0.6735027183872866,
+        "peak_a": 1.6517382089394814
+      },
+      "low": {
+        "samples": 4,
+        "minimum_v": 0.9751869565411606,
+        "maximum_v": 1.0244236951033785,
+        "phase_deg": 0,
+        "dip_mv": 32.186100347418204,
+        "overshoot_mv": 17.05229283179799,
+        "ripple_mv": 0.7406184537308569,
+        "peak_a": 1.873920242474811
+      },
+      "high": {
+        "samples": 4,
+        "minimum_v": 1.0106029657230382,
+        "maximum_v": 1.0590737457114598,
+        "phase_deg": 0,
+        "dip_mv": 32.15569490798642,
+        "overshoot_mv": 16.316793941593353,
+        "ripple_mv": 0.7402396861233562,
+        "peak_a": 1.8780437657870506
+      },
+      "margin_mv": -9.073745711459802,
+      "eligible": false
+    },
+    {
+      "bank": 1,
+      "nominal_uf": 45.1,
+      "over_47uf": false,
+      "rdm_mohm": 33,
+      "cff_pf": 820,
+      "band": {
+        "at_237_mohm": 2.263775960393309,
+        "peak_mohm": 6.330166855959936,
+        "peak_hz": 5000000,
+        "worst_10m": 19.163750760277907,
+        "cross_hz": 312589.58554215485,
+        "margin_deg": 64.01357525426276,
+        "crossings": 1
+      },
+      "stress_band": {
+        "at_237_mohm": 1.6241147077101583,
+        "peak_mohm": 9.978847791670649,
+        "peak_hz": 1000000,
+        "worst_10m": 49.78641792421756,
+        "cross_hz": 326271.1331155029,
+        "margin_deg": 40.3397732800903,
+        "crossings": 1
+      },
+      "nominal": {
+        "samples": 4,
+        "minimum_v": 1.0077157592213457,
+        "maximum_v": 1.0275563985934648,
+        "phase_deg": 180,
+        "dip_mv": 18.171040752249958,
+        "overshoot_mv": 1.672321046245262,
+        "ripple_mv": 0.6947081176384984,
+        "peak_a": 1.6625555682519126
+      },
+      "low": {
+        "samples": 4,
+        "minimum_v": 0.9753651224560038,
+        "maximum_v": 1.0244081440417263,
+        "phase_deg": 0,
+        "dip_mv": 32.0079474233459,
+        "overshoot_mv": 17.036729147947625,
+        "ripple_mv": 0.7531662515176674,
+        "peak_a": 1.8862050009674403
+      },
+      "high": {
+        "samples": 4,
+        "minimum_v": 1.010784106623972,
+        "maximum_v": 1.0590557830139087,
+        "phase_deg": 0,
+        "dip_mv": 31.974567771162697,
+        "overshoot_mv": 16.29881789026033,
+        "ripple_mv": 0.7531214386424789,
+        "peak_a": 1.8903347920452116
+      },
+      "margin_mv": -9.055783013908636,
+      "eligible": false
+    },
+    {
+      "bank": 1,
+      "nominal_uf": 45.1,
+      "over_47uf": false,
+      "rdm_mohm": 33,
+      "cff_pf": 990,
+      "band": {
+        "at_237_mohm": 2.263788431223522,
+        "peak_mohm": 6.3301818383330435,
+        "peak_hz": 5000000,
+        "worst_10m": 19.378771362318705,
+        "cross_hz": 314109.96818163956,
+        "margin_deg": 62.917306932677434,
+        "crossings": 1
+      },
+      "stress_band": {
+        "at_237_mohm": 1.6241104100845376,
+        "peak_mohm": 9.98078153248707,
+        "peak_hz": 1000000,
+        "worst_10m": 50.81409972788242,
+        "cross_hz": 327517.5328614431,
+        "margin_deg": 39.29936772033838,
+        "crossings": 1
+      },
+      "nominal": {
+        "samples": 4,
+        "minimum_v": 1.007821430722165,
+        "maximum_v": 1.0275049989346658,
+        "phase_deg": 180,
+        "dip_mv": 18.06557321445301,
+        "overshoot_mv": 1.6207216996730889,
+        "ripple_mv": 0.7308334584692489,
+        "peak_a": 1.6727618089943508
+      },
+      "low": {
+        "samples": 4,
+        "minimum_v": 0.9754815504629588,
+        "maximum_v": 1.024403892060747,
+        "phase_deg": 0,
+        "dip_mv": 31.89162156446823,
+        "overshoot_mv": 17.03237682473757,
+        "ripple_mv": 0.7787049655373357,
+        "peak_a": 1.8976907444405602
+      },
+      "high": {
+        "samples": 4,
+        "minimum_v": 1.0109046542250388,
+        "maximum_v": 1.0590506963944593,
+        "phase_deg": 0,
+        "dip_mv": 31.854127154221867,
+        "overshoot_mv": 16.293626241025372,
+        "ripple_mv": 0.7791606377678395,
+        "peak_a": 1.9018302066368757
+      },
+      "margin_mv": -9.050696394459212,
+      "eligible": false
+    },
+    {
+      "bank": 2,
+      "nominal_uf": 76.9,
+      "over_47uf": true,
+      "rdm_mohm": 10,
+      "cff_pf": 330,
+      "band": {
+        "at_237_mohm": 2.1345744552894623,
+        "peak_mohm": 6.38511666976635,
+        "peak_hz": 5000000,
+        "worst_10m": 17.442225247941987,
+        "cross_hz": 204380.76357769076,
+        "margin_deg": 79.15405517384512,
+        "crossings": 1
+      },
+      "stress_band": {
+        "at_237_mohm": 1.4637693207147242,
+        "peak_mohm": 13.634898082199383,
+        "peak_hz": 1065000,
+        "worst_10m": 34.242311962491875,
+        "cross_hz": 233144.14468204736,
+        "margin_deg": 51.662680633444864,
+        "crossings": 1
+      },
+      "nominal": {
+        "samples": 4,
+        "minimum_v": 1.0081172164164007,
+        "maximum_v": 1.026184099436264,
+        "phase_deg": 0,
+        "dip_mv": 17.76995702824791,
+        "overshoot_mv": 0.2983491798025373,
+        "ripple_mv": 0.6159180009799314,
+        "peak_a": 1.5538566312758197
+      },
+      "low": {
+        "samples": 4,
+        "minimum_v": 0.9781093113010478,
+        "maximum_v": 1.0175948235326422,
+        "phase_deg": 0,
+        "dip_mv": 29.263653665736356,
+        "overshoot_mv": 10.218277762645833,
+        "ripple_mv": 0.7483435075721356,
+        "peak_a": 1.7712649458231007
+      },
+      "high": {
+        "samples": 4,
+        "minimum_v": 1.0135217984661047,
+        "maximum_v": 1.05286468700941,
+        "phase_deg": 0,
+        "dip_mv": 29.23677527004953,
+        "overshoot_mv": 10.10248264004332,
+        "ripple_mv": 0.7650076133314254,
+        "peak_a": 1.7747143405394001
+      },
+      "margin_mv": -2.864687009410005,
+      "eligible": false
+    },
+    {
+      "bank": 2,
+      "nominal_uf": 76.9,
+      "over_47uf": true,
+      "rdm_mohm": 10,
+      "cff_pf": 470,
+      "band": {
+        "at_237_mohm": 2.1346390021323915,
+        "peak_mohm": 6.385154785154433,
+        "peak_hz": 5000000,
+        "worst_10m": 17.4334756135513,
+        "cross_hz": 217501.65453170796,
+        "margin_deg": 76.76165998085692,
+        "crossings": 1
+      },
+      "stress_band": {
+        "at_237_mohm": 1.4637628901958337,
+        "peak_mohm": 13.638014819441363,
+        "peak_hz": 1065000,
+        "worst_10m": 34.49317635478641,
+        "cross_hz": 243420.1066876803,
+        "margin_deg": 49.12707044120157,
+        "crossings": 1
+      },
+      "nominal": {
+        "samples": 4,
+        "minimum_v": 1.008118005887084,
+        "maximum_v": 1.0261840709491743,
+        "phase_deg": 0,
+        "dip_mv": 17.769113642610357,
+        "overshoot_mv": 0.28824067608401727,
+        "ripple_mv": 0.6186310053222233,
+        "peak_a": 1.559165710377504
+      },
+      "low": {
+        "samples": 4,
+        "minimum_v": 0.9786539085702812,
+        "maximum_v": 1.0170962273693442,
+        "phase_deg": 0,
+        "dip_mv": 28.719052617549814,
+        "overshoot_mv": 9.719680669317832,
+        "ripple_mv": 0.749805016421079,
+        "peak_a": 1.786905699709266
+      },
+      "high": {
+        "samples": 4,
+        "minimum_v": 1.0140578701030016,
+        "maximum_v": 1.0523662899855064,
+        "phase_deg": 90,
+        "dip_mv": 28.698167825785383,
+        "overshoot_mv": 9.60408453382211,
+        "ripple_mv": 0.76642006314942,
+        "peak_a": 1.7906355204381164
+      },
+      "margin_mv": -2.3662899855063646,
+      "eligible": false
+    },
+    {
+      "bank": 2,
+      "nominal_uf": 76.9,
+      "over_47uf": true,
+      "rdm_mohm": 10,
+      "cff_pf": 680,
+      "band": {
+        "at_237_mohm": 2.13468507946729,
+        "peak_mohm": 6.385184441665428,
+        "peak_hz": 5000000,
+        "worst_10m": 17.416177152846497,
+        "cross_hz": 226602.40576814272,
+        "margin_deg": 73.51151802819726,
+        "crossings": 1
+      },
+      "stress_band": {
+        "at_237_mohm": 1.4637558991312882,
+        "peak_mohm": 13.639865602850678,
+        "peak_hz": 1065000,
+        "worst_10m": 35.64637817370621,
+        "cross_hz": 250266.76654738624,
+        "margin_deg": 46.04038109454376,
+        "crossings": 1
+      },
+      "nominal": {
+        "samples": 4,
+        "minimum_v": 1.0081255878796611,
+        "maximum_v": 1.02618408757974,
+        "phase_deg": 0,
+        "dip_mv": 17.760974504164917,
+        "overshoot_mv": 0.23115513050120384,
+        "ripple_mv": 0.638672246253913,
+        "peak_a": 1.5756520644785068
+      },
+      "low": {
+        "samples": 4,
+        "minimum_v": 0.9791202796471391,
+        "maximum_v": 1.016664747763764,
+        "phase_deg": 90,
+        "dip_mv": 28.25022012568301,
+        "overshoot_mv": 9.288198749782595,
+        "ripple_mv": 0.7536222920891955,
+        "peak_a": 1.8101660481525617
+      },
+      "high": {
+        "samples": 4,
+        "minimum_v": 1.0145189723331183,
+        "maximum_v": 1.05193475900488,
+        "phase_deg": 90,
+        "dip_mv": 28.23706518243796,
+        "overshoot_mv": 9.172551010315333,
+        "ripple_mv": 0.7704911764949696,
+        "peak_a": 1.8138665175344872
+      },
+      "margin_mv": -1.934759004879938,
+      "eligible": false
+    },
+    {
+      "bank": 2,
+      "nominal_uf": 76.9,
+      "over_47uf": true,
+      "rdm_mohm": 10,
+      "cff_pf": 820,
+      "band": {
+        "at_237_mohm": 2.13470245580384,
+        "peak_mohm": 6.385196195880207,
+        "peak_hz": 5000000,
+        "worst_10m": 17.40190356460586,
+        "cross_hz": 229547.77268892326,
+        "margin_deg": 71.96539474403765,
+        "crossings": 1
+      },
+      "stress_band": {
+        "at_237_mohm": 1.4637527137964144,
+        "peak_mohm": 13.640470287123994,
+        "peak_hz": 1065000,
+        "worst_10m": 36.37468705926361,
+        "cross_hz": 252460.60981043003,
+        "margin_deg": 44.60894561154561,
+        "crossings": 1
+      },
+      "nominal": {
+        "samples": 4,
+        "minimum_v": 1.0081402992516266,
+        "maximum_v": 1.0261842478090222,
+        "phase_deg": 0,
+        "dip_mv": 17.745450691622366,
+        "overshoot_mv": 0.16165985928617843,
+        "ripple_mv": 0.6642286756641802,
+        "peak_a": 1.5855978009242735
+      },
+      "low": {
+        "samples": 4,
+        "minimum_v": 0.9793133681380739,
+        "maximum_v": 1.0164851428429222,
+        "phase_deg": 90,
+        "dip_mv": 28.057146809826516,
+        "overshoot_mv": 9.108576719217165,
+        "ripple_mv": 0.7669409324173593,
+        "peak_a": 1.822329906498719
+      },
+      "high": {
+        "samples": 4,
+        "minimum_v": 1.014714651697745,
+        "maximum_v": 1.0517552532465873,
+        "phase_deg": 90,
+        "dip_mv": 28.041401856790937,
+        "overshoot_mv": 8.993027097669914,
+        "ripple_mv": 0.7843380922678556,
+        "peak_a": 1.8260264954873826
+      },
+      "margin_mv": -1.7552532465872073,
+      "eligible": false
+    },
+    {
+      "bank": 2,
+      "nominal_uf": 76.9,
+      "over_47uf": true,
+      "rdm_mohm": 10,
+      "cff_pf": 990,
+      "band": {
+        "at_237_mohm": 2.1347168439337088,
+        "peak_mohm": 6.385206177148914,
+        "peak_hz": 5000000,
+        "worst_10m": 17.381680901424044,
+        "cross_hz": 231675.82473630042,
+        "margin_deg": 70.57048106102462,
+        "crossings": 1
+      },
+      "stress_band": {
+        "at_237_mohm": 1.4637498401563744,
+        "peak_mohm": 13.640929142949132,
+        "peak_hz": 1065000,
+        "worst_10m": 37.105659855449545,
+        "cross_hz": 254042.6882278599,
+        "margin_deg": 43.325735108077396,
+        "crossings": 1
+      },
+      "nominal": {
+        "samples": 4,
+        "minimum_v": 1.0081725992935808,
+        "maximum_v": 1.0261849401437018,
+        "phase_deg": 0,
+        "dip_mv": 17.711893679995594,
+        "overshoot_mv": 0.05046003394015841,
+        "ripple_mv": 0.7053162175960637,
+        "peak_a": 1.5959894160606278
+      },
+      "low": {
+        "samples": 4,
+        "minimum_v": 0.9794835130171692,
+        "maximum_v": 1.0163360662265963,
+        "phase_deg": 90,
+        "dip_mv": 27.887117836045693,
+        "overshoot_mv": 8.959378837603671,
+        "ripple_mv": 0.7948716969592429,
+        "peak_a": 1.8344064295971139
+      },
+      "high": {
+        "samples": 4,
+        "minimum_v": 1.0148870939429364,
+        "maximum_v": 1.0516065065920588,
+        "phase_deg": 90,
+        "dip_mv": 27.86908087248041,
+        "overshoot_mv": 8.844153300085145,
+        "ripple_mv": 0.8128284165511701,
+        "peak_a": 1.8386026616919993
+      },
+      "margin_mv": -1.606506592058743,
+      "eligible": false
+    },
+    {
+      "bank": 2,
+      "nominal_uf": 76.9,
+      "over_47uf": true,
+      "rdm_mohm": 15,
+      "cff_pf": 330,
+      "band": {
+        "at_237_mohm": 2.1315900469042437,
+        "peak_mohm": 6.385567672119869,
+        "peak_hz": 5000000,
+        "worst_10m": 17.441927510409865,
+        "cross_hz": 207758.65197791907,
+        "margin_deg": 80.0181212560706,
+        "crossings": 1
+      },
+      "stress_band": {
+        "at_237_mohm": 1.4618722324860165,
+        "peak_mohm": 13.648551693048734,
+        "peak_hz": 1045000,
+        "worst_10m": 33.825521858642276,
+        "cross_hz": 234382.58384596647,
+        "margin_deg": 52.4804615605339,
+        "crossings": 1
+      },
+      "nominal": {
+        "samples": 4,
+        "minimum_v": 1.0081135786426878,
+        "maximum_v": 1.0261857197393884,
+        "phase_deg": 0,
+        "dip_mv": 17.773568921236826,
+        "overshoot_mv": 0.29996021227574055,
+        "ripple_mv": 0.6211355788106054,
+        "peak_a": 1.5486798469055365
+      },
+      "low": {
+        "samples": 4,
+        "minimum_v": 0.9782479502396602,
+        "maximum_v": 1.0174784733178028,
+        "phase_deg": 0,
+        "dip_mv": 29.125066304200864,
+        "overshoot_mv": 10.10191054134002,
+        "ripple_mv": 0.7452538099709249,
+        "peak_a": 1.7632740335634702
+      },
+      "high": {
+        "samples": 4,
+        "minimum_v": 1.013661071717749,
+        "maximum_v": 1.052747956277702,
+        "phase_deg": 0,
+        "dip_mv": 29.097555416976782,
+        "overshoot_mv": 9.985735884236346,
+        "ripple_mv": 0.7620431599779653,
+        "peak_a": 1.766694606477488
+      },
+      "margin_mv": -2.7479562777019684,
+      "eligible": false
+    },
+    {
+      "bank": 2,
+      "nominal_uf": 76.9,
+      "over_47uf": true,
+      "rdm_mohm": 15,
+      "cff_pf": 470,
+      "band": {
+        "at_237_mohm": 2.1316553162620235,
+        "peak_mohm": 6.385608159473316,
+        "peak_hz": 5000000,
+        "worst_10m": 17.433178285032387,
+        "cross_hz": 221204.2094741399,
+        "margin_deg": 77.55879965714058,
+        "crossings": 1
+      },
+      "stress_band": {
+        "at_237_mohm": 1.4618637262043195,
+        "peak_mohm": 13.651508958701651,
+        "peak_hz": 1045000,
+        "worst_10m": 34.03713290459396,
+        "cross_hz": 244767.7770019559,
+        "margin_deg": 49.96267704838826,
+        "crossings": 1
+      },
+      "nominal": {
+        "samples": 4,
+        "minimum_v": 1.0081143833515736,
+        "maximum_v": 1.026185694436611,
+        "phase_deg": 0,
+        "dip_mv": 17.772708880924082,
+        "overshoot_mv": 0.2896764965754084,
+        "ripple_mv": 0.6239164207231251,
+        "peak_a": 1.5519859738625827
+      },
+      "low": {
+        "samples": 4,
+        "minimum_v": 0.9788072653282255,
+        "maximum_v": 1.016966059258071,
+        "phase_deg": 0,
+        "dip_mv": 28.565747422059417,
+        "overshoot_mv": 9.589495470766485,
+        "ripple_mv": 0.7463731637876725,
+        "peak_a": 1.7786375748085712
+      },
+      "high": {
+        "samples": 4,
+        "minimum_v": 1.0142145652038232,
+        "maximum_v": 1.0522353266607387,
+        "phase_deg": 90,
+        "dip_mv": 28.5414758164384,
+        "overshoot_mv": 9.473105100434642,
+        "ripple_mv": 0.763120587417232,
+        "peak_a": 1.7823181351383244
+      },
+      "margin_mv": -2.235326660738668,
+      "eligible": false
+    },
+    {
+      "bank": 2,
+      "nominal_uf": 76.9,
+      "over_47uf": true,
+      "rdm_mohm": 15,
+      "cff_pf": 680,
+      "band": {
+        "at_237_mohm": 2.1317018391287403,
+        "peak_mohm": 6.3856395459057325,
+        "peak_hz": 5000000,
+        "worst_10m": 17.41588061503728,
+        "cross_hz": 230434.30250861158,
+        "margin_deg": 74.29582154949988,
+        "crossings": 1
+      },
+      "stress_band": {
+        "at_237_mohm": 1.4618551917518932,
+        "peak_mohm": 13.653164608081267,
+        "peak_hz": 1045000,
+        "worst_10m": 35.12572899477212,
+        "cross_hz": 251670.24808136697,
+        "margin_deg": 46.89828114383576,
+        "crossings": 1
+      },
+      "nominal": {
+        "samples": 4,
+        "minimum_v": 1.008122034582429,
+        "maximum_v": 1.0261857139169825,
+        "phase_deg": 0,
+        "dip_mv": 17.764496417315144,
+        "overshoot_mv": 0.23234337274646855,
+        "ripple_mv": 0.6440812175703137,
+        "peak_a": 1.5682475470068329
+      },
+      "low": {
+        "samples": 4,
+        "minimum_v": 0.9792890165567898,
+        "maximum_v": 1.0165221880323492,
+        "phase_deg": 90,
+        "dip_mv": 28.0814854076985,
+        "overshoot_mv": 9.14562186712864,
+        "ripple_mv": 0.7505658818723893,
+        "peak_a": 1.801119292750311
+      },
+      "high": {
+        "samples": 4,
+        "minimum_v": 1.0146885378422654,
+        "maximum_v": 1.0517913437939377,
+        "phase_deg": 90,
+        "dip_mv": 28.06750271014158,
+        "overshoot_mv": 9.029119623750637,
+        "ripple_mv": 0.7676215411112075,
+        "peak_a": 1.8047641610817173
+      },
+      "margin_mv": -1.7913437939376387,
+      "eligible": false
+    },
+    {
+      "bank": 2,
+      "nominal_uf": 76.9,
+      "over_47uf": true,
+      "rdm_mohm": 15,
+      "cff_pf": 820,
+      "band": {
+        "at_237_mohm": 2.1317193674174137,
+        "peak_mohm": 6.385651961656557,
+        "peak_hz": 5000000,
+        "worst_10m": 17.401607669704326,
+        "cross_hz": 233406.42128843936,
+        "margin_deg": 72.75718272619085,
+        "crossings": 1
+      },
+      "stress_band": {
+        "at_237_mohm": 1.4618514103185114,
+        "peak_mohm": 13.653676586339783,
+        "peak_hz": 1045000,
+        "worst_10m": 35.81633327695721,
+        "cross_hz": 253879.18452551827,
+        "margin_deg": 45.4775278152818,
+        "crossings": 1
+      },
+      "nominal": {
+        "samples": 4,
+        "minimum_v": 1.0081368070600165,
+        "maximum_v": 1.0261858764104528,
+        "phase_deg": 0,
+        "dip_mv": 17.748909609726304,
+        "overshoot_mv": 0.1627690774952395,
+        "ripple_mv": 0.6696877126479706,
+        "peak_a": 1.5783364712545702
+      },
+      "low": {
+        "samples": 4,
+        "minimum_v": 0.9794875668178181,
+        "maximum_v": 1.0163372277015301,
+        "phase_deg": 90,
+        "dip_mv": 27.88295033099175,
+        "overshoot_mv": 8.960644371157178,
+        "ripple_mv": 0.7646758522473762,
+        "peak_a": 1.813245261222845
+      },
+      "high": {
+        "samples": 4,
+        "minimum_v": 1.0148897323050379,
+        "maximum_v": 1.0516064792439812,
+        "phase_deg": 90,
+        "dip_mv": 27.866324296419442,
+        "overshoot_mv": 8.844236861311527,
+        "ripple_mv": 0.7821641041687588,
+        "peak_a": 1.8173490191775026
+      },
+      "margin_mv": -1.6064792439811626,
+      "eligible": false
+    },
+    {
+      "bank": 2,
+      "nominal_uf": 76.9,
+      "over_47uf": true,
+      "rdm_mohm": 15,
+      "cff_pf": 990,
+      "band": {
+        "at_237_mohm": 2.131733874458233,
+        "peak_mohm": 6.385662494840732,
+        "peak_hz": 5000000,
+        "worst_10m": 17.381385908454547,
+        "cross_hz": 235549.60801787648,
+        "margin_deg": 71.3737811095617,
+        "crossings": 1
+      },
+      "stress_band": {
+        "at_237_mohm": 1.4618480370440814,
+        "peak_mohm": 13.654050397451586,
+        "peak_hz": 1045000,
+        "worst_10m": 36.506093000618584,
+        "cross_hz": 255471.33845372323,
+        "margin_deg": 44.20390701768062,
+        "crossings": 1
+      },
+      "nominal": {
+        "samples": 4,
+        "minimum_v": 1.008169176284784,
+        "maximum_v": 1.0261865727135182,
+        "phase_deg": 0,
+        "dip_mv": 17.71528320858584,
+        "overshoot_mv": 0.05155357453823228,
+        "ripple_mv": 0.7107883584229757,
+        "peak_a": 1.5884462854498222
+      },
+      "low": {
+        "samples": 4,
+        "minimum_v": 0.9796625461838597,
+        "maximum_v": 1.0161833975085381,
+        "phase_deg": 90,
+        "dip_mv": 27.708086992984438,
+        "overshoot_mv": 8.80669274798973,
+        "ripple_mv": 0.7927006130051817,
+        "peak_a": 1.8258033848773585
+      },
+      "high": {
+        "samples": 4,
+        "minimum_v": 1.0150670569945153,
+        "maximum_v": 1.051452976441622,
+        "phase_deg": 90,
+        "dip_mv": 27.689120995197047,
+        "overshoot_mv": 8.69060674450095,
+        "ripple_mv": 0.8107388058533616,
+        "peak_a": 1.8299226106705253
+      },
+      "margin_mv": -1.4529764416220114,
+      "eligible": false
+    },
+    {
+      "bank": 2,
+      "nominal_uf": 76.9,
+      "over_47uf": true,
+      "rdm_mohm": 33,
+      "cff_pf": 330,
+      "band": {
+        "at_237_mohm": 2.125161296920914,
+        "peak_mohm": 6.391219276889649,
+        "peak_hz": 5000000,
+        "worst_10m": 17.440856524787588,
+        "cross_hz": 221244.02183777792,
+        "margin_deg": 80.94177670167812,
+        "crossings": 1
+      },
+      "stress_band": {
+        "at_237_mohm": 1.4531606855267616,
+        "peak_mohm": 13.967138897411363,
+        "peak_hz": 1025000,
+        "worst_10m": 32.88453861718183,
+        "cross_hz": 240288.60875693642,
+        "margin_deg": 54.718921621850996,
+        "crossings": 1
+      },
+      "nominal": {
+        "samples": 4,
+        "minimum_v": 1.0081026902276276,
+        "maximum_v": 1.0261930146080203,
+        "phase_deg": 0,
+        "dip_mv": 17.784424959725207,
+        "overshoot_mv": 0.30708816745472767,
+        "ripple_mv": 0.6392604605052199,
+        "peak_a": 1.5486642969944335
+      },
+      "low": {
+        "samples": 4,
+        "minimum_v": 0.9784015793595475,
+        "maximum_v": 1.0173757644628187,
+        "phase_deg": 0,
+        "dip_mv": 28.971570768834056,
+        "overshoot_mv": 9.999095889947851,
+        "ripple_mv": 0.7375342441798827,
+        "peak_a": 1.740913438024755
+      },
+      "high": {
+        "samples": 4,
+        "minimum_v": 1.0138167140513499,
+        "maximum_v": 1.052643645846164,
+        "phase_deg": 0,
+        "dip_mv": 28.942052706483203,
+        "overshoot_mv": 9.881320355523915,
+        "ripple_mv": 0.7496666788273654,
+        "peak_a": 1.7444878332435798
+      },
+      "margin_mv": -2.6436458461640555,
+      "eligible": false
+    },
+    {
+      "bank": 2,
+      "nominal_uf": 76.9,
+      "over_47uf": true,
+      "rdm_mohm": 33,
+      "cff_pf": 470,
+      "band": {
+        "at_237_mohm": 2.1252307778474986,
+        "peak_mohm": 6.391267554021087,
+        "peak_hz": 5000000,
+        "worst_10m": 17.432108846910914,
+        "cross_hz": 235230.09436627256,
+        "margin_deg": 78.06606452072077,
+        "crossings": 1
+      },
+      "stress_band": {
+        "at_237_mohm": 1.4531469777316666,
+        "peak_mohm": 13.970079403528546,
+        "peak_hz": 1025000,
+        "worst_10m": 33.08788502199025,
+        "cross_hz": 251107.11921917903,
+        "margin_deg": 52.16942779829944,
+        "crossings": 1
+      },
+      "nominal": {
+        "samples": 4,
+        "minimum_v": 1.0081035698906307,
+        "maximum_v": 1.026192997564535,
+        "phase_deg": 0,
+        "dip_mv": 17.783483344733007,
+        "overshoot_mv": 0.2960437747396849,
+        "ripple_mv": 0.6423338497687503,
+        "peak_a": 1.5487865705238308
+      },
+      "low": {
+        "samples": 4,
+        "minimum_v": 0.97900472214238,
+        "maximum_v": 1.0168217541397961,
+        "phase_deg": 0,
+        "dip_mv": 28.368424077280906,
+        "overshoot_mv": 9.445084338421283,
+        "ripple_mv": 0.737792877955501,
+        "peak_a": 1.7558187213103507
+      },
+      "high": {
+        "samples": 4,
+        "minimum_v": 1.0144108866215245,
+        "maximum_v": 1.0520889862304863,
+        "phase_deg": 90,
+        "dip_mv": 28.345117718473478,
+        "overshoot_mv": 9.326659343213084,
+        "ripple_mv": 0.7500499395376448,
+        "peak_a": 1.7595521055353318
+      },
+      "margin_mv": -2.088986230486256,
+      "eligible": false
+    },
+    {
+      "bank": 2,
+      "nominal_uf": 76.9,
+      "over_47uf": true,
+      "rdm_mohm": 33,
+      "cff_pf": 680,
+      "band": {
+        "at_237_mohm": 2.1252801826602616,
+        "peak_mohm": 6.3913046490114,
+        "peak_hz": 5000000,
+        "worst_10m": 17.414814134465406,
+        "cross_hz": 244448.27925058224,
+        "margin_deg": 74.6635646759918,
+        "crossings": 1
+      },
+      "stress_band": {
+        "at_237_mohm": 1.4531345059366658,
+        "peak_mohm": 13.971573105338914,
+        "peak_hz": 1025000,
+        "worst_10m": 34.08733547251844,
+        "cross_hz": 258208.4716497552,
+        "margin_deg": 49.129680970372675,
+        "crossings": 1
+      },
+      "nominal": {
+        "samples": 4,
+        "minimum_v": 1.0081115075705092,
+        "maximum_v": 1.0261930254506233,
+        "phase_deg": 0,
+        "dip_mv": 17.774968111505807,
+        "overshoot_mv": 0.2377509831461566,
+        "ripple_mv": 0.6629713735342158,
+        "peak_a": 1.5570880158981621
+      },
+      "low": {
+        "samples": 4,
+        "minimum_v": 0.9795173491293869,
+        "maximum_v": 1.0163410557009591,
+        "phase_deg": 90,
+        "dip_mv": 27.85311510363586,
+        "overshoot_mv": 8.964383341797166,
+        "ripple_mv": 0.7440979063068065,
+        "peak_a": 1.7794640700205795
+      },
+      "high": {
+        "samples": 4,
+        "minimum_v": 1.014922788138879,
+        "maximum_v": 1.0516077021447907,
+        "phase_deg": 90,
+        "dip_mv": 27.83321558344931,
+        "overshoot_mv": 8.845372457671363,
+        "ripple_mv": 0.7568234965433795,
+        "peak_a": 1.7832998296417826
+      },
+      "margin_mv": -1.607702144790668,
+      "eligible": false
+    },
+    {
+      "bank": 2,
+      "nominal_uf": 76.9,
+      "over_47uf": true,
+      "rdm_mohm": 33,
+      "cff_pf": 820,
+      "band": {
+        "at_237_mohm": 2.125298769305728,
+        "peak_mohm": 6.391319253839317,
+        "peak_hz": 5000000,
+        "worst_10m": 17.40054357634637,
+        "cross_hz": 247363.85209865763,
+        "margin_deg": 73.121573924763,
+        "crossings": 1
+      },
+      "stress_band": {
+        "at_237_mohm": 1.4531291884477342,
+        "peak_mohm": 13.971988446164023,
+        "peak_hz": 1025000,
+        "worst_10m": 34.697968614416624,
+        "cross_hz": 260466.93480533385,
+        "margin_deg": 47.73220533135,
+        "crossings": 1
+      },
+      "nominal": {
+        "samples": 4,
+        "minimum_v": 1.0081265172622123,
+        "maximum_v": 1.0261931959083304,
+        "phase_deg": 0,
+        "dip_mv": 17.759137289783176,
+        "overshoot_mv": 0.16789604450773155,
+        "ripple_mv": 0.6887512906277315,
+        "peak_a": 1.5673654666738035
+      },
+      "low": {
+        "samples": 4,
+        "minimum_v": 0.9797319221488879,
+        "maximum_v": 1.0161403251571106,
+        "phase_deg": 90,
+        "dip_mv": 27.638557323997116,
+        "overshoot_mv": 8.763635446568774,
+        "ripple_mv": 0.7583724451389884,
+        "peak_a": 1.7916526979658096
+      },
+      "high": {
+        "samples": 4,
+        "minimum_v": 1.0151401725121698,
+        "maximum_v": 1.0514070264118258,
+        "phase_deg": 90,
+        "dip_mv": 27.61584731805233,
+        "overshoot_mv": 8.644678316322318,
+        "ripple_mv": 0.7716622221392022,
+        "peak_a": 1.7954900155904667
+      },
+      "margin_mv": -1.4070264118257736,
+      "eligible": false
+    },
+    {
+      "bank": 2,
+      "nominal_uf": 76.9,
+      "over_47uf": true,
+      "rdm_mohm": 33,
+      "cff_pf": 990,
+      "band": {
+        "at_237_mohm": 2.1253141404585962,
+        "peak_mohm": 6.391331615927951,
+        "peak_hz": 5000000,
+        "worst_10m": 17.380325148829133,
+        "cross_hz": 249452.62895432315,
+        "margin_deg": 71.75608601623381,
+        "crossings": 1
+      },
+      "stress_band": {
+        "at_237_mohm": 1.4531245212444506,
+        "peak_mohm": 13.972266757343915,
+        "peak_hz": 1025000,
+        "worst_10m": 35.32055610432503,
+        "cross_hz": 262090.757521522,
+        "margin_deg": 46.48357225074855,
+        "crossings": 1
+      },
+      "nominal": {
+        "samples": 4,
+        "minimum_v": 1.0081591459826045,
+        "maximum_v": 1.026193906892335,
+        "phase_deg": 0,
+        "dip_mv": 17.725251436816247,
+        "overshoot_mv": 0.05664616353096008,
+        "ripple_mv": 0.7298841826410829,
+        "peak_a": 1.5780588177431032
+      },
+      "low": {
+        "samples": 4,
+        "minimum_v": 0.9799210567140129,
+        "maximum_v": 1.0159809079196158,
+        "phase_deg": 90,
+        "dip_mv": 27.449539264390754,
+        "overshoot_mv": 8.607629347575418,
+        "ripple_mv": 0.7862739596731227,
+        "peak_a": 1.8034835535974856
+      },
+      "high": {
+        "samples": 4,
+        "minimum_v": 1.0153318019465856,
+        "maximum_v": 1.0512395586983125,
+        "phase_deg": 90,
+        "dip_mv": 27.424339766813244,
+        "overshoot_mv": 8.478370598670404,
+        "ripple_mv": 0.8005128130026407,
+        "peak_a": 1.8073268343550883
+      },
+      "margin_mv": -1.2395586983124929,
+      "eligible": false
+    },
+    {
+      "bank": 3,
+      "nominal_uf": 102,
+      "over_47uf": true,
+      "rdm_mohm": 10,
+      "cff_pf": 330,
+      "band": {
+        "at_237_mohm": 2.5993002118914172,
+        "peak_mohm": 6.770077975920112,
+        "peak_hz": 5000000,
+        "worst_10m": 17.43997779642636,
+        "cross_hz": 181090.24942228867,
+        "margin_deg": 84.20646737727029,
+        "crossings": 1
+      },
+      "stress_band": {
+        "at_237_mohm": 2.26986615966005,
+        "peak_mohm": 8.754294015288673,
+        "peak_hz": 5000000,
+        "worst_10m": 30.7835283199207,
+        "cross_hz": 212361.8579693462,
+        "margin_deg": 56.51003330215636,
+        "crossings": 1
+      },
+      "nominal": {
+        "samples": 4,
+        "minimum_v": 1.0081783853146817,
+        "maximum_v": 1.0262157339927918,
+        "phase_deg": 0,
+        "dip_mv": 17.709998017352735,
+        "overshoot_mv": 0.3279439526309158,
+        "ripple_mv": 0.5874224529165417,
+        "peak_a": 1.5487510138800544
+      },
+      "low": {
+        "samples": 4,
+        "minimum_v": 0.980296397728591,
+        "maximum_v": 1.0153075384525976,
+        "phase_deg": 180,
+        "dip_mv": 27.077398002547604,
+        "overshoot_mv": 7.937439174502847,
+        "ripple_mv": 0.7747509334785629,
+        "peak_a": 1.7337689390177102
+      },
+      "high": {
+        "samples": 4,
+        "minimum_v": 1.015690278593498,
+        "maximum_v": 1.0505733464948053,
+        "phase_deg": 180,
+        "dip_mv": 27.068950298168915,
+        "overshoot_mv": 7.8148512371329915,
+        "ripple_mv": 0.7932344068630748,
+        "peak_a": 1.7373453145992666
+      },
+      "margin_mv": -0.5733464948052269,
+      "eligible": false
+    },
+    {
+      "bank": 3,
+      "nominal_uf": 102,
+      "over_47uf": true,
+      "rdm_mohm": 10,
+      "cff_pf": 470,
+      "band": {
+        "at_237_mohm": 2.5993627963357517,
+        "peak_mohm": 6.770110691104576,
+        "peak_hz": 5000000,
+        "worst_10m": 17.430782751547373,
+        "cross_hz": 194348.41908353457,
+        "margin_deg": 82.4319030062896,
+        "crossings": 1
+      },
+      "stress_band": {
+        "at_237_mohm": 2.2698803527991718,
+        "peak_mohm": 8.754299486206145,
+        "peak_hz": 5000000,
+        "worst_10m": 30.595106652790964,
+        "cross_hz": 222702.33420903335,
+        "margin_deg": 54.34701015483303,
+        "crossings": 1
+      },
+      "nominal": {
+        "samples": 4,
+        "minimum_v": 1.0081794882669066,
+        "maximum_v": 1.0262156221540217,
+        "phase_deg": 0,
+        "dip_mv": 17.708811914820764,
+        "overshoot_mv": 0.3137747872474783,
+        "ripple_mv": 0.5912145495376997,
+        "peak_a": 1.5488616338775736
+      },
+      "low": {
+        "samples": 4,
+        "minimum_v": 0.9809314417613825,
+        "maximum_v": 1.0147600564113342,
+        "phase_deg": 270,
+        "dip_mv": 26.44275029829235,
+        "overshoot_mv": 7.387116003041649,
+        "ripple_mv": 0.7756607976986407,
+        "peak_a": 1.7455420801677413
+      },
+      "high": {
+        "samples": 4,
+        "minimum_v": 1.0163246259573258,
+        "maximum_v": 1.0500353561316316,
+        "phase_deg": 270,
+        "dip_mv": 26.435232333036573,
+        "overshoot_mv": 7.276859963845528,
+        "ripple_mv": 0.7941154250423743,
+        "peak_a": 1.749317194712705
+      },
+      "margin_mv": -0.0353561316315254,
+      "eligible": false
+    },
+    {
+      "bank": 3,
+      "nominal_uf": 102,
+      "over_47uf": true,
+      "rdm_mohm": 10,
+      "cff_pf": 680,
+      "band": {
+        "at_237_mohm": 2.599409664804843,
+        "peak_mohm": 6.770136810739799,
+        "peak_hz": 5000000,
+        "worst_10m": 17.41282356619996,
+        "cross_hz": 204205.45073744026,
+        "margin_deg": 79.34136878422426,
+        "crossings": 1
+      },
+      "stress_band": {
+        "at_237_mohm": 2.2698906165419004,
+        "peak_mohm": 8.754305385534899,
+        "peak_hz": 5000000,
+        "worst_10m": 31.30327217922503,
+        "cross_hz": 229915.9437175442,
+        "margin_deg": 51.32930035599682,
+        "crossings": 1
+      },
+      "nominal": {
+        "samples": 4,
+        "minimum_v": 1.0081889747160158,
+        "maximum_v": 1.0262155931375772,
+        "phase_deg": 0,
+        "dip_mv": 17.698646771485027,
+        "overshoot_mv": 0.24571363640246702,
+        "ripple_mv": 0.6149917922217973,
+        "peak_a": 1.5487389901827038
+      },
+      "low": {
+        "samples": 4,
+        "minimum_v": 0.9814244635299666,
+        "maximum_v": 1.0142931131109154,
+        "phase_deg": 270,
+        "dip_mv": 25.94972848058308,
+        "overshoot_mv": 6.919312025751134,
+        "ripple_mv": 0.7822710174248959,
+        "peak_a": 1.7667707891653945
+      },
+      "high": {
+        "samples": 4,
+        "minimum_v": 1.0168235334962432,
+        "maximum_v": 1.0495727266754389,
+        "phase_deg": 270,
+        "dip_mv": 25.93632485233166,
+        "overshoot_mv": 6.813492171675817,
+        "ripple_mv": 0.8009778884461305,
+        "peak_a": 1.7705217009783618
+      },
+      "margin_mv": 0.4272733245611615,
+      "eligible": false
+    },
+    {
+      "bank": 3,
+      "nominal_uf": 102,
+      "over_47uf": true,
+      "rdm_mohm": 10,
+      "cff_pf": 820,
+      "band": {
+        "at_237_mohm": 2.5994278407776243,
+        "peak_mohm": 6.770147301772329,
+        "peak_hz": 5000000,
+        "worst_10m": 17.39811555895425,
+        "cross_hz": 207484.89505211808,
+        "margin_deg": 77.76724990791016,
+        "crossings": 1
+      },
+      "stress_band": {
+        "at_237_mohm": 2.2698945170874225,
+        "peak_mohm": 8.754308066200046,
+        "peak_hz": 5000000,
+        "worst_10m": 31.819795418629184,
+        "cross_hz": 232274.24637844224,
+        "margin_deg": 49.86528326063956,
+        "crossings": 1
+      },
+      "nominal": {
+        "samples": 4,
+        "minimum_v": 1.00820604195773,
+        "maximum_v": 1.026215774378729,
+        "phase_deg": 0,
+        "dip_mv": 17.68067052248279,
+        "overshoot_mv": 0.16814632436679133,
+        "ripple_mv": 0.6437256550846371,
+        "peak_a": 1.555256360362243
+      },
+      "low": {
+        "samples": 4,
+        "minimum_v": 0.9816362560146444,
+        "maximum_v": 1.014132457413446,
+        "phase_deg": 270,
+        "dip_mv": 25.73795402803347,
+        "overshoot_mv": 6.758637272109347,
+        "ripple_mv": 0.7970354138715496,
+        "peak_a": 1.7782347077249185
+      },
+      "high": {
+        "samples": 4,
+        "minimum_v": 1.0170378812636451,
+        "maximum_v": 1.0494121587471807,
+        "phase_deg": 270,
+        "dip_mv": 25.721996217356935,
+        "overshoot_mv": 6.652904138052973,
+        "ripple_mv": 0.8160941803669886,
+        "peak_a": 1.781983288797826
+      },
+      "margin_mv": 0.5878412528192989,
+      "eligible": false
+    },
+    {
+      "bank": 3,
+      "nominal_uf": 102,
+      "over_47uf": true,
+      "rdm_mohm": 10,
+      "cff_pf": 990,
+      "band": {
+        "at_237_mohm": 2.599443106661458,
+        "peak_mohm": 6.770156266967187,
+        "peak_hz": 5000000,
+        "worst_10m": 17.377373154219203,
+        "cross_hz": 209876.09410138964,
+        "margin_deg": 76.31350757756859,
+        "crossings": 1
+      },
+      "stress_band": {
+        "at_237_mohm": 2.269897759694869,
+        "peak_mohm": 8.754310482284398,
+        "peak_hz": 5000000,
+        "worst_10m": 32.371398823749075,
+        "cross_hz": 233987.45581805494,
+        "margin_deg": 48.53067603701865,
+        "crossings": 1
+      },
+      "nominal": {
+        "samples": 4,
+        "minimum_v": 1.0082419721631257,
+        "maximum_v": 1.0262165745947223,
+        "phase_deg": 0,
+        "dip_mv": 17.64340810744813,
+        "overshoot_mv": 0.04810883305617075,
+        "ripple_mv": 0.6877855683578016,
+        "peak_a": 1.5649466628847795
+      },
+      "low": {
+        "samples": 4,
+        "minimum_v": 0.981815506577913,
+        "maximum_v": 1.0140002092525622,
+        "phase_deg": 0,
+        "dip_mv": 25.55473966365529,
+        "overshoot_mv": 6.6262578608196065,
+        "ripple_mv": 0.8259206221373772,
+        "peak_a": 1.7900789858770279
+      },
+      "high": {
+        "samples": 4,
+        "minimum_v": 1.0172087064834876,
+        "maximum_v": 1.049280115936492,
+        "phase_deg": 0,
+        "dip_mv": 25.54701471254095,
+        "overshoot_mv": 6.520724125442134,
+        "ripple_mv": 0.8455010736065915,
+        "peak_a": 1.7942068465491672
+      },
+      "margin_mv": 0.7198840635080916,
+      "eligible": false
+    },
+    {
+      "bank": 3,
+      "nominal_uf": 102,
+      "over_47uf": true,
+      "rdm_mohm": 15,
+      "cff_pf": 330,
+      "band": {
+        "at_237_mohm": 2.5986236665862843,
+        "peak_mohm": 6.771220883284846,
+        "peak_hz": 5000000,
+        "worst_10m": 17.439680215929762,
+        "cross_hz": 183361.25394332348,
+        "margin_deg": 84.97527867491972,
+        "crossings": 1
+      },
+      "stress_band": {
+        "at_237_mohm": 2.2689751410499914,
+        "peak_mohm": 8.755430611924023,
+        "peak_hz": 5000000,
+        "worst_10m": 30.51801905610263,
+        "cross_hz": 213211.6866387395,
+        "margin_deg": 57.16607466863381,
+        "crossings": 1
+      },
+      "nominal": {
+        "samples": 4,
+        "minimum_v": 1.0081749245158926,
+        "maximum_v": 1.0262186094557242,
+        "phase_deg": 0,
+        "dip_mv": 17.713466545706158,
+        "overshoot_mv": 0.3307761939226328,
+        "ripple_mv": 0.5937459641538467,
+        "peak_a": 1.5487749626069025
+      },
+      "low": {
+        "samples": 4,
+        "minimum_v": 0.9804587148669388,
+        "maximum_v": 1.015152252159573,
+        "phase_deg": 180,
+        "dip_mv": 26.915065737147525,
+        "overshoot_mv": 7.782157108937149,
+        "ripple_mv": 0.769382058331991,
+        "peak_a": 1.7282833378217957
+      },
+      "high": {
+        "samples": 4,
+        "minimum_v": 1.015853142716452,
+        "maximum_v": 1.0504277095667702,
+        "phase_deg": 180,
+        "dip_mv": 26.906070271135228,
+        "overshoot_mv": 7.66923312317469,
+        "ripple_mv": 0.7878742285798435,
+        "peak_a": 1.7318452629547985
+      },
+      "margin_mv": -0.4277095667701847,
+      "eligible": false
+    },
+    {
+      "bank": 3,
+      "nominal_uf": 102,
+      "over_47uf": true,
+      "rdm_mohm": 15,
+      "cff_pf": 470,
+      "band": {
+        "at_237_mohm": 2.598688781925945,
+        "peak_mohm": 6.771256390198508,
+        "peak_hz": 5000000,
+        "worst_10m": 17.430485605759184,
+        "cross_hz": 196919.58004346763,
+        "margin_deg": 83.15059748971865,
+        "crossings": 1
+      },
+      "stress_band": {
+        "at_237_mohm": 2.2689895093275894,
+        "peak_mohm": 8.755437890819467,
+        "peak_hz": 5000000,
+        "worst_10m": 30.308889702969545,
+        "cross_hz": 223640.52765447163,
+        "margin_deg": 55.01894935788734,
+        "crossings": 1
+      },
+      "nominal": {
+        "samples": 4,
+        "minimum_v": 1.0081760519490461,
+        "maximum_v": 1.026218500812575,
+        "phase_deg": 0,
+        "dip_mv": 17.712253971401193,
+        "overshoot_mv": 0.3163779947534806,
+        "ripple_mv": 0.5976239519418503,
+        "peak_a": 1.5488852912707132
+      },
+      "low": {
+        "samples": 4,
+        "minimum_v": 0.9810881217931084,
+        "maximum_v": 1.01460242410479,
+        "phase_deg": 270,
+        "dip_mv": 26.28611157363259,
+        "overshoot_mv": 7.2295014859746765,
+        "ripple_mv": 0.7702439554977403,
+        "peak_a": 1.7397404867812472
+      },
+      "high": {
+        "samples": 4,
+        "minimum_v": 1.016482505554534,
+        "maximum_v": 1.0498787803920082,
+        "phase_deg": 270,
+        "dip_mv": 26.27739498679582,
+        "overshoot_mv": 7.12030303921507,
+        "ripple_mv": 0.7887142926570334,
+        "peak_a": 1.7434897577700295
+      },
+      "margin_mv": 0.12121960799182929,
+      "eligible": true
+    },
+    {
+      "bank": 3,
+      "nominal_uf": 102,
+      "over_47uf": true,
+      "rdm_mohm": 15,
+      "cff_pf": 680,
+      "band": {
+        "at_237_mohm": 2.598737472104471,
+        "peak_mohm": 6.771284550297174,
+        "peak_hz": 5000000,
+        "worst_10m": 17.412527249076128,
+        "cross_hz": 206910.41269188796,
+        "margin_deg": 80.04722005804231,
+        "crossings": 1
+      },
+      "stress_band": {
+        "at_237_mohm": 2.2689998847559383,
+        "peak_mohm": 8.75544511330175,
+        "peak_hz": 5000000,
+        "worst_10m": 30.98138118383379,
+        "cross_hz": 230900.8479213955,
+        "margin_deg": 52.02029408571643,
+        "crossings": 1
+      },
+      "nominal": {
+        "samples": 4,
+        "minimum_v": 1.0081856223387338,
+        "maximum_v": 1.0262184749239138,
+        "phase_deg": 0,
+        "dip_mv": 17.702000341685455,
+        "overshoot_mv": 0.2480331867171781,
+        "ripple_mv": 0.6215305071677335,
+        "peak_a": 1.5487598187690916
+      },
+      "low": {
+        "samples": 4,
+        "minimum_v": 0.9815915360677305,
+        "maximum_v": 1.0141608109314586,
+        "phase_deg": 270,
+        "dip_mv": 25.78269725968685,
+        "overshoot_mv": 6.7870248958443735,
+        "ripple_mv": 0.7771638703616413,
+        "peak_a": 1.760387895789865
+      },
+      "high": {
+        "samples": 4,
+        "minimum_v": 1.0169918818200245,
+        "maximum_v": 1.0494394836702556,
+        "phase_deg": 270,
+        "dip_mv": 25.7680187909195,
+        "overshoot_mv": 6.680264990989615,
+        "ripple_mv": 0.7958882618745999,
+        "peak_a": 1.7641093162618906
+      },
+      "margin_mv": 0.5605163297444093,
+      "eligible": true
+    },
+    {
+      "bank": 3,
+      "nominal_uf": 102,
+      "over_47uf": true,
+      "rdm_mohm": 15,
+      "cff_pf": 820,
+      "band": {
+        "at_237_mohm": 2.598756338511439,
+        "peak_mohm": 6.771295822598349,
+        "peak_hz": 5000000,
+        "worst_10m": 17.39781990956663,
+        "cross_hz": 210218.92016960008,
+        "margin_deg": 78.47888016272655,
+        "crossings": 1
+      },
+      "stress_band": {
+        "at_237_mohm": 2.2690038243672515,
+        "peak_mohm": 8.75544830096024,
+        "peak_hz": 5000000,
+        "worst_10m": 31.474068832425537,
+        "cross_hz": 233271.81186047458,
+        "margin_deg": 50.56544637121277,
+        "crossings": 1
+      },
+      "nominal": {
+        "samples": 4,
+        "minimum_v": 1.0082027562395606,
+        "maximum_v": 1.0262186587848026,
+        "phase_deg": 0,
+        "dip_mv": 17.683955689518747,
+        "overshoot_mv": 0.17037774007166995,
+        "ripple_mv": 0.650287070368849,
+        "peak_a": 1.5496471300773913
+      },
+      "low": {
+        "samples": 4,
+        "minimum_v": 0.9817976199983641,
+        "maximum_v": 1.0139961159650408,
+        "phase_deg": 0,
+        "dip_mv": 25.57249298586639,
+        "overshoot_mv": 6.622310825569633,
+        "ripple_mv": 0.7920708929868292,
+        "peak_a": 1.7716349160664104
+      },
+      "high": {
+        "samples": 4,
+        "minimum_v": 1.0171908399687069,
+        "maximum_v": 1.049274958741892,
+        "phase_deg": 0,
+        "dip_mv": 25.56474273138165,
+        "overshoot_mv": 6.515719907655537,
+        "ripple_mv": 0.8111487805211315,
+        "peak_a": 1.7757052506188575
+      },
+      "margin_mv": 0.7250412581081278,
+      "eligible": false
+    },
+    {
+      "bank": 3,
+      "nominal_uf": 102,
+      "over_47uf": true,
+      "rdm_mohm": 15,
+      "cff_pf": 990,
+      "band": {
+        "at_237_mohm": 2.5987721775806487,
+        "peak_mohm": 6.771305440014814,
+        "peak_hz": 5000000,
+        "worst_10m": 17.377078436312285,
+        "cross_hz": 212626.90824516118,
+        "margin_deg": 77.03478650507866,
+        "crossings": 1
+      },
+      "stress_band": {
+        "at_237_mohm": 2.269007098009,
+        "peak_mohm": 8.755451140451154,
+        "peak_hz": 5000000,
+        "worst_10m": 32.008278723625594,
+        "cross_hz": 234993.4428477312,
+        "margin_deg": 49.23909737755801,
+        "crossings": 1
+      },
+      "nominal": {
+        "samples": 4,
+        "minimum_v": 1.0082387579529726,
+        "maximum_v": 1.0262194634831387,
+        "phase_deg": 0,
+        "dip_mv": 17.646621993005375,
+        "overshoot_mv": 0.05031763601470729,
+        "ripple_mv": 0.6943613931182924,
+        "peak_a": 1.559297672531148
+      },
+      "low": {
+        "samples": 4,
+        "minimum_v": 0.981954113120258,
+        "maximum_v": 1.0138601967935394,
+        "phase_deg": 0,
+        "dip_mv": 25.41612898661949,
+        "overshoot_mv": 6.486260236240549,
+        "ripple_mv": 0.8211134015823074,
+        "peak_a": 1.7837235999545764
+      },
+      "high": {
+        "samples": 4,
+        "minimum_v": 1.0173493657667136,
+        "maximum_v": 1.0491394065884536,
+        "phase_deg": 0,
+        "dip_mv": 25.406352041244197,
+        "overshoot_mv": 6.380030379083079,
+        "ripple_mv": 0.840714478778537,
+        "peak_a": 1.7878084211478615
+      },
+      "margin_mv": 0.8605934115464287,
+      "eligible": false
+    },
+    {
+      "bank": 3,
+      "nominal_uf": 102,
+      "over_47uf": true,
+      "rdm_mohm": 33,
+      "cff_pf": 330,
+      "band": {
+        "at_237_mohm": 2.6000774227290013,
+        "peak_mohm": 6.779872201352142,
+        "peak_hz": 5000000,
+        "worst_10m": 17.438609870629726,
+        "cross_hz": 192835.00824888915,
+        "margin_deg": 86.24659440221025,
+        "crossings": 1
+      },
+      "stress_band": {
+        "at_237_mohm": 2.266809801171568,
+        "peak_mohm": 8.762686298411074,
+        "peak_hz": 5000000,
+        "worst_10m": 29.86644002153546,
+        "cross_hz": 217262.9377643462,
+        "margin_deg": 59.051348363406035,
+        "crossings": 1
+      },
+      "nominal": {
+        "samples": 4,
+        "minimum_v": 1.008165501768843,
+        "maximum_v": 1.02622922565274,
+        "phase_deg": 0,
+        "dip_mv": 17.722945437494086,
+        "overshoot_mv": 0.3409920324362048,
+        "ripple_mv": 0.6138304800882288,
+        "peak_a": 1.5487472409805394
+      },
+      "low": {
+        "samples": 4,
+        "minimum_v": 0.9807553885947821,
+        "maximum_v": 1.0149099824975536,
+        "phase_deg": 270,
+        "dip_mv": 26.618972722162738,
+        "overshoot_mv": 7.536224717481943,
+        "ripple_mv": 0.7511263144464042,
+        "peak_a": 1.7117525724050626
+      },
+      "high": {
+        "samples": 4,
+        "minimum_v": 1.0161482811648548,
+        "maximum_v": 1.050192594131876,
+        "phase_deg": 270,
+        "dip_mv": 26.61175121919679,
+        "overshoot_mv": 7.433405735174148,
+        "ripple_mv": 0.769671323739729,
+        "peak_a": 1.715237716470906
+      },
+      "margin_mv": -0.19259413187588947,
+      "eligible": false
+    },
+    {
+      "bank": 3,
+      "nominal_uf": 102,
+      "over_47uf": true,
+      "rdm_mohm": 33,
+      "cff_pf": 470,
+      "band": {
+        "at_237_mohm": 2.600150067346622,
+        "peak_mohm": 6.779916704474044,
+        "peak_hz": 5000000,
+        "worst_10m": 17.429416900224417,
+        "cross_hz": 207119.83193854033,
+        "margin_deg": 84.04964566924126,
+        "crossings": 1
+      },
+      "stress_band": {
+        "at_237_mohm": 2.2668251033523257,
+        "peak_mohm": 8.762699609300123,
+        "peak_hz": 5000000,
+        "worst_10m": 29.6527084026412,
+        "cross_hz": 228054.52648491313,
+        "margin_deg": 56.88604539338969,
+        "crossings": 1
+      },
+      "nominal": {
+        "samples": 4,
+        "minimum_v": 1.0081667400548988,
+        "maximum_v": 1.0262291231754705,
+        "phase_deg": 0,
+        "dip_mv": 17.721612932582786,
+        "overshoot_mv": 0.32563890567161025,
+        "ripple_mv": 0.6180696995004009,
+        "peak_a": 1.548854860859528
+      },
+      "low": {
+        "samples": 4,
+        "minimum_v": 0.9813328030023537,
+        "maximum_v": 1.0144241766019495,
+        "phase_deg": 0,
+        "dip_mv": 26.03724439202548,
+        "overshoot_mv": 7.050416546192206,
+        "ripple_mv": 0.7517733732015364,
+        "peak_a": 1.722877729458319
+      },
+      "high": {
+        "samples": 4,
+        "minimum_v": 1.0167249103084754,
+        "maximum_v": 1.0497003167800965,
+        "phase_deg": 0,
+        "dip_mv": 26.030606895502963,
+        "overshoot_mv": 6.941126021221766,
+        "ripple_mv": 0.7703115392805326,
+        "peak_a": 1.7265127535139198
+      },
+      "margin_mv": 0.29968321990359037,
+      "eligible": true
+    },
+    {
+      "bank": 3,
+      "nominal_uf": 102,
+      "over_47uf": true,
+      "rdm_mohm": 33,
+      "cff_pf": 680,
+      "band": {
+        "at_237_mohm": 2.6002042672447305,
+        "peak_mohm": 6.779951472757569,
+        "peak_hz": 5000000,
+        "worst_10m": 17.41146163729795,
+        "cross_hz": 217247.3451002223,
+        "margin_deg": 80.79032887110333,
+        "crossings": 1
+      },
+      "stress_band": {
+        "at_237_mohm": 2.266836118780096,
+        "peak_mohm": 8.762711263347397,
+        "peak_hz": 5000000,
+        "worst_10m": 30.27518658358366,
+        "cross_hz": 235489.17386643097,
+        "margin_deg": 53.90969336197951,
+        "crossings": 1
+      },
+      "nominal": {
+        "samples": 4,
+        "minimum_v": 1.0081766503961083,
+        "maximum_v": 1.026229105170868,
+        "phase_deg": 0,
+        "dip_mv": 17.71100150889926,
+        "overshoot_mv": 0.25625647209337465,
+        "ripple_mv": 0.6424605182990817,
+        "peak_a": 1.5487171961512487
+      },
+      "low": {
+        "samples": 4,
+        "minimum_v": 0.9817764183152305,
+        "maximum_v": 1.0140017745928422,
+        "phase_deg": 0,
+        "dip_mv": 25.59362991025138,
+        "overshoot_mv": 6.6280111386147755,
+        "ripple_mv": 0.7593349328863797,
+        "peak_a": 1.7429857413409002
+      },
+      "high": {
+        "samples": 4,
+        "minimum_v": 1.0171741067624345,
+        "maximum_v": 1.0492779231244247,
+        "phase_deg": 0,
+        "dip_mv": 25.581411324383076,
+        "overshoot_mv": 6.518728785575689,
+        "ripple_mv": 0.7781385089931092,
+        "peak_a": 1.7468907799677351
+      },
+      "margin_mv": 0.7220768755753504,
+      "eligible": true
+    },
+    {
+      "bank": 3,
+      "nominal_uf": 102,
+      "over_47uf": true,
+      "rdm_mohm": 33,
+      "cff_pf": 820,
+      "band": {
+        "at_237_mohm": 2.600225242327149,
+        "peak_mohm": 6.779965282555029,
+        "peak_hz": 5000000,
+        "worst_10m": 17.396756774050957,
+        "cross_hz": 220540.8511831478,
+        "margin_deg": 79.20907537793444,
+        "crossings": 1
+      },
+      "stress_band": {
+        "at_237_mohm": 2.2668402936332135,
+        "peak_mohm": 8.762716152842213,
+        "peak_hz": 5000000,
+        "worst_10m": 30.734473201662503,
+        "cross_hz": 237903.86975085447,
+        "margin_deg": 52.47499022439172,
+        "crossings": 1
+      },
+      "nominal": {
+        "samples": 4,
+        "minimum_v": 1.0081940397157712,
+        "maximum_v": 1.0262292977402352,
+        "phase_deg": 0,
+        "dip_mv": 17.6926953937242,
+        "overshoot_mv": 0.17832243723447938,
+        "ripple_mv": 0.6713184511812909,
+        "peak_a": 1.548425370380327
+      },
+      "low": {
+        "samples": 4,
+        "minimum_v": 0.9819655409292957,
+        "maximum_v": 1.0138263211942633,
+        "phase_deg": 0,
+        "dip_mv": 25.404525314637215,
+        "overshoot_mv": 6.451944208651028,
+        "ripple_mv": 0.7745620318193591,
+        "peak_a": 1.7546364968423038
+      },
+      "high": {
+        "samples": 4,
+        "minimum_v": 1.0173656357194223,
+        "maximum_v": 1.0491053729262598,
+        "phase_deg": 0,
+        "dip_mv": 25.38990140782471,
+        "overshoot_mv": 6.345323679583625,
+        "ripple_mv": 0.7937252570489051,
+        "peak_a": 1.7585455709355011
+      },
+      "margin_mv": 0.8946270737402173,
+      "eligible": true
+    },
+    {
+      "bank": 3,
+      "nominal_uf": 102,
+      "over_47uf": true,
+      "rdm_mohm": 33,
+      "cff_pf": 990,
+      "band": {
+        "at_237_mohm": 2.6002428407432583,
+        "peak_mohm": 6.779977021418638,
+        "peak_hz": 5000000,
+        "worst_10m": 17.376018740450412,
+        "cross_hz": 222921.95229543696,
+        "margin_deg": 77.77487825723989,
+        "crossings": 1
+      },
+      "stress_band": {
+        "at_237_mohm": 2.266843759431738,
+        "peak_mohm": 8.762720415192293,
+        "peak_hz": 5000000,
+        "worst_10m": 31.21564533142343,
+        "cross_hz": 239653.40018375852,
+        "margin_deg": 51.170263568638916,
+        "crossings": 1
+      },
+      "nominal": {
+        "samples": 4,
+        "minimum_v": 1.008230306585361,
+        "maximum_v": 1.0262301185281542,
+        "phase_deg": 0,
+        "dip_mv": 17.65509839567292,
+        "overshoot_mv": 0.05823918998459909,
+        "ripple_mv": 0.7154222627159257,
+        "peak_a": 1.5479024270348636
+      },
+      "low": {
+        "samples": 4,
+        "minimum_v": 0.9821133965152469,
+        "maximum_v": 1.0137136581360229,
+        "phase_deg": 0,
+        "dip_mv": 25.25776692780446,
+        "overshoot_mv": 6.339149098604668,
+        "ripple_mv": 0.8039606113994235,
+        "peak_a": 1.766112363769408
+      },
+      "high": {
+        "samples": 4,
+        "minimum_v": 1.0175063731744123,
+        "maximum_v": 1.048993000471631,
+        "phase_deg": 90,
+        "dip_mv": 25.25221335641192,
+        "overshoot_mv": 6.232812832310364,
+        "ripple_mv": 0.8236528564435908,
+        "peak_a": 1.770029359282944
+      },
+      "margin_mv": 1.0069995283690236,
+      "eligible": false
+    },
+    {
+      "bank": 4,
+      "nominal_uf": 114,
+      "over_47uf": true,
+      "rdm_mohm": 10,
+      "cff_pf": 330,
+      "band": {
+        "at_237_mohm": 2.6009725698345747,
+        "peak_mohm": 6.771740949500467,
+        "peak_hz": 5000000,
+        "worst_10m": 17.438468640390397,
+        "cross_hz": 164950.80137277918,
+        "margin_deg": 84.78719181026861,
+        "crossings": 1
+      },
+      "stress_band": {
+        "at_237_mohm": 2.269810310611285,
+        "peak_mohm": 8.7568635162129,
+        "peak_hz": 5000000,
+        "worst_10m": 29.503457741912595,
+        "cross_hz": 198699.31361390417,
+        "margin_deg": 56.73141685943186,
+        "crossings": 1
+      },
+      "nominal": {
+        "samples": 4,
+        "minimum_v": 1.008179180281579,
+        "maximum_v": 1.026219587099311,
+        "phase_deg": 0,
+        "dip_mv": 17.709308903770093,
+        "overshoot_mv": 0.33122537242924466,
+        "ripple_mv": 0.5907069725796799,
+        "peak_a": 1.5483429153206727
+      },
+      "low": {
+        "samples": 4,
+        "minimum_v": 0.9807809242465588,
+        "maximum_v": 1.0147438464428535,
+        "phase_deg": 180,
+        "dip_mv": 26.592968037731033,
+        "overshoot_mv": 7.373858250315335,
+        "ripple_mv": 0.7705404294271467,
+        "peak_a": 1.7266088098732966
+      },
+      "high": {
+        "samples": 4,
+        "minimum_v": 1.0161688850942419,
+        "maximum_v": 1.0500286178011127,
+        "phase_deg": 180,
+        "dip_mv": 26.590441337066338,
+        "overshoot_mv": 7.273163679221151,
+        "ripple_mv": 0.7888165749856402,
+        "peak_a": 1.730008578266455
+      },
+      "margin_mv": -0.028617801112629238,
+      "eligible": false
+    },
+    {
+      "bank": 4,
+      "nominal_uf": 114,
+      "over_47uf": true,
+      "rdm_mohm": 10,
+      "cff_pf": 470,
+      "band": {
+        "at_237_mohm": 2.6010391455770128,
+        "peak_mohm": 6.771773907645748,
+        "peak_hz": 5000000,
+        "worst_10m": 17.428947294481194,
+        "cross_hz": 177941.2671336428,
+        "margin_deg": 83.30935789852192,
+        "crossings": 1
+      },
+      "stress_band": {
+        "at_237_mohm": 2.2698264831229022,
+        "peak_mohm": 8.756869005089104,
+        "peak_hz": 5000000,
+        "worst_10m": 29.173686270188586,
+        "cross_hz": 209014.5054570706,
+        "margin_deg": 54.67238760020078,
+        "crossings": 1
+      },
+      "nominal": {
+        "samples": 4,
+        "minimum_v": 1.0081805175274927,
+        "maximum_v": 1.0262194745523705,
+        "phase_deg": 0,
+        "dip_mv": 17.70786719056039,
+        "overshoot_mv": 0.3142560480378087,
+        "ripple_mv": 0.5953826151745556,
+        "peak_a": 1.548444955555056
+      },
+      "low": {
+        "samples": 4,
+        "minimum_v": 0.9813356425193723,
+        "maximum_v": 1.0142111450274383,
+        "phase_deg": 180,
+        "dip_mv": 26.03825200127885,
+        "overshoot_mv": 6.841157788998631,
+        "ripple_mv": 0.7723756868299736,
+        "peak_a": 1.7380202626545755
+      },
+      "high": {
+        "samples": 4,
+        "minimum_v": 1.0167299492593975,
+        "maximum_v": 1.0494913929627996,
+        "phase_deg": 180,
+        "dip_mv": 26.029379498964555,
+        "overshoot_mv": 6.735939888489861,
+        "ripple_mv": 0.7906427798374249,
+        "peak_a": 1.7415613436184438
+      },
+      "margin_mv": 0.5086070372004592,
+      "eligible": true
+    },
+    {
+      "bank": 4,
+      "nominal_uf": 114,
+      "over_47uf": true,
+      "rdm_mohm": 10,
+      "cff_pf": 680,
+      "band": {
+        "at_237_mohm": 2.601089067526585,
+        "peak_mohm": 6.77180023732971,
+        "peak_hz": 5000000,
+        "worst_10m": 17.410504272059995,
+        "cross_hz": 188208.59280177596,
+        "margin_deg": 80.20702003473512,
+        "crossings": 1
+      },
+      "stress_band": {
+        "at_237_mohm": 2.2698381883613,
+        "peak_mohm": 8.756874957529567,
+        "peak_hz": 5000000,
+        "worst_10m": 29.77567241546281,
+        "cross_hz": 216473.96641647938,
+        "margin_deg": 51.58624515367654,
+        "crossings": 1
+      },
+      "nominal": {
+        "samples": 4,
+        "minimum_v": 1.0081913196721666,
+        "maximum_v": 1.0262194562494298,
+        "phase_deg": 0,
+        "dip_mv": 17.696308038710473,
+        "overshoot_mv": 0.23959359441172445,
+        "ripple_mv": 0.6215417932946554,
+        "peak_a": 1.5482692474152213
+      },
+      "low": {
+        "samples": 4,
+        "minimum_v": 0.9818315391826665,
+        "maximum_v": 1.0138121978824046,
+        "phase_deg": 180,
+        "dip_mv": 25.542358817807088,
+        "overshoot_mv": 6.43930083279165,
+        "ripple_mv": 0.7812237727115035,
+        "peak_a": 1.7594442157433914
+      },
+      "high": {
+        "samples": 4,
+        "minimum_v": 1.0172315951571405,
+        "maximum_v": 1.0490952631884847,
+        "phase_deg": 270,
+        "dip_mv": 25.528325301821695,
+        "overshoot_mv": 6.336813323055468,
+        "ripple_mv": 0.7996967680770073,
+        "peak_a": 1.7632504316067112
+      },
+      "margin_mv": 0.904736811515372,
+      "eligible": false
+    },
+    {
+      "bank": 4,
+      "nominal_uf": 114,
+      "over_47uf": true,
+      "rdm_mohm": 10,
+      "cff_pf": 820,
+      "band": {
+        "at_237_mohm": 2.601108441801992,
+        "peak_mohm": 6.771810815996068,
+        "peak_hz": 5000000,
+        "worst_10m": 17.39547831445364,
+        "cross_hz": 191712.84326350654,
+        "margin_deg": 78.55556426527778,
+        "crossings": 1
+      },
+      "stress_band": {
+        "at_237_mohm": 2.269842639034498,
+        "peak_mohm": 8.756877667406773,
+        "peak_hz": 5000000,
+        "worst_10m": 30.262632637979912,
+        "cross_hz": 218951.94312249584,
+        "margin_deg": 50.056302616342776,
+        "crossings": 1
+      },
+      "nominal": {
+        "samples": 4,
+        "minimum_v": 1.0082098906007284,
+        "maximum_v": 1.0262196697096189,
+        "phase_deg": 0,
+        "dip_mv": 17.67677431570136,
+        "overshoot_mv": 0.15759929260150685,
+        "ripple_mv": 0.6519217350560158,
+        "peak_a": 1.5479303760992822
+      },
+      "low": {
+        "samples": 4,
+        "minimum_v": 0.9820205718779327,
+        "maximum_v": 1.0136465167380826,
+        "phase_deg": 270,
+        "dip_mv": 25.3536965679384,
+        "overshoot_mv": 6.273600565780191,
+        "ripple_mv": 0.7974107629630245,
+        "peak_a": 1.771456787040738
+      },
+      "high": {
+        "samples": 4,
+        "minimum_v": 1.0174117969226155,
+        "maximum_v": 1.04892976442921,
+        "phase_deg": 270,
+        "dip_mv": 25.348143836093406,
+        "overshoot_mv": 6.171294363137347,
+        "ripple_mv": 0.8162142366654468,
+        "peak_a": 1.7752654295202135
+      },
+      "margin_mv": 1.0702355707901123,
+      "eligible": false
+    },
+    {
+      "bank": 4,
+      "nominal_uf": 114,
+      "over_47uf": true,
+      "rdm_mohm": 10,
+      "cff_pf": 990,
+      "band": {
+        "at_237_mohm": 2.6011247200700414,
+        "peak_mohm": 6.771819857395153,
+        "peak_hz": 5000000,
+        "worst_10m": 17.37435572907747,
+        "cross_hz": 194289.7028972688,
+        "margin_deg": 77.01020102939036,
+        "crossings": 1
+      },
+      "stress_band": {
+        "at_237_mohm": 2.2698463399704307,
+        "peak_mohm": 8.756880111627554,
+        "peak_hz": 5000000,
+        "worst_10m": 30.7901010114943,
+        "cross_hz": 220762.63988710317,
+        "margin_deg": 48.65183832032335,
+        "crossings": 1
+      },
+      "nominal": {
+        "samples": 4,
+        "minimum_v": 1.0082480115651702,
+        "maximum_v": 1.0262205582552928,
+        "phase_deg": 0,
+        "dip_mv": 17.63729056906227,
+        "overshoot_mv": 0.033036275642883695,
+        "ripple_mv": 0.6974323434580931,
+        "peak_a": 1.5534051873618817
+      },
+      "low": {
+        "samples": 4,
+        "minimum_v": 0.9821784253019694,
+        "maximum_v": 1.013509174259394,
+        "phase_deg": 270,
+        "dip_mv": 25.19598080594698,
+        "overshoot_mv": 6.136124549346977,
+        "ripple_mv": 0.8279234411963099,
+        "peak_a": 1.783479060491703
+      },
+      "high": {
+        "samples": 4,
+        "minimum_v": 1.0175716397931875,
+        "maximum_v": 1.048792837093407,
+        "phase_deg": 270,
+        "dip_mv": 25.188445220716062,
+        "overshoot_mv": 6.034227376433776,
+        "ripple_mv": 0.8472220892252746,
+        "peak_a": 1.787294722072897
+      },
+      "margin_mv": 1.2071629065930622,
+      "eligible": false
+    },
+    {
+      "bank": 4,
+      "nominal_uf": 114,
+      "over_47uf": true,
+      "rdm_mohm": 15,
+      "cff_pf": 330,
+      "band": {
+        "at_237_mohm": 2.6002976967733606,
+        "peak_mohm": 6.772892652816512,
+        "peak_hz": 5000000,
+        "worst_10m": 17.43817115692976,
+        "cross_hz": 166597.3843893592,
+        "margin_deg": 85.45528581174354,
+        "crossings": 1
+      },
+      "stress_band": {
+        "at_237_mohm": 2.2688847639637557,
+        "peak_mohm": 8.758010150477903,
+        "peak_hz": 5000000,
+        "worst_10m": 29.288408767403375,
+        "cross_hz": 199351.4599635395,
+        "margin_deg": 57.27863382620106,
+        "crossings": 1
+      },
+      "nominal": {
+        "samples": 4,
+        "minimum_v": 1.008175654902565,
+        "maximum_v": 1.0262225365007052,
+        "phase_deg": 0,
+        "dip_mv": 17.712843502063258,
+        "overshoot_mv": 0.33410276246259585,
+        "ripple_mv": 0.5971791905134971,
+        "peak_a": 1.548367345759675
+      },
+      "low": {
+        "samples": 4,
+        "minimum_v": 0.9808752581039147,
+        "maximum_v": 1.0146496867222738,
+        "phase_deg": 180,
+        "dip_mv": 26.498618997126467,
+        "overshoot_mv": 7.279703034519525,
+        "ripple_mv": 0.7650982520412963,
+        "peak_a": 1.7219001377333507
+      },
+      "high": {
+        "samples": 4,
+        "minimum_v": 1.0162638641913206,
+        "maximum_v": 1.049931295399354,
+        "phase_deg": 180,
+        "dip_mv": 26.495446221342476,
+        "overshoot_mv": 7.175844981866852,
+        "ripple_mv": 0.7833757861557267,
+        "peak_a": 1.7252928146402335
+      },
+      "margin_mv": 0.06870460064600792,
+      "eligible": true
+    },
+    {
+      "bank": 4,
+      "nominal_uf": 114,
+      "over_47uf": true,
+      "rdm_mohm": 15,
+      "cff_pf": 470,
+      "band": {
+        "at_237_mohm": 2.6003670585305896,
+        "peak_mohm": 6.772928449911973,
+        "peak_hz": 5000000,
+        "worst_10m": 17.428650262839867,
+        "cross_hz": 179852.34645496233,
+        "margin_deg": 83.93582691966996,
+        "crossings": 1
+      },
+      "stress_band": {
+        "at_237_mohm": 2.268901150340015,
+        "peak_mohm": 8.758017492739146,
+        "peak_hz": 5000000,
+        "worst_10m": 28.941472100490248,
+        "cross_hz": 209742.09896676603,
+        "margin_deg": 55.232476197999674,
+        "crossings": 1
+      },
+      "nominal": {
+        "samples": 4,
+        "minimum_v": 1.0081770218183435,
+        "maximum_v": 1.0262224274073164,
+        "phase_deg": 0,
+        "dip_mv": 17.711369768407927,
+        "overshoot_mv": 0.3168828419946035,
+        "ripple_mv": 0.6019521917766113,
+        "peak_a": 1.548468860276051
+      },
+      "low": {
+        "samples": 4,
+        "minimum_v": 0.9814394917606195,
+        "maximum_v": 1.014118369750326,
+        "phase_deg": 180,
+        "dip_mv": 25.934387625037523,
+        "overshoot_mv": 6.745495445030558,
+        "ripple_mv": 0.7667358454448436,
+        "peak_a": 1.7329351259401986
+      },
+      "high": {
+        "samples": 4,
+        "minimum_v": 1.016834504099574,
+        "maximum_v": 1.0494018536898477,
+        "phase_deg": 180,
+        "dip_mv": 25.92480868965974,
+        "overshoot_mv": 6.643427838753491,
+        "ripple_mv": 0.7850084507976529,
+        "peak_a": 1.7364606877404851
+      },
+      "margin_mv": 0.5981463101523143,
+      "eligible": true
+    },
+    {
+      "bank": 4,
+      "nominal_uf": 114,
+      "over_47uf": true,
+      "rdm_mohm": 15,
+      "cff_pf": 680,
+      "band": {
+        "at_237_mohm": 2.6004189884704743,
+        "peak_mohm": 6.772956854656013,
+        "peak_hz": 5000000,
+        "worst_10m": 17.410208094337197,
+        "cross_hz": 190248.01957380114,
+        "margin_deg": 80.8191073006431,
+        "crossings": 1
+      },
+      "stress_band": {
+        "at_237_mohm": 2.2689129930983953,
+        "peak_mohm": 8.758024801591972,
+        "peak_hz": 5000000,
+        "worst_10m": 29.512879894308647,
+        "cross_hz": 217242.52951694792,
+        "margin_deg": 52.16230801034206,
+        "crossings": 1
+      },
+      "nominal": {
+        "samples": 4,
+        "minimum_v": 1.0081879151816266,
+        "maximum_v": 1.026222412568553,
+        "phase_deg": 0,
+        "dip_mv": 17.699714718458992,
+        "overshoot_mv": 0.2419390732082416,
+        "ripple_mv": 0.628242492281661,
+        "peak_a": 1.5482899664903274
+      },
+      "low": {
+        "samples": 4,
+        "minimum_v": 0.9819400761443693,
+        "maximum_v": 1.0137154591678135,
+        "phase_deg": 270,
+        "dip_mv": 25.434217361471667,
+        "overshoot_mv": 6.342582436095867,
+        "ripple_mv": 0.7755879882549443,
+        "peak_a": 1.7540894293825988
+      },
+      "high": {
+        "samples": 4,
+        "minimum_v": 1.0173300297163157,
+        "maximum_v": 1.0489976677864026,
+        "phase_deg": 270,
+        "dip_mv": 25.429935966396535,
+        "overshoot_mv": 6.239239347255232,
+        "ripple_mv": 0.7940758614117804,
+        "peak_a": 1.7578695955311179
+      },
+      "margin_mv": 1.0023322135974677,
+      "eligible": true
+    },
+    {
+      "bank": 4,
+      "nominal_uf": 114,
+      "over_47uf": true,
+      "rdm_mohm": 15,
+      "cff_pf": 820,
+      "band": {
+        "at_237_mohm": 2.600439124387499,
+        "peak_mohm": 6.7729682278563015,
+        "peak_hz": 5000000,
+        "worst_10m": 17.39518282097088,
+        "cross_hz": 193780.80237041233,
+        "margin_deg": 79.17172776744212,
+        "crossings": 1
+      },
+      "stress_band": {
+        "at_237_mohm": 2.2689174921659245,
+        "peak_mohm": 8.758028031212705,
+        "peak_hz": 5000000,
+        "worst_10m": 29.98357617174812,
+        "cross_hz": 219731.62121760647,
+        "margin_deg": 50.640282760489555,
+        "crossings": 1
+      },
+      "nominal": {
+        "samples": 4,
+        "minimum_v": 1.0082065547289458,
+        "maximum_v": 1.026222628922957,
+        "phase_deg": 0,
+        "dip_mv": 17.680110814285666,
+        "overshoot_mv": 0.15986465579165277,
+        "ripple_mv": 0.6586406058985972,
+        "peak_a": 1.5479485905902424
+      },
+      "low": {
+        "samples": 4,
+        "minimum_v": 0.9821216330590483,
+        "maximum_v": 1.013546315633394,
+        "phase_deg": 270,
+        "dip_mv": 25.252679622194798,
+        "overshoot_mv": 6.17341974323371,
+        "ripple_mv": 0.7917756112177932,
+        "peak_a": 1.7658718381988918
+      },
+      "high": {
+        "samples": 4,
+        "minimum_v": 1.017513847354268,
+        "maximum_v": 1.0488287064719275,
+        "phase_deg": 270,
+        "dip_mv": 25.24613867113601,
+        "overshoot_mv": 6.070257794776657,
+        "ripple_mv": 0.8105992618758773,
+        "peak_a": 1.7696527317909636
+      },
+      "margin_mv": 1.1712935280725478,
+      "eligible": false
+    },
+    {
+      "bank": 4,
+      "nominal_uf": 114,
+      "over_47uf": true,
+      "rdm_mohm": 15,
+      "cff_pf": 990,
+      "band": {
+        "at_237_mohm": 2.6004560352169546,
+        "peak_mohm": 6.772977932559109,
+        "peak_hz": 5000000,
+        "worst_10m": 17.37406118669568,
+        "cross_hz": 196374.1702192541,
+        "margin_deg": 77.63434119715028,
+        "crossings": 1
+      },
+      "stress_band": {
+        "at_237_mohm": 2.268921231682457,
+        "peak_mohm": 8.7580309094909,
+        "peak_hz": 5000000,
+        "worst_10m": 30.491452916173607,
+        "cross_hz": 221549.68377566006,
+        "margin_deg": 49.24303769902539,
+        "crossings": 1
+      },
+      "nominal": {
+        "samples": 4,
+        "minimum_v": 1.0082447471900118,
+        "maximum_v": 1.0262235222894507,
+        "phase_deg": 0,
+        "dip_mv": 17.640556127745512,
+        "overshoot_mv": 0.035288367019603584,
+        "ripple_mv": 0.7041618271683703,
+        "peak_a": 1.5485401258820697
+      },
+      "low": {
+        "samples": 4,
+        "minimum_v": 0.9822826920547146,
+        "maximum_v": 1.013405884519557,
+        "phase_deg": 270,
+        "dip_mv": 25.091758456800118,
+        "overshoot_mv": 6.032854931582454,
+        "ripple_mv": 0.8222977775179663,
+        "peak_a": 1.777686718718976
+      },
+      "high": {
+        "samples": 4,
+        "minimum_v": 1.0176769239774623,
+        "maximum_v": 1.0486886908789665,
+        "phase_deg": 270,
+        "dip_mv": 25.083206478190956,
+        "overshoot_mv": 5.930102385134806,
+        "ripple_mv": 0.841622141491527,
+        "peak_a": 1.7815510770438678
+      },
+      "margin_mv": 1.3113091210334993,
+      "eligible": false
+    },
+    {
+      "bank": 4,
+      "nominal_uf": 114,
+      "over_47uf": true,
+      "rdm_mohm": 33,
+      "cff_pf": 330,
+      "band": {
+        "at_237_mohm": 2.6018417233919147,
+        "peak_mohm": 6.7815965680618175,
+        "peak_hz": 5000000,
+        "worst_10m": 17.437101199192206,
+        "cross_hz": 173686.56491379553,
+        "margin_deg": 86.73398706369609,
+        "crossings": 1
+      },
+      "stress_band": {
+        "at_237_mohm": 2.266635365301061,
+        "peak_mohm": 8.765323151669753,
+        "peak_hz": 5000000,
+        "worst_10m": 28.73343809104001,
+        "cross_hz": 202460.7928435416,
+        "margin_deg": 58.87324352522829,
+        "crossings": 1
+      },
+      "nominal": {
+        "samples": 4,
+        "minimum_v": 1.008166129644002,
+        "maximum_v": 1.0262334235817845,
+        "phase_deg": 0,
+        "dip_mv": 17.722430520439538,
+        "overshoot_mv": 0.3444383824477981,
+        "ripple_mv": 0.6176889580147282,
+        "peak_a": 1.5483345605240524
+      },
+      "low": {
+        "samples": 4,
+        "minimum_v": 0.9810590569598215,
+        "maximum_v": 1.0144764476893862,
+        "phase_deg": 180,
+        "dip_mv": 26.314799518068032,
+        "overshoot_mv": 7.103624427083011,
+        "ripple_mv": 0.7465311052790025,
+        "peak_a": 1.7076286591466117
+      },
+      "high": {
+        "samples": 4,
+        "minimum_v": 1.0164511597901478,
+        "maximum_v": 1.0497632288907712,
+        "phase_deg": 180,
+        "dip_mv": 26.30812813224992,
+        "overshoot_mv": 7.004857787038077,
+        "ripple_mv": 0.7648276512566277,
+        "peak_a": 1.7111650114963437
+      },
+      "margin_mv": 0.23677110922881717,
+      "eligible": true
+    },
+    {
+      "bank": 4,
+      "nominal_uf": 114,
+      "over_47uf": true,
+      "rdm_mohm": 33,
+      "cff_pf": 470,
+      "band": {
+        "at_237_mohm": 2.601919312393588,
+        "peak_mohm": 6.781641511261215,
+        "peak_hz": 5000000,
+        "worst_10m": 17.42758200631217,
+        "cross_hz": 187706.69330224858,
+        "margin_deg": 84.87989797113536,
+        "crossings": 1
+      },
+      "stress_band": {
+        "at_237_mohm": 2.266652863708786,
+        "peak_mohm": 8.765336677396167,
+        "peak_hz": 5000000,
+        "worst_10m": 28.38328698902309,
+        "cross_hz": 213167.76541287603,
+        "margin_deg": 56.80877496243724,
+        "crossings": 1
+      },
+      "nominal": {
+        "samples": 4,
+        "minimum_v": 1.0081676290254593,
+        "maximum_v": 1.0262333211772232,
+        "phase_deg": 0,
+        "dip_mv": 17.72081379222268,
+        "overshoot_mv": 0.3261876291944521,
+        "ripple_mv": 0.6228625960231771,
+        "peak_a": 1.548432291056446
+      },
+      "low": {
+        "samples": 4,
+        "minimum_v": 0.9816330177864993,
+        "maximum_v": 1.013991277295215,
+        "phase_deg": 180,
+        "dip_mv": 25.740841123487513,
+        "overshoot_mv": 6.6184529342296905,
+        "ripple_mv": 0.7476407214651593,
+        "peak_a": 1.718422180208008
+      },
+      "high": {
+        "samples": 4,
+        "minimum_v": 1.017030855371937,
+        "maximum_v": 1.0492767945864412,
+        "phase_deg": 270,
+        "dip_mv": 25.729248195001773,
+        "overshoot_mv": 6.518422325379802,
+        "ripple_mv": 0.7659486630948731,
+        "peak_a": 1.7221200640548924
+      },
+      "margin_mv": 0.7232054135588584,
+      "eligible": true
+    },
+    {
+      "bank": 4,
+      "nominal_uf": 114,
+      "over_47uf": true,
+      "rdm_mohm": 33,
+      "cff_pf": 680,
+      "band": {
+        "at_237_mohm": 2.601977269762001,
+        "peak_mohm": 6.781676634562771,
+        "peak_hz": 5000000,
+        "worst_10m": 17.409143022202244,
+        "cross_hz": 198317.53058862296,
+        "margin_deg": 81.59833369755906,
+        "crossings": 1
+      },
+      "stress_band": {
+        "at_237_mohm": 2.2666654704514673,
+        "peak_mohm": 8.765348529172796,
+        "peak_hz": 5000000,
+        "worst_10m": 28.915847378353636,
+        "cross_hz": 220825.59992424864,
+        "margin_deg": 53.75477720003383,
+        "crossings": 1
+      },
+      "nominal": {
+        "samples": 4,
+        "minimum_v": 1.0081788890869372,
+        "maximum_v": 1.0262333152078873,
+        "phase_deg": 0,
+        "dip_mv": 17.70877383909708,
+        "overshoot_mv": 0.2502269021837922,
+        "ripple_mv": 0.6496338630725962,
+        "peak_a": 1.5482398278047282
+      },
+      "low": {
+        "samples": 4,
+        "minimum_v": 0.9820892459472546,
+        "maximum_v": 1.0135644410295448,
+        "phase_deg": 270,
+        "dip_mv": 25.285181318583263,
+        "overshoot_mv": 6.1916141966547045,
+        "ripple_mv": 0.756326304895083,
+        "peak_a": 1.738405341052947
+      },
+      "high": {
+        "samples": 4,
+        "minimum_v": 1.0174835311410948,
+        "maximum_v": 1.0488469897209578,
+        "phase_deg": 270,
+        "dip_mv": 25.276572468386107,
+        "overshoot_mv": 6.0886148251919625,
+        "ripple_mv": 0.7748778515301868,
+        "peak_a": 1.742072548565181
+      },
+      "margin_mv": 1.1530102790422436,
+      "eligible": true
+    },
+    {
+      "bank": 4,
+      "nominal_uf": 114,
+      "over_47uf": true,
+      "rdm_mohm": 33,
+      "cff_pf": 820,
+      "band": {
+        "at_237_mohm": 2.601999714059307,
+        "peak_mohm": 6.781690587701264,
+        "peak_hz": 5000000,
+        "worst_10m": 17.394120284295525,
+        "cross_hz": 201859.52249268728,
+        "margin_deg": 79.93162157757754,
+        "crossings": 1
+      },
+      "stress_band": {
+        "at_237_mohm": 2.2666702507922274,
+        "peak_mohm": 8.765353503411966,
+        "peak_hz": 5000000,
+        "worst_10m": 29.342395441903257,
+        "cross_hz": 223354.33765602304,
+        "margin_deg": 52.249608696466126,
+        "crossings": 1
+      },
+      "nominal": {
+        "samples": 4,
+        "minimum_v": 1.0081977901462857,
+        "maximum_v": 1.026233541203748,
+        "phase_deg": 0,
+        "dip_mv": 17.688903138506575,
+        "overshoot_mv": 0.16790763099749917,
+        "ripple_mv": 0.6801135098031263,
+        "peak_a": 1.5478886454142973
+      },
+      "low": {
+        "samples": 4,
+        "minimum_v": 0.9822814670421477,
+        "maximum_v": 1.0133849921417633,
+        "phase_deg": 270,
+        "dip_mv": 25.092979537556847,
+        "overshoot_mv": 6.01214600092681,
+        "ripple_mv": 0.7724367861638992,
+        "peak_a": 1.7503441069257115
+      },
+      "high": {
+        "samples": 4,
+        "minimum_v": 1.0176781128117134,
+        "maximum_v": 1.0486660077207126,
+        "phase_deg": 270,
+        "dip_mv": 25.082011287624884,
+        "overshoot_mv": 5.907612430739562,
+        "ripple_mv": 0.7913392041787315,
+        "peak_a": 1.7543324890914633
+      },
+      "margin_mv": 1.3339922792874326,
+      "eligible": true
+    },
+    {
+      "bank": 4,
+      "nominal_uf": 114,
+      "over_47uf": true,
+      "rdm_mohm": 33,
+      "cff_pf": 990,
+      "band": {
+        "at_237_mohm": 2.6020185515255663,
+        "peak_mohm": 6.781702449359644,
+        "peak_hz": 5000000,
+        "worst_10m": 17.37300216001325,
+        "cross_hz": 204442.24090467556,
+        "margin_deg": 78.39863960343052,
+        "crossings": 1
+      },
+      "stress_band": {
+        "at_237_mohm": 2.2666742202693846,
+        "peak_mohm": 8.76535784032577,
+        "peak_hz": 5000000,
+        "worst_10m": 29.8223521145374,
+        "cross_hz": 225197.60717909716,
+        "margin_deg": 50.87099009234018,
+        "crossings": 1
+      },
+      "nominal": {
+        "samples": 4,
+        "minimum_v": 1.00823624639805,
+        "maximum_v": 1.0262344518300874,
+        "phase_deg": 0,
+        "dip_mv": 17.64908778646257,
+        "overshoot_mv": 0.04334361214763938,
+        "ripple_mv": 0.7256460977160817,
+        "peak_a": 1.5472798962568315
+      },
+      "low": {
+        "samples": 4,
+        "minimum_v": 0.9824520356394351,
+        "maximum_v": 1.013235469303517,
+        "phase_deg": 270,
+        "dip_mv": 24.922549391444228,
+        "overshoot_mv": 5.862488850483905,
+        "ripple_mv": 0.8028976852338943,
+        "peak_a": 1.7624804457064722
+      },
+      "high": {
+        "samples": 4,
+        "minimum_v": 1.0178507892084543,
+        "maximum_v": 1.0485181927922163,
+        "phase_deg": 270,
+        "dip_mv": 24.90947996675019,
+        "overshoot_mv": 5.758732140447531,
+        "ripple_mv": 0.8223164671616878,
+        "peak_a": 1.7664819286526168
+      },
+      "margin_mv": 1.4818072077837918,
+      "eligible": false
+    }
+  ]
+}

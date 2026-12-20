@@ -29,9 +29,15 @@ fn pdn_port(
   ff : Feedback,
   src : Int32,
   loop_gain~ : Bool = false,
+  inject_pwm~ : Bool = false,
 ) -> Phasor raise {
   let zero : Phasor = { re: 0, im: 0, }
   let y = Array::make(25, zero)
+  let rhs : Array[Phasor] = if inject_pwm {
+    [{ re: 1, im: 0, }, zero, zero, zero, zero]
+  } else {
+    []
+  }
   let mut source = zero
   for i, t in arms {
     let z : Phasor = { re: t.r, im: w * t.l - t.inv_c / w, }
@@ -67,6 +73,9 @@ fn pdn_port(
     let inv = y[6 * k].inv()
     for i in (k + 1)..<5 {
       let m = y[5 * i + k].times(inv)
+      if inject_pwm {
+        rhs[i] = rhs[i].minus(m.times(rhs[k]))
+      }
       for j in (k + 1)..<5 {
         y[5 * i + j] = y[5 * i + j].minus(m.times(y[5 * k + j]))
       }
@@ -74,6 +83,8 @@ fn pdn_port(
   }
   if loop_gain {
     source.times(y[24].inv())
+  } else if inject_pwm {
+    rhs[4].times(y[24].inv())
   } else {
     y[24].inv()
   }
@@ -142,4 +153,53 @@ fn Pdn::port_sweep(
     }
   }
   { hz, milliohms, peak, peaks, target, first_over, effective_uf, resonances, }
+}
+
+///|
+/// Peak-to-peak steady-state ripple at U22 in mV. Sum the harmonics of
+/// the ideal triangular inductor ripple up to the chosen brick-wall
+/// bandwidth, using transfer impedance from LP0 to U22. Excludes slew
+/// limiting and transient settling. Absolute voltage limits use raw samples.
+pub fn Pdn::pwm_ripple_mv(
+  p : Pdn,
+  d : PdnDrive,
+  r : PdnRegulator,
+  cff_pf : Double,
+  band_mhz~ : Double = 20,
+) -> Double raise {
+  guard band_mhz > 0 && band_mhz <= 100 else {
+    fail("Invalid ripple bandwidth")
+  }
+  let ff = feedback(cff_pf, Some(r))
+  let arms = p.arms(d)
+  if !d.ripple || r.pwm_mhz > band_mhz {
+    return 0
+  }
+  let duty = r.setpoint() / 5
+  let swing = r.setpoint() * (1 - duty) / (r.pwm_mhz * p.lp_uh)
+  let tau = 6.283185307179586
+  let src = p.branches.map(b => b.id).search("LP0").unwrap()
+  let samples = Array::make(2048, 0.0)
+  for n in 1..<=(band_mhz / r.pwm_mhz).floor().to_int() {
+    let angle = tau * n.to_double()
+    // The triangle's second derivative consists of two opposite
+    // impulses. Pair the positive and negative frequency coefficients.
+    let gain = -2.0 * swing / (duty * (1 - duty) * angle * angle)
+    let i : Phasor = {
+      re: gain * (1 - @math.cos(angle * duty)),
+      im: gain * @math.sin(angle * duty),
+    }
+    let v = i.times(
+      pdn_port(arms, angle * r.pwm_mhz * 1.0e6, ff, src, inject_pwm=true),
+    )
+    for j in 0..<samples.length() {
+      let t = angle * j.to_double() / samples.length().to_double()
+      samples[j] += v.re * @math.cos(t) - v.im * @math.sin(t)
+    }
+  }
+  (
+    samples.fold(init=0.0, fn(a, b) { a.max(b) }) -
+    samples.fold(init=0.0, fn(a, b) { a.min(b) })
+  ) *
+  1000
 }

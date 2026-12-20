@@ -784,3 +784,16 @@ The 3D view and the original desk selection use separate focus state.
   moved one 100 µm mesh cell. Refill both with the same KiCad version and
   compare FP10 contours and all six mesh transfer coefficients before
   attributing small differences to a layout change.
+
+## T1 Rev P · cold load
+
+- Compare O and P at the same response time, PWM frequency and FB errors.
+  The P scope uses 800 ns for both. O’s own archived scope still uses 500 ns.
+- Check independent parasitic combinations. Nominal plane and elevated
+  via/capacitor inductance gave a larger unload peak than simultaneous
+  stress. Keep both unscreened failures and the screened divider condition.
+- Raw peak-to-peak PWM ripple can change with BDF2 step size. Cross-check
+  with the LP0-to-U22 transfer impedance and a stated harmonic bandwidth.
+  Always use raw samples for voltage-window checks.
+- The 114 µF distributed bank exceeds U30’s 47 µF design range. Model
+  headroom and KiCad checks cannot qualify the converter for this bank.

@@ -378,3 +378,8 @@
 .t1-pdn .sc-screen code {color:#cfe0f2}
 .t1.mw-desk .sc-time button.sc-edge {background:#1a3248;color:#e9f5ff;border:1px solid #39526a;font:13px ui-monospace,monospace}
 .t1-pdn .t1-quick {flex-wrap:wrap}
+.t1 .t1-fifteen {grid-template-columns:repeat(15,minmax(0,1fr))}
+@media(min-width:2311px) and (max-width:2470px) {
+  .t1 .t1-fifteen {display:flex;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:6px}
+  .t1 .t1-fifteen .t1-mini {flex:0 0 144px;scroll-snap-align:start}
+}

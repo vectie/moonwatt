@@ -7,7 +7,11 @@ fn d_allocations() -> Array[String] {
 fn t1_power_d(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
   let loads = m.loads.map(s => @string.parse_int(s) catch { _ => -1 })
   let parts = m.design.unwrap().parts
-  let fp10_v = if m.rev == "O" { 0.6 * (1 + 3600.0 / 4990) } else { 1.0 }
+  let fp10_v = if ["O", "P"].contains(m.rev) {
+    0.6 * (1 + 3600.0 / 4990)
+  } else {
+    1.0
+  }
   fn net(n : String) -> Html {
     t1_switch(emit, "net", n, n, m.net == n)
   }
@@ -15,7 +19,7 @@ fn t1_power_d(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
     class="t1-scroll",
     [
       h2("Rev " + m.rev + " · rail budget"),
-      ..if ["L", "M", "N", "O"].contains(m.rev) {
+      ..if ["L", "M", "N", "O", "P"].contains(m.rev) {
         [
           button(
             on_click=emit(SetT1("view", "scope")),
@@ -69,7 +73,7 @@ fn t1_power_d(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
         p("Enter non-negative mA and efficiency from 1 to 100%.")
       },
       h3("Buck sequence"),
-      ..if m.rev == "O" {
+      ..if ["O", "P"].contains(m.rev) {
         [
           p(
             "FP10 · U30 TPS62A02APDDCR. The DC budget uses the unloaded divider setpoint. Check PG0 before enabling U31. Verify the RP00 / RP01 ratio over temperature.",
@@ -99,7 +103,7 @@ fn t1_power_d(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
               td([
                 net(s.rail),
                 span(
-                  (if i == 0 && m.rev == "O" {
+                  (if i == 0 && ["O", "P"].contains(m.rev) {
                     pi_round3(fp10_v)
                   } else {
                     comparison_number(
@@ -123,7 +127,11 @@ fn t1_power_d(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
         "Nearest same-rail shunt capacitor by pad centre. Select a capacitor to locate it. The XY span excludes barrel depth and plane spreading.",
       ),
       ..["U20", "U21", "U22", "U23"].map(id => {
-        let spans = @opt.bypass_spans(parts, id, review=m.rev == "O")
+        let spans = @opt.bypass_spans(
+          parts,
+          id,
+          review=["O", "P"].contains(m.rev),
+        )
         let worst = spans.fold(init=0.0, fn(v, s) { v.max(s.2) })
         details([
           summary(
@@ -182,14 +190,14 @@ fn t1_compare_d(
   }
   let last = boards.length() - 1
   let revisions = [
-    "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O",
+    "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P",
   ][:boards.length()].to_owned()
   let back = boards[boards.length() - 1].parts
     .filter(p => @opt.rear(p))
     .length()
   section(class="t1-scroll t1-compare", [
     if changes is Some(delta) && standard is Some(s) {
-      if ["L", "M", "N", "O"].contains(m.rev) && s.pdn is Some(study) {
+      if ["L", "M", "N", "O", "P"].contains(m.rev) && s.pdn is Some(study) {
         t1_l_heading(emit, study)
       } else if m.rev == "K" {
         t1_k_heading(s)
@@ -213,7 +221,9 @@ fn t1_compare_d(
       ])
     },
     div(
-      class=if m.rev == "O" {
+      class=if m.rev == "P" {
+        "t1-quad t1-six t1-seven t1-nine t1-ten t1-eleven t1-twelve t1-thirteen t1-fourteen t1-fifteen"
+      } else if ["O", "P"].contains(m.rev) {
         "t1-quad t1-six t1-seven t1-nine t1-ten t1-eleven t1-twelve t1-thirteen t1-fourteen"
       } else if m.rev == "N" {
         "t1-quad t1-six t1-seven t1-nine t1-ten t1-eleven t1-twelve t1-thirteen"
@@ -238,12 +248,12 @@ fn t1_compare_d(
       } else {
         "t1-trio"
       },
-      (if ["J", "K", "L", "M", "N", "O"].contains(m.rev) {
+      (if ["J", "K", "L", "M", "N", "O", "P"].contains(m.rev) {
         revisions.rev()
       } else {
         revisions
       }).mapi((index, rev) => {
-        let i = if ["J", "K", "L", "M", "N", "O"].contains(m.rev) {
+        let i = if ["J", "K", "L", "M", "N", "O", "P"].contains(m.rev) {
           last - index
         } else {
           index
@@ -254,7 +264,7 @@ fn t1_compare_d(
     div(
       class="t1-quick",
       [
-        ..(if m.rev == "N" || m.rev == "O" {
+        ..(if m.rev == "N" || ["O", "P"].contains(m.rev) {
           ["FP10", "DAMP0", "FB0", "SW0", "GND", "FP18", "D_P", "RX_P", "TX_P"]
         } else if m.rev == "M" {
           ["FP10", "FB0", "SW0", "GND", "FP18", "D_P", "RX_P", "TX_P"]
@@ -289,7 +299,7 @@ fn t1_compare_d(
       span("")
     },
     if changes is Some(delta) &&
-      ["F", "G", "H", "I", "J", "K", "L", "M", "N", "O"].contains(m.rev) {
+      ["F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P"].contains(m.rev) {
       t1_f_links(
         emit,
         m,
@@ -341,7 +351,11 @@ fn t1_compare_d(
         }),
       ]),
     ]),
-    if m.rev == "O" {
+    if m.rev == "P" {
+      p(
+        "Same routing and pads as O. HOLD · verify distributed capacitance, loop gain, inrush and PG0 before release.",
+      )
+    } else if ["O", "P"].contains(m.rev) {
       p(
         "Same pads, copper and drill centres as N. Check U30 startup, PG0 timing, effective capacitance and the 980–1050 mV window on hardware.",
       )
@@ -398,7 +412,7 @@ fn t1_compare_d(
       t1_download("compare.json", "Rev " + m.rev + " audit", rev=m.rev),
       t1_download(
         "search.json",
-        if ["L", "M", "N", "O"].contains(m.rev) {
+        if ["L", "M", "N", "O", "P"].contains(m.rev) {
           "FP10 trials"
         } else if ["H", "I", "J", "K"].contains(m.rev) {
           "Fan-out trials"

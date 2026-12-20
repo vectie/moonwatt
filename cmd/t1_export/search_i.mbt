@@ -104,11 +104,18 @@ fn i_review(
   m~ : Bool = false,
   n~ : Bool = false,
   o~ : Bool = false,
+  p~ : Bool = false,
 ) -> Json raise {
   let h = i_baseline(base)
   let model = i_baseline(path)
   if j {
-    if o {
+    if p {
+      guard model.parts == p_selected(h).parts &&
+        model.traces == h.traces &&
+        model.planes == h.planes else {
+        fail("Unexpected Rev P board edit")
+      }
+    } else if o {
       guard model.parts == o_selected(h).parts &&
         model.traces == h.traces &&
         model.planes == h.planes else {

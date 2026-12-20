@@ -1,5 +1,8 @@
 ///|
 fn t1_pdn_preset(rev : String, id : String) -> Map[String, String]? {
+  if rev == "P" {
+    return t1_p_preset(id)
+  }
   if rev == "O" {
     return t1_o_preset(id)
   }
@@ -89,7 +92,9 @@ fn t1_n_loss(
     " mΩ · " +
     pi_round3(mW) +
     " mW mean over 36 µs. " +
-    (if rev == "O" {
+    (if rev == "P" {
+      "O uses 15 mΩ."
+    } else if rev == "O" {
       "N uses 33 mΩ."
     } else {
       "M has a direct return. Reduced C estimates small-signal capacitance at 1 V."

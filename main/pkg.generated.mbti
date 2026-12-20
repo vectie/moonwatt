@@ -101,6 +101,9 @@ type T1Change
 #derive(Eq)
 type T1Compare
 
+#derive(Eq, @json.FromJson)
+type T1Delay
+
 #derive(Eq)
 type T1Desk
 
@@ -145,6 +148,9 @@ type T1LowSweep
 
 #derive(Eq, @json.FromJson)
 type T1Measured
+
+#derive(Eq, @json.FromJson)
+type T1Mixed
 
 type T1Msg
 
