@@ -62,8 +62,20 @@ pub(all) struct Pdn {
   lp_uh : Double
   branches : Array[PdnBranch]
 }
-pub fn Pdn::simulate(Self, PdnDrive, rate? : Int32) -> (Capture, PdnStats) raise
-pub fn Pdn::sweep(Self, PdnDrive, Double) -> ImpedanceSweep raise
+pub fn Pdn::band(Self, PdnDrive, cff_pf? : Double) -> PdnBand raise
+pub fn Pdn::simulate(Self, PdnDrive, rate? : Int32, cff_pf? : Double, probe_fb? : Bool) -> (Capture, PdnStats) raise
+pub fn Pdn::sweep(Self, PdnDrive, Double, cff_pf? : Double) -> ImpedanceSweep raise
+
+#derive(Eq, @json.FromJson, @json.ToJson)
+pub(all) struct PdnBand {
+  at_237_mohm : Double
+  peak_mohm : Double
+  peak_hz : Double
+  worst_10m : Double
+  cross_hz : Double
+  margin_deg : Double
+  crossings : Int32
+}
 
 #derive(Eq, @json.FromJson, @json.ToJson)
 pub(all) struct PdnBranch {

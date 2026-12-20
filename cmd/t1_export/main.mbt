@@ -1,6 +1,6 @@
 ///|
 fn onboard(rev : String) -> Bool {
-  ["D", "E", "F", "G", "H", "I", "J", "K", "L"].contains(rev)
+  ["D", "E", "F", "G", "H", "I", "J", "K", "L", "M"].contains(rev)
 }
 
 ///|
@@ -9,7 +9,7 @@ fn main {
   let revisions = args.filter(s => {
     [
       "--rev-c", "--rev-d", "--rev-e", "--rev-f", "--rev-g", "--rev-h", "--rev-i",
-      "--rev-j", "--rev-k", "--rev-l",
+      "--rev-j", "--rev-k", "--rev-l", "--rev-m",
     ].contains(s)
   })
   let rev = match revisions {
@@ -24,13 +24,19 @@ fn main {
     ["--rev-j"] => "J"
     ["--rev-k"] => "K"
     ["--rev-l"] => "L"
+    ["--rev-m"] => "M"
     _ => fail("Choose one revision")
   }
   let c = rev == "C"
   let d = onboard(rev)
   let name = "T1-" + rev + "."
   let options = args.filter(s => !revisions.contains(s))
-  if options is [_, "--check-windows", dir] && ["J", "K", "L"].contains(rev) {
+  if options is [_, "--search-m", dir] {
+    search_m(dir)
+    return
+  }
+  if options is [_, "--check-windows", dir] &&
+    ["J", "K", "L", "M"].contains(rev) {
     for ext in ["F_Mask.gts", "F_Paste.gtp"] {
       check_j_windows(
         @fs.read_file_to_string(dir + "/T1-" + rev + "-" + ext),
@@ -120,7 +126,10 @@ fn main {
   fn write(ext : String, data : String) -> Unit raise {
     @fs.write_string_to_file(dir + "/" + name + ext, data)
   }
-  let (ps, traces, width, height) = if rev == "L" {
+  let (ps, traces, width, height) = if rev == "M" {
+    let r = m_selected(i_baseline("public/t1-l/T1-L."))
+    (r.parts, r.traces, r.width, r.height)
+  } else if rev == "L" {
     let r = l_selected(i_baseline("public/t1-k/T1-K."))
     (r.parts, r.traces, r.width, r.height)
   } else if rev == "K" {
@@ -170,7 +179,7 @@ fn main {
     write("JLC-BOM.csv", parts)
     write("JLC-CPL.csv", place)
   }
-  if rev == "K" || rev == "L" {
+  if rev == "K" || rev == "L" || rev == "M" {
     write("contacts.csv", k_contacts(ps))
   }
   write("pins.csv", pinmap(ps))

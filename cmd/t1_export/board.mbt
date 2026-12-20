@@ -104,7 +104,8 @@ fn board(
     rev != "I" &&
     rev != "J" &&
     rev != "K" &&
-    rev != "L" {
+    rev != "L" &&
+    rev != "M" {
     "(5 \"In5.Cu\" power)(6 \"In6.Cu\" power) "
   } else {
     ""
@@ -136,7 +137,7 @@ fn board(
       $| \{back}(35 "F.Paste" user "F.Paste") (37 "F.SilkS" user "F.Silkscreen")
       $| (38 "B.Mask" user "B.Mask") (39 "F.Mask" user "F.Mask") (44 "Edge.Cuts" user)
       $| (47 "F.CrtYd" user "F.Courtyard") (49 "F.Fab" user))
-      $|(setup \{if (rev=="K" || rev=="L") {k_stack()} else {""}}(pad_to_mask_clearance 0.03))
+      $|(setup \{if (rev=="K" || rev=="L" || rev=="M") {k_stack()} else {""}}(pad_to_mask_clearance 0.03))
       $|(net 0 "")
     ),
   )
@@ -223,7 +224,7 @@ fn footprint(
     } else {
       "thru_hole circle"
     }
-    let pads = if (rev == "J" || rev == "K" || rev == "L") &&
+    let pads = if (rev == "J" || rev == "K" || rev == "L" || rev == "M") &&
       p.id == "U23" &&
       a.id == "57" {
       for layer in ["F.Mask", "F.Paste"] {
@@ -286,7 +287,7 @@ fn finish_board(
     }) {
     let xy = z.polygon.map(p => "(xy \{pos(p.0,p.1)})").join(" ")
     push(
-      "(zone (net \{nets[z.net]})(net_name \"\{z.net}\")(layer \"\{z.layer}\")(hatch edge 0.5)(connect_pads yes(clearance \{if rev == "I" || rev == "J" || (rev=="K" || rev=="L") { "0.135" } else { "0.16" }}))(min_thickness 0.15)(fill yes(thermal_gap 0.3)(thermal_bridge_width 0.3))(polygon (pts \{xy})))",
+      "(zone (net \{nets[z.net]})(net_name \"\{z.net}\")(layer \"\{z.layer}\")(hatch edge 0.5)(connect_pads yes(clearance \{if rev == "I" || rev == "J" || (rev=="K" || rev=="L" || rev=="M") { "0.135" } else { "0.16" }}))(min_thickness 0.15)(fill yes(thermal_gap 0.3)(thermal_bridge_width 0.3))(polygon (pts \{xy})))",
     )
   }
   fn silk(x : Int32, y : Int32, s : String) -> Unit {
@@ -371,7 +372,8 @@ fn dense_rules(rev : String) -> String {
   let (diameter, drill) = if rev == "I" ||
     rev == "J" ||
     rev == "K" ||
-    rev == "L" {
+    rev == "L" ||
+    rev == "M" {
     ("0.45", "0.2")
   } else if ["E", "F", "G", "H"].contains(rev) {
     ("0.4", "0.2")
@@ -384,7 +386,7 @@ fn dense_rules(rev : String) -> String {
     $| "net_settings":{"classes":[{"name":"Default","clearance":0.1,"track_width":0.12,"via_diameter":\{diameter},"via_drill":\{drill}}],"meta":{"version":3}},
     $| "meta":{"filename":"T1-\{rev}.kicad_pro","version":1}
     $|}
-  if rev == "K" || rev == "L" {
+  if rev == "K" || rev == "L" || rev == "M" {
     settings.replace_all(
       old="\"track_width\":0.12,",
       new="\"track_width\":0.12,\"diff_pair_width\":0.16,\"diff_pair_gap\":0.24,",

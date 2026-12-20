@@ -46,6 +46,7 @@ fn pi_plot(
   base : @power.ImpedanceSweep,
   k : Int32,
   fp10~ : Bool = false,
+  reference~ : String = "K",
 ) -> Html {
   let mut low = 1.0e9
   let mut high = 0.0
@@ -102,7 +103,7 @@ fn pi_plot(
       strong("|Z| · mΩ"),
       span(
         if fp10 {
-          "Dashed K · " + pi_round3(base.milliohms[k]) + " mΩ"
+          "Dashed " + reference + " · " + pi_round3(base.milliohms[k]) + " mΩ"
         } else {
           "Dashed · nominal bank"
         },

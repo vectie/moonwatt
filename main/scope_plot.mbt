@@ -179,7 +179,15 @@ fn scope_channel(
     "\{scope_text(pp)} \{unit}"
   }
   let readout = if held is Some(data) {
-    (if lab.mode == "fp10" { "L − K " } else { "Held Δ " }) +
+    (if lab.mode == "fp10" {
+      if lab.title == "Rev M" {
+        "M − L "
+      } else {
+        "L − K "
+      }
+    } else {
+      "Held Δ "
+    }) +
     "\{scope_text(ys[lab.cursor]-data[lab.cursor])} \{unit}"
   } else {
     ""
@@ -285,7 +293,11 @@ fn scope_screen(
       },
       span(
         if lab.mode == "fp10" {
-          "Solid L · dashed K"
+          if lab.title == "Rev M" {
+            "Solid M · dashed L"
+          } else {
+            "Solid L · dashed K"
+          }
         } else if lab.held is Some(_) {
           "Dashed · held run"
         } else {

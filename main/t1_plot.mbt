@@ -267,7 +267,7 @@ fn t1_plot_panel(
         ),
         ..if m.design is Some(board) {
           let labels = if m.net == "FP10" &&
-            ["H", "I", "J", "K", "L"].contains(m.rev) {
+            ["H", "I", "J", "K", "L", "M"].contains(m.rev) {
             @opt.core_returns(board.parts, board.traces).map(t => t.ball) catch {
               _ => []
             }
@@ -375,7 +375,7 @@ fn t1_plot_panel(
         div(class="t1-plot-head", [span("Through board")]),
         div([swatch(t1_through_ink), span("Plated holes & vias")]),
         div([swatch(t1_edge_ink), span("Board outline")]),
-        if ["J", "K", "L"].contains(m.rev) &&
+        if ["J", "K", "L", "M"].contains(m.rev) &&
           m.selection == "U23" &&
           m.plot.pad == "57" &&
           m.plot.front {
@@ -386,9 +386,9 @@ fn t1_plot_panel(
         if m.design is Some(board) &&
           (
             @opt.local_returns().contains(m.net) ||
-            (m.net == "FP10" && ["H", "I", "J", "K", "L"].contains(m.rev))
+            (m.net == "FP10" && ["H", "I", "J", "K", "L", "M"].contains(m.rev))
           ) &&
-          ["F", "G", "H", "I", "J", "K", "L"].contains(m.rev) {
+          ["F", "G", "H", "I", "J", "K", "L", "M"].contains(m.rev) {
           let sites = t1_return_sites(m, board)
           div([
             swatch(t1_return_ink),

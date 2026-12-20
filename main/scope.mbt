@@ -430,7 +430,9 @@ fn PcbInspector::scope_step(
 
 ///|
 fn scope_unit(name : String) -> String {
-  if ["Source K", "Source L", "Load K", "Load L"].contains(name) {
+  if ["Source K", "Source L", "Source M", "Load K", "Load L", "Load M"].contains(
+      name,
+    ) {
     return "A"
   }
   match name {

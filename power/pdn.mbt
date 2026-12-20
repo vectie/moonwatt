@@ -191,6 +191,8 @@ pub fn Pdn::simulate(
   p : Pdn,
   d : PdnDrive,
   rate~ : Int32 = 600,
+  cff_pf~ : Double = 0,
+  probe_fb~ : Bool = false,
 ) -> (Capture, PdnStats) raise {
   guard [300, 600, 1200, 2400].contains(rate) else {
     fail("Use a PWM-aligned rate")
@@ -198,10 +200,20 @@ pub fn Pdn::simulate(
   let arms = p.arms(d)
   let dt = 1.0e-6 / rate.to_double()
   let h = dt * 2 / 3
+  let ff = feedback(cff_pf)
+  let gain = (h + ff.zero) / (h + ff.pole)
+  let mut last_v = 0.0
+  let mut prior_v = 0.0
+  let mut last_fb = 0.0
+  let mut prior_fb = 0.0
+  let sense = []
+  let launch = []
   let g = arms.map(t => 1.0 / (t.r + t.l / h + h * t.inv_c))
-  let m = pdn_factor(arms, g)
   let n = arms.length()
   let src = p.branches.map(b => b.id).search("LP0").unwrap()
+  let plain = g[src]
+  g[src] *= gain
+  let m = pdn_factor(arms, g)
   let fixed = g.copy()
   fixed[src] = 0
   let open_loop = pdn_factor(arms, fixed)
@@ -246,10 +258,17 @@ pub fn Pdn::simulate(
     v[2] = 0
     v[3] = 0
     v[4] = -draw
+    // Normalize the physical divider to its DC gain. Only the source
+    // admittance sees this factor. Flux history stays in physical amps.
+    let offset = (
+        ff.pole * (4 * last_fb - prior_fb) - ff.zero * (4 * last_v - prior_v)
+      ) /
+      (3 * (h + ff.pole))
     for i, b in arms {
       let e = (b.l / h * (4 * amps[i] - old[i]) - (4.0 * charge[i] - prev[i])) /
         3 *
-        g[i]
+        (if i == src { plain } else { g[i] }) +
+        (if i == src { plain * offset } else { 0.0 })
       history[i] = e
       v[b.a] -= e
       if b.b >= 0 {
@@ -288,7 +307,15 @@ pub fn Pdn::simulate(
       prev[i] = charge[i]
       charge[i] = c
     }
+    prior_v = last_v
+    last_v = v[0]
+    prior_fb = last_fb
+    last_fb = gain * v[0] + offset
     if k >= 0 {
+      if probe_fb {
+        sense.push(0.6 * (1 + last_fb))
+        launch.push(1.0 + last_v)
+      }
       let out = 1.0 + v[4]
       core.push(out)
       plane.push(1.0 + v[3])
@@ -331,6 +358,10 @@ pub fn Pdn::simulate(
       "Load": load,
       "Source": source,
     },
+  }
+  if probe_fb {
+    trace.signals["FB0"] = sense
+    trace.signals["LP0 out"] = launch
   }
   let effective_uf = p.branches.fold(init=0.0, fn(t, b) {
     if b.id.has_prefix("C") {

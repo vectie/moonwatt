@@ -338,6 +338,11 @@
 .t1 .t1-k-sections>div {min-width:0;overflow-x:auto}
 @media(max-width:940px){.t1 .t1-k-sections{grid-template-columns:1fr}}
 .t1 .t1-eleven {grid-template-columns:repeat(11,minmax(0,1fr))}
+.t1 .t1-twelve {grid-template-columns:repeat(12,minmax(0,1fr))}
+@media(max-width:1990px){
+  .t1 .t1-twelve {display:flex;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:6px}
+  .t1 .t1-twelve .t1-mini {flex:0 0 144px;scroll-snap-align:start}
+}
 @media(max-width:1830px){
   .t1 .t1-eleven {display:flex;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:6px}
   .t1 .t1-eleven .t1-mini {flex:0 0 144px;scroll-snap-align:start}

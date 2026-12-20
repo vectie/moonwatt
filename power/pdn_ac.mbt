@@ -23,17 +23,44 @@ fn Phasor::inv(a : Phasor) -> Phasor raise {
 ///|
 /// Eliminate four internal nodes, leaving the driving-point admittance
 /// at the ball group. Independent of time integration and PWM phase.
-fn pdn_port(arms : Array[Arm], w : Double) -> Double raise {
+fn pdn_port(
+  arms : Array[Arm],
+  w : Double,
+  ff : Feedback,
+  src : Int32,
+  loop_gain~ : Bool = false,
+) -> Phasor raise {
   let zero : Phasor = { re: 0, im: 0, }
   let y = Array::make(25, zero)
-  for t in arms {
+  let mut source = zero
+  for i, t in arms {
     let z : Phasor = { re: t.r, im: w * t.l - t.inv_c / w, }
-    let g = z.inv()
+    let mut g = z.inv()
+    if i == src {
+      if ff.zero > 0 {
+        let top : Phasor = { re: 1, im: w * ff.zero, }
+        let bottom : Phasor = { re: 1, im: w * ff.pole, }
+        g = g.times(top).times(bottom.inv())
+      }
+      source = g
+      if loop_gain {
+        continue
+      }
+    }
     y[t.a * 6] = y[t.a * 6].plus(g)
     if t.b >= 0 {
       y[t.b * 6] = y[t.b * 6].plus(g)
       y[5 * t.a + t.b] = y[5 * t.a + t.b].minus(g)
       y[5 * t.b + t.a] = y[5 * t.b + t.a].minus(g)
+    }
+  }
+  // Swap the launch into the final row for the passive input impedance.
+  if loop_gain {
+    for i in 0..<5 {
+      y.swap(i, i + 20)
+    }
+    for i in 0..<5 {
+      y.swap(i * 5, i * 5 + 4)
     }
   }
   for k in 0..<4 {
@@ -45,7 +72,11 @@ fn pdn_port(arms : Array[Arm], w : Double) -> Double raise {
       }
     }
   }
-  y[24].inv().magnitude() * 1000
+  if loop_gain {
+    source.times(y[24].inv())
+  } else {
+    y[24].inv()
+  }
 }
 
 ///|
@@ -53,8 +84,11 @@ pub fn Pdn::sweep(
   p : Pdn,
   d : PdnDrive,
   budget_mv : Double,
+  cff_pf~ : Double = 0,
 ) -> ImpedanceSweep raise {
   let arms = p.arms(d)
+  let ff = feedback(cff_pf)
+  let src = p.branches.map(b => b.id).search("LP0").unwrap()
   let tau = 6.283185307179586
   let target = if d.high > d.idle && budget_mv > 0 {
     Some(budget_mv / (d.high - d.idle))
@@ -68,7 +102,7 @@ pub fn Pdn::sweep(
   let peaks = []
   for i in 0..<=240 {
     let f = 1000.0 * @math.pow(10.0, i.to_double() / 48)
-    let z = pdn_port(arms, tau * f)
+    let z = pdn_port(arms, tau * f, ff, src).magnitude() * 1000
     hz.push(f)
     milliohms.push(z)
     if z > milliohms[peak] {

@@ -1,8 +1,12 @@
 ///|
 #derive(Eq, FromJson)
 struct T1Pdn {
-  k : @power.Pdn
+  k : @power.Pdn?
   l : @power.Pdn
+  m : @power.Pdn?
+  cff_pf : Double?
+  band_l : @power.PdnBand?
+  band_m : @power.PdnBand?
   before : @power.PdnStats
   after : @power.PdnStats
   drive : @power.PdnDrive
@@ -10,16 +14,43 @@ struct T1Pdn {
 }
 
 ///|
-fn t1_pdn(report : Json) -> T1Pdn raise {
+fn T1Pdn::prior(s : T1Pdn) -> @power.Pdn {
+  s.k.unwrap_or(s.l)
+}
+
+///|
+fn T1Pdn::current(s : T1Pdn) -> @power.Pdn {
+  s.m.unwrap_or(s.l)
+}
+
+///|
+fn T1Pdn::rev(s : T1Pdn) -> String {
+  if s.m is Some(_) {
+    "M"
+  } else {
+    "L"
+  }
+}
+
+///|
+fn t1_pdn(report : Json, rev~ : String = "L") -> T1Pdn raise {
   guard report is { "pdn": data, .. } else { fail("Missing FP10 study") }
   let s : T1Pdn = @json.from_json(data)
-  guard !s.measured && s.k.lp_uh == 1 && s.l.lp_uh == 2.2 else {
+  guard !s.measured && s.l.lp_uh == 2.2 && rev == s.rev() else {
     fail("Review simulation inputs")
   }
-  guard s.k.branches.map(b => b.id) == s.l.branches.map(b => b.id) else {
+  match (s.k, s.m) {
+    (Some(k), None) if k.lp_uh == 1 && s.cff_pf is None => ()
+    (None, Some(m)) if m.lp_uh == 1 &&
+      s.cff_pf == Some(47) &&
+      s.band_l is Some(_) &&
+      s.band_m is Some(_) => ()
+    _ => fail("Missing reference or feedback model")
+  }
+  guard s.prior().branches.map(b => b.id) == s.current().branches.map(b => b.id) else {
     fail("Unmatched FP10 branches")
   }
-  for model in [s.k, s.l] {
+  for model in [s.prior(), s.current()] {
     guard model.branches.filter(b => b.id.has_prefix("U22.")).length() == 9 &&
       model.branches.filter(b => b.id.has_prefix("CF0")).length() == 7 &&
       model.branches.any(b => b.id == "CP01" && b.src == 1) &&
@@ -32,11 +63,24 @@ fn t1_pdn(report : Json) -> T1Pdn raise {
 }
 
 ///|
-fn t1_pdn_summary(a : @power.PdnStats, b : @power.PdnStats) -> Html {
+fn t1_pdn_summary(
+  a : @power.PdnStats,
+  b : @power.PdnStats,
+  rev~ : String = "L",
+) -> Html {
   fn item(label : String, x : Double, y : Double, unit : String) -> Html {
     let higher = unit == "mV" && y > x + 0.005
-    div(class=if higher { "t1-pdn-higher" } else { "" }, [
-      span(if higher { label + " · higher in L" } else { label }),
+    let over = rev == "M" && label == "Load dip" && y > 20
+    div(class=if higher || over { "t1-pdn-higher" } else { "" }, [
+      span(
+        if over {
+          label + " · over 20 mV"
+        } else if higher {
+          label + " · higher in " + rev
+        } else {
+          label
+        },
+      ),
       strong(comparison_number(x) + " → " + comparison_number(y) + " " + unit),
     ])
   }
@@ -50,6 +94,19 @@ fn t1_pdn_summary(a : @power.PdnStats, b : @power.PdnStats) -> Html {
 
 ///|
 fn t1_l_heading(emit : @rabbita.Emit[T1Msg], s : T1Pdn) -> Html {
+  if s.band_l is Some(a) && s.band_m is Some(b) {
+    return div([
+      div(class="t1-compare-title", [
+        h2("Rev M · FPGA load release"),
+        button(on_click=emit(SetT1("view", "scope")), "Open virtual scope →"),
+      ]),
+      code(
+        "L → M   /   U22 · FP10   /   Simulated 0.4 → 1.4 → 0.4 A · 50 ns",
+      ),
+      t1_pdn_summary(s.before, s.after, rev="M"),
+      t1_band_summary(a, b, Some(20)),
+    ])
+  }
   let warning = if (Some(s.l.sweep(s.drive, 20)) catch { _ => None }) is Some(z) &&
     z.target is Some(limit) &&
     !z.peaks.is_empty() {
@@ -86,13 +143,18 @@ fn t1_pdn_parts(emit : @rabbita.Emit[T1Msg], s : T1Pdn) -> Html {
   details([
     summary("FP10 · nominal parts and mounted loop estimates"),
     p(
-      "LP0 changes from 1 to 2.2 µH. CP01 and CFB0 each use 22 µF. Six local parts use 470 nF and CF04 keeps 100 nF. Values below include estimated DC bias. Select a pad to inspect its leads.",
+      (if s.rev() == "M" {
+        "LP0 · 1 µH. CP01 and CFB0 · 10 µF each. CF00–03 · 4.7 µF each. CF04–06 · 2.2 µF each. CFF0 · 47 pF across RP00."
+      } else {
+        "LP0 changes from 1 to 2.2 µH. CP01 and CFB0 each use 22 µF. Six local parts use 470 nF and CF04 keeps 100 nF."
+      }) +
+      " Values below include estimated DC bias. Select a pad to inspect its leads.",
     ),
     table([
       thead([
         tr([
           th("Part"),
-          th("K → L · µF"),
+          th(if s.rev() == "M" { "L → M · µF" } else { "K → L · µF" }),
           th("ESR · mΩ"),
           th("ESL · nH"),
           th("Via pair · nH"),
@@ -100,10 +162,13 @@ fn t1_pdn_parts(emit : @rabbita.Emit[T1Msg], s : T1Pdn) -> Html {
         ]),
       ]),
       tbody(
-        s.l.branches
+        s.current().branches
         .filter(b => b.id.has_prefix("C"))
         .map(b => {
-          let a = s.k.branches.iter().find_first(v => v.id == b.id).unwrap()
+          let a = s.prior().branches
+            .iter()
+            .find_first(v => v.id == b.id)
+            .unwrap()
           tr([
             td([
               button(
@@ -123,11 +188,19 @@ fn t1_pdn_parts(emit : @rabbita.Emit[T1Msg], s : T1Pdn) -> Html {
     p(
       "Board-side estimate. Verify capacitor bias, LP0 footprint, source dynamics, package impedance and load on hardware.",
     ),
-    div(class="t1-quick", [
-      button(on_click=emit(SetT1("inspect", "LP0:2")), "LP0 →"),
-      button(on_click=emit(SetT1("inspect", "TP_OUT0:1")), "TP_OUT0 →"),
-      button(on_click=emit(SetT1("view", "scope")), "Simulate FP10 →"),
-    ]),
+    div(
+      class="t1-quick",
+      [
+        ..if s.rev() == "M" {
+          [button(on_click=emit(SetT1("inspect", "CFF0:2")), "CFF0 · FB0 →")]
+        } else {
+          []
+        },
+        button(on_click=emit(SetT1("inspect", "LP0:2")), "LP0 →"),
+        button(on_click=emit(SetT1("inspect", "TP_OUT0:1")), "TP_OUT0 →"),
+        button(on_click=emit(SetT1("view", "scope")), "Simulate FP10 →"),
+      ],
+    ),
   ])
 }
 
@@ -139,6 +212,7 @@ struct T1Instrument {
   before : @power.PdnStats
   after : @power.PdnStats
   sweep : (@power.ImpedanceSweep, @power.ImpedanceSweep)?
+  bands : (@power.PdnBand, @power.PdnBand)?
 }
 
 ///|
@@ -156,21 +230,30 @@ fn T1Instrument::new(s : T1Pdn) -> T1Instrument {
     dial("esl", "Cap ESL", "×", 1, 0.1, 4),
     dial("retain", "Effective C", "×", 1, 0.1, 1.25),
     dial("budget", "AC allowance", "mV", 20, 1, 100),
-    dial("LP0", "L · LP0", "µH", s.l.lp_uh, 0.5, 4),
+    dial("LP0", s.rev() + " · LP0", "µH", s.current().lp_uh, 0.5, 4),
   ]
-  for b in s.l.branches {
+  if s.cff_pf is Some(pf) {
+    parts.push(dial("CFF0", "M · CFF0", "pF", pf, 0, 220))
+  }
+  for b in s.current().branches {
     if b.id.has_prefix("C") {
-      parts.push(dial(b.id, "L · " + b.id, "µF", scope_round(b.uf), 0, 50))
+      parts.push(
+        dial(b.id, s.rev() + " · " + b.id, "µF", scope_round(b.uf), 0, 50),
+      )
     }
   }
   let lab : ScopeDesk = {
     integrity: false,
     elf_rail: false,
-    frequency: 144,
+    frequency: if s.rev() == "M" {
+      162
+    } else {
+      144
+    },
     spans: {},
     bench: Bench::new(PowerStudy::new()),
     rail: "FP10",
-    title: "U22",
+    title: "Rev " + s.rev(),
     open: true,
     mode: "fp10",
     parts,
@@ -184,7 +267,11 @@ fn T1Instrument::new(s : T1Pdn) -> T1Instrument {
     dirty: true,
     error: "",
     span: 36,
-    cursor: 3600,
+    cursor: if s.rev() == "M" {
+      14400
+    } else {
+      3600
+    },
   }
   let inst : T1Instrument = {
     study: s,
@@ -192,6 +279,7 @@ fn T1Instrument::new(s : T1Pdn) -> T1Instrument {
     before: s.before,
     after: s.after,
     sweep: None,
+    bands: None,
   }
   inst.update("run", "")
 }
@@ -216,26 +304,39 @@ fn T1Instrument::run(t : T1Instrument) -> T1Instrument raise {
     retain: v["retain"],
     ripple: true,
   }
-  let k = t.study.k
-  let l : @power.Pdn = {
+  let prior = t.study.prior()
+  let current : @power.Pdn = {
     lp_uh: v["LP0"],
-    branches: t.study.l.branches
+    branches: t.study.current().branches
     .filter(b => !v.contains(b.id) || v[b.id] > 0)
     .map(b => if b.id.has_prefix("C") { { ..b, uf: v[b.id], } } else { b }),
   }
-  guard l.branches.any(b => b.id == "CP01") else {
+  guard current.branches.any(b => b.id == "CP01") else {
     raise @power.Invalid("Keep CP01 fitted at the converter output.")
   }
   let rate = if drive.rise_ns < 30 { 1200 } else { 600 }
-  let (held, before) = k.simulate(drive, rate~)
-  let (trace, after) = l.simulate(drive, rate~)
-  let sweep = Some((l.sweep(drive, v["budget"]), k.sweep(drive, v["budget"])))
+  let probe_fb = t.study.rev() == "M"
+  let cff_pf = v.get("CFF0").unwrap_or(0)
+  let (held, before) = prior.simulate(drive, rate~, probe_fb~)
+  let (trace, after) = current.simulate(drive, rate~, cff_pf~, probe_fb~)
+  let sweep = Some(
+    (
+      current.sweep(drive, v["budget"], cff_pf~),
+      prior.sweep(drive, v["budget"]),
+    ),
+  )
+  let bands = if probe_fb {
+    Some((prior.band(drive), current.band(drive, cff_pf~)))
+  } else {
+    None
+  }
   let cursor = lab.cursor * rate / lab.trace.map(a => a.rate).unwrap_or(600)
   {
     ..t,
     before,
     after,
     sweep,
+    bands,
     lab: {
       ..lab,
       trace: Some(trace),
@@ -256,6 +357,15 @@ fn T1Instrument::update(
   let lab = t.lab
   if k == "reset" {
     return T1Instrument::new(t.study)
+  }
+  if k == "preset" && t.study.rev() == "M" {
+    guard t1_m_preset(v) is Some(edits) else { return t }
+    let rate = lab.trace.map(a => a.rate).unwrap_or(600)
+    let next = {
+      ..t,
+      lab: { ..lab, edits, span: 12, cursor: 24 * rate, frequency: 162, },
+    }
+    return next.update("run", "")
   }
   if k == "run" {
     return t.run() catch {
@@ -285,12 +395,14 @@ fn T1Instrument::update(
     "mode" => { ..lab, integrity: v == "z", }
     "csv" if !lab.dirty && lab.trace is Some(a) && lab.held is Some(b) => {
       let signals : Map[String, Array[Double]] = Map([])
+      let rev = t.study.rev()
+      let prev = t1_previous(rev)
       for name, ys in a.signals {
-        signals[name + " K"] = b.signals[name]
-        signals[name + " L"] = ys
+        signals[name + " " + prev] = b.signals[name]
+        signals[name + " " + rev] = ys
       }
       pcb_download(
-        "FP10-K-L-simulation.csv",
+        "FP10-" + prev + "-" + rev + "-simulation.csv",
         scope_csv({ ..a, signals, }),
         "text/csv",
       )
@@ -318,6 +430,9 @@ fn t1_scope(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
     return section(class="t1-scroll", [p("Loading FP10 model…")])
   }
   let lab = t.lab
+  let rev = t.study.rev()
+  let prev = t1_previous(rev)
+  let run = "Run " + prev + " + " + rev
   let scope : @rabbita.Emit[PcbMsg] = emit.map(msg => {
     match msg {
       Field(k, v) => Probe(k, v)
@@ -337,94 +452,159 @@ fn t1_scope(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
       name,
     )
   }
-  section(class="t1-scroll t1-pdn", [
-    div(class="t1-compare-title", [
-      h2("FP10 · Virtual scope"),
-      code("K → L   /   Simulation · board side of U22"),
-    ]),
-    group(0, 4),
-    details([
-      summary("Parasitics, converter and capacitor values"),
-      p(
-        "Common multipliers apply to both boards. Adjust L components below using effective capacitance. Set a bypass to zero to remove it from this run.",
-      ),
-      group(4, 11),
-      group(11, lab.parts.length()),
-    ]),
-    div(class="t1-quick", [
-      button(on_click=emit(Probe("run", "")), "Run K + L"),
-      button(on_click=emit(Probe("reset", "")), "Reset"),
-      tab("time", "Waveforms", !lab.integrity),
-      tab("z", "Impedance", lab.integrity),
-      button(
-        disabled=lab.dirty,
-        on_click=emit(Probe("csv", "")),
-        "Waveform CSV",
-      ),
-    ]),
-    if lab.dirty {
-      p(
-        if lab.error != "" {
-          lab.error
-        } else {
-          "Run K + L to apply the new inputs."
-        },
-      )
-    } else if lab.trace is Some(a) && t.sweep is Some((z, base)) {
-      div([
-        t1_pdn_summary(t.before, t.after),
-        div(class="sc-stage", [
-          if lab.integrity {
-            div(class="sc-screen", [
-              pi_plot(scope, z, base, lab.frequency, fp10=true),
-              span(
-                if z.first_over is Some(i) {
-                  "First sample above target · " + pi_frequency(z.hz[i])
-                } else if z.target is None {
-                  "Choose a nonzero step for an impedance target."
-                } else {
-                  "L stays within the sampled budget."
-                },
-              ),
-              div(
-                class="sc-time",
-                [
-                  span("L peaks"),
-                  ..z.peaks.map(i => {
-                    button(
-                      class="sc-edge",
-                      on_click=emit(Probe("scope-frequency", i.to_string())),
-                      pi_frequency(z.hz[i]) +
-                      " · " +
-                      pi_round3(z.milliohms[i]) +
-                      " mΩ",
-                    )
-                  }),
-                ],
-              ),
-            ])
+  fn preset(id : String, label : String) -> Html {
+    let active = Some(lab.edits) == t1_m_preset(id)
+    button(
+      attrs=attrs([("aria-pressed", active.to_string())]),
+      on_click=emit(Probe("preset", id)),
+      label,
+    )
+  }
+  section(
+    class="t1-scroll t1-pdn",
+    [
+      div(class="t1-compare-title", [
+        h2("FP10 · Virtual scope"),
+        code(prev + " → " + rev + "   /   Simulation · board side of U22"),
+      ]),
+      ..if rev == "M" {
+        [
+          div(class="t1-quick", [
+            span("Load presets"),
+            preset("heavy", "1.4 A release"),
+            preset("nominal", "1 A release"),
+            preset("open", "1.4 A · CFF0 off"),
+            preset("stress", "Combined stress"),
+          ]),
+        ]
+      } else {
+        []
+      },
+      group(0, 4),
+      details([
+        summary("Parasitics, converter and capacitor values"),
+        p(
+          "Common multipliers apply to both boards. Adjust " +
+          rev +
+          " components below using effective capacitance. Set a bypass to zero to remove it from this run.",
+        ),
+        group(4, 11),
+        group(11, lab.parts.length()),
+      ]),
+      div(class="t1-quick", [
+        button(on_click=emit(Probe("run", "")), run),
+        button(on_click=emit(Probe("reset", "")), "Reset"),
+        tab("time", "Waveforms", !lab.integrity),
+        tab("z", "Impedance", lab.integrity),
+        button(
+          disabled=lab.dirty,
+          on_click=emit(Probe("csv", "")),
+          "Waveform CSV",
+        ),
+      ]),
+      if lab.dirty {
+        p(
+          if lab.error != "" {
+            lab.error
           } else {
-            scope_screen(scope, lab, a)
+            run + " to apply the new inputs."
           },
-        ]),
-        p(
-          "Idle mean · 2–6 µs. Dip · 6–24 µs. Ripple · 20–24 µs. Release rise · 24–36 µs. L range · " +
-          scope_text(t.after.minimum_v) +
-          "–" +
-          scope_text(t.after.maximum_v) +
-          " V.",
-        ),
-        p(
-          "CP01 and CFB0 show the plane at their supply vias. Assumed 5 V input, 1.5 MHz PWM and averaged feedback. Verify loop response, anti-resonance and load on hardware. Package and die are excluded.",
-        ),
-      ])
-    } else {
-      p("Run to capture FP10.")
-    },
-    t1_pdn_parts(emit, t.study),
-    div(class="t1-quick", [
-      button(on_click=emit(SetT1("view", "compare")), "Compare boards"),
-      t1_download("compare.json", "Nominal study + sensitivity", rev="L"),
-    ]),
-  ])
+        )
+      } else if lab.trace is Some(a) && t.sweep is Some((z, base)) {
+        div(
+          [
+            if lab.integrity && t.bands is Some((x, y)) {
+              t1_band_summary(x, y, z.target)
+            } else {
+              t1_pdn_summary(t.before, t.after, rev~)
+            },
+            div(class="sc-stage", [
+              if lab.integrity {
+                div(class="sc-screen", [
+                  pi_plot(
+                    scope,
+                    z,
+                    base,
+                    lab.frequency,
+                    fp10=true,
+                    reference=prev,
+                  ),
+                  span(
+                    if z.first_over is Some(i) {
+                      "First sample above target · " + pi_frequency(z.hz[i])
+                    } else if z.target is None {
+                      "Choose a nonzero step for an impedance target."
+                    } else {
+                      rev + " stays within the sampled budget."
+                    },
+                  ),
+                  div(
+                    class="sc-time",
+                    [
+                      ..if rev == "M" {
+                        [
+                          button(
+                            class="sc-edge",
+                            on_click=emit(Probe("scope-frequency", "162")),
+                            "L reference · 2.371 MHz",
+                          ),
+                        ]
+                      } else {
+                        []
+                      },
+                      span(rev + " peaks"),
+                      ..z.peaks.map(i => {
+                        button(
+                          class="sc-edge",
+                          on_click=emit(Probe("scope-frequency", i.to_string())),
+                          pi_frequency(z.hz[i]) +
+                          " · " +
+                          pi_round3(z.milliohms[i]) +
+                          " mΩ",
+                        )
+                      }),
+                    ],
+                  ),
+                ])
+              } else {
+                scope_screen(scope, lab, a)
+              },
+            ]),
+            p(
+              "Idle mean · 2–6 µs. Dip · 6–24 µs. Ripple · 20–24 µs. Release rise · 24–36 µs. " +
+              rev +
+              " range · " +
+              scope_text(t.after.minimum_v) +
+              "–" +
+              scope_text(t.after.maximum_v) +
+              " V.",
+            ),
+            ..if rev == "M" {
+              [
+                p(
+                  "Source peak · " +
+                  pi_round3(t.before.peak_a) +
+                  " → " +
+                  pi_round3(t.after.peak_a) +
+                  " A. FB0 uses the 20 kΩ / 30 kΩ divider, sampled at LP0 out. Set CFF0 to 0 pF to open the feed-forward path.",
+                ),
+              ]
+            } else {
+              []
+            },
+            p(
+              "CP01 and CFB0 show the plane at their supply vias. Assumed 5 V input, 1.5 MHz PWM and averaged feedback. Verify loop response, anti-resonance and load on hardware. Package and die are excluded.",
+            ),
+          ],
+        )
+      } else {
+        p("Run to capture FP10.")
+      },
+      t1_pdn_parts(emit, t.study),
+      div(class="t1-quick", [
+        button(on_click=emit(SetT1("view", "compare")), "Compare boards"),
+        t1_download("compare.json", "Simulation + sensitivity", rev~),
+      ]),
+    ],
+  )
 }

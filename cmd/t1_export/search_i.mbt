@@ -101,11 +101,17 @@ fn i_review(
   j~ : Bool = false,
   k~ : Bool = false,
   l~ : Bool = false,
+  m~ : Bool = false,
 ) -> Json raise {
   let h = i_baseline(base)
   let model = i_baseline(path)
   if j {
-    if l {
+    if m {
+      let winner = m_selected(h)
+      guard model.parts == winner.parts && model.traces == winner.traces else {
+        fail("Rev M candidate changed")
+      }
+    } else if l {
       let winner = l_selected(h)
       guard model.parts == winner.parts && model.traces == winner.traces else {
         fail("Rev L candidate changed")

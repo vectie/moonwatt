@@ -741,3 +741,18 @@ The 3D view and the original desk selection use separate focus state.
 - The 36 µs FP10 scope uses its own load and ripple windows. Do not use
   the older 180 µs bench excursion routine or promote simulated runs to
   measurements. The 2–3 MHz anti-resonance remains above budget.
+
+## T1 Compute Rev M
+
+- [Rev M](../T1_REV_M.md) defaults to a 1.4 A excursion in Scope.
+  Use identical drive parameters for both revisions. The archived L page
+  still compares K and L at 1 A. The L peak at 2.371 MHz is a log sample,
+  while a 5 kHz grid finds 2.345 MHz. Check the entire band after edits.
+- CFF0 bridges FP10 and FB0. It belongs in the feedback divider only.
+  Exclude it from the shunt bank, total bypass capacitance and ground
+  contact audit. Keep the normalized divider in both frequency and time
+  solvers, including its history during slew limiting.
+- The simulated return ratio assumes the same source dynamics for both
+  inductors. Never read it as measured loop gain. The local bank and
+  47 pF value still require bench validation. Heavy load dip exceeds the
+  20 mV study budget. Keep the review package on hold.
