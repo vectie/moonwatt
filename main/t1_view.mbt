@@ -34,7 +34,7 @@ fn t1_workspace(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
       strong("T1 Compute"),
       div(
         class="t1-revs",
-        ["B", "C", "D", "E", "F", "G", "H", "I", "J"].map(rev => {
+        ["B", "C", "D", "E", "F", "G", "H", "I", "J", "K"].map(rev => {
           a(
             escape=true,
             href=t1_plot_url({ ..m, rev, }) +
@@ -318,7 +318,15 @@ fn t1_context(p : @t1.Part) -> String {
       "UART9_M2 · 3.3 V per Forlinx. U5 follows P3.87. Confirm TP11 and the actual bank before attaching the host."
     "Mount" =>
       "H1–4 chassis M3 · H5–8 SOM M2. Verify spacer height, insulation and clearance."
-    _ => "5 V / 2 A module. Check startup and thermal margin under real load."
+    "FPGA bypass" => {
+      let rail = p.pads[0].net
+      "FPGA decoupling between \{rail} and GND. Inspect both rear leads in PCB layout."
+    }
+    "Probe" =>
+      "Test point on \{p.value} at (\{pi_round3(p.x.to_double()/1000)}, \{pi_round3(p.y.to_double()/1000)}) mm, front-view coordinates."
+    _ if p.footprint == "SIP3" =>
+      "5 V / 2 A module. Check startup and thermal margin under real load."
+    _ => "Inspect the connected pads in PCB layout."
   }
 }
 
@@ -348,7 +356,9 @@ fn t1_sidebar(
     h2(p.id + " · " + p.value),
     code(p.mpn),
     @html.p(
-      if t1_onboard(m.rev) && p.group == "Control" {
+      if m.rev == "K" && p.id == "J3" {
+        "USB3 host · check finished holes and the shell datum 11.78 mm from the edge. See Connector tolerances below."
+      } else if t1_onboard(m.rev) && p.group == "Control" {
         "3.3 V IMU interface on STM32 A."
       } else if t1_onboard(m.rev) &&
         (p.group == "Timing" || p.group == "Telemetry") {
@@ -422,6 +432,11 @@ fn t1_sidebar(
             ("pins.csv", "Pin assignments"),
             ("placement.csv", "Two-sided placement"),
             ("compare.json", "Routing audit"),
+            ..if m.rev == "K" {
+              [("contacts.csv", "Connector tolerances")]
+            } else {
+              []
+            },
           ].map(f => t1_download(f.0, f.1, rev=m.rev)),
         ],
       )

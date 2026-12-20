@@ -95,14 +95,26 @@ fn search_i(dir : String) -> Unit raise {
 }
 
 ///|
-fn i_review(base : String, path : String, j~ : Bool = false) -> Json raise {
+fn i_review(
+  base : String,
+  path : String,
+  j~ : Bool = false,
+  k~ : Bool = false,
+) -> Json raise {
   let h = i_baseline(base)
   let model = i_baseline(path)
   if j {
-    guard model.parts == j_parts() &&
-      model.planes == dense_planes("J") &&
+    if k {
+      let winner = k_selected(h)
+      guard model.parts == winner.parts && model.traces == winner.traces else {
+        fail("Rev K candidate changed")
+      }
+    } else if model.parts != j_parts() {
+      fail("Rev J placement changed")
+    }
+    guard model.planes == dense_planes("J") &&
       j_valid(h, model.parts, model.traces) else {
-      fail("Rev J routing contract")
+      fail("Route, opening or supply regression")
     }
   } else {
     guard h.parts == model.parts &&
@@ -132,8 +144,33 @@ fn i_review(base : String, path : String, j~ : Bool = false) -> Json raise {
     }
     let chip = g.parts.iter().find_first(p => p.id == "U22").unwrap()
     let core = @opt.core_returns(g.parts, g.traces)
+    let contacts = core.copy()
+    if k {
+      let r = k_router(g)
+      for cap in k_caps(r) {
+        let feed = k_leg(r, cap, cap.pads[0])
+        let gnd = k_leg(r, cap, cap.pads[1])
+        guard core
+          .iter()
+          .find_first(t => (t.supply.x, t.supply.y) == (feed.u, feed.v))
+          is Some(pair) else {
+          fail("Missing FP10 drop")
+        }
+        contacts.push({
+          ..pair,
+          ball: pair.ball + " / " + cap.id,
+          ground: {
+            x: feed.u,
+            y: feed.v,
+            gx: gnd.u,
+            gy: gnd.v,
+            mm: k_pitch(feed, gnd),
+          },
+        })
+      }
+    }
     @opt.check_core_pours(
-      core,
+      contacts,
       planes["FP10In3.Cu"],
       planes["GNDIn1.Cu"],
       planes["GNDIn4.Cu"],
@@ -159,7 +196,7 @@ fn i_review(base : String, path : String, j~ : Bool = false) -> Json raise {
       "distinct_mm": unique_mm,
     }
     if j && report is Object(data) {
-      data["openings"] = j_openings(g.parts, g.traces, prefix == path)
+      data["openings"] = j_openings(g.parts, g.traces, k || prefix == path)
     }
     report
   }

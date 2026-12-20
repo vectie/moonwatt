@@ -114,6 +114,24 @@ type T1Fab
 type T1Fill
 
 #derive(Eq, @json.FromJson)
+type T1KCap
+
+#derive(Eq, @json.FromJson)
+type T1KPair
+
+#derive(Eq, @json.FromJson)
+type T1KPower
+
+#derive(Eq, @json.FromJson)
+type T1KReview
+
+#derive(Eq, @json.FromJson)
+type T1KSection
+
+#derive(Eq, @json.FromJson)
+type T1KUsb
+
+#derive(Eq, @json.FromJson)
 type T1Layout
 
 #derive(Eq, @json.FromJson)

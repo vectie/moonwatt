@@ -17,7 +17,14 @@ fn readback(file : String, output : String, rev : String) -> Unit raise {
   let b = @pcb.Board::parse(@fs.read_file_to_string(file), path=file)
   let copper = @pcb.Copper::new(b)
   let groups : Map[String, Array[String]] = Map([])
-  for p in (if d { dense_parts(rev) } else { @t1.carrier() }) {
+  for
+    p in (if rev == "K" {
+      k_selected(i_baseline("public/t1-j/T1-J.")).parts
+    } else if d {
+      dense_parts(rev)
+    } else {
+      @t1.carrier()
+    }) {
     for a in p.pads {
       if a.net != "" {
         groups.get_or_init(a.net, () => []).push(p.id + ":" + a.id)

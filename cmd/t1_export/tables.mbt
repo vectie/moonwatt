@@ -90,7 +90,9 @@ fn bom(
         "PCB",
         "\{width/1000} x \{height/1000} x 1.6 mm",
         "T1-" + rev,
-        if rev == "J" {
+        if rev == "K" {
+          "HOLD JLC06161H-3313 6-layer 0.20 drill / 0.45 land mm - ENIG resin fill and cap - USB 90 ohm +/-10% TDR - J3 finished holes see contacts.csv"
+        } else if rev == "J" {
           "HOLD 6-layer 0.20 drill / 0.45 land mm - U23 thermal grid - tenting subject to DFM or epoxy filled and capped - stackup TBD"
         } else if rev == "I" {
           "HOLD 6-layer epoxy filled and capped vias 0.20 drill / 0.45 land mm / stackup TBD"

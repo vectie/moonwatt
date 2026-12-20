@@ -15,7 +15,7 @@ async fn main {
   let revisions = @env.args().filter(s => {
     [
       "--rev-c", "--rev-d", "--rev-e", "--rev-f", "--rev-g", "--rev-h", "--rev-i",
-      "--rev-j",
+      "--rev-j", "--rev-k",
     ].contains(s)
   })
   let rev = match revisions {
@@ -28,9 +28,10 @@ async fn main {
     ["--rev-h"] => "H"
     ["--rev-i"] => "I"
     ["--rev-j"] => "J"
+    ["--rev-k"] => "K"
     _ => fail("Choose one revision")
   }
-  let d = ["D", "E", "F", "G", "H", "I", "J"].contains(rev)
+  let d = ["D", "E", "F", "G", "H", "I", "J", "K"].contains(rev)
   let c = rev == "C"
   let args = @env.args().filter(s => !revisions.contains(s))
   let flags = revisions
@@ -60,7 +61,7 @@ async fn main {
       "kicad_sch", "kicad_pcb", "kicad_pro", "pins.csv", "placement.csv", "bom.csv",
       "json",
     ] +
-    (if d { [] } else { ["JLC-BOM.csv", "JLC-CPL.csv", "fit.svg"] }) +
+    (if rev == "K" { ["contacts.csv"] } else if d { [] } else { ["JLC-BOM.csv", "JLC-CPL.csv", "fit.svg"] }) +
     (if c { ["search.json"] } else { [] }) {
     let f = file + "." + ext
     guard @fs.read_file(dir + "/" + f) == @fs.read_file(output + f) else {
@@ -109,13 +110,13 @@ async fn main {
     file + ".kicad_pcb",
   ])
   if d {
-    if rev == "J" {
+    if rev == "J" || rev == "K" {
       check([
         "pcb", "export", "gerbers", "--layers", "F.Mask,F.Paste", "-o", "windows",
         file + ".kicad_pcb",
       ])
       @shell.Cmd("moon", [
-        "run", "cmd/t1_export", "--target", "native", "--", "--rev-j",
+        "run", "cmd/t1_export", "--target", "native", "--", revisions[0],
         "--check-windows", dir + "/windows",
       ]).run()
     }
@@ -176,7 +177,7 @@ async fn main {
         file + ".json",
         file + ".search.json",
       ] +
-      reviewed,
+      reviewed + (if rev == "K" { [file + ".contacts.csv"] } else { [] }),
       cwd=dir,
     ).run()
     @shell.Cmd("zip", ["-T", file + ".review.zip"], cwd=dir).run()

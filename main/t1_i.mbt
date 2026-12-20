@@ -15,6 +15,7 @@ struct T1ViaReview {
 struct T1Standard {
   before : T1ViaReview
   after : T1ViaReview
+  design : T1KReview?
 }
 
 ///|
@@ -24,11 +25,12 @@ fn t1_standard(report : Json, rev~ : String = "I") -> T1Standard raise {
   }
   let data : T1Standard = @json.from_json(raw)
   let rows = match (rev, report) {
+    ("K", { "returns_k": rows, .. }) => rows
     ("J", { "returns_j": rows, .. }) => rows
     ("I", { "returns_i": rows, .. }) => rows
     _ => fail("Missing return data")
   }
-  if rev == "J" {
+  if rev == "J" || rev == "K" {
     guard data.before.openings is Some(_) && data.after.openings is Some(_) else {
       fail("Missing aperture review")
     }
@@ -43,7 +45,21 @@ fn t1_standard(report : Json, rev~ : String = "I") -> T1Standard raise {
     returns.map(r => r.net) == @opt.local_returns() else {
     fail("Incomplete carrier copper review")
   }
-  data
+  if rev == "K" {
+    guard report is { "standard_k": review, .. } else {
+      fail("Missing K review")
+    }
+    let k : T1KReview = @json.from_json(review)
+    guard k.k.caps.length() == 7 &&
+      k.j.caps.map(c => c.id) == k.k.caps.map(c => c.id) &&
+      k.usb.pairs.length() == 3 &&
+      !k.usb.measured else {
+      fail("Missing bypass or USB data")
+    }
+    { ..data, design: Some(k), }
+  } else {
+    data
+  }
 }
 
 ///|
@@ -149,7 +165,9 @@ fn t1_i_results(
           "FP10 sums horizontal fill spans above LP0 on In3. FP18 uses the narrowest sampled vertical span near G8. Coordinates in mm from the upper left.",
         ),
       ]),
-      ..if rev == "J" {
+      ..if rev == "K" && s.design is Some(k) {
+        [t1_k_details(emit, k, i)]
+      } else if rev == "J" {
         [t1_j_openings(emit, s, i)]
       } else {
         [

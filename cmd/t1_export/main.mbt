@@ -1,6 +1,6 @@
 ///|
 fn onboard(rev : String) -> Bool {
-  ["D", "E", "F", "G", "H", "I", "J"].contains(rev)
+  ["D", "E", "F", "G", "H", "I", "J", "K"].contains(rev)
 }
 
 ///|
@@ -9,7 +9,7 @@ fn main {
   let revisions = args.filter(s => {
     [
       "--rev-c", "--rev-d", "--rev-e", "--rev-f", "--rev-g", "--rev-h", "--rev-i",
-      "--rev-j",
+      "--rev-j", "--rev-k",
     ].contains(s)
   })
   let rev = match revisions {
@@ -22,20 +22,25 @@ fn main {
     ["--rev-h"] => "H"
     ["--rev-i"] => "I"
     ["--rev-j"] => "J"
+    ["--rev-k"] => "K"
     _ => fail("Choose one revision")
   }
   let c = rev == "C"
   let d = onboard(rev)
   let name = "T1-" + rev + "."
   let options = args.filter(s => !revisions.contains(s))
-  if options is [_, "--check-windows", dir] && rev == "J" {
+  if options is [_, "--check-windows", dir] && (rev == "J" || rev == "K") {
     for ext in ["F_Mask.gts", "F_Paste.gtp"] {
       check_j_windows(
-        @fs.read_file_to_string(dir + "/T1-J-" + ext),
+        @fs.read_file_to_string(dir + "/T1-" + rev + "-" + ext),
         ext == "F_Paste.gtp",
       )
     }
     println("U23: matched 16 mask and 16 stencil regions in KiCad plots")
+    return
+  }
+  if options is [_, "--search-k", dir] {
+    search_k(dir)
     return
   }
   if options is [_, "--search-j", dir] {
@@ -110,7 +115,10 @@ fn main {
   fn write(ext : String, data : String) -> Unit raise {
     @fs.write_string_to_file(dir + "/" + name + ext, data)
   }
-  let (ps, traces, width, height) = if d {
+  let (ps, traces, width, height) = if rev == "K" {
+    let r = k_selected(i_baseline("public/t1-j/T1-J."))
+    (r.parts, r.traces, r.width, r.height)
+  } else if d {
     let ps = dense_parts(rev)
     (
       ps,
@@ -153,6 +161,9 @@ fn main {
     let (parts, place) = assembly(ps)
     write("JLC-BOM.csv", parts)
     write("JLC-CPL.csv", place)
+  }
+  if rev == "K" {
+    write("contacts.csv", k_contacts(ps))
   }
   write("pins.csv", pinmap(ps))
   write("placement.csv", positions(ps))

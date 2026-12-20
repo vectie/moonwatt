@@ -265,7 +265,7 @@ fn t1_plot_drawing(
         )
       }
       if !map &&
-        m.rev == "J" &&
+        ["J", "K"].contains(m.rev) &&
         c.id == "U23" &&
         a.id == "57" &&
         m.selection == "U23" &&

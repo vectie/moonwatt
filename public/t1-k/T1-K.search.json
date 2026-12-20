@@ -1,0 +1,112 @@
+{
+  "baseline": "J",
+  "selected": 3,
+  "runs": [
+    {
+      "step_um": 50,
+      "weight": 1.1,
+      "eligible": false,
+      "score": 13.118866263613086,
+      "fp10_mm": 11.302852673512195,
+      "mean_mm": 0.5820466747903121,
+      "max_mm": 0.6519202405202649,
+      "metrics": {
+        "area": 13786,
+        "total": 2808.508873721345,
+        "vias": 497,
+        "transitions": 38,
+        "largest_gap": 1.8439088914585775,
+        "remote": 0,
+        "can_io": 434.13219169393835,
+        "power": 201.37796596788465,
+        "decoupling": 21.312318194995225,
+        "slew": 2.2
+      }
+    },
+    {
+      "step_um": 25,
+      "weight": 1.8,
+      "eligible": true,
+      "score": 12.910491247255454,
+      "fp10_mm": 11.13998016192124,
+      "mean_mm": 0.572505642587187,
+      "max_mm": 0.6254998001598402,
+      "metrics": {
+        "area": 13786,
+        "total": 2808.3282891381073,
+        "vias": 497,
+        "transitions": 38,
+        "largest_gap": 1.8439088914585775,
+        "remote": 0,
+        "can_io": 434.13219169393835,
+        "power": 201.21509345629366,
+        "decoupling": 21.312318194995225,
+        "slew": 2.2
+      }
+    },
+    {
+      "step_um": 20,
+      "weight": 3,
+      "eligible": false,
+      "score": 12.68762030142158,
+      "fp10_mm": 10.950397585219422,
+      "mean_mm": 0.5686113581010797,
+      "max_mm": 0.6,
+      "metrics": {
+        "area": 13786,
+        "total": 2808.068826506028,
+        "vias": 497,
+        "transitions": 38,
+        "largest_gap": 1.8439088914585775,
+        "remote": 0,
+        "can_io": 434.13219169393835,
+        "power": 201.02551087959182,
+        "decoupling": 21.312318194995225,
+        "slew": 2.2
+      }
+    },
+    {
+      "step_um": 10,
+      "weight": 4,
+      "eligible": true,
+      "score": 12.658532722430055,
+      "fp10_mm": 10.93300427895649,
+      "mean_mm": 0.5627642217367819,
+      "max_mm": 0.6,
+      "metrics": {
+        "area": 13786,
+        "total": 2807.9896417925634,
+        "vias": 497,
+        "transitions": 38,
+        "largest_gap": 1.8439088914585775,
+        "remote": 0,
+        "can_io": 434.13219169393835,
+        "power": 201.0081175733289,
+        "decoupling": 21.312318194995225,
+        "slew": 2.2
+      }
+    },
+    {
+      "step_um": 5,
+      "weight": 2,
+      "eligible": false,
+      "score": 12.646304149428648,
+      "fp10_mm": 10.928677831609617,
+      "mean_mm": 0.5588131589095157,
+      "max_mm": 0.6,
+      "metrics": {
+        "area": 13786,
+        "total": 2808.0062978638734,
+        "vias": 497,
+        "transitions": 38,
+        "largest_gap": 1.8439088914585775,
+        "remote": 0,
+        "can_io": 434.13219169393835,
+        "power": 201.003791125982,
+        "decoupling": 21.312318194995225,
+        "slew": 2.2
+      }
+    }
+  ],
+  "review": "Only the selected design has independent copper review."
+}

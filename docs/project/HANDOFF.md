@@ -710,3 +710,19 @@ The 3D view and the original desk selection use separate focus state.
   footprint and all 16 windows per layer. Keep the nine thermal vias.
 - In J, the TDO and PG2 probe lands face the rear. RF0, RF3 and RP22
   change sides too. Use placement.csv and inspect the target side.
+
+## T1 Compute Rev K
+
+- Reproduce [Rev K](../T1_REV_K.md) from the archived Rev J geometry.
+  J3 uses the GSB311131HR top-view board edge and shell datum. Do not
+  carry over P8's board edge offset. Check the relocated pin 7 against
+  both bottom D traces and confirm finished hole tolerances separately.
+- Compare FP10 ball escapes, capacitor leads and probe stubs separately.
+  TP_OUT0 moved by 700 µm. Ground leads terminate on specific barrels,
+  which can differ from the nearest ground to each core via.
+- Re-run the paired section analysis across series parts after edits.
+  The J3 breakout has a different width and gap from the main trunk.
+  The J profile is preserved in its own directory. KiCad setup stores
+  the K stackup, but actual impedance still needs coupons.
+- The sidebar strips the Rear prefix before matching component groups.
+  Match FPGA bypass after normalization to avoid the old regulator note.

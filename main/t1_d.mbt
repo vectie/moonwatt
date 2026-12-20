@@ -157,13 +157,15 @@ fn t1_compare_d(
     tr([td(label), ..reports.map(r => td(comparison_number(metric(r))))])
   }
   let last = boards.length() - 1
-  let revisions = ["B", "C", "D", "E", "F", "G", "H", "I", "J"][:boards.length()].to_owned()
+  let revisions = ["B", "C", "D", "E", "F", "G", "H", "I", "J", "K"][:boards.length()].to_owned()
   let back = boards[boards.length() - 1].parts
     .filter(p => @opt.rear(p))
     .length()
   section(class="t1-scroll t1-compare", [
     if changes is Some(delta) && standard is Some(s) {
-      if m.rev == "J" {
+      if m.rev == "K" {
+        t1_k_heading(s)
+      } else if m.rev == "J" {
         t1_j_heading(s, delta)
       } else {
         t1_i_heading(s, delta)
@@ -183,7 +185,9 @@ fn t1_compare_d(
       ])
     },
     div(
-      class=if m.rev == "J" {
+      class=if m.rev == "K" {
+        "t1-quad t1-six t1-seven t1-nine t1-ten"
+      } else if m.rev == "J" {
         "t1-quad t1-six t1-seven t1-nine"
       } else if m.rev == "I" {
         "t1-quad t1-six t1-seven t1-eight"
@@ -198,15 +202,21 @@ fn t1_compare_d(
       } else {
         "t1-trio"
       },
-      (if m.rev == "J" { revisions.rev() } else { revisions }).mapi((index, rev) => {
-        let i = if m.rev == "J" { last - index } else { index }
-        t1_minimap(boards[i], rev, m.net, reports[i].coverage)
-      }),
+      (if ["J", "K"].contains(m.rev) { revisions.rev() } else { revisions }).mapi((
+          index,
+          rev,
+        ) => {
+          let i = if ["J", "K"].contains(m.rev) { last - index } else { index }
+          t1_minimap(boards[i], rev, m.net, reports[i].coverage)
+        },
+      ),
     ),
     div(
       class="t1-quick",
       [
-        ..(if m.rev == "J" {
+        ..(if m.rev == "K" {
+          ["FP10", "FP18", "GND", "D_P", "RX_P", "TX_P", "SSTX_P"]
+        } else if m.rev == "J" {
           ["FP10", "FP18", "GND", "IMU_SCK", "BA", "PG2", "TDO"]
         } else if m.rev == "I" {
           ["FP10", "FP18", "GND", "ESP_BOOT", "IMU_CS", "AB", "BA"]
@@ -234,7 +244,7 @@ fn t1_compare_d(
     } else {
       span("")
     },
-    if changes is Some(delta) && ["F", "G", "H", "I", "J"].contains(m.rev) {
+    if changes is Some(delta) && ["F", "G", "H", "I", "J", "K"].contains(m.rev) {
       t1_f_links(
         emit,
         m,
@@ -286,7 +296,11 @@ fn t1_compare_d(
         }),
       ]),
     ]),
-    if m.rev == "J" {
+    if m.rev == "K" {
+      p(
+        "TP_OUT0 moved to (72.9, 33.7) mm. Check the new USB opening and probe fixture. All nine U23 thermal vias stay in place.",
+      )
+    } else if m.rev == "J" {
       p(
         "J moves eleven rear bypass capacitors. RF0, RF3, RP22, TP_TDO and TP_PG2 move to the rear. Review the test fixture before assembly. Track lengths include only drawn segments. Some leads now end 105 µm inside the pad.",
       )
@@ -323,7 +337,7 @@ fn t1_compare_d(
       t1_download("compare.json", "Rev " + m.rev + " audit", rev=m.rev),
       t1_download(
         "search.json",
-        if ["H", "I", "J"].contains(m.rev) {
+        if ["H", "I", "J", "K"].contains(m.rev) {
           "Fan-out trials"
         } else if m.rev == "G" {
           "Supply cell trials"
