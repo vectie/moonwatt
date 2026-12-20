@@ -1,5 +1,5 @@
 ///|
-/// CFF across RP00 (20 kΩ), RP01 = 30 kΩ. The normalized divider
+/// CFF across RP00. The normalized divider
 /// beta(s)/beta(0) = (1 + s*Rtop*C) / (1 + s*(Rtop || Rbottom)*C).
 priv struct Feedback {
   zero : Double
@@ -7,7 +7,13 @@ priv struct Feedback {
 }
 
 ///|
-fn feedback(pf : Double) -> Feedback raise {
+fn feedback(pf : Double, regulator : PdnRegulator?) -> Feedback raise {
+  if regulator is Some(r) {
+    let _ = r.setpoint()
+    guard pf >= 0 && pf <= 1000 else { fail("CFF out of range") }
+    let zero = pf * r.upper_ohm * 1.0e-12
+    return { zero, pole: zero * r.lower_ohm / (r.upper_ohm + r.lower_ohm), }
+  }
   guard pf >= 0 && pf <= 220 else { fail("CFF out of range") }
   { zero: pf * 20.0e-9, pole: pf * 12.0e-9, }
 }
@@ -28,8 +34,13 @@ pub(all) struct PdnBand {
 /// Scan at 5 kHz resolution, including 2.370 MHz itself. Return ratio
 /// is the averaged source admittance times the passive driving-point
 /// impedance at LP0, not a measurement of internal controller gain.
-pub fn Pdn::band(p : Pdn, d : PdnDrive, cff_pf~ : Double = 0) -> PdnBand raise {
-  let ff = feedback(cff_pf)
+pub fn Pdn::band(
+  p : Pdn,
+  d : PdnDrive,
+  cff_pf~ : Double = 0,
+  regulator~ : PdnRegulator? = None,
+) -> PdnBand raise {
+  let ff = feedback(cff_pf, regulator)
   let arms = p.arms(d)
   let src = p.branches.map(b => b.id).search("LP0").unwrap()
   let tau = 6.283185307179586
@@ -110,8 +121,9 @@ pub fn Pdn::low_band(
   p : Pdn,
   d : PdnDrive,
   cff_pf~ : Double = 0,
+  regulator~ : PdnRegulator? = None,
 ) -> PdnLowBand raise {
-  p.low_sweep(d, 0, cff_pf~).0
+  p.low_sweep(d, 0, cff_pf~, regulator~).0
 }
 
 ///|
@@ -121,8 +133,9 @@ pub fn Pdn::low_sweep(
   d : PdnDrive,
   budget_mv : Double,
   cff_pf~ : Double = 0,
+  regulator~ : PdnRegulator? = None,
 ) -> (PdnLowBand, ImpedanceSweep) raise {
-  let sweep = p.port_sweep(d, budget_mv, cff_pf, true)
+  let sweep = p.port_sweep(d, budget_mv, cff_pf, true, regulator)
   let z = sweep.milliohms
   let peak_mohm = z[sweep.peak]
   let summary : PdnLowBand = {

@@ -79,6 +79,11 @@ fn scope_channel(
       bottom = bottom.min(limits.low)
     }
   }
+  let window = lab.mode == "fp10" && lab.title == "Rev O" && name == "U22 FP10"
+  if window {
+    top = top.max(1.05)
+    bottom = bottom.min(0.98)
+  }
   let mid = (top + bottom) * 0.5
   let half = ((top - bottom) * 0.58).max(0.0005)
   fn x(i : Int32) -> Int32 {
@@ -96,6 +101,18 @@ fn scope_channel(
     path.to_string()
   }
   let objects : Array[@svg.Svg] = []
+  if window {
+    for level in [0.98, 1.05] {
+      objects.push(
+        @svg.path(
+          d="M0 \{y(level)}h1200",
+          stroke="#ff90c3",
+          stroke_width=2,
+          attrs=@svg.Attrs::build().stroke_dasharray("6 6"),
+        ),
+      )
+    }
+  }
   for edge in [trace.start, trace.stop] {
     let tick = (edge * trace.rate.to_double()).round().to_int()
     if tick >= a && tick <= b {
@@ -180,7 +197,9 @@ fn scope_channel(
   }
   let readout = if held is Some(data) {
     (if lab.mode == "fp10" {
-      if lab.title == "Rev N" {
+      if lab.title == "Rev O" {
+        "O − N "
+      } else if lab.title == "Rev N" {
         "N − M "
       } else if lab.title == "Rev M" {
         "M − L "
@@ -295,7 +314,9 @@ fn scope_screen(
       },
       span(
         if lab.mode == "fp10" {
-          if lab.title == "Rev N" {
+          if lab.title == "Rev O" {
+            "Solid O · dashed N"
+          } else if lab.title == "Rev N" {
             "Solid N · dashed M"
           } else if lab.title == "Rev M" {
             "Solid M · dashed L"

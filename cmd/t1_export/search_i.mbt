@@ -103,11 +103,18 @@ fn i_review(
   l~ : Bool = false,
   m~ : Bool = false,
   n~ : Bool = false,
+  o~ : Bool = false,
 ) -> Json raise {
   let h = i_baseline(base)
   let model = i_baseline(path)
   if j {
-    if n {
+    if o {
+      guard model.parts == o_selected(h).parts &&
+        model.traces == h.traces &&
+        model.planes == h.planes else {
+        fail("Unexpected O population or copper edit")
+      }
+    } else if n {
       let winner = n_selected(h)
       guard model.parts == winner.parts && model.traces == winner.traces else {
         fail("Rev N candidate changed")

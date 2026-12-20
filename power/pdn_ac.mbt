@@ -85,8 +85,9 @@ pub fn Pdn::sweep(
   d : PdnDrive,
   budget_mv : Double,
   cff_pf~ : Double = 0,
+  regulator~ : PdnRegulator? = None,
 ) -> ImpedanceSweep raise {
-  p.port_sweep(d, budget_mv, cff_pf, false)
+  p.port_sweep(d, budget_mv, cff_pf, false, regulator)
 }
 
 ///|
@@ -96,9 +97,10 @@ fn Pdn::port_sweep(
   budget_mv : Double,
   cff_pf : Double,
   dense : Bool,
+  regulator : PdnRegulator?,
 ) -> ImpedanceSweep raise {
   let arms = p.arms(d)
-  let ff = feedback(cff_pf)
+  let ff = feedback(cff_pf, regulator)
   let src = p.branches.map(b => b.id).search("LP0").unwrap()
   let tau = 6.283185307179586
   let target = if d.high > d.idle && budget_mv > 0 {

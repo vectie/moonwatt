@@ -55,9 +55,9 @@ fn compare_files(dir : String, rev : String) -> Unit raise {
   if onboard(rev) {
     let prefix = dir + "/T1-" + rev + "."
     let summary = compare_packet(prefix, prefix + "copper.json")
-    let report : Json = if ["E", "F", "G", "H", "I", "J", "K", "L", "M", "N"].contains(
-        rev,
-      ) {
+    let report : Json = if [
+        "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O",
+      ].contains(rev) {
       fn audit(path : String, measure : Json) -> @opt.EAudit raise {
         let data : Geometry = @json.from_json(
           @json.parse(@fs.read_file_to_string(path + "json")),
@@ -67,7 +67,9 @@ fn compare_files(dir : String, rev : String) -> Unit raise {
         }
         @opt.e_audit(data.parts, data.traces, @json.from_json(cov))
       }
-      let base = if rev == "N" {
+      let base = if rev == "O" {
+        "public/t1-n/T1-N."
+      } else if rev == "N" {
         "public/t1-m/T1-M."
       } else if rev == "M" {
         "public/t1-l/T1-L."
@@ -94,7 +96,12 @@ fn compare_files(dir : String, rev : String) -> Unit raise {
       guard summary is Object(data) else { fail("Missing comparison") }
       data["before"] = @json.to_json(prior)
       data["after"] = @json.to_json(current)
-      if rev == "N" {
+      if rev == "O" {
+        data["standard"] = i_review(base, prefix, j=true, k=true, o=true)
+        data["returns_o"] = @json.to_json(review_returns(prefix))
+        data["returns_n"] = @json.to_json(review_returns(base))
+        data["pdn"] = o_review(base, prefix)
+      } else if rev == "N" {
         data["standard"] = i_review(base, prefix, j=true, k=true, n=true)
         data["returns_n"] = @json.to_json(review_returns(prefix))
         data["returns_m"] = @json.to_json(review_returns(base))

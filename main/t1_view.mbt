@@ -34,20 +34,21 @@ fn t1_workspace(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
       strong("T1 Compute"),
       div(
         class="t1-revs",
-        ["B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N"].map(rev => {
-          a(
-            escape=true,
-            href=t1_plot_url({ ..m, rev, }) +
-              "&ref=" +
-              m.selection +
-              "&net=" +
-              m.net,
-            attrs=attrs([
-              ("aria-current", if m.rev == rev { "page" } else { "false" }),
-            ]),
-            "Rev " + rev,
-          )
-        }),
+        ["B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O"].map(rev => {
+            a(
+              escape=true,
+              href=t1_plot_url({ ..m, rev, }) +
+                "&ref=" +
+                m.selection +
+                "&net=" +
+                m.net,
+              attrs=attrs([
+                ("aria-current", if m.rev == rev { "page" } else { "false" }),
+              ]),
+              "Rev " + rev,
+            )
+          },
+        ),
       ),
       nav(
         attrs=attrs([("aria-label", "Carrier design")]),
@@ -60,7 +61,7 @@ fn t1_workspace(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
             ("compare", "Compare"),
             ("circuit", "Circuit"),
             ("power", "Power"),
-            ..if ["L", "M", "N"].contains(m.rev) {
+            ..if ["L", "M", "N", "O"].contains(m.rev) {
               [("scope", "Scope")]
             } else {
               []
@@ -362,7 +363,7 @@ fn t1_sidebar(
     h2(p.id + " · " + p.value),
     code(p.mpn),
     @html.p(
-      if ["K", "L", "M", "N"].contains(m.rev) && p.id == "J3" {
+      if ["K", "L", "M", "N", "O"].contains(m.rev) && p.id == "J3" {
         "USB3 host · check finished holes and the shell datum 11.78 mm from the edge. See Connector tolerances below."
       } else if t1_onboard(m.rev) && p.group == "Control" {
         "3.3 V IMU interface on STM32 A."
@@ -439,13 +440,13 @@ fn t1_sidebar(
             ("placement.csv", "Two-sided placement"),
             (
               "compare.json",
-              if ["L", "M", "N"].contains(m.rev) {
+              if ["L", "M", "N", "O"].contains(m.rev) {
                 "Power and routing audit"
               } else {
                 "Routing audit"
               },
             ),
-            ..if ["K", "L", "M", "N"].contains(m.rev) {
+            ..if ["K", "L", "M", "N", "O"].contains(m.rev) {
               [("contacts.csv", "Connector tolerances")]
             } else {
               []

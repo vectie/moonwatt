@@ -13,8 +13,10 @@ pub(all) struct RailBudget {
 ///|
 /// DC allocation in mA. A common efficiency is applied once per buck.
 /// J1 is separate from the switch. RT5 direct includes U5 and VIO.
-pub fn budget_d(a : Array[Int32]) -> RailBudget? {
+pub fn budget_d(a : Array[Int32], fp10_v~ : Double = 1) -> RailBudget? {
   guard a.length() == 11 &&
+    fp10_v > 0 &&
+    fp10_v.is_finite() &&
     a.all(v => v >= 0 && v <= 20000) &&
     a[10] > 0 &&
     a[10] <= 100 else {
@@ -24,14 +26,14 @@ pub fn budget_d(a : Array[Int32]) -> RailBudget? {
   let eff = b[10] / 100
   let logic = b[1] * 2 + b[2] + b[3]
   let rt = 6.0 * b[4] + b[5] + 3.3 * logic / (5.0 * eff)
-  let aux = b[6] + (b[7] + 1.8 * b[8] + 3.3 * b[9]) / (5.0 * eff)
+  let aux = b[6] + (fp10_v * b[7] + 1.8 * b[8] + 3.3 * b[9]) / (5.0 * eff)
   let switched = (rt + aux) * 5 / (12.0 * eff)
   let input_w = (b[0] + switched) * 0.012
   let losses_w = switched * 0.012 -
     (
       3.3 * logic +
       5.0 * (6.0 * b[4] + b[5] + b[6]) +
-      b[7] +
+      fp10_v * b[7] +
       1.8 * b[8] +
       3.3 * b[9]
     ) /
@@ -48,6 +50,7 @@ pub fn budget_d(a : Array[Int32]) -> RailBudget? {
 pub fn bypass_spans(
   ps : Array[@t1.Part],
   id : String,
+  review~ : Bool = false,
 ) -> Array[(String, String, Double)] {
   guard ps.iter().find_first(p => p.id == id) is Some(chip) else { return [] }
   let spans = []
@@ -61,7 +64,7 @@ pub fn bypass_spans(
     let mut cap = ""
     for c in ps {
       if !c.id.has_prefix("C") ||
-        c.fit != "FIT" ||
+        (c.fit != "FIT" && !(review && c.fit == "HOLD")) ||
         c.pads.length() != 2 ||
         c.pads[0].net != a.net ||
         c.pads[1].net != "GND" {

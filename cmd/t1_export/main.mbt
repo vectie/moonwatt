@@ -1,6 +1,6 @@
 ///|
 fn onboard(rev : String) -> Bool {
-  ["D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N"].contains(rev)
+  ["D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O"].contains(rev)
 }
 
 ///|
@@ -9,7 +9,7 @@ fn main {
   let revisions = args.filter(s => {
     [
       "--rev-c", "--rev-d", "--rev-e", "--rev-f", "--rev-g", "--rev-h", "--rev-i",
-      "--rev-j", "--rev-k", "--rev-l", "--rev-m", "--rev-n",
+      "--rev-j", "--rev-k", "--rev-l", "--rev-m", "--rev-n", "--rev-o",
     ].contains(s)
   })
   let rev = match revisions {
@@ -26,12 +26,17 @@ fn main {
     ["--rev-l"] => "L"
     ["--rev-m"] => "M"
     ["--rev-n"] => "N"
+    ["--rev-o"] => "O"
     _ => fail("Choose one revision")
   }
   let c = rev == "C"
   let d = onboard(rev)
   let name = "T1-" + rev + "."
   let options = args.filter(s => !revisions.contains(s))
+  if options is [_, "--search-o", dir] {
+    search_o(dir)
+    return
+  }
   if options is [_, "--search-n", dir] {
     search_n(dir)
     return
@@ -41,7 +46,7 @@ fn main {
     return
   }
   if options is [_, "--check-windows", dir] &&
-    ["J", "K", "L", "M", "N"].contains(rev) {
+    ["J", "K", "L", "M", "N", "O"].contains(rev) {
     for ext in ["F_Mask.gts", "F_Paste.gtp"] {
       check_j_windows(
         @fs.read_file_to_string(dir + "/T1-" + rev + "-" + ext),
@@ -131,7 +136,10 @@ fn main {
   fn write(ext : String, data : String) -> Unit raise {
     @fs.write_string_to_file(dir + "/" + name + ext, data)
   }
-  let (ps, traces, width, height) = if rev == "N" {
+  let (ps, traces, width, height) = if rev == "O" {
+    let r = o_selected(i_baseline("public/t1-n/T1-N."))
+    (r.parts, r.traces, r.width, r.height)
+  } else if rev == "N" {
     let r = n_selected(i_baseline("public/t1-m/T1-M."))
     (r.parts, r.traces, r.width, r.height)
   } else if rev == "M" {
@@ -187,7 +195,7 @@ fn main {
     write("JLC-BOM.csv", parts)
     write("JLC-CPL.csv", place)
   }
-  if rev == "K" || rev == "L" || rev == "M" || rev == "N" {
+  if rev == "K" || rev == "L" || rev == "M" || rev == "N" || rev == "O" {
     write("contacts.csv", k_contacts(ps))
   }
   write("pins.csv", pinmap(ps))

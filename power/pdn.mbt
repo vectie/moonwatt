@@ -185,7 +185,7 @@ fn pdn_solve(m : Array[Double], v : Array[Double]) -> Unit {
 
 ///|
 /// BDF2 companion forms for each series RLC arm. Voltages are small
-/// deviations about 1 V. Store two histories for charge and flux.
+/// deviations about the divider setpoint. Store two histories for charge and flux.
 /// Four whole microseconds of loaded ripple are separate from the edges.
 pub fn Pdn::simulate(
   p : Pdn,
@@ -194,6 +194,7 @@ pub fn Pdn::simulate(
   cff_pf~ : Double = 0,
   probe_fb~ : Bool = false,
   probe_bulk~ : Bool = false,
+  regulator~ : PdnRegulator? = None,
 ) -> (Capture, PdnStats) raise {
   guard [300, 600, 1200, 2400].contains(rate) else {
     fail("Use a PWM-aligned rate")
@@ -201,7 +202,15 @@ pub fn Pdn::simulate(
   let arms = p.arms(d)
   let dt = 1.0e-6 / rate.to_double()
   let h = dt * 2 / 3
-  let ff = feedback(cff_pf)
+  let ff = feedback(cff_pf, regulator)
+  let setpoint = if regulator is Some(r) { r.setpoint() } else { 1.0 }
+  let freq = if regulator is Some(r) { r.pwm_mhz } else { 1.5 }
+  let duty = setpoint / 5
+  let beta = if regulator is Some(r) {
+    r.lower_ohm / (r.upper_ohm + r.lower_ohm)
+  } else {
+    0.6
+  }
   let gain = (h + ff.zero) / (h + ff.pole)
   let mut last_v = 0.0
   let mut prior_v = 0.0
@@ -241,7 +250,11 @@ pub fn Pdn::simulate(
   let mut up = 0.0
   let mut down = 0.0
   let mut previous = 0.0
-  let swing = if d.ripple { 0.8 / (1.5 * p.lp_uh) } else { 0.0 }
+  let swing = if d.ripple {
+    setpoint * (1 - duty) / (freq * p.lp_uh)
+  } else {
+    0.0
+  }
   let period = rate * 2 / 3
   let start = 6 * rate
   let stop = 24 * rate
@@ -252,10 +265,18 @@ pub fn Pdn::simulate(
     let u = (t / d.rise_ns).clamp(min=0, max=1)
     let s = u * u * (3 - 2 * u)
     let draw = d.idle + (d.high - d.idle) * (if k < stop { s } else { 1 - s })
-    let phase = (k + 30 * rate).mod(period).to_double() / period.to_double() +
-      d.phase
+    // Anchor the phase at the load edge for non-integer cycles per µs.
+    let phase = if regulator is None {
+      (k + 30 * rate).mod(period).to_double() / period.to_double() + d.phase
+    } else {
+      (k - start).to_double() * freq / rate.to_double() + d.phase
+    }
     let f = phase - phase.floor()
-    let pwm = swing * ((if f < 0.2 { f * 5 } else { (1 - f) * 1.25 }) - 0.5)
+    let pwm = swing *
+      (
+        (if f < duty { f * (1 / duty) } else { (1 - f) * (1 / (1 - duty)) }) -
+        0.5
+      )
     v[0] = pwm
     v[1] = 0
     v[2] = 0
@@ -288,8 +309,8 @@ pub fn Pdn::simulate(
     pdn_solve(m, v)
     let demand = -history[src] - g[src] * v[0]
     let dc = demand.clamp(
-      min=previous - 1.0 / p.lp_uh / rate.to_double(),
-      max=previous + 4.0 / p.lp_uh / rate.to_double(),
+      min=previous - setpoint / p.lp_uh / rate.to_double(),
+      max=previous + (5 - setpoint) / p.lp_uh / rate.to_double(),
     )
     if dc != demand {
       v[0] = rhs0 + history[src] + dc
@@ -319,14 +340,20 @@ pub fn Pdn::simulate(
         bulk_amps.push(if bulk_index is Some(i) { amps[i] } else { 0 })
       }
       if probe_fb {
-        sense.push(0.6 * (1 + last_fb))
-        launch.push(1.0 + last_v)
+        sense.push(
+          if regulator is Some(r) {
+            r.ref_v + beta * last_fb
+          } else {
+            0.6 * (1 + last_fb)
+          },
+        )
+        launch.push(setpoint + last_v)
       }
-      let out = 1.0 + v[4]
+      let out = setpoint + v[4]
       core.push(out)
-      plane.push(1.0 + v[3])
-      cp.push(1.0 + v[1])
-      bulk.push(1.0 + v[2])
+      plane.push(setpoint + v[3])
+      cp.push(setpoint + v[1])
+      bulk.push(setpoint + v[2])
       load.push(draw)
       source.push(dc + pwm)
       peak = peak.max(dc + pwm)

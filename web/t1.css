@@ -92,6 +92,12 @@
 .t1 .t1-compare :is(th,td):not(:first-child) {text-align:right}
 .t1 .t1-compare :is(th,td):first-child {width:43%}
 .t1 .t1-compare :is(th,td):last-child {width:20%}
+.t1 .t1-compare .t1-o-scan {table-layout:auto;font-size:13px}
+.t1 .t1-compare table.t1-o-scan :is(th,td) {width:auto;white-space:nowrap;overflow-wrap:normal}
+@media(max-width:900px){
+  .t1 .t1-compare .t1-o-scan {display:block;overflow-x:auto}
+  .t1 .t1-compare .t1-o-scan :is(th,td):first-child {position:sticky;left:0;background:var(--plane)}
+}
 @media(max-width:1380px) {
   .t1 .t1-state {display:none}
   .t1 .mw-header nav {overflow-x:auto;white-space:nowrap;min-width:0}
@@ -340,6 +346,11 @@
 .t1 .t1-eleven {grid-template-columns:repeat(11,minmax(0,1fr))}
 .t1 .t1-twelve {grid-template-columns:repeat(12,minmax(0,1fr))}
 .t1 .t1-thirteen {grid-template-columns:repeat(13,minmax(0,1fr))}
+.t1 .t1-fourteen {grid-template-columns:repeat(14,minmax(0,1fr))}
+@media(min-width:2151px) and (max-width:2310px){
+  .t1 .t1-fourteen {display:flex;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:6px}
+  .t1 .t1-fourteen .t1-mini {flex:0 0 144px;scroll-snap-align:start}
+}
 @media(max-width:2150px){
   .t1 .t1-thirteen {display:flex;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:6px}
   .t1 .t1-thirteen .t1-mini {flex:0 0 144px;scroll-snap-align:start}

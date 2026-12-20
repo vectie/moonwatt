@@ -1,5 +1,8 @@
 ///|
 fn t1_pdn_preset(rev : String, id : String) -> Map[String, String]? {
+  if rev == "O" {
+    return t1_o_preset(id)
+  }
   if rev != "N" {
     return t1_m_preset(id)
   }
@@ -63,7 +66,11 @@ fn t1_n_band(
 }
 
 ///|
-fn t1_n_loss(trace : @power.Capture, lab : ScopeDesk) -> Html {
+fn t1_n_loss(
+  trace : @power.Capture,
+  lab : ScopeDesk,
+  rev~ : String = "N",
+) -> Html {
   let amps = trace.signals["CFB0 current"]
   let drop = trace.signals["RDM0 drop"]
   let mut watts = 0.0
@@ -74,13 +81,19 @@ fn t1_n_loss(trace : @power.Capture, lab : ScopeDesk) -> Html {
   }
   let mW = watts * 1000 / amps.length().to_double()
   p(
-    "N · CFB0 branch peak " +
+    rev +
+    " · CFB0 branch peak " +
     pi_round3(peak * 1000) +
     " mA. RDM0 " +
-    lab.edits.get("RDM0").unwrap_or("33") +
+    lab.edits.get("RDM0").unwrap_or(if rev == "O" { "15" } else { "33" }) +
     " mΩ · " +
     pi_round3(mW) +
-    " mW mean over 36 µs. M has a direct return. Reduced C estimates small-signal capacitance at 1 V.",
+    " mW mean over 36 µs. " +
+    (if rev == "O" {
+      "N uses 33 mΩ."
+    } else {
+      "M has a direct return. Reduced C estimates small-signal capacitance at 1 V."
+    }),
   )
 }
 

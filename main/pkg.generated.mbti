@@ -163,6 +163,9 @@ type T1Pdn
 type T1Plot
 
 #derive(Eq, @json.FromJson)
+type T1Retention
+
+#derive(Eq, @json.FromJson)
 type T1Returns
 
 #derive(Eq, @json.FromJson)
@@ -176,6 +179,12 @@ type T1ViaReview
 
 #derive(Eq, @json.FromJson)
 type T1ViaSite
+
+#derive(Eq, @json.FromJson)
+type T1Window
+
+#derive(Eq, @json.FromJson)
+type T1WindowStats
 
 type WorkerCall
 

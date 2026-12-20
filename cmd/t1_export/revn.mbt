@@ -100,14 +100,21 @@ fn n_characterize(p : @power.Pdn, corner : String) -> @power.Pdn {
 ///|
 /// Fixed R and estimated package inductance stay separate from MLCC
 /// loss scaling. The AC and BDF2 solvers share this series branch.
-fn n_model(r : Router, sheet : @opt.Sheet) -> @power.Pdn raise {
+fn n_model(
+  r : Router,
+  sheet : @opt.Sheet,
+  damper~ : Double = 33,
+) -> @power.Pdn raise {
   let cap = l_cap(r, "CFB0")
   let res = l_cap(r, "RDM0")
   let tap = l_out(r, cap, cap.pads[1])
   guard tap.net == "DAMP0" &&
     res.pads[1].net == tap.net &&
     i_land_gap(res, res.pads[1], tap.u, tap.v) <= 0 &&
-    res.value == "0.033R" else {
+    (
+      (damper == 33 && res.value == "0.033R") ||
+      (damper == 15 && res.value == "0.015R")
+    ) else {
     fail("Broken damping branch")
   }
   let network = l_model(r, sheet)
@@ -116,7 +123,7 @@ fn n_model(r : Router, sheet : @opt.Sheet) -> @power.Pdn raise {
       ..network,
       branches: network.branches.map(b => {
         if b.id == "CFB0" {
-          { ..b, mohm: b.mohm + 33, nh: b.nh + 0.35, }
+          { ..b, mohm: b.mohm + damper, nh: b.nh + 0.35, }
         } else {
           b
         }

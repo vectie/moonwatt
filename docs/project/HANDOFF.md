@@ -770,3 +770,17 @@ The 3D view and the original desk selection use separate focus state.
   Opening the capacitor also removes the series path. Preserve the M
   derating control in the sensitivity report. N's bias, ESR and loop
   assumptions need measurements before the engineering hold can lift.
+
+## T1 Rev O · FP10
+
+- Keep the regulator setpoint, absolute U22 voltage and idle-relative dip
+  separate. Reverting only RP01 to 5400 Ω fails 980 mV with a dip under
+  20 mV. Include the upper limit and the divider ratio over temperature.
+- Align PWM phase at the load edge across clocks. The assumed response pole
+  is independent of PWM in the averaged AC solve. Repeat the equal-delay
+  control and retention scan before claiming peak removal. Reduced C with
+  slow feedback can exceed the upper limit on release.
+- Check source planes and routing exactly. For archived N versus O a refill
+  moved one 100 µm mesh cell. Refill both with the same KiCad version and
+  compare FP10 contours and all six mesh transfer coefficients before
+  attributing small differences to a layout change.

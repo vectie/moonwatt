@@ -21,9 +21,9 @@ pub const G_SELECTED : Int32 = 0
 
 pub fn ball_holes(@t1.Part, Array[@t1.Track]) -> Map[String, @t1.Track]
 
-pub fn budget_d(Array[Int32]) -> RailBudget?
+pub fn budget_d(Array[Int32], fp10_v? : Double) -> RailBudget?
 
-pub fn bypass_spans(Array[@t1.Part], String) -> Array[(String, String, Double)]
+pub fn bypass_spans(Array[@t1.Part], String, review? : Bool) -> Array[(String, String, Double)]
 
 pub fn can_control(String) -> Bool
 
