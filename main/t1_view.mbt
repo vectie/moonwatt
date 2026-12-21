@@ -36,7 +36,7 @@ fn t1_workspace(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
         class="t1-revs",
         [
           "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P",
-          "Q",
+          "Q", "R",
         ].map(rev => {
           a(
             escape=true,
@@ -78,7 +78,11 @@ fn t1_workspace(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
       span(
         class="t1-state",
         if t1_onboard(m.rev) {
-          "Engineering review"
+          if m.rev == "R" {
+            "Partial routing · HOLD"
+          } else {
+            "Engineering review"
+          }
         } else {
           "Awaiting bench tests"
         },
@@ -216,7 +220,12 @@ fn t1_workspace(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
             },
           ]),
           match m.view {
-            "compare" => t1_compare_view(emit, m, d)
+            "compare" =>
+              if m.rev == "R" {
+                t1_r_view(emit, m, d)
+              } else {
+                t1_compare_view(emit, m, d)
+              }
             "scope" => t1_scope(emit, m)
             "nets" | "layout" =>
               t1_plot_view(d, m, current, layers, visible, colors)
@@ -365,7 +374,8 @@ fn t1_sidebar(
     h2(p.id + " · " + p.value),
     code(p.mpn),
     @html.p(
-      if ["K", "L", "M", "N", "O", "P", "Q"].contains(m.rev) && p.id == "J3" {
+      if ["K", "L", "M", "N", "O", "P", "Q", "R"].contains(m.rev) &&
+        p.id == "J3" {
         "USB3 host · check finished holes and the shell datum 11.78 mm from the edge. See Connector tolerances below."
       } else if t1_onboard(m.rev) && p.group == "Control" {
         "3.3 V IMU interface on STM32 A."
@@ -448,7 +458,12 @@ fn t1_sidebar(
                 "Routing audit"
               },
             ),
-            ..if ["K", "L", "M", "N", "O", "P", "Q"].contains(m.rev) {
+            ..if m.rev == "R" {
+              [
+                ("gaps.json", "Open branches"),
+                ("sites.json", "Placement trials"),
+              ]
+            } else if ["K", "L", "M", "N", "O", "P", "Q"].contains(m.rev) {
               [("contacts.csv", "Connector tolerances")]
             } else {
               []
@@ -501,7 +516,11 @@ fn t1_circuit(emit : @rabbita.Emit[T1Msg], d : T1Layout, m : T1Desk) -> Html {
   section(class="t1-scroll", [
     h2(m.net),
     p(
-      "Shared net · choose a terminal, then a different pin to follow the circuit.",
+      if m.rev == "R" {
+        r_net_state(m)
+      } else {
+        "Shared net · choose a terminal, then a different pin to follow the circuit."
+      },
     ),
     div(
       class="t1-tree",

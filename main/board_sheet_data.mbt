@@ -76,6 +76,8 @@ fn SheetState::new() -> SheetState {
     loading: false,
     failed: false,
     options: {
+      inner_2: false,
+      inner_3: false,
       front: true,
       back: true,
       pins: false,

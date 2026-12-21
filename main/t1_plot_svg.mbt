@@ -8,6 +8,12 @@ let t1_back_ink = "#3865ff"
 let t1_through_ink = "#bd79f5"
 
 ///|
+let t1_inner_two = "#49ca92"
+
+///|
+let t1_inner_three = "#e6be4c"
+
+///|
 let t1_edge_ink = "#e344eb"
 
 ///|
@@ -107,6 +113,8 @@ fn t1_plot_drawing(
       match layer {
         "B.Cu" => t1_back_ink
         "F.Cu" => t1_front_ink
+        "In2.Cu" => t1_inner_two
+        "In3.Cu" => t1_inner_three
         _ => t1_through_ink
       }
     }
@@ -222,6 +230,7 @@ fn t1_plot_drawing(
       )
     }
     for k, a in c.pads {
+      let hole = hole || (m.rev == "R" && a.id.has_prefix("NP"))
       if m.selection == c.id && m.plot.pad == a.id {
         target = (a.x, a.y, a.w, a.h)
       }
@@ -265,7 +274,7 @@ fn t1_plot_drawing(
         )
       }
       if !map &&
-        ["J", "K", "L", "M", "N", "O", "P", "Q"].contains(m.rev) &&
+        ["J", "K", "L", "M", "N", "O", "P", "Q", "R"].contains(m.rev) &&
         c.id == "U23" &&
         a.id == "57" &&
         m.selection == "U23" &&
@@ -287,6 +296,29 @@ fn t1_plot_drawing(
           shape,
         ),
       )
+    }
+  }
+  if !map && m.rev == "R" && m.io is Some(report) {
+    for row in report.rows {
+      if row.section != "Opens" || row.net != m.net {
+        continue
+      }
+      if row.info.split(" → ").collect() is [a, b] &&
+        r_pad(d, a.to_owned()) is Some(start) &&
+        r_pad(d, b.to_owned()) is Some(end) {
+        nodes.push(
+          @svg.path(
+            class="r-open",
+            d="M\{start.x} \{start.y}L\{end.x} \{end.y}",
+            stroke="#ff9651",
+            stroke_width=140,
+            fill="none",
+            attrs=@svg.Attrs::build()
+              .stroke_dasharray("510 350")
+              .pointer_events("none"),
+          ),
+        )
+      }
     }
   }
   let returns = t1_return_sites(m, d)
@@ -384,7 +416,17 @@ fn t1_plot_drawing(
     let key = if isolate {
       [("Other nets", ink("", "via"))]
     } else {
-      layers.map(l => (l, if l == "F.Cu" { t1_front_ink } else { t1_back_ink }))
+      layers.map(l => {
+        (
+          l,
+          match l {
+            "F.Cu" => t1_front_ink
+            "In2.Cu" => t1_inner_two
+            "In3.Cu" => t1_inner_three
+            _ => t1_back_ink
+          },
+        )
+      })
     }
     if !isolate {
       key.push(("Plated holes / vias", t1_through_ink))

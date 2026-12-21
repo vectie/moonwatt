@@ -814,3 +814,24 @@ The 3D view and the original desk selection use separate focus state.
 - Old revisions already use a different JSON schema under sensitivity.
   Decode Q checks only for Q. In hand-built JSON unwrap optional regulator
   records before export. MoonBit serializes a standalone Some as an array.
+
+## T1 Rev R · partial copper
+
+- Use [the R design notes](../T1_REV_R.md) and the separate R review path.
+  The original Q PCB file included extra In5/In6 declarations outside the six
+  layers in its stack. The exporter now emits six layers for both Q and R.
+  The archive stays intact. Q regeneration compares after removing exactly
+  the two unused declarations from the archived layer list.
+- Keep the original Q traces and check all its nets after KiCad refill.
+  Preserving a trace list alone did not prevent CTRL12, LOGIC33 and VIO
+  plane cuts in development. A lower count of unrouted branches alone can
+  therefore select a worse board.
+- Thermal holes under RTL8211 and NAU88C22 repeat an exposed-pad number in
+  the library. Preserve the single terminal plus physical vias. Keep pad,
+  wire and note UUID ranges disjoint on the larger sheet. A* must also
+  consider hole clearance within a newly generated branch.
+- Regenerate into a clean output directory. Run KiCad on a separate copy
+  including the matching JSON and libraries, then read the saved copper.
+  Do not ship the refilled file as the original generator output. Never
+  substitute a Q power simulation for measurement of R or use the partial
+  reader to qualify a production board.

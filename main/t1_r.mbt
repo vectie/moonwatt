@@ -1,0 +1,312 @@
+///|
+#derive(Eq, FromJson)
+struct RRow {
+  section : String
+  name : String
+  info : String
+  state : String
+  at : String
+  net : String
+}
+
+///|
+#derive(Eq, FromJson)
+struct RPanel {
+  rows : Array[RRow]
+  gaps : Int32
+  unwired : Int32
+  violations : Int32
+  parity : Int32
+  faults : Int32
+  nets : Int32
+  isolated : Int32
+  total : Int32
+  connected : Int32
+  attempted : Int32
+}
+
+///|
+fn r_port_label(id : String) -> String {
+  match id {
+    "J30" => "LAN0"
+    "J31" => "LAN1"
+    "J32" => "A2"
+    "J3" => "A3"
+    "J33" => "C0"
+    "J34" => "C1"
+    "J35" => "HDMI"
+    "J36" => "DSI"
+    "J37" => "CSI"
+    "J38" => "CSI1"
+    "J39" => "M.2"
+    "J40" => "HP"
+    "J41" => "SPK"
+    _ => id
+  }
+}
+
+///|
+fn r_net_state(m : T1Desk) -> String {
+  if m.net == "" {
+    return "No assigned signal"
+  }
+  guard m.io is Some(audit) else {
+    return "Schematic only · copper status unavailable"
+  }
+  if !audit.rows.any(x => x.section == "Copper" && x.net == m.net) {
+    return "No continuity record for this signal"
+  }
+  let gaps = audit.rows.filter(x => x.section == "Opens" && x.net == m.net)
+  if gaps.length() == 0 {
+    "One copper island in the reviewed geometry · no hardware measurement"
+  } else {
+    "Open branches · " + gaps.map(x => x.info).join(" · ")
+  }
+}
+
+///|
+fn RPanel::filtered(r : RPanel, tab : String, filter : String) -> Array[RRow] {
+  let s = filter.trim().to_owned().to_lower()
+  r.rows.filter(x => {
+    x.section == tab &&
+    (
+      s == "" ||
+      (x.name + " " + x.at + " " + x.net + " " + x.info + " " + x.state)
+      .to_lower()
+      .contains(s)
+    )
+  })
+}
+
+///|
+/// The two faces share the PCB datum. Back connectors are not mirrored here.
+fn r_floorplan(d : T1Layout, m : T1Desk, back : Bool) -> Html {
+  let art : Array[@svg.Svg] = [
+    @svg.rect(x=0, y=0, width=d.width(), height=d.height(), fill="#113936"),
+  ]
+  let ink = StringBuilder()
+  for t in d.traces {
+    if t.layer == (if back { "B.Cu" } else { "F.Cu" }) {
+      ink.write_string("M\{t.x} \{t.y}L\{t.u} \{t.v}")
+    }
+  }
+  art.push(
+    @svg.path(
+      d=ink.to_string(),
+      fill="none",
+      stroke="#32625b",
+      stroke_width=205,
+    ),
+  )
+  for c in d.parts {
+    if @opt.rear(c) != back && c.footprint != "NPTH" {
+      continue
+    }
+    let port = c.id.has_prefix("J")
+    let active = c.id == m.selection ||
+      (m.net != "" && c.pads.any(p => p.net == m.net))
+    let mark = port ||
+      ["U22", "U23", "U20", "U21", "U407", "U207", "U217", "U203"].contains(
+        c.id,
+      )
+    let children = [
+      @svg.rect(
+        x=c.x - c.w / 2,
+        y=c.y - c.h / 2,
+        width=c.w,
+        height=c.h,
+        fill=if active {
+          "#ffc56b"
+        } else if port {
+          "#88dcc8"
+        } else if mark {
+          "#417892"
+        } else if c.footprint == "NPTH" {
+          "#061d22"
+        } else {
+          "#638785"
+        },
+      ),
+    ]
+    if mark {
+      children.push(
+        t1_plot_label(
+          c.x,
+          c.y,
+          r_port_label(c.id),
+          if c.w < 7000 {
+            1700
+          } else {
+            3400
+          },
+          if port || active {
+            "#0e302c"
+          } else {
+            "#ffffff"
+          },
+        ),
+      )
+    }
+    art.push(
+      @svg.g(
+        class="t1-device",
+        attrs=@svg.Attrs::build().data_set("t1-part", c.id),
+        children,
+      ),
+    )
+  }
+  let (x, y, w, h, id, label) = if back {
+    let j = d.parts.iter().find_first(x => x.id == "J39").unwrap()
+    (j.x - 30800, j.y - 11000, 26500, 22000, "J39", "2230")
+  } else {
+    (11500, 29000, 50000, 68000, "P1", "FET3588-C")
+  }
+  art.push(
+    @svg.g(
+      class="t1-device",
+      attrs=@svg.Attrs::build().data_set("t1-part", id),
+      [
+        @svg.rect(
+          x~,
+          y~,
+          width=w,
+          height=h,
+          fill="#214a59",
+          stroke="#89b5b8",
+          stroke_width=380,
+        ),
+        t1_plot_label(x + w / 2, y + h / 2, label, 4700, "#f0fffa"),
+      ],
+    ),
+  )
+  div(class="t1-mini", [
+    div([strong(if back { "Back" } else { "Front" }), code("Top datum")]),
+    @svg.svg(view_box="-1300 -1300 124600 115600", art),
+  ])
+}
+
+///|
+fn t1_r_view(emit : @rabbita.Emit[T1Msg], m : T1Desk, d : T1Layout) -> Html {
+  guard m.io is Some(r) else {
+    return section(class="t1-scroll", [
+      if m.compare_failed {
+        button(on_click=emit(SetT1("retry", "")), "Reload interface report")
+      } else {
+        p("Loading interface report…")
+      },
+    ])
+  }
+  let tab = m.io_tab
+  let shown = r.filtered(tab, m.io_filter)
+  let help = match tab {
+    "Interfaces" =>
+      "Select a contact to inspect copper. Open includes shared supply nets. Review still requires physical verification."
+    "Pins" =>
+      "\{r.faults} assignment conflicts · Carrier contacts P1–P4. Idle means an unused ELF label. Unknown contacts require a module pin check."
+    "Pairs" =>
+      "Routed segments per net, including branches. Outer-layer impedance and 3W spacing are estimates. Missing routes have no valid skew."
+    "RGMII" =>
+      "Each data or control line is compared with its own TX or RX clock across the series resistor. Copper length includes pull branches and excludes package delay. Verify PHY delays separately."
+    "Layout" =>
+      "Local search on both faces with frozen Rev Q copper, weighted data and supply distances, and thermal keepouts."
+    "Fit" =>
+      "Edge direction, cooler, SSD and cable space. Risk flags include 3 mm plug margins. Confirm openings against mechanical drawings."
+    "Opens" =>
+      "Unrouted branches and additional splits after refill. KiCad counts separate copper islands, so totals can differ."
+    "Copper" =>
+      "\{r.total-r.isolated} of \{r.total} single-island nets · \{r.connected} of \{r.attempted} pad paths found on the refilled board. Connectivity does not establish signal quality."
+    _ =>
+      "Centreline lengths exclude planes and barrel depth. R is partially routed. Open a revision to compare its original design."
+  }
+  section(class="t1-scroll t1-r", [
+    div(class="t1-compare-title", [
+      h2("Rev R · Compute interfaces"),
+      code(d.size() + " · 6 layers"),
+    ]),
+    div(class="r-summary", [
+      button(
+        on_click=emit(SetT1("io-tab", "Opens")),
+        "\{r.gaps} unrouted branches",
+      ),
+      span(
+        "KiCad opens \{r.unwired} · Other findings \{r.violations} · Parity issues \{r.parity}",
+      ),
+      strong("Do not fabricate"),
+    ]),
+    div(
+      class="r-tabs",
+      [
+        "Interfaces", "Pins", "Layout", "Pairs", "RGMII", "Fit", "Copper", "Opens",
+        "History",
+      ].map(t => {
+        t1_switch(
+          emit,
+          "io-tab",
+          t,
+          if t == "Copper" {
+            "Continuity"
+          } else {
+            t
+          },
+          tab == t,
+        )
+      }),
+    ),
+    if ["Interfaces", "Layout", "Fit"].contains(tab) {
+      div(class="r-planes", [r_floorplan(d, m, false), r_floorplan(d, m, true)])
+    } else {
+      span("")
+    },
+    p(help),
+    div(class="r-find", [
+      input(
+        value=m.io_filter,
+        placeholder="Filter by port, signal or status",
+        attrs=attrs([("aria-label", "Filter interface report")]),
+        on_input=emit.map(value => SetT1("io-find", value)),
+      ),
+      code("\{shown.length()} rows · \{r.nets} nets flagged across R"),
+    ]),
+    if shown.is_empty() {
+      p("No matches. Clear the filter to see all rows.")
+    } else {
+      div(
+        class="r-rows",
+        shown.map(x => {
+          div(class="r-item", [
+            div([
+              strong(x.name),
+              if x.net != "" && tab != "History" {
+                code(x.net)
+              } else {
+                span("")
+              },
+            ]),
+            span(x.info),
+            span(attrs=attrs([("data-state", x.state)]), x.state),
+            if tab == "History" {
+              a(
+                escape=true,
+                href="/?source=t1&view=compare&rev=" + x.net,
+                "Compare ↗",
+              )
+            } else if x.at != "" {
+              button(on_click=emit(SetT1("inspect", x.at)), x.at + " →")
+            } else {
+              span("")
+            },
+          ])
+        }),
+      )
+    },
+  ])
+}
+
+///|
+fn r_pad(d : T1Layout, addr : String) -> @t1.Pad? {
+  guard addr.split(":").collect() is [id, pin] else { return None }
+  d.parts
+  .iter()
+  .find_first(c => c.id == id.to_owned())
+  .bind(c => c.pads.iter().find_first(a => a.id == pin.to_owned()))
+}

@@ -7,7 +7,7 @@ fn d_allocations() -> Array[String] {
 fn t1_power_d(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
   let loads = m.loads.map(s => @string.parse_int(s) catch { _ => -1 })
   let parts = m.design.unwrap().parts
-  let fp10_v = if m.rev == "Q" {
+  let fp10_v = if m.rev == "Q" || m.rev == "R" {
     0.6 * (1 + 3300.0 / 4700)
   } else if ["O", "P"].contains(m.rev) {
     0.6 * (1 + 3600.0 / 4990)
@@ -21,6 +21,26 @@ fn t1_power_d(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
     class="t1-scroll",
     [
       h2("Rev " + m.rev + " · rail budget"),
+      ..if m.rev == "R" {
+        [
+          p(
+            "Q control loads only. J1 also feeds the proposed media converters. Their thermal, SSD inrush and simultaneous port budgets are unresolved.",
+          ),
+          div(class="t1-quick", [
+            net("SOM12"),
+            net("IO5"),
+            net("IO33"),
+            net("IO18"),
+          ]),
+          a(
+            escape=true,
+            href="/?source=t1&view=scope&rev=Q",
+            "Q reference scope ↗",
+          ),
+        ]
+      } else {
+        []
+      },
       ..if ["L", "M", "N", "O", "P", "Q"].contains(m.rev) {
         [
           button(

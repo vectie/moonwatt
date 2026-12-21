@@ -5,13 +5,13 @@ let t1_return_ink = "#6dffcf"
 fn t1_return_sites(m : T1Desk, d : T1Layout) -> Array[@opt.Transfer] {
   if m.view == "layout" &&
     m.net == "FP10" &&
-    ["H", "I", "J", "K", "L", "M", "N", "O", "P", "Q"].contains(m.rev) {
+    ["H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R"].contains(m.rev) {
     return @opt.core_returns(d.parts, d.traces).map(row => row.ground) catch {
       _ => []
     }
   }
   if m.view != "layout" ||
-    !["F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q"].contains(
+    !["F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R"].contains(
       m.rev,
     ) ||
     !@opt.local_returns().contains(m.net) {
@@ -46,6 +46,7 @@ fn t1_return_report(packet : Json) -> T1Returns raise {
 ///|
 fn t1_previous(rev : String) -> String {
   match rev {
+    "R" => "Q"
     "Q" => "P"
     "P" => "O"
     "O" => "N"

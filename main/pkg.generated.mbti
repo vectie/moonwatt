@@ -67,6 +67,12 @@ type R2Sim
 #derive(Eq, @debug.Debug)
 type R2Status
 
+#derive(Eq, @json.FromJson)
+type RPanel
+
+#derive(Eq, @json.FromJson)
+type RRow
+
 #derive(Eq)
 type ReferenceDisplay
 

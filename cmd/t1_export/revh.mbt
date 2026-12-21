@@ -9,7 +9,8 @@ fn dense_planes(rev : String) -> Array[@t1.Zone] {
     rev == "N" ||
     rev == "O" ||
     rev == "P" ||
-    rev == "Q" {
+    rev == "Q" ||
+    rev == "R" {
     return @opt.i_planes().map(z => {
       if z.net != "FP18" && z.net != "FP10" {
         return z

@@ -3,6 +3,8 @@
 /// follows Copper. The front/back switches affect only the layout overlay.
 #derive(Eq)
 struct T1Plot {
+  inner_2 : Bool
+  inner_3 : Bool
   front : Bool
   back : Bool
   bodies : Bool
@@ -15,6 +17,8 @@ struct T1Plot {
 ///|
 fn T1Plot::toggle(self : T1Plot, key : String, net : String) -> T1Plot {
   match key {
+    "In2.Cu" => { ..self, inner_2: !self.inner_2, }
+    "In3.Cu" => { ..self, inner_3: !self.inner_3, }
     "front" if self.back => { ..self, front: !self.front, }
     "back" if self.front => { ..self, back: !self.back, }
     "bodies" => { ..self, bodies: !self.bodies, }
@@ -32,6 +36,12 @@ fn t1_plot_layers(m : T1Desk) -> Array[String] {
     // Back first, so front-side copper wins at overlaps.
     if m.plot.back {
       layers.push("B.Cu")
+    }
+    if m.rev == "R" && m.plot.inner_3 {
+      layers.push("In3.Cu")
+    }
+    if m.rev == "R" && m.plot.inner_2 {
+      layers.push("In2.Cu")
     }
     if m.plot.front {
       layers.push("F.Cu")
@@ -265,9 +275,16 @@ fn t1_plot_panel(
             "No copper on this layer"
           },
         ),
+        ..if m.rev == "R" {
+          [span(r_net_state(m))]
+        } else {
+          []
+        },
         ..if m.design is Some(board) {
           let labels = if m.net == "FP10" &&
-            ["H", "I", "J", "K", "L", "M", "N", "O", "P", "Q"].contains(m.rev) {
+            ["H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R"].contains(
+              m.rev,
+            ) {
             @opt.core_returns(board.parts, board.traces).map(t => t.ball) catch {
               _ => []
             }
@@ -360,58 +377,103 @@ fn t1_plot_panel(
         ),
       ])
     } else {
-      div(class="t1-layout-layers", [
-        div(class="t1-plot-head", [span("Layers"), span("Visibility")]),
-        toggle(
-          "front",
-          "F.Cu · Front",
-          t1_front_ink,
-          m.plot.front,
-          !m.plot.back,
-        ),
-        toggle("back", "B.Cu · Back", t1_back_ink, m.plot.back, !m.plot.front),
-        toggle("bodies", "Footprints & refs", t1_fab_ink, m.plot.bodies, false),
-        toggle("pins", "Pad numbers & nets", "#b4bdc9", m.plot.pins, false),
-        div(class="t1-plot-head", [span("Through board")]),
-        div([swatch(t1_through_ink), span("Plated holes & vias")]),
-        div([swatch(t1_edge_ink), span("Board outline")]),
-        if ["J", "K", "L", "M", "N", "O", "P", "Q"].contains(m.rev) &&
-          m.selection == "U23" &&
-          m.plot.pad == "57" &&
-          m.plot.front {
-          div([swatch("#e3c477"), span("U23 · Mask openings")])
-        } else {
-          span("")
-        },
-        if m.design is Some(board) &&
-          (
-            @opt.local_returns().contains(m.net) ||
+      div(
+        class="t1-layout-layers",
+        [
+          div(class="t1-plot-head", [span("Layers"), span("Visibility")]),
+          toggle(
+            "front",
+            "F.Cu · Front",
+            t1_front_ink,
+            m.plot.front,
+            !m.plot.back,
+          ),
+          toggle(
+            "back",
+            "B.Cu · Back",
+            t1_back_ink,
+            m.plot.back,
+            !m.plot.front,
+          ),
+          ..if m.rev == "R" {
+            [
+              toggle(
+                "In2.Cu",
+                "In2.Cu · Tracks",
+                t1_inner_two,
+                m.plot.inner_2,
+                false,
+              ),
+              toggle(
+                "In3.Cu",
+                "In3.Cu · Tracks",
+                t1_inner_three,
+                m.plot.inner_3,
+                false,
+              ),
+            ]
+          } else {
+            []
+          },
+          toggle(
+            "bodies",
+            "Footprints & refs",
+            t1_fab_ink,
+            m.plot.bodies,
+            false,
+          ),
+          toggle("pins", "Pad numbers & nets", "#b4bdc9", m.plot.pins, false),
+          div(class="t1-plot-head", [span("Through board")]),
+          div([swatch(t1_through_ink), span("Plated holes & vias")]),
+          div([swatch(t1_edge_ink), span("Board outline")]),
+          ..if m.rev == "R" {
+            [
+              div([swatch("#ff9651"), span("Dashed · open branch")]),
+              p("Inspect refilled planes in Net map."),
+            ]
+          } else {
+            []
+          },
+          if ["J", "K", "L", "M", "N", "O", "P", "Q", "R"].contains(m.rev) &&
+            m.selection == "U23" &&
+            m.plot.pad == "57" &&
+            m.plot.front {
+            div([swatch("#e3c477"), span("U23 · Mask openings")])
+          } else {
+            span("")
+          },
+          if m.design is Some(board) &&
             (
-              m.net == "FP10" &&
-              ["H", "I", "J", "K", "L", "M", "N", "O", "P", "Q"].contains(m.rev)
-            )
-          ) &&
-          ["F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q"].contains(
-            m.rev,
-          ) {
-          let sites = t1_return_sites(m, board)
-          div([
-            swatch(t1_return_ink),
-            span(
-              if sites.is_empty() {
-                "GND distance unavailable"
-              } else {
-                "Nearest GND · distance guide"
-              },
-            ),
-          ])
-        } else {
-          span("")
-        },
-        @html.p(
-          "Front projection. Reference labels follow the footprint drawings. They are inspection aids, separate from printed silkscreen.",
-        ),
-      ])
+              @opt.local_returns().contains(m.net) ||
+              (
+                m.net == "FP10" &&
+                ["H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R"].contains(
+                  m.rev,
+                )
+              )
+            ) &&
+            ["F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R"].contains(
+              m.rev,
+            ) {
+            let sites = t1_return_sites(m, board)
+            div([
+              swatch(t1_return_ink),
+              span(
+                if sites.is_empty() {
+                  "GND distance unavailable"
+                } else {
+                  "Nearest GND · distance guide"
+                },
+              ),
+            ])
+          } else {
+            span("")
+          },
+          @html.p(
+            "Front projection. Reference labels follow the footprint drawings. They are inspection aids, separate from printed silkscreen.",
+          ),
+        ],
+      )
     },
   ])
 }

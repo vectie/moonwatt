@@ -1,0 +1,10 @@
+T1 Compute Rev R   |   Engineering review only   |   DO NOT FABRICATE OR POWER
+
+There are 109 unrouted connections on 67 nets, including the new supply rails.
+The KiCad project is the generator output. Refill all zones on a separate copy.
+drc.json includes unconnected_items. ERC uses passive symbols.
+T1-R.copper.json records partial connectivity on the refilled board.
+T1-R.compare.json contains the port, pin, clearance and routing review.
+The BOM, connectors, stack, mounting envelopes, power and timing are provisional.
+No Gerber, automated order list or qualified assembly data is supplied.
+See docs/T1_REV_R.md in vectie/moonwatt.

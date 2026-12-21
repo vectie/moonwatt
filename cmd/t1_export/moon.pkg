@@ -1,5 +1,6 @@
 import {
   "moonbitlang/core/json",
+  "moonbitlang/core/string",
   "vectie/moonwatt/t1",
   "vectie/moonwatt/power",
   "moonbitlang/core/math",

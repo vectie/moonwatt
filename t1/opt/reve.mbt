@@ -177,6 +177,7 @@ pub fn crosses_land(t : @t1.Track, p : @t1.Part) -> Bool {
 ///|
 pub fn via_drill(w : Int32) -> Int32 {
   match w {
+    600 => 300
     350 => 150
     400 | 450 => 200
     _ => 250

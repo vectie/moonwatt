@@ -118,7 +118,9 @@ fn t1_assembly(d : T1Layout, m : T1Desk, p : @t1.Part) -> Html {
       "#28363b"
     }
     let group = body(c.x, c.y, c.w, c.h, 0, c.height, fill)
-    if c.id.has_prefix("M") {
+    if c.id == "MK1" {
+      group.push(label(c.x, c.y, c.height, "MIC", 1500, "white"))
+    } else if c.id.has_prefix("M") {
       group.append(
         body(c.x, c.y, 9800, 9800, c.height, c.height + 1100, "#192930"),
       )
@@ -163,7 +165,11 @@ fn t1_assembly(d : T1Layout, m : T1Desk, p : @t1.Part) -> Html {
           c.x,
           c.y,
           c.height,
-          c.id,
+          if m.rev == "R" {
+            r_port_label(c.id)
+          } else {
+            c.id
+          },
           if c.w > 8000 {
             2700
           } else {

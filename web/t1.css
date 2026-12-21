@@ -229,8 +229,8 @@
 .t1-plot-selection {padding:13px 14px;background:var(--plane);border-radius:9px;display:grid;gap:7px}
 .t1.mw-desk .t1-plot-selection button.t1-return-zoom {display:flex;align-items:center;gap:7px;font-size:13px;color:var(--action)}
 .t1-plot-selection strong {font-size:16px;overflow-wrap:anywhere}
-.t1-plot-selection>span {font-size:12px;color:var(--hint)}
-.t1-plot-selection code {margin-left:auto}
+.t1-plot-selection>span {font-size:12px;color:var(--hint);overflow-wrap:anywhere}
+.t1-plot-selection code {margin-left:auto;white-space:nowrap;flex-shrink:0}
 .t1.mw-desk .t1-selection-actions button {display:flex;align-items:center;justify-content:center;gap:5px;border:1px solid var(--border);font-size:13px;padding:7px 12px;flex:1}
 .t1-selection-actions .mw-icon {width:15px;height:15px}
 .t1-plot-index {display:flex;flex-direction:column;gap:8px;min-height:160px;flex:1}
@@ -393,3 +393,23 @@
 .t1-start .sc-axis span {width:0;white-space:nowrap;display:flex;justify-content:center}
 .t1-start .sc-axis span:first-child {justify-content:flex-start}
 .t1-start .sc-axis span:last-child {justify-content:flex-end}
+.t1-r .r-tabs,.t1-r .r-summary,.t1-r .r-find {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.t1-r .r-tabs {margin-block:14px;gap:4px}
+.t1-r .r-summary {font-size:13px;padding:8px 12px;background:var(--hover);border-radius:7px}
+.t1-r .r-summary strong {margin-left:auto;color:#c16b34}
+.t1-r .r-summary button,.t1-r .r-item button {color:var(--action)}
+.t1-r .r-planes {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.t1-r .r-planes svg {max-height:29vh;margin-bottom:0}
+.t1-r .r-find input {width:min(100%,320px);border:1px solid var(--border);background:var(--plane);color:inherit;padding:8px 10px;border-radius:6px}
+.t1-r .r-find code,.t1-r .r-item code {font-size:12px;color:var(--hint)}
+.t1-r .r-item {display:grid;grid-template-columns:1.15fr 2.3fr 74px 95px;font-size:13px;line-height:1.55;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);overflow-wrap:anywhere}
+.t1-r .r-item code {display:block}
+.t1-r .r-item [data-state] {font-weight:600}
+.t1-r .r-item :is([data-state=Risk],[data-state=Open],[data-state=Conflict],[data-state=Missing]) {color:#c16b34}
+@media(max-width:900px) {
+  .t1-r .r-item {grid-template-columns:minmax(0,1fr) auto}
+  .t1-r .r-item>span:nth-child(2) {grid-column:1/-1;grid-row:2}
+  .t1-r .r-item button,.t1-r .r-item a {grid-column:2;grid-row:1}
+  .t1-r .r-planes {gap:6px}
+  .t1-r .t1-mini {padding:7px}
+}

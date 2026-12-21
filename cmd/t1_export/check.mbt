@@ -12,13 +12,21 @@ fn dense_parts(rev : String) -> Array[@t1.Part] {
 ///|
 /// Parse a separately refilled board and find a copper witness from the
 /// first pad of each active net to each other pad, across every layer.
-fn readback(file : String, output : String, rev : String) -> Unit raise {
+fn readback(
+  file : String,
+  output : String,
+  rev : String,
+  allow_partial~ : Bool = false,
+) -> Unit raise {
   let d = onboard(rev)
   let b = @pcb.Board::parse(@fs.read_file_to_string(file), path=file)
   let copper = @pcb.Copper::new(b)
   let groups : Map[String, Array[String]] = Map([])
   for
-    p in (if rev == "Q" {
+    p in (if rev == "R" {
+      let stem = file.strip_suffix("kicad_pcb").unwrap().to_owned()
+      i_baseline(stem).parts
+    } else if rev == "Q" {
       q_selected(i_baseline("public/t1-p/T1-P.")).parts
     } else if rev == "P" {
       p_selected(i_baseline("public/t1-o/T1-O.")).parts
@@ -62,6 +70,7 @@ fn readback(file : String, output : String, rev : String) -> Unit raise {
   guard paths.length() == plan.length() && reports.length() == groups.length() else {
     fail("Incomplete board check")
   }
+  let mut partial = 0
   for net, r in reports {
     guard r
       is {
@@ -71,11 +80,14 @@ fn readback(file : String, output : String, rev : String) -> Unit raise {
         "islands": 1,
         ..
       } else {
-      fail(net + " " + r.stringify())
+      if !allow_partial {
+        fail(net + " " + r.stringify())
+      }
+      partial += 1
     }
   }
   for pair, path in paths {
-    guard path is [_, ..] else { fail("Open " + pair) }
+    guard path is [_, ..] else { if !allow_partial { fail("Open " + pair) } }
   }
   let contours : Array[Json] = []
   for z in (if d { dense_planes(rev) } else { @t1.planes() }) {
@@ -100,11 +112,15 @@ fn readback(file : String, output : String, rev : String) -> Unit raise {
   let packet : Json = {
     "refilled_sha256": sha,
     "nets": reports,
-    "connections": paths.length(),
+    "connections": paths.values().filter(x => x is [_, ..]).count(),
     "contours": contours,
+  }
+  if allow_partial && packet is Object(fields) {
+    fields["partial_nets"] = @json.to_json(partial)
+    fields["attempted"] = @json.to_json(plan.length())
   }
   @fs.write_string_to_file(output, packet.stringify() + "\n")
   println(
-    "\{reports.length()} nets, \{paths.length()} paths, \{contours.length()} fills",
+    "\{reports.length()} nets, \{paths.values().filter(x=>x is [_,..]).count()} paths, \{contours.length()} fills",
   )
 }

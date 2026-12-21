@@ -83,7 +83,7 @@ fn symbol(p : @t1.Part, lib : Bool) -> String {
   out.write_string(")\n")
   out.write_string("(symbol \"\{label}_1_1\"\n")
   for j, a in p.pads {
-    if p.footprint == "NPTH" {
+    if p.footprint == "NPTH" || a.id.has_prefix("NP") {
       continue
     }
     let (dx, dy, angle) = pinloc(p, j)
@@ -106,9 +106,15 @@ fn schematic(parts : Array[@t1.Part], rev~ : String = "B") -> String {
     out.write_string(s + "\n")
   }
   let dense = onboard(rev)
-  let paper = if dense { "A0" } else { "A1" }
+  let paper = if rev == "R" {
+    "\"User\" 2600 1290"
+  } else if dense {
+    "\"A0\""
+  } else {
+    "\"A1\""
+  }
   push(
-    "(kicad_sch (version 20231120) (generator \"moonwatt\")(uuid \"\{uid(0)}\")(paper \"\{paper}\")(title_block(title \"T1 Compute / pilot\")(rev \"\{rev}\"))",
+    "(kicad_sch (version 20231120) (generator \"moonwatt\")(uuid \"\{uid(0)}\")(paper \{paper})(title_block(title \"T1 Compute / pilot\")(rev \"\{rev}\"))",
   )
   push("(lib_symbols")
   for p in parts {
@@ -117,9 +123,22 @@ fn schematic(parts : Array[@t1.Part], rev~ : String = "B") -> String {
   push(")")
   let headings = if dense {
     [
-      "HOST / VISION", "SOM / BOOT", "INPUTS / 5 V", "DUAL RT / IMU", "UART / CLOCK",
-      "CAN 0 / 1 / 2", "CAN 3 / 4 / 5", "ARTIX / JTAG", "BYPASS / RF", "BUCK / PG",
+      "HOST / VISION",
+      "SOM / BOOT",
+      "INPUTS / 5 V",
+      "DUAL RT / IMU",
+      "UART / CLOCK",
+      "CAN 0 / 1 / 2",
+      "CAN 3 / 4 / 5",
+      "ARTIX / JTAG",
+      "BYPASS / RF",
+      "BUCK / PG",
       "TEST PADS",
+      ..if rev == "R" {
+        r_groups
+      } else {
+        []
+      },
     ]
   } else {
     [
@@ -135,13 +154,17 @@ fn schematic(parts : Array[@t1.Part], rev~ : String = "B") -> String {
   }
   for
     i, note in [
-      "T1 COMPUTE   /   REV \{rev}     +     PILOT",
+      if rev == "R" {
+        "T1 COMPUTE   /   REV R     +     OPEN CIRCUITS   DO NOT FABRICATE"
+      } else {
+        "T1 COMPUTE   /   REV \{rev}     +     PILOT"
+      },
       "J1 and J2 require external protection at 12 V. Never connect the traction pack.",
       "P3.87 enables U6 and U5. R4 links gated 3.3 V to UART9. R32 and R35 are DNP.",
       "CAN port pin order 1 L, 2 H, 3 reference. J4 is raw debug. No motion or stop authority.",
     ] {
     push(
-      "(text \"\{note}\"(exclude_from_sim no)(at \{pos(26000,(if dense {767000} else {539000})+8000*i)} 0)(effects(font(size 2 2))(justify left))(uuid \"\{uid(820+i)}\"))",
+      "(text \"\{note}\"(exclude_from_sim no)(at \{pos(26000,(if rev=="R" {1220000} else if dense {767000} else {539000})+8000*i)} 0)(effects(font(size 2 2))(justify left))(uuid \"\{uid((if rev=="R" {900}else{820})+i)}\"))",
     )
   }
   for i, p in parts {
@@ -158,7 +181,7 @@ fn schematic(parts : Array[@t1.Part], rev~ : String = "B") -> String {
         "Fabric" | "Config" | "Radio" | "Crystal" | "Match" => 7
         "FPGA bulk" | "FPGA bypass" | "RF bypass" | "RF feed" => 8
         "Buck" | "Sequence" | "Sense" => 9
-        _ => 10
+        group => if rev == "R" { r_column(group) } else { 10 }
       }
     } else {
       match p.group {
@@ -182,7 +205,7 @@ fn schematic(parts : Array[@t1.Part], rev~ : String = "B") -> String {
     )
     push(properties(p, x, y))
     for j, a in p.pads {
-      if p.footprint == "NPTH" {
+      if p.footprint == "NPTH" || a.id.has_prefix("NP") {
         continue
       }
       push(
@@ -193,12 +216,14 @@ fn schematic(parts : Array[@t1.Part], rev~ : String = "B") -> String {
       "(instances (project \"T1-\{rev}\" (path \"/\{uid(0)}\"(reference \"\{p.id}\")(unit 1)))))",
     )
     for j, a in p.pads {
-      if p.footprint == "NPTH" {
+      if p.footprint == "NPTH" || a.id.has_prefix("NP") {
         continue
       }
       let (dx, dy, _) = pinloc(p, j)
       let here = pos(x + dx, y + dy)
-      let pt = 100000 + i * (if dense { 600 } else { 500 }) + j * 2
+      let pt = (if rev == "R" { 300000 } else { 100000 }) +
+        i * (if dense { 600 } else { 500 }) +
+        j * 2
       if a.net == "" {
         push("(no_connect(at \{here})(uuid \"\{uid(pt)}\"))")
       } else {
