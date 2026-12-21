@@ -12,6 +12,7 @@ struct SRoute {
   barrels : Array[Int32]
   rings : Array[Int32]
   mut fee : Int32
+  returns : FixedArray[Bool]
 }
 
 ///|
@@ -28,9 +29,13 @@ fn s_disk(radius : Int32) -> Array[Int32] {
 }
 
 ///|
-fn SRoute::new(g : RGrid) -> SRoute {
+fn SRoute::new(
+  g : RGrid,
+  returns~ : FixedArray[Bool] = FixedArray::make(0, false),
+) -> SRoute {
   {
     g,
+    returns,
     q: SFrontier::new(),
     use_count: FixedArray::make(5 * RC, 0),
     history: FixedArray::make(5 * RC, 0),
@@ -120,7 +125,9 @@ fn SRoute::search(
   let source = if reverse { a.to.unwrap() } else { a.pin }
   let target = if reverse { Some(a.pin) } else { a.to }
   let ground = target is None
-  let fast = r_priority(n.name) <= 3 && !ground
+  let constrained = s.returns.length() > 0 && s_monitored(n.name)
+  let fast = (constrained || r_priority(n.name) <= 3) && !ground
+  let pair = constrained && (n.name.has_suffix("_P") || n.name.has_suffix("_N"))
   let goal = target.unwrap_or(source)
   let (u, v) = r_xy(goal.cell)
   let heap = s.q
@@ -162,6 +169,7 @@ fn SRoute::search(
     let z = k / RC
     let xy = k % RC
     let hole = !g.drill[xy] &&
+      (!constrained || s.returns[xy]) &&
       s.own_holes[xy] == 0 &&
       (s.fee >= 0 || s.use_count[4 * RC + xy] == 0)
     if !ground && xy == goal.cell % RC && (goal.hole || z == goal.cell / RC) {
@@ -220,6 +228,9 @@ fn SRoute::search(
         if dz == z {
           continue
         }
+        if pair && (z > 1 || dz > 1) {
+          price += 290
+        }
         // A new through hole must clear earlier transitions on this walk.
         let mut valid = true
         let mut p = k
@@ -260,14 +271,22 @@ fn SRoute::search(
       } else {
         price += (if dir >= 4 { 14 } else { 10 }) +
           (if bend { if trim { 9 } else if fast { 27 } else { 16 } } else { 0 })
-        if z >= 2 && !trim {
-          price += 3
+        if z >= 2 && (!trim || pair) {
+          price += if pair { 8 } else { 3 }
         }
         if g.escape[j] != 0 && g.escape[j] != n.id {
           price += 47
         }
         if plus && g.mates[j] != n.id {
-          price += if s.fee < 0 { 5 } else { 3 }
+          price += if pair { 7 } else if s.fee < 0 { 5 } else { 3 }
+        }
+        if s.fee == -4 {
+          if s.history[j] > 0 {
+            price += 12
+          }
+          if g.mates[j] != n.id {
+            price += 5
+          }
         }
       }
       let cost = here + price
@@ -370,10 +389,20 @@ fn SRoute::emit(s : SRoute, n : SNet, b : SBranch) -> Unit {
 
 ///|
 fn SRoute::solve(s : SRoute, nets : Array[SNet], dir : String) -> Unit raise {
+  let t = s.returns.length() > 0
+  let prefix = dir + (if t { "/T1-T." } else { "/T1-S." })
   let stats = []
   let mut solved = false
-  for pass in 0..<225 {
-    s.fee = 75 + pass * 17
+  for pass in 0..<(if t { 400 } else { 225 }) {
+    s.fee = if t && pass > 48 {
+      if pass % 12 < 4 {
+        240
+      } else {
+        950
+      }
+    } else {
+      75 + pass * 17
+    }
     let mut dirty = 0
     let mut missed = 0
     let mut conflicts = 0
@@ -387,7 +416,11 @@ fn SRoute::solve(s : SRoute, nets : Array[SNet], dir : String) -> Unit raise {
           continue
         }
         s.holes(a, -1)
-        let mut path = s.search(n, a, false)
+        let mut path = s.search(
+          n,
+          a,
+          t && a.to is Some(_) && pass > 48 && pass % 2 == 0,
+        )
         if path.is_empty() && a.to is Some(_) {
           path = s.search(n, a, true)
         }
@@ -408,7 +441,14 @@ fn SRoute::solve(s : SRoute, nets : Array[SNet], dir : String) -> Unit raise {
         s.paint(a, -1)
       }
       for a in n.tree {
-        let bad = s.conflict(a, 22 + pass / 2)
+        let bad = s.conflict(
+          a,
+          if t && pass > 48 {
+            125
+          } else {
+            22 + pass / 2
+          },
+        )
         a.dirty = bad > 0 || a.path.is_empty()
         if a.path.is_empty() {
           missed += 1
@@ -437,11 +477,11 @@ fn SRoute::solve(s : SRoute, nets : Array[SNet], dir : String) -> Unit raise {
     stats.push(row)
     println(row.stringify())
     @fs.write_string_to_file(
-      dir + "/T1-S.gaps.json",
+      prefix + "gaps.json",
       @json.to_json(failures).stringify(),
     )
     @fs.write_string_to_file(
-      dir + "/T1-S.search.json",
+      prefix + "search.json",
       @json.to_json(stats).stringify(),
     )
     if dirty == 0 {
@@ -455,6 +495,7 @@ fn SRoute::solve(s : SRoute, nets : Array[SNet], dir : String) -> Unit raise {
   let base = s.g.r.traces.length()
   let edits = s.polish(nets)
   let trimmed = s.trim_pairs(nets)
+  let separated = if t { s.t_corridors(nets) } else { 0 }
   for n in nets {
     for b in n.tree {
       s.paint(b, -1)
@@ -480,5 +521,8 @@ fn SRoute::solve(s : SRoute, nets : Array[SNet], dir : String) -> Unit raise {
     "stitches": returns,
     "trimmed": trimmed,
   }
-  @fs.write_string_to_file(dir + "/T1-S.finish.json", finish_data.stringify())
+  if t && finish_data is Object(fields) {
+    fields["separated"] = @json.to_json(separated)
+  }
+  @fs.write_string_to_file(prefix + "finish.json", finish_data.stringify())
 }

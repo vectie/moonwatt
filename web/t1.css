@@ -395,6 +395,9 @@
 .t1-start .sc-axis span:last-child {justify-content:flex-end}
 .t1-r .r-tabs,.t1-r .r-summary,.t1-r .r-find {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .t1-r .r-tabs {margin-block:14px;gap:4px}
+.t1-r .r-metrics {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:10px;margin:14px 0}
+.t1-r .r-metrics>div {display:grid;align-content:start;gap:6px;padding:12px;background:var(--hover);border-radius:7px;font-size:13px;line-height:1.5;font-variant-numeric:tabular-nums}
+.t1-r .r-metrics span {color:var(--hint)}
 .t1-r .r-summary {font-size:13px;padding:8px 12px;background:var(--hover);border-radius:7px}
 .t1-r .r-summary strong {margin-left:auto;color:#c16b34}
 .t1-r .r-summary button,.t1-r .r-item button {color:var(--action)}

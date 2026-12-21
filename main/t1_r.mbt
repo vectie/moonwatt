@@ -1,6 +1,6 @@
 ///|
 fn t1_io_rev(rev : String) -> Bool {
-  rev == "R" || rev == "S"
+  rev == "R" || rev == "S" || rev == "T"
 }
 
 ///|
@@ -202,7 +202,8 @@ fn t1_r_view(emit : @rabbita.Emit[T1Msg], m : T1Desk, d : T1Layout) -> Html {
     ])
   }
   let tab = m.io_tab
-  let s = m.rev == "S"
+  let t = m.rev == "T"
+  let s = m.rev == "S" || t
   let shown = r.filtered(tab, m.io_filter)
   let help = match tab {
     "Interfaces" =>
@@ -215,10 +216,22 @@ fn t1_r_view(emit : @rabbita.Emit[T1Msg], m : T1Desk, d : T1Layout) -> Html {
       "Each data or control line is compared with its own TX or RX clock across the series resistor. Copper length includes pull branches and excludes package delay. Verify PHY delays separately."
     "R → S" =>
       "Rev R open branches and connector risks checked again on the refilled S board. Follow the pin to inspect the revised copper."
+    "S → T" =>
+      "Compare all 55 P/N groups. Δ is the absolute difference in routed length including branches. Risk marks Δ above 0.25 mm. See Pairs for coupling and impedance flags."
+    "S risks" =>
+      "Each row starts at a flagged S via. T is rerouted, so each result checks every new transfer on that net. Open the pin to inspect the new route."
+    "Channels" =>
+      "Pin-to-pin centreline with nominal via depth, across series parts. Shared trunks count once. USB A/B contacts are separate. Package and component delays are unknown. Risk marks Δ above 0.25 mm."
+    "Stubs" =>
+      "Unused barrel lengths estimated from the outermost track endpoints on the nominal stack. Coordinates in mm. No backdrilling is applied."
+    "Reference" =>
+      "Tracks projected onto the nearest refilled GND plane at intervals up to 0.2 mm. Includes antipads. Risk marks increased uncovered length. Inner layers can also couple to neighboring power copper."
     "Returns" =>
       "Monitored signal vias and nearest GND barrels in mm. Above 1.5 mm is flagged. Open the pin and choose the matching Focus return number. Distance alone cannot establish a low-impedance return."
     "Rails" =>
       "ΣR sums individual track resistances using 35 µm outer and 15.2 µm inner copper. It excludes planes, barrels and current splitting. Check load, temperature and current sharing on hardware."
+    "Layout" if t =>
+      "Top-datum coordinates in mm. S placements are retained. Cable and enclosure fit still need physical checks."
     "Layout" if s =>
       "Top-datum coordinates in mm. Positions are compared with R on both faces. Cable and enclosure fit still need physical checks."
     "Layout" =>
@@ -232,115 +245,159 @@ fn t1_r_view(emit : @rabbita.Emit[T1Msg], m : T1Desk, d : T1Layout) -> Html {
     _ =>
       "Centreline lengths exclude planes and barrel depth. R is partially routed. Open a revision to compare its original design."
   }
-  section(class="t1-scroll t1-r", [
-    div(class="t1-compare-title", [
-      h2("Rev " + m.rev + " · Compute interfaces"),
-      code(d.size() + " · 6 layers"),
-    ]),
-    div(class="r-summary", [
-      if s && r.nets == 0 {
-        button(
-          on_click=emit(SetT1("io-tab", "Copper")),
-          "\{r.total} connected nets",
-        )
-      } else {
-        button(
-          on_click=emit(SetT1("io-tab", "Opens")),
-          if s {
-            "\{r.nets} open nets"
-          } else {
-            "\{r.gaps} unrouted branches"
-          },
-        )
-      },
-      span(
-        "KiCad opens \{r.unwired} · Other findings \{r.violations} · Parity issues \{r.parity}",
-      ),
-      strong("Do not fabricate"),
-    ]),
-    div(
-      class="r-tabs",
-      [
-        "Interfaces",
-        ..if s {
-          ["R → S", "Rails", "Returns"]
+  section(
+    class="t1-scroll t1-r",
+    [
+      div(class="t1-compare-title", [
+        h2(
+          "Rev " +
+          m.rev +
+          (if t { " · Signal integrity" } else { " · Compute interfaces" }),
+        ),
+        code(d.size() + " · 6 layers"),
+      ]),
+      div(class="r-summary", [
+        if s && r.nets == 0 {
+          button(
+            on_click=emit(SetT1("io-tab", "Copper")),
+            "\{r.total} connected nets",
+          )
         } else {
-          []
+          button(
+            on_click=emit(SetT1("io-tab", "Opens")),
+            if s {
+              "\{r.nets} open nets"
+            } else {
+              "\{r.gaps} unrouted branches"
+            },
+          )
         },
-        "Pins",
-        "Layout",
-        "Pairs",
-        "RGMII",
-        "Fit",
-        "Copper",
-        "Opens",
-        "History",
-      ].map(t => {
-        t1_switch(
-          emit,
-          "io-tab",
-          t,
-          if t == "Copper" {
-            "Continuity"
-          } else {
-            t
-          },
-          tab == t,
-        )
-      }),
-    ),
-    if ["Interfaces", "Layout", "Fit"].contains(tab) {
-      div(class="r-planes", [r_floorplan(d, m, false), r_floorplan(d, m, true)])
-    } else {
-      span("")
-    },
-    p(help),
-    div(class="r-find", [
-      input(
-        value=m.io_filter,
-        placeholder="Filter by port, signal or status",
-        attrs=attrs([("aria-label", "Filter interface report")]),
-        on_input=emit.map(value => SetT1("io-find", value)),
-      ),
-      code("\{shown.length()} rows · \{r.nets} open nets across " + m.rev),
-    ]),
-    if tab == "Opens" && r.nets == 0 {
-      p(
-        "No open connections in the refilled copper. Inspect Continuity for each net.",
-      )
-    } else if shown.is_empty() {
-      p("No matches. Clear the filter to see all rows.")
-    } else {
+        span(
+          "KiCad opens \{r.unwired} · Other findings \{r.violations} · Parity issues \{r.parity}",
+        ),
+        strong("Do not fabricate"),
+      ]),
       div(
-        class="r-rows",
-        shown.map(x => {
-          div(class="r-item", [
-            div([
-              strong(x.name),
-              if x.net != "" && tab != "History" {
-                code(x.net)
+        class="r-tabs",
+        [
+          "Interfaces",
+          ..if t {
+            [
+              "S → T", "Channels", "S risks", "Returns", "Stubs", "Reference",
+              "Rails",
+            ]
+          } else if s {
+            ["R → S", "Rails", "Returns"]
+          } else {
+            []
+          },
+          "Pins",
+          "Layout",
+          "Pairs",
+          "RGMII",
+          "Fit",
+          "Copper",
+          "Opens",
+          "History",
+        ].map(t => {
+          t1_switch(
+            emit,
+            "io-tab",
+            t,
+            if t == "Copper" {
+              "Continuity"
+            } else {
+              t
+            },
+            tab == t,
+          )
+        }),
+      ),
+      if ["Interfaces", "Layout", "Fit"].contains(tab) {
+        div(class="r-planes", [
+          r_floorplan(d, m, false),
+          r_floorplan(d, m, true),
+        ])
+      } else {
+        span("")
+      },
+      p(help),
+      ..if t && (tab == "S → T" || tab == "Channels") {
+        let summary = r.rows.filter(x => {
+          x.section == "History" &&
+          (if tab == "Channels" {
+            ["Pin-to-pin channels", "GND projection", "Differential routing"]
+          } else {
+            [
+              "Differential routing", "Return path screening", "Impedance and clearance",
+            ]
+          }).contains(x.name)
+        })
+        [
+          div(
+            class="r-metrics",
+            summary.map(x => div([strong(x.name), span(x.info)])),
+          ),
+        ]
+      } else {
+        []
+      },
+      div(class="r-find", [
+        input(
+          value=m.io_filter,
+          placeholder="Filter by port, signal or status",
+          attrs=attrs([("aria-label", "Filter interface report")]),
+          on_input=emit.map(value => SetT1("io-find", value)),
+        ),
+        code(
+          "\{shown.length()} rows · " +
+          (if t {
+            "\{shown.filter(x=>x.state=="Risk").length()} flagged · "
+          } else {
+            ""
+          }) +
+          "\{r.nets} open nets across " +
+          m.rev,
+        ),
+      ]),
+      if tab == "Opens" && r.nets == 0 {
+        p(
+          "No open connections in the refilled copper. Inspect Continuity for each net.",
+        )
+      } else if shown.is_empty() {
+        p("No matches. Clear the filter to see all rows.")
+      } else {
+        div(
+          class="r-rows",
+          shown.map(x => {
+            div(class="r-item", [
+              div([
+                strong(x.name),
+                if x.net != "" && tab != "History" {
+                  code(x.net)
+                } else {
+                  span("")
+                },
+              ]),
+              span(x.info),
+              span(attrs=attrs([("data-state", x.state)]), x.state),
+              if tab == "History" && x.net != "" {
+                a(
+                  escape=true,
+                  href="/?source=t1&view=compare&rev=" + x.net,
+                  "Compare ↗",
+                )
+              } else if x.at != "" {
+                button(on_click=emit(SetT1("inspect", x.at)), x.at + " →")
               } else {
                 span("")
               },
-            ]),
-            span(x.info),
-            span(attrs=attrs([("data-state", x.state)]), x.state),
-            if tab == "History" && x.net != "" {
-              a(
-                escape=true,
-                href="/?source=t1&view=compare&rev=" + x.net,
-                "Compare ↗",
-              )
-            } else if x.at != "" {
-              button(on_click=emit(SetT1("inspect", x.at)), x.at + " →")
-            } else {
-              span("")
-            },
-          ])
-        }),
-      )
-    },
-  ])
+            ])
+          }),
+        )
+      },
+    ],
+  )
 }
 
 ///|

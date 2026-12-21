@@ -98,8 +98,11 @@ fn t1_plot_drawing(
   let paper = if map { "#ffffff" } else { "#080b11" }
   let focus = if map { "#242f46" } else { "#72fff2" }
   let isolate = m.plot.isolate && visible.any(r => r.name == m.net)
+  let mate = if map { "" } else { t1_mate(m) }
   fn ink(net : String, layer : String) -> String {
-    if isolate && net != m.net {
+    if isolate && net != "" && net == mate {
+      "#ffd184"
+    } else if isolate && net != m.net {
       if map {
         "#e0e4ea"
       } else {
@@ -157,12 +160,14 @@ fn t1_plot_drawing(
     for key, builder in paths {
       let (net, width) = key
       let path = builder.to_string()
-      if m.net == net && !isolate && m.plot.enhance {
+      if (m.net == net || (net != "" && net == mate)) &&
+        !isolate &&
+        m.plot.enhance {
         nodes.push(
           @svg.path(
             class="t1-halo",
             d=path,
-            stroke=focus,
+            stroke=if net == mate { "#ffd184" } else { focus },
             stroke_width=width + 280,
             fill="none",
             opacity="0.55",
@@ -274,7 +279,7 @@ fn t1_plot_drawing(
         )
       }
       if !map &&
-        ["J", "K", "L", "M", "N", "O", "P", "Q", "R", "S"].contains(m.rev) &&
+        ["J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T"].contains(m.rev) &&
         c.id == "U23" &&
         a.id == "57" &&
         m.selection == "U23" &&
@@ -440,6 +445,9 @@ fn t1_plot_drawing(
     }
     if isolate {
       key.push((m.net, focus))
+      if mate != "" {
+        key.push((mate, "#ffd184"))
+      }
     }
     key
   }

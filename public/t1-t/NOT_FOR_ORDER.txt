@@ -1,0 +1,10 @@
+T1 Compute Rev T   |   Engineering review only   |   DO NOT FABRICATE OR POWER
+
+The generator exports a six-layer through-hole board. Refill on a copy.
+T1-T.stubs.csv lists UNUSED BARREL ESTIMATES ONLY. It is not drill data.
+No blind vias, controlled-depth drilling, pad removal or stub credit is assumed.
+The routing screens do not verify insertion loss, impedance or electrical timing.
+The mechanical envelopes, power and thermal budgets, module pin roles and parts
+still need confirmation. ERC uses passive symbols. No release CAM is supplied.
+Inspect Pairs, S risks, Returns, Reference and Stubs in MoonWatt.
+See docs/T1_REV_T.md in vectie/moonwatt.

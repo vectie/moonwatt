@@ -1,0 +1,252 @@
+///|
+/// Surface centreline plus the used vertical span of each via. Grid edges
+/// are shared at branch junctions, so common trunks are counted only once.
+struct TLeg {
+  first : String
+  last : String
+  length : Double
+}
+
+///|
+fn t_leg(g : Geometry, net : String, side : String) -> TLeg raise {
+  let pins : Array[RPin] = []
+  for p in g.parts {
+    for a in p.pads {
+      if a.net != net {
+        continue
+      }
+      // Pick the connector and the series component or PHY. Do not terminate
+      // a channel on ESD clamps, bias resistors or the other USB orientation.
+      if p.id.has_prefix("DT") ||
+        (
+          (net.has_prefix("HDMI_TX") || net.has_prefix("TYPEC0_AUX")) &&
+          p.id.has_prefix("R")
+        ) ||
+        (net.has_prefix("HDMI_TX") && p.id.has_prefix("U")) ||
+        (
+          net.has_prefix("ETH") &&
+          p.id.has_prefix("U") &&
+          p.id != "U207" &&
+          p.id != "U407"
+        ) ||
+        (side != "" && p.id.has_prefix("J") && !a.id.has_prefix(side)) {
+        continue
+      }
+      pins.push({
+        address: p.id + ":" + a.id,
+        cell: r_cell(a.x, a.y, if @opt.rear(p) { 1 } else { 0 }),
+        hole: a.drill > 0,
+      })
+    }
+  }
+  guard pins is [start, dest] else {
+    fail("Ambiguous channel " + net + " " + pins.map(p => p.address).join(", "))
+  }
+  let edges : Map[Int32, Array[(Int32, Int32)]] = Map([])
+  fn join(a : Int32, b : Int32, cost : Int32) -> Unit {
+    edges.get_or_init(a, () => []).push((b, cost))
+    edges.get_or_init(b, () => []).push((a, cost))
+  }
+  for t in g.traces {
+    if t.net != net {
+      continue
+    }
+    if t.layer == "via" {
+      // L1, L6, L3, L4 are the router's internal layer indices.
+      let depth = [0, 1600000, 730000, 870000]
+      let k = r_cell(t.x, t.y, 0)
+      for (a, b) in [(0, 2), (2, 3), (3, 1)] {
+        join(k + a * RC, k + b * RC, depth[b] - depth[a])
+      }
+      continue
+    }
+    let x = (t.u - t.x).abs()
+    let y = (t.v - t.y).abs()
+    let n = x.max(y) / RS
+    guard n > 0 &&
+      x % RS == 0 &&
+      y % RS == 0 &&
+      (x == 0 || y == 0 || x == y) &&
+      t_layer(t.layer) >= 0 else {
+      fail("Off-grid channel " + net)
+    }
+    let first = r_cell(t.x, t.y, t_layer(t.layer))
+    let stride = (r_cell(t.u, t.v, t_layer(t.layer)) - first) / n
+    let cost = if x == 0 || y == 0 { 80000 } else { 113137 }
+    for j in 0..<n {
+      join(first + j * stride, first + (j + 1) * stride, cost)
+    }
+  }
+  let q : @pq.PriorityQueue[Step] = @pq.PriorityQueue([])
+  let best : Map[Int32, Int32] = Map([])
+  fn visit(cell : Int32, cost : Int32) -> Unit {
+    if cost < best.get(cell).unwrap_or(2147483647) {
+      best[cell] = cost
+      q.push({ cell, cost, score: -cost, })
+    }
+  }
+  for z in 0..<4 {
+    if start.hole || z == start.cell / RC {
+      visit(start.cell % RC + z * RC, 0)
+    }
+  }
+  while q.pop() is Some(step) {
+    if best[step.cell] != step.cost {
+      continue
+    }
+    if step.cell == dest.cell || (dest.hole && step.cell % RC == dest.cell % RC) {
+      return {
+        first: start.address,
+        last: dest.address,
+        length: step.cost.to_double() / 1000000.0,
+      }
+    }
+    for (other, cost) in edges.get(step.cell).unwrap_or([]) {
+      visit(other, step.cost + cost)
+    }
+  }
+  fail("Missing centreline " + net + " " + start.address + " " + dest.address)
+}
+
+///|
+/// Join two sections only where the positive and negative legs each share a
+/// real series component. Refuse to estimate package or connector delay.
+fn t_channels(g : Geometry) -> Map[String, Array[TLeg]] raise {
+  let bridges = {
+    "RX": "SSRX",
+    "TX": "SSTX",
+    "DP_TX_AUX": "TYPEC0_AUX",
+    "HDMI_TX_D0": "HDMI_TX0",
+    "HDMI_TX_D1": "HDMI_TX1",
+    "HDMI_TX_D2": "HDMI_TX2",
+    "HDMI_TX_D3": "HDMI_TX3",
+    "PCIE20_1_TX": "S_PCIE_TX",
+    "PCIE20_1_RX": "S_PCIE_RX",
+    "PCIE20_1_REFCLK": "S_PCIE_CLK",
+    "USB2_OTG0_D": "TYPEC0_OTG",
+    "USB3_OTG0_SSRX1": "TYPEC0_RX1",
+    "USB3_OTG0_SSRX2": "TYPEC0_RX2",
+    "USB3_OTG0_SSTX1": "TYPEC0_TX1",
+    "USB3_OTG0_SSTX2": "TYPEC0_TX2",
+  }
+  let out = Map([])
+  for root in t_pairs(g.parts) {
+    if bridges.values().any(n => n == root) {
+      continue
+    }
+    for
+      side in (if root == "SERVICE" || root == "USB2_OTG0_D" {
+        ["A", "B"]
+      } else {
+        [""]
+      }) {
+      let legs = []
+      for suffix in ["_P", "_N"] {
+        let a = t_leg(g, root + suffix, side)
+        if bridges.get(root) is Some(mate) {
+          let b = t_leg(g, mate + suffix, side)
+          fn refdes(s : String) -> String {
+            s.split(":").collect()[0].to_owned()
+          }
+          let shared = [refdes(a.first), refdes(a.last)].filter(id => {
+            id == refdes(b.first) || id == refdes(b.last)
+          })
+          guard shared is [id] && (id.has_prefix("C") || id.has_prefix("R")) else {
+            fail("Missing bridge " + root)
+          }
+          let first = if refdes(a.first) == id { a.last } else { a.first }
+          let last = if refdes(b.first) == id { b.last } else { b.first }
+          legs.push({ first, last, length: a.length + b.length, })
+        } else {
+          legs.push(a)
+        }
+      }
+      let key = root +
+        (if bridges.get(root) is Some(x) { " + " + x } else { "" }) +
+        (if side == "" { "" } else { " · " + side })
+      out[key] = legs
+    }
+  }
+  out
+}
+
+///|
+fn RAudit::channels(r : RAudit, s : Geometry, g : Geometry) -> Unit raise {
+  let old = t_channels(s)
+  let new = t_channels(g)
+  let keys = new.keys().collect()
+  keys.sort()
+  let mut sum_s = 0.0
+  let mut sum_t = 0.0
+  let mut worse = 0
+  let mut risk_s = 0
+  let mut risk_t = 0
+  for key in keys {
+    let p = new[key][0]
+    let n = new[key][1]
+    let before = (old[key][0].length - old[key][1].length).abs()
+    let now = (p.length - n.length).abs()
+    sum_s += before
+    sum_t += now
+    if before > 0.25 {
+      risk_s += 1
+    }
+    if now > 0.25 {
+      risk_t += 1
+    }
+    if now > before + 0.005 {
+      worse += 1
+    }
+    r.add(
+      "Channels",
+      key,
+      "P " +
+      p.first +
+      " → " +
+      p.last +
+      " · " +
+      r_fmt(p.length) +
+      " mm · N " +
+      n.first +
+      " → " +
+      n.last +
+      " · " +
+      r_fmt(n.length) +
+      " mm · Δ S " +
+      r_fmt(before) +
+      " → T " +
+      r_fmt(now) +
+      " mm",
+      if now > 0.25 {
+        "Risk"
+      } else {
+        "Review"
+      },
+      p.first,
+      r.pins[p.first],
+    )
+  }
+  r.add(
+    "History",
+    "Pin-to-pin channels",
+    "Total Δ " +
+    r_fmt(sum_s) +
+    " → " +
+    r_fmt(sum_t) +
+    " mm · over 0.25 mm " +
+    risk_s.to_string() +
+    " → " +
+    risk_t.to_string() +
+    " of " +
+    keys.length().to_string() +
+    " · worse " +
+    worse.to_string(),
+    if risk_t > 0 {
+      "Risk"
+    } else {
+      "Review"
+    },
+    "",
+    "",
+  )
+}

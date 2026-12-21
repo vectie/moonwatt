@@ -147,12 +147,25 @@ fn s_transfers(g : Geometry) -> (Int32, Int32, Double) {
 }
 
 ///|
-fn RAudit::updates(r : RAudit, g : Geometry, base : String) -> Unit raise {
-  let prev = i_baseline("public/t1-r/T1-R.")
+fn RAudit::updates(
+  r : RAudit,
+  g : Geometry,
+  base : String,
+  tag~ : String,
+) -> Unit raise {
+  let prev = i_baseline(
+    if tag == "T" {
+      "public/t1-s/T1-S."
+    } else {
+      "public/t1-r/T1-R."
+    },
+  )
   let archive = @json.parse(
     @fs.read_file_to_string("public/t1-r/T1-R.compare.json"),
   )
-  r.resolved(archive)
+  if tag == "S" {
+    r.resolved(archive)
+  }
   r.rails(g)
   let watched = r.hits.keys().filter(n => s_monitored(n)).collect()
   watched.sort()
@@ -237,7 +250,7 @@ fn RAudit::updates(r : RAudit, g : Geometry, base : String) -> Unit raise {
   r.add(
     "History",
     "Return path screening",
-    "Signal vias beyond 1.5 mm from ground · R \{old_max}/\{vr} → S \{new_max}/\{vs} · maximum \{r_fmt(gr)} → \{r_fmt(gs)} mm",
+    "Signal vias beyond 1.5 mm from ground · \{if tag=="T" {"S"}else{"R"}} \{old_max}/\{vr} → \{tag} \{new_max}/\{vs} · maximum \{r_fmt(gr)} → \{r_fmt(gs)} mm",
     if new_max > 0 {
       "Risk"
     } else {
@@ -248,8 +261,9 @@ fn RAudit::updates(r : RAudit, g : Geometry, base : String) -> Unit raise {
   )
   r.add(
     "History",
-    "S routing",
-    "\{steps.length()} passes · \{edits.to_int()} improved branches · \{trims.length()} differential path adjustments · \{stitches.to_int()} ground stitches added",
+    tag + " routing",
+    "\{steps.length()} passes · \{edits.to_int()} improved branches · \{trims.length()} differential path adjustments · \{stitches.to_int()} ground stitches added" +
+    (if tag == "T" { " after routing" } else { "" }),
     "Review",
     "",
     "",

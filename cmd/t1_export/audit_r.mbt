@@ -18,6 +18,7 @@ struct RSite {
 
 ///|
 struct RAudit {
+  screens : Map[String, TScreen]
   rows : Array[Json]
   parts : Map[String, @t1.Part]
   pins : Map[String, String]
@@ -29,6 +30,7 @@ struct RAudit {
 ///|
 fn RAudit::new(parts : Array[@t1.Part], opens : Set[String]) -> RAudit {
   let r : RAudit = {
+    screens: Map([]),
     parts: Map([]),
     pins: Map([]),
     hits: Map([]),
@@ -369,17 +371,7 @@ fn RAudit::pairs(r : RAudit, g : Geometry, reasons~ : Bool = false) -> Unit {
     if !r.hits.contains(neg) {
       continue
     }
-    let goal = if root.contains("PCIE") && !root.contains("CLK") {
-      85
-    } else if ["TX", "RX", "D", "SSTX", "SSRX", "HOST0", "SERVICE"].contains(
-        root,
-      ) ||
-      root.contains("USB") ||
-      root.has_prefix("TYPEC") {
-      90
-    } else {
-      100
-    }
+    let goal = t_goal(root)
     let legs = g.traces.filter(t => t.net == pos || t.net == neg)
     let mut lp = 0.0
     let mut ln = 0.0
@@ -439,10 +431,7 @@ fn RAudit::pairs(r : RAudit, g : Geometry, reasons~ : Bool = false) -> Unit {
         if q.net == pos || q.net == neg {
           if space > 0 && space <= 400 {
             matched = true
-            let z = 174.0 /
-              5.51.sqrt() *
-              @math.ln(5.98 * 99.4 / (0.8 * t.width.to_double() + 35)) *
-              (1.0 - 0.48 * @math.exp(-0.96 * space / 99.4))
+            let z = t_z(t.width, space)
             worst = worst.max((z - goal.to_double()).abs())
           }
         } else if space < 3 * t.width.to_double() {
@@ -489,6 +478,7 @@ fn RAudit::pairs(r : RAudit, g : Geometry, reasons~ : Bool = false) -> Unit {
     if paired == 0 {
       flags.push("no outer coupling sample")
     }
+    r.screens[root] = { spacing: close, coupled: paired, worst, target: goal, }
     let ground = if reasons && vias == 0 {
       "no layer transfer"
     } else {
@@ -693,7 +683,7 @@ fn r_audit(dir : String, review : String, tag~ : String = "R") -> Unit raise {
         ..
       } {
       let contacts = r.hits[n]
-      let islands = if tag == "S" && count == 1 {
+      let islands = if (tag == "S" || tag == "T") && count == 1 {
         "1 island"
       } else {
         "\{count.to_int()} islands"
@@ -726,10 +716,13 @@ fn r_audit(dir : String, review : String, tag~ : String = "R") -> Unit raise {
   r.resources(q.parts)
   r.interfaces()
   r.mechanics(sites)
-  r.pairs(g, reasons=tag == "S")
+  r.pairs(g, reasons=tag == "S" || tag == "T")
   r.rgmii(g)
-  if tag == "S" {
-    r.updates(g, base)
+  if tag == "S" || tag == "T" {
+    r.updates(g, base, tag~)
+    if tag == "T" {
+      r.integrity(g, base)
+    }
   }
   for a in gaps {
     r.add("Opens", a.net, a.pin + " → " + a.to, "Open", a.pin, a.net)
@@ -750,7 +743,9 @@ fn r_audit(dir : String, review : String, tag~ : String = "R") -> Unit raise {
   }
   for
     rev in [
-      ..if tag == "S" {
+      ..if tag == "T" {
+        ["T", "S"]
+      } else if tag == "S" {
         ["S"]
       } else {
         []
@@ -787,7 +782,7 @@ fn r_audit(dir : String, review : String, tag~ : String = "R") -> Unit raise {
       "History",
       "Rev " + rev,
       info,
-      if rev == "S" {
+      if rev == "T" || rev == "S" {
         if opens.is_empty() && issues.is_empty() && parity.is_empty() {
           "Review"
         } else {

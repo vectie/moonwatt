@@ -87,13 +87,16 @@ let t1_copper_layers : Array[String] = [
 fn t1_onboard(rev : String) -> Bool {
   [
     "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S",
+    "T",
   ].contains(rev)
 }
 
 ///|
 fn t1_layers(rev : String) -> Array[String] {
   if t1_onboard(rev) &&
-    !["H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S"].contains(rev) {
+    !["H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T"].contains(
+      rev,
+    ) {
     ["F.Cu", "In1.Cu", "In2.Cu", "In3.Cu", "In4.Cu", "In5.Cu", "In6.Cu", "B.Cu"]
   } else {
     t1_copper_layers
@@ -118,7 +121,11 @@ fn t1_initial(
   {
     instrument: None,
     io: None,
-    io_tab: "Interfaces",
+    io_tab: if rev == "T" {
+      "S → T"
+    } else {
+      "Interfaces"
+    },
     io_filter: "",
     scope_pending: false,
     scope_failed: false,
@@ -219,7 +226,9 @@ fn t1_initial(
 
 ///|
 fn t1_path(rev : String) -> String {
-  if rev == "S" {
+  if rev == "T" {
+    "/t1-t/T1-T."
+  } else if rev == "S" {
     "/t1-s/T1-S."
   } else if rev == "R" {
     "/t1-r/T1-R."
@@ -334,17 +343,21 @@ fn T1Desk::change(m : T1Desk, msg : T1Msg) -> T1Desk {
     SetT1("view", view) => { ..m, view, }
     SetT1("plot", key) => { ..m, plot: m.plot.toggle(key, m.net), }
     SetT1("inspect", address) if [
-        "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S",
+        "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T",
       ].contains(m.rev) => {
       let picked = m.change(SetT1("pad", address))
       guard picked.selection + ":" + picked.plot.pad == address &&
         picked.plot.pad != "" else {
         return m
       }
+      let mate = t1_mate(picked)
       fn uses(layer) {
         t1_io_rev(m.rev) &&
         m.design is Some(d) &&
-        d.traces.any(t => t.net == picked.net && t.layer == layer)
+        d.traces.any(t => {
+          (t.net == picked.net || (mate != "" && t.net == mate)) &&
+          t.layer == layer
+        })
       }
       {
         ..picked,
@@ -356,12 +369,15 @@ fn T1Desk::change(m : T1Desk, msg : T1Msg) -> T1Desk {
           front: true,
           back: true,
           bodies: false,
-          isolate: false,
+          isolate: m.view == "layout" &&
+          m.plot.isolate &&
+          mate != "" &&
+          m.net == mate,
         },
       }
     }
     SetT1("escape", ball) if [
-        "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S",
+        "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T",
       ].contains(m.rev) => {
       let picked = m.change(SetT1("pad", "U22:" + ball))
       guard picked.selection == "U22" && picked.plot.pad == ball && ball != "" else {
@@ -380,7 +396,7 @@ fn T1Desk::change(m : T1Desk, msg : T1Msg) -> T1Desk {
       }
     }
     SetT1("plane", layer) if [
-        "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S",
+        "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T",
       ].contains(m.rev) &&
       ["In2.Cu", "In3.Cu"].contains(layer) => {
       guard m.design is Some(d) else { return m }

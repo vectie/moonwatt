@@ -210,6 +210,22 @@ fn plot_control_buttons(disabled : Bool) -> Array[Html] {
 }
 
 ///|
+fn t1_mate(m : T1Desk) -> String {
+  guard m.rev == "T" &&
+    m.design is Some(d) &&
+    (m.net.has_suffix("_P") || m.net.has_suffix("_N")) else {
+    return ""
+  }
+  let mate = m.net[:m.net.length() - 1].to_owned() +
+    (if m.net.has_suffix("_P") { "N" } else { "P" })
+  if d.traces.any(t => t.net == mate) {
+    mate
+  } else {
+    ""
+  }
+}
+
+///|
 fn t1_plot_panel(
   emit : @rabbita.Emit[T1Msg],
   m : T1Desk,
@@ -220,6 +236,7 @@ fn t1_plot_panel(
 ) -> Html {
   let map = m.view == "nets"
   let selected = visible.iter().find_first(r => r.name == m.net)
+  let mate = if map { "" } else { t1_mate(m) }
   let name = if part.footprint == "NPTH" {
     "Mounting hole"
   } else {
@@ -280,9 +297,42 @@ fn t1_plot_panel(
         } else {
           []
         },
+        ..if mate != "" && m.design is Some(board) {
+          let other = if part.pads.any(a => a.net == mate) {
+            Some(part)
+          } else {
+            board.parts.iter().find_first(p => p.pads.any(a => a.net == mate))
+          }
+          if other is Some(p) &&
+            p.pads.iter().find_first(a => a.net == mate) is Some(pad) {
+            let length = board.traces.fold(init=0.0, fn(total, t) {
+              if t.net == mate {
+                total + @opt.length(t)
+              } else {
+                total
+              }
+            })
+            [
+              button(
+                class="t1-return-zoom",
+                on_click=emit(SetT1("inspect", p.id + ":" + pad.id)),
+                [
+                  swatch("#ffd184"),
+                  span(
+                    "Mate " + mate + " · " + comparison_number(length) + " mm",
+                  ),
+                ],
+              ),
+            ]
+          } else {
+            []
+          }
+        } else {
+          []
+        },
         ..if m.design is Some(board) {
           let labels = if m.net == "FP10" &&
-            ["H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S"].contains(
+            ["H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T"].contains(
               m.rev,
             ) {
             @opt.core_returns(board.parts, board.traces).map(t => t.ball) catch {
@@ -329,6 +379,8 @@ fn t1_plot_panel(
             on_click=emit(SetT1("plot", "isolate")),
             if m.plot.isolate {
               "Show all"
+            } else if mate != "" {
+              "Isolate pair"
             } else {
               "Isolate net"
             },
@@ -438,7 +490,9 @@ fn t1_plot_panel(
           } else {
             []
           },
-          if ["J", "K", "L", "M", "N", "O", "P", "Q", "R", "S"].contains(m.rev) &&
+          if ["J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T"].contains(
+              m.rev,
+            ) &&
             m.selection == "U23" &&
             m.plot.pad == "57" &&
             m.plot.front {
@@ -452,13 +506,14 @@ fn t1_plot_panel(
               @opt.local_returns().contains(m.net) ||
               (
                 m.net == "FP10" &&
-                ["H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S"].contains(
-                  m.rev,
-                )
+                [
+                  "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T",
+                ].contains(m.rev)
               )
             ) &&
             [
               "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S",
+              "T",
             ].contains(m.rev) {
             let sites = t1_return_sites(m, board)
             div([

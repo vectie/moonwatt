@@ -3,7 +3,7 @@ let t1_return_ink = "#6dffcf"
 
 ///|
 fn t1_signal_returns(m : T1Desk) -> Bool {
-  m.rev == "S" &&
+  (m.rev == "S" || m.rev == "T") &&
   m.io is Some(report) &&
   report.rows.any(row => row.section == "Returns" && row.net == m.net)
 }
@@ -12,13 +12,15 @@ fn t1_signal_returns(m : T1Desk) -> Bool {
 fn t1_return_sites(m : T1Desk, d : T1Layout) -> Array[@opt.Transfer] {
   if m.view == "layout" &&
     m.net == "FP10" &&
-    ["H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S"].contains(m.rev) {
+    ["H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T"].contains(
+      m.rev,
+    ) {
     return @opt.core_returns(d.parts, d.traces).map(row => row.ground) catch {
       _ => []
     }
   }
   if m.view != "layout" ||
-    !["F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S"].contains(
+    !["F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T"].contains(
       m.rev,
     ) ||
     (!@opt.local_returns().contains(m.net) && !t1_signal_returns(m)) {
@@ -53,6 +55,7 @@ fn t1_return_report(packet : Json) -> T1Returns raise {
 ///|
 fn t1_previous(rev : String) -> String {
   match rev {
+    "T" => "S"
     "S" => "R"
     "R" => "Q"
     "Q" => "P"

@@ -841,3 +841,10 @@ The 3D view and the original desk selection use separate focus state.
 - Zero outstanding router branches can coexist with split fills. Refill a separate copy of the board, run KiCad DRC with schematic parity and run strict MoonBit copper readback. In S, LOGIC33 at U3, C11 and CYB needed explicit links. Preserve the generated PCB next to the source geometry and keep the refill witness separate.
 - Both faces share the top coordinate system. Back-side NPTHs pierce front routing. Moving J40 exposed a collision with RADIO_RX and an unassigned pad near the CE10 ground via. Check unmapped pads and old fixed copper after placement changes.
 - Rev R is an intentionally incomplete baseline. Only its partial command tolerates opens in the review script. S compares each R branch by both terminal addresses and net. Compare total trace length only alongside connected path counts.
+
+### T1 Rev T · differential groups
+
+- Place return barrels before signal escape and check every monitored via against the actual final board. An old S coordinate may no longer have a via. The S risks tab therefore keeps each old location and inspects the worst T transfer on that same net.
+- L3 and L4 also face neighboring power copper. The GND projection includes antipads and is only a centreline screen. Keep it separate from via distance and measured signal integrity. The 55 P/N groups include branched ESD and bias networks. Aggregate P/N length difference cannot establish end-to-end skew.
+- T1-T.stubs.csv is an inspection list. Never send it as a secondary drill file. The board, drill model and continuity witness all assume full through barrels.
+- Run KiCad ERC and PCB refill sequentially on a 2 GiB Docker VM. Overlapping these checks killed the refill process with exit 137 during validation.
