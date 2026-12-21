@@ -211,7 +211,7 @@ fn plot_control_buttons(disabled : Bool) -> Array[Html] {
 
 ///|
 fn t1_mate(m : T1Desk) -> String {
-  guard m.rev == "T" &&
+  guard (m.rev == "T" || m.rev == "U") &&
     m.design is Some(d) &&
     (m.net.has_suffix("_P") || m.net.has_suffix("_N")) else {
     return ""
@@ -223,6 +223,30 @@ fn t1_mate(m : T1Desk) -> String {
   } else {
     ""
   }
+}
+
+///|
+fn t1_mate_pin(m : T1Desk, part : @t1.Part, mate : String) -> @t1.Pad? {
+  // A6/B6 and A7/B7 share nets. Keep the contact of the inspected path.
+  if m.selection == part.id && m.io is Some(r) && r.channels is Some(paths) {
+    let at = part.id + ":" + m.plot.pad
+    for _, legs in paths {
+      for i, leg in legs {
+        if legs.length() != 2 || (leg.first != at && leg.last != at) {
+          continue
+        }
+        let other = legs[1 - i]
+        let target = if leg.first == at { other.first } else { other.last }
+        if part.pads
+          .iter()
+          .find_first(p => p.net == mate && part.id + ":" + p.id == target)
+          is Some(pin) {
+          return Some(pin)
+        }
+      }
+    }
+  }
+  part.pads.iter().find_first(a => a.net == mate)
 }
 
 ///|
@@ -303,8 +327,7 @@ fn t1_plot_panel(
           } else {
             board.parts.iter().find_first(p => p.pads.any(a => a.net == mate))
           }
-          if other is Some(p) &&
-            p.pads.iter().find_first(a => a.net == mate) is Some(pad) {
+          if other is Some(p) && t1_mate_pin(m, p, mate) is Some(pad) {
             let length = board.traces.fold(init=0.0, fn(total, t) {
               if t.net == mate {
                 total + @opt.length(t)
@@ -319,7 +342,15 @@ fn t1_plot_panel(
                 [
                   swatch("#ffd184"),
                   span(
-                    "Mate " + mate + " · " + comparison_number(length) + " mm",
+                    "Mate " +
+                    mate +
+                    " · " +
+                    p.id +
+                    ":" +
+                    pad.id +
+                    " · " +
+                    comparison_number(length) +
+                    " mm tracks",
                   ),
                 ],
               ),
@@ -332,9 +363,9 @@ fn t1_plot_panel(
         },
         ..if m.design is Some(board) {
           let labels = if m.net == "FP10" &&
-            ["H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T"].contains(
-              m.rev,
-            ) {
+            [
+              "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U",
+            ].contains(m.rev) {
             @opt.core_returns(board.parts, board.traces).map(t => t.ball) catch {
               _ => []
             }
@@ -490,7 +521,7 @@ fn t1_plot_panel(
           } else {
             []
           },
-          if ["J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T"].contains(
+          if ["J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U"].contains(
               m.rev,
             ) &&
             m.selection == "U23" &&
@@ -508,12 +539,13 @@ fn t1_plot_panel(
                 m.net == "FP10" &&
                 [
                   "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T",
+                  "U",
                 ].contains(m.rev)
               )
             ) &&
             [
               "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S",
-              "T",
+              "T", "U",
             ].contains(m.rev) {
             let sites = t1_return_sites(m, board)
             div([

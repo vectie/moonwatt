@@ -99,20 +99,7 @@ fn board(
   height~ : Int32 = @t1.HEIGHT,
 ) -> String {
   let d = onboard(rev)
-  let layers = if d &&
-    rev != "H" &&
-    rev != "I" &&
-    rev != "J" &&
-    rev != "K" &&
-    rev != "L" &&
-    rev != "M" &&
-    rev != "N" &&
-    rev != "O" &&
-    rev != "P" &&
-    rev != "Q" &&
-    rev != "R" &&
-    rev != "S" &&
-    rev != "T" {
+  let layers = if ["D", "E", "F", "G"].contains(rev) {
     "(5 \"In5.Cu\" power)(6 \"In6.Cu\" power) "
   } else {
     ""
@@ -144,7 +131,7 @@ fn board(
       $| \{back}(35 "F.Paste" user "F.Paste") (37 "F.SilkS" user "F.Silkscreen")
       $| (38 "B.Mask" user "B.Mask") (39 "F.Mask" user "F.Mask") (44 "Edge.Cuts" user)
       $| (47 "F.CrtYd" user "F.Courtyard") (49 "F.Fab" user))
-      $|(setup \{if (rev=="K" || rev=="L" || rev=="M" || rev=="N" || rev=="O" || rev=="P" || rev=="Q" || (rev=="R" || rev=="S"||rev=="T")) {k_stack()} else {""}}(pad_to_mask_clearance 0.03))
+      $|(setup \{if uses_k_stack(rev) {k_stack()} else {""}}(pad_to_mask_clearance 0.03))
       $|(net 0 "")
     ),
   )
@@ -226,26 +213,14 @@ fn footprint(
       }
     } else if p.footprint == "NPTH" || a.id.has_prefix("NP") {
       "np_thru_hole circle"
-    } else if a.w != a.h && (rev == "R" || rev == "S" || rev == "T") {
+    } else if a.w != a.h && r_interfaces(rev) {
       "thru_hole oval"
     } else if k == 0 && p.id != "J3" {
       "thru_hole rect"
     } else {
       "thru_hole circle"
     }
-    let pads = if (
-        rev == "J" ||
-        rev == "K" ||
-        rev == "L" ||
-        rev == "M" ||
-        rev == "N" ||
-        rev == "O" ||
-        rev == "P" ||
-        rev == "Q" ||
-        rev == "R" ||
-        rev == "S" ||
-        rev == "T"
-      ) &&
+    let pads = if (rev == "J" || uses_k_stack(rev)) &&
       p.id == "U23" &&
       a.id == "57" {
       for layer in ["F.Mask", "F.Paste"] {
@@ -267,7 +242,7 @@ fn footprint(
       } else {
         "(layers \"F.Cu\" \"F.Paste\" \"F.Mask\")"
       }
-    } else if (rev == "R" || rev == "S" || rev == "T") && a.w != a.h {
+    } else if r_interfaces(rev) && a.w != a.h {
       let len = if p.id == "J35" { 2500 } else { a.w.max(a.h) - 400 }
       "(drill oval \{pos(if a.w>a.h {len}else{a.drill},if a.w>a.h {a.drill}else{len})})(layers \"*.Cu\" \"*.Mask\")"
     } else {
@@ -311,7 +286,7 @@ fn finish_board(
     }) {
     let xy = z.polygon.map(p => "(xy \{pos(p.0,p.1)})").join(" ")
     push(
-      "(zone (net \{nets[z.net]})(net_name \"\{z.net}\")(layer \"\{z.layer}\")(hatch edge 0.5)(connect_pads yes(clearance \{if rev == "I" || rev == "J" || (rev=="K" || rev=="L" || rev=="M" || rev=="N" || rev=="O" || rev=="P" || rev=="Q" || (rev=="R" || rev=="S"||rev=="T")) { "0.135" } else { "0.16" }}))(min_thickness 0.15)(fill yes(thermal_gap 0.3)(thermal_bridge_width 0.3))(polygon (pts \{xy})))",
+      "(zone (net \{nets[z.net]})(net_name \"\{z.net}\")(layer \"\{z.layer}\")(hatch edge 0.5)(connect_pads yes(clearance \{if rev == "I" || rev == "J" || uses_k_stack(rev) { "0.135" } else { "0.16" }}))(min_thickness 0.15)(fill yes(thermal_gap 0.3)(thermal_bridge_width 0.3))(polygon (pts \{xy})))",
     )
   }
   fn silk(x : Int32, y : Int32, s : String) -> Unit {
@@ -393,7 +368,7 @@ fn finish_board(
 
 ///|
 fn dense_rules(rev : String) -> String {
-  let (diameter, drill) = if rev == "S" || rev == "T" {
+  let (diameter, drill) = if s_layout(rev) {
     ("0.4", "0.2")
   } else if rev == "I" ||
     rev == "J" ||
@@ -417,16 +392,7 @@ fn dense_rules(rev : String) -> String {
     $| "net_settings":{"classes":[{"name":"Default","clearance":0.1,"track_width":0.12,"via_diameter":\{diameter},"via_drill":\{drill}}],"meta":{"version":3}},
     $| "meta":{"filename":"T1-\{rev}.kicad_pro","version":1}
     $|}
-  if rev == "K" ||
-    rev == "L" ||
-    rev == "M" ||
-    rev == "N" ||
-    rev == "O" ||
-    rev == "P" ||
-    rev == "Q" ||
-    rev == "R" ||
-    rev == "S" ||
-    rev == "T" {
+  if uses_k_stack(rev) {
     settings.replace_all(
       old="\"track_width\":0.12,",
       new="\"track_width\":0.12,\"diff_pair_width\":0.16,\"diff_pair_gap\":0.24,",

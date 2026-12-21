@@ -1,6 +1,6 @@
 ///|
 fn t1_io_rev(rev : String) -> Bool {
-  rev == "R" || rev == "S" || rev == "T"
+  rev == "R" || rev == "S" || rev == "T" || rev == "U"
 }
 
 ///|
@@ -17,6 +17,7 @@ struct RRow {
 ///|
 #derive(Eq, FromJson)
 struct RPanel {
+  channels : Map[String, Array[ULeg]]?
   rows : Array[RRow]
   gaps : Int32
   unwired : Int32
@@ -202,7 +203,8 @@ fn t1_r_view(emit : @rabbita.Emit[T1Msg], m : T1Desk, d : T1Layout) -> Html {
     ])
   }
   let tab = m.io_tab
-  let t = m.rev == "T"
+  let u = m.rev == "U"
+  let t = m.rev == "T" || u
   let s = m.rev == "S" || t
   let shown = r.filtered(tab, m.io_filter)
   let help = match tab {
@@ -216,10 +218,14 @@ fn t1_r_view(emit : @rabbita.Emit[T1Msg], m : T1Desk, d : T1Layout) -> Html {
       "Each data or control line is compared with its own TX or RX clock across the series resistor. Copper length includes pull branches and excludes package delay. Verify PHY delays separately."
     "R → S" =>
       "Rev R open branches and connector risks checked again on the refilled S board. Follow the pin to inspect the revised copper."
-    "S → T" =>
+    "Coupling" =>
+      "T → U in mm for both legs. Each outer grid step needs parallel overlap with the mate within 0.40 mm to estimate impedance. 3W counts nearby parallel copper on other non-ground nets. Inner layers excluded."
+    "Search" =>
+      "Both legs are selected together. Signed P − N includes the used via depths. A and B share a single search with both orientations checked."
+    "T → U" | "S → T" =>
       "Compare all 55 P/N groups. Δ is the absolute difference in routed length including branches. Risk marks Δ above 0.25 mm. See Pairs for coupling and impedance flags."
     "S risks" =>
-      "Each row starts at a flagged S via. T is rerouted, so each result checks every new transfer on that net. Open the pin to inspect the new route."
+      "Each row starts at a flagged S via and checks every new transfer on the same net. Open the pin to inspect the new route."
     "Channels" =>
       "Pin-to-pin centreline with nominal via depth, across series parts. Shared trunks count once. USB A/B contacts are separate. Package and component delays are unknown. Risk marks Δ above 0.25 mm."
     "Stubs" =>
@@ -252,7 +258,13 @@ fn t1_r_view(emit : @rabbita.Emit[T1Msg], m : T1Desk, d : T1Layout) -> Html {
         h2(
           "Rev " +
           m.rev +
-          (if t { " · Signal integrity" } else { " · Compute interfaces" }),
+          (if u {
+            " · Differential channels"
+          } else if t {
+            " · Signal integrity"
+          } else {
+            " · Compute interfaces"
+          }),
         ),
         code(d.size() + " · 6 layers"),
       ]),
@@ -281,7 +293,12 @@ fn t1_r_view(emit : @rabbita.Emit[T1Msg], m : T1Desk, d : T1Layout) -> Html {
         class="r-tabs",
         [
           "Interfaces",
-          ..if t {
+          ..if u {
+            [
+              "Channels", "T → U", "Coupling", "Search", "S risks", "Returns",
+              "Stubs", "Reference", "Rails",
+            ]
+          } else if t {
             [
               "S → T", "Channels", "S risks", "Returns", "Stubs", "Reference",
               "Rails",
@@ -322,10 +339,18 @@ fn t1_r_view(emit : @rabbita.Emit[T1Msg], m : T1Desk, d : T1Layout) -> Html {
         span("")
       },
       p(help),
-      ..if t && (tab == "S → T" || tab == "Channels") {
+      ..if u && tab == "Coupling" {
+        r.rows
+        .filter(x => x.section == "History" && x.name == "Outer grid samples")
+        .map(x => div([strong("All 55 groups · "), span(x.info)]))
+      } else if t && (tab == "S → T" || tab == "T → U" || tab == "Channels") {
         let summary = r.rows.filter(x => {
           x.section == "History" &&
-          (if tab == "Channels" {
+          (if u && tab == "Channels" {
+            [
+              "Pin-to-pin channels", "Return path screening", "Impedance and clearance",
+            ]
+          } else if tab == "Channels" {
             ["Pin-to-pin channels", "GND projection", "Differential routing"]
           } else {
             [
@@ -350,7 +375,11 @@ fn t1_r_view(emit : @rabbita.Emit[T1Msg], m : T1Desk, d : T1Layout) -> Html {
           on_input=emit.map(value => SetT1("io-find", value)),
         ),
         code(
-          "\{shown.length()} rows · " +
+          (if shown.length() == 1 {
+            "1 row · "
+          } else {
+            "\{shown.length()} rows · "
+          }) +
           (if t {
             "\{shown.filter(x=>x.state=="Risk").length()} flagged · "
           } else {
@@ -370,29 +399,57 @@ fn t1_r_view(emit : @rabbita.Emit[T1Msg], m : T1Desk, d : T1Layout) -> Html {
         div(
           class="r-rows",
           shown.map(x => {
-            div(class="r-item", [
-              div([
-                strong(x.name),
-                if x.net != "" && tab != "History" {
-                  code(x.net)
+            div(
+              class="r-item",
+              [
+                div([
+                  strong(x.name),
+                  if x.net != "" && tab != "History" {
+                    code(x.net)
+                  } else {
+                    span("")
+                  },
+                ]),
+                span(x.info),
+                span(attrs=attrs([("data-state", x.state)]), x.state),
+                if u &&
+                  tab == "Channels" &&
+                  r.channels is Some(paths) &&
+                  paths.contains(x.name) {
+                  button(
+                    on_click=emit(SetT1("channel", x.name)),
+                    attrs=attrs([
+                      ("aria-expanded", (m.channel == x.name).to_string()),
+                      ("aria-label", "Trace " + x.name),
+                    ]),
+                    if m.channel == x.name {
+                      "Close trace"
+                    } else {
+                      "Trace pair"
+                    },
+                  )
+                } else if tab == "History" && x.net != "" {
+                  a(
+                    escape=true,
+                    href="/?source=t1&view=compare&rev=" + x.net,
+                    "Compare ↗",
+                  )
+                } else if x.at != "" {
+                  button(on_click=emit(SetT1("inspect", x.at)), x.at + " →")
                 } else {
                   span("")
                 },
-              ]),
-              span(x.info),
-              span(attrs=attrs([("data-state", x.state)]), x.state),
-              if tab == "History" && x.net != "" {
-                a(
-                  escape=true,
-                  href="/?source=t1&view=compare&rev=" + x.net,
-                  "Compare ↗",
-                )
-              } else if x.at != "" {
-                button(on_click=emit(SetT1("inspect", x.at)), x.at + " →")
-              } else {
-                span("")
-              },
-            ])
+                ..if u &&
+                  tab == "Channels" &&
+                  x.name == m.channel &&
+                  r.channels is Some(paths) &&
+                  paths.get(x.name) is Some(legs) {
+                  [u_channel_view(emit, legs)]
+                } else {
+                  []
+                },
+              ],
+            )
           }),
         )
       },

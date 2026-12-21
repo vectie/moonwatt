@@ -683,7 +683,7 @@ fn r_audit(dir : String, review : String, tag~ : String = "R") -> Unit raise {
         ..
       } {
       let contacts = r.hits[n]
-      let islands = if (tag == "S" || tag == "T") && count == 1 {
+      let islands = if (tag == "S" || tag == "T" || tag == "U") && count == 1 {
         "1 island"
       } else {
         "\{count.to_int()} islands"
@@ -716,12 +716,12 @@ fn r_audit(dir : String, review : String, tag~ : String = "R") -> Unit raise {
   r.resources(q.parts)
   r.interfaces()
   r.mechanics(sites)
-  r.pairs(g, reasons=tag == "S" || tag == "T")
+  r.pairs(g, reasons=tag == "S" || tag == "T" || tag == "U")
   r.rgmii(g)
-  if tag == "S" || tag == "T" {
+  if tag == "S" || tag == "T" || tag == "U" {
     r.updates(g, base, tag~)
-    if tag == "T" {
-      r.integrity(g, base)
+    if tag == "T" || tag == "U" {
+      r.integrity(g, base, tag~)
     }
   }
   for a in gaps {
@@ -743,8 +743,12 @@ fn r_audit(dir : String, review : String, tag~ : String = "R") -> Unit raise {
   }
   for
     rev in [
-      ..if tag == "T" {
-        ["T", "S"]
+      ..if tag == "T" || tag == "U" {
+        if tag == "U" {
+          ["U", "T", "S"]
+        } else {
+          ["T", "S"]
+        }
       } else if tag == "S" {
         ["S"]
       } else {
@@ -782,7 +786,7 @@ fn r_audit(dir : String, review : String, tag~ : String = "R") -> Unit raise {
       "History",
       "Rev " + rev,
       info,
-      if rev == "T" || rev == "S" {
+      if rev == "U" || rev == "T" || rev == "S" {
         if opens.is_empty() && issues.is_empty() && parity.is_empty() {
           "Review"
         } else {
@@ -809,6 +813,9 @@ fn r_audit(dir : String, review : String, tag~ : String = "R") -> Unit raise {
     "total": reports.length(),
     "connected": connected,
     "attempted": attempted,
+  }
+  if tag == "U" && report is Object(fields) {
+    fields["channels"] = u_witnesses(g)
   }
   @fs.write_string_to_file(base + "compare.json", report.stringify())
 }

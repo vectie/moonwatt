@@ -848,3 +848,10 @@ The 3D view and the original desk selection use separate focus state.
 - L3 and L4 also face neighboring power copper. The GND projection includes antipads and is only a centreline screen. Keep it separate from via distance and measured signal integrity. The 55 P/N groups include branched ESD and bias networks. Aggregate P/N length difference cannot establish end-to-end skew.
 - T1-T.stubs.csv is an inspection list. Never send it as a secondary drill file. The board, drill model and continuity witness all assume full through barrels.
 - Run KiCad ERC and PCB refill sequentially on a 2 GiB Docker VM. Overlapping these checks killed the refill process with exit 137 during validation.
+
+### T1 Rev U · paired endpoints
+
+- Preserve the Rev T terminal selection in `channel_t.mbt`. Separate an endpoint walk with the used barrel depth from total copper on the two nets. Bias, ESD and alternate contact arms can reverse the apparent mismatch. Compare both signed differences on J33 and J34 after each edit. Keep the correct A or B contact when using Mate.
+- Shared taps can retrace a trunk in reverse and leave three dangling tracks in a board with zero opens. Emit each undirected edge once and split at true branches before sizing the widths. Use the original PCB for reproducibility and a refilled copy for copper readback.
+- Keep whole-segment midpoint screens separate from grid sampling with real projected overlap. Missing estimates must remain visible. Fewer groups outside the impedance target can coincide with less coverage and more out-of-range length. Check both metrics. The generated drawing follows the shortest grid walk and leaves a gap at each series component.
+- Run `moon run scripts/review-t1.mbtx -- --rev-u` with KiCad 10 available. It compares the generated sources and libraries, checks ERC and DRC with parity, then reads the filled copper and recomputes the channels. The numeric screens and passive ERC symbols provide no hardware qualification.

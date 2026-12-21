@@ -119,10 +119,17 @@ fn t_reference(g : Geometry, file : String) -> @opt.Coverage raise {
 }
 
 ///|
-fn RAudit::integrity(r : RAudit, g : Geometry, base : String) -> Unit raise {
-  let s = i_baseline("public/t1-s/T1-S.")
-  r.channels(s, g)
-  let old = t_reference(s, "public/t1-s/T1-S.copper.json")
+fn RAudit::integrity(
+  r : RAudit,
+  g : Geometry,
+  base : String,
+  tag~ : String,
+) -> Unit raise {
+  let from = if tag == "U" { "T" } else { "S" }
+  let prefix = "public/t1-" + from.to_lower() + "/T1-" + from + "."
+  let s = i_baseline(prefix)
+  r.channels(s, g, tag~)
+  let old = t_reference(s, prefix + "copper.json")
   let now = t_reference(g, base + "copper.json")
   let list = t_pairs(g.parts)
   let prior = RAudit::new(s.parts, Set([]))
@@ -186,7 +193,7 @@ fn RAudit::integrity(r : RAudit, g : Geometry, base : String) -> Unit raise {
     prior_close += was_screen.spacing
     final_close += screen.spacing
     r.add(
-      "S → T",
+      from + " → " + tag,
       root,
       change +
       " · Δ " +
@@ -223,13 +230,19 @@ fn RAudit::integrity(r : RAudit, g : Geometry, base : String) -> Unit raise {
     r.add(
       "Reference",
       root,
-      "No GND under projection · S " +
+      "No GND under projection · " +
+      from +
+      " " +
       r_fmt(was) +
-      " → T " +
+      " → " +
+      tag +
+      " " +
       r_fmt(gaps) +
       " mm · " +
       r_fmt(100 * gaps / (b.p + b.n)) +
-      "% of T · includes antipads",
+      "% of " +
+      tag +
+      " · includes antipads",
       if gaps > was + 0.01 {
         "Risk"
       } else {
@@ -287,7 +300,7 @@ fn RAudit::integrity(r : RAudit, g : Geometry, base : String) -> Unit raise {
   r.add(
     "History",
     "Impedance and clearance",
-    "Outer ΔZ over 10% · \{prior_z} → \{final_z} groups · T unknown \{unknown} · 3W exposure " +
+    "Outer ΔZ over 10% · \{prior_z} → \{final_z} groups · \{tag} unknown \{unknown} · 3W exposure " +
     r_fmt(prior_close) +
     " → " +
     r_fmt(final_close) +
@@ -324,7 +337,9 @@ fn RAudit::integrity(r : RAudit, g : Geometry, base : String) -> Unit raise {
         name,
         "S " +
         info +
-        " · T " +
+        " · " +
+        tag +
+        " " +
         (if hits.is_empty() {
           "no via"
         } else {

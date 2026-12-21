@@ -1,12 +1,17 @@
 ///|
 /// A signal via can only be drilled where a reserved GND barrel is already
 /// in reach. Through pads are included using their actual (off-grid) centres.
-fn t_cover(mask : FixedArray[Bool], x : Int32, y : Int32) -> Unit {
-  for i in ((x - 1500) / RS).max(0)..<=((x + 1500) / RS).min(RX - 1) {
-    for j in ((y - 1500) / RS).max(0)..<=((y + 1500) / RS).min(RC / RX - 1) {
+fn t_cover(
+  mask : FixedArray[Bool],
+  x : Int32,
+  y : Int32,
+  radius~ : Int32 = 1500,
+) -> Unit {
+  for i in ((x - radius) / RS).max(0)..<=((x + radius) / RS).min(RX - 1) {
+    for j in ((y - radius) / RS).max(0)..<=((y + radius) / RS).min(RC / RX - 1) {
       let dx = i * RS - x
       let dy = j * RS - y
-      if dx * dx + dy * dy <= 2250000 {
+      if dx * dx + dy * dy <= radius * radius {
         mask[i + j * RX] = true
       }
     }

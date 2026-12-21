@@ -106,7 +106,7 @@ fn schematic(parts : Array[@t1.Part], rev~ : String = "B") -> String {
     out.write_string(s + "\n")
   }
   let dense = onboard(rev)
-  let paper = if rev == "R" || rev == "S" || rev == "T" {
+  let paper = if r_interfaces(rev) {
     "\"User\" 2600 1290"
   } else if dense {
     "\"A0\""
@@ -134,7 +134,7 @@ fn schematic(parts : Array[@t1.Part], rev~ : String = "B") -> String {
       "BYPASS / RF",
       "BUCK / PG",
       "TEST PADS",
-      ..if rev == "R" || rev == "S" || rev == "T" {
+      ..if r_interfaces(rev) {
         r_groups
       } else {
         []
@@ -154,11 +154,9 @@ fn schematic(parts : Array[@t1.Part], rev~ : String = "B") -> String {
   }
   for
     i, note in [
-      if rev == "R" || rev == "S" || rev == "T" {
-        if rev == "T" {
-          "T1 COMPUTE   /   REV T     +     DESIGN REVIEW   DO NOT FABRICATE"
-        } else if rev == "S" {
-          "T1 COMPUTE   /   REV S     +     DESIGN REVIEW   DO NOT FABRICATE"
+      if r_interfaces(rev) {
+        if s_layout(rev) {
+          "T1 COMPUTE   /   REV \{rev}     +     DESIGN REVIEW   DO NOT FABRICATE"
         } else {
           "T1 COMPUTE   /   REV R     +     OPEN CIRCUITS   DO NOT FABRICATE"
         }
@@ -170,7 +168,7 @@ fn schematic(parts : Array[@t1.Part], rev~ : String = "B") -> String {
       "CAN port pin order 1 L, 2 H, 3 reference. J4 is raw debug. No motion or stop authority.",
     ] {
     push(
-      "(text \"\{note}\"(exclude_from_sim no)(at \{pos(26000,(if (rev=="R" || rev=="S"||rev=="T") {1220000} else if dense {767000} else {539000})+8000*i)} 0)(effects(font(size 2 2))(justify left))(uuid \"\{uid((if (rev=="R" || rev=="S"||rev=="T") {900}else{820})+i)}\"))",
+      "(text \"\{note}\"(exclude_from_sim no)(at \{pos(26000,(if r_interfaces(rev) {1220000} else if dense {767000} else {539000})+8000*i)} 0)(effects(font(size 2 2))(justify left))(uuid \"\{uid((if r_interfaces(rev) {900}else{820})+i)}\"))",
     )
   }
   for i, p in parts {
@@ -187,12 +185,7 @@ fn schematic(parts : Array[@t1.Part], rev~ : String = "B") -> String {
         "Fabric" | "Config" | "Radio" | "Crystal" | "Match" => 7
         "FPGA bulk" | "FPGA bypass" | "RF bypass" | "RF feed" => 8
         "Buck" | "Sequence" | "Sense" => 9
-        group =>
-          if rev == "R" || rev == "S" || rev == "T" {
-            r_column(group)
-          } else {
-            10
-          }
+        group => if r_interfaces(rev) { r_column(group) } else { 10 }
       }
     } else {
       match p.group {
@@ -232,11 +225,7 @@ fn schematic(parts : Array[@t1.Part], rev~ : String = "B") -> String {
       }
       let (dx, dy, _) = pinloc(p, j)
       let here = pos(x + dx, y + dy)
-      let pt = (if rev == "R" || rev == "S" || rev == "T" {
-          300000
-        } else {
-          100000
-        }) +
+      let pt = (if r_interfaces(rev) { 300000 } else { 100000 }) +
         i * (if dense { 600 } else { 500 }) +
         j * 2
       if a.net == "" {

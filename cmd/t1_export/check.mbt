@@ -23,7 +23,7 @@ fn readback(
   let copper = @pcb.Copper::new(b)
   let groups : Map[String, Array[String]] = Map([])
   for
-    p in (if rev == "R" || rev == "S" || rev == "T" {
+    p in (if r_interfaces(rev) {
       let stem = file.strip_suffix("kicad_pcb").unwrap().to_owned()
       i_baseline(stem).parts
     } else if rev == "Q" {
@@ -115,7 +115,7 @@ fn readback(
     "connections": paths.values().filter(x => x is [_, ..]).count(),
     "contours": contours,
   }
-  if (allow_partial || rev == "S" || rev == "T") && packet is Object(fields) {
+  if (allow_partial || s_layout(rev)) && packet is Object(fields) {
     fields["partial_nets"] = @json.to_json(partial)
     fields["attempted"] = @json.to_json(plan.length())
   }

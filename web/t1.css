@@ -416,3 +416,14 @@
   .t1-r .r-planes {gap:6px}
   .t1-r .t1-mini {padding:7px}
 }
+.t1-r .u-channel {grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(208px,30%);gap:12px;background:#101824;color:#c9d4e8;border-radius:10px;padding:16px;overflow-wrap:anywhere}
+.t1-r .u-trace {display:grid;grid-template-rows:auto 1fr auto;gap:8px;font-size:12px}
+.t1-r .u-trace strong {font-size:15px;color:#fff}
+.t1-r .u-trace svg {width:100%;height:100%;min-height:174px;max-height:280px;stroke-linecap:round}
+.t1-r .u-trace svg path {vector-effect:non-scaling-stroke;stroke-width:1.5px}
+.t1-r .u-ports,.t1-r .u-leg {display:grid;align-content:center;gap:6px}
+.t1-r .u-leg code {color:#f3f7ff;line-height:1.4}
+.t1-r .u-leg {padding:10px;border:1px solid #354257;border-radius:7px;font-size:12px}
+.t1-r .u-leg button {color:#e0eeff;background:#26364e;border-radius:5px;font-size:12px;padding:6px;margin:2px 6px 0 0}
+.t1-r .u-leg button:hover {background:#344d70}
+@media (max-width:850px) {.t1-r .u-channel {grid-template-columns:minmax(0,1fr)} .t1-r .u-ports {grid-template-columns:repeat(auto-fit,minmax(min(196px,100%),1fr))}}

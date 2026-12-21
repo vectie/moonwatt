@@ -154,7 +154,9 @@ fn RAudit::updates(
   tag~ : String,
 ) -> Unit raise {
   let prev = i_baseline(
-    if tag == "T" {
+    if tag == "U" {
+      "public/t1-t/T1-T."
+    } else if tag == "T" {
       "public/t1-s/T1-S."
     } else {
       "public/t1-r/T1-R."
@@ -231,6 +233,48 @@ fn RAudit::updates(
       }
     }
   }
+  let (vr, old_max, gr) = s_transfers(prev)
+  let (vs, new_max, gs) = s_transfers(g)
+  let source = match tag {
+    "U" => "T"
+    "T" => "S"
+    _ => "R"
+  }
+  r.add(
+    "History",
+    "Return path screening",
+    "Signal vias beyond 1.5 mm from ground · " +
+    source +
+    " " +
+    old_max.to_string() +
+    "/" +
+    vr.to_string() +
+    " → " +
+    tag +
+    " " +
+    new_max.to_string() +
+    "/" +
+    vs.to_string() +
+    " · maximum " +
+    r_fmt(gr) +
+    " → " +
+    r_fmt(gs) +
+    " mm",
+    if new_max > 0 {
+      "Risk"
+    } else {
+      "Review"
+    },
+    "",
+    "",
+  )
+  if tag == "U" {
+    guard new_max == 0 && gs <= gr else {
+      fail("Rev T return distance regressed")
+    }
+    r.u_results(base, prev, g)
+    return
+  }
   guard @json.parse(@fs.read_file_to_string(base + "search.json"))
     is Array(steps) &&
     steps.last() is Some({ "dirty": 0, "missing": 0, "cost": 0, .. }) else {
@@ -245,20 +289,6 @@ fn RAudit::updates(
     } else {
     fail("Missing adjustments")
   }
-  let (vr, old_max, gr) = s_transfers(prev)
-  let (vs, new_max, gs) = s_transfers(g)
-  r.add(
-    "History",
-    "Return path screening",
-    "Signal vias beyond 1.5 mm from ground · \{if tag=="T" {"S"}else{"R"}} \{old_max}/\{vr} → \{tag} \{new_max}/\{vs} · maximum \{r_fmt(gr)} → \{r_fmt(gs)} mm",
-    if new_max > 0 {
-      "Risk"
-    } else {
-      "Review"
-    },
-    "",
-    "",
-  )
   r.add(
     "History",
     tag + " routing",

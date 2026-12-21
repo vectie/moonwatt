@@ -120,6 +120,7 @@ fn SRoute::search(
   n : SNet,
   a : SBranch,
   reverse : Bool,
+  style? : UStyle,
 ) -> Array[Int32] {
   let g = s.g
   let source = if reverse { a.to.unwrap() } else { a.pin }
@@ -286,6 +287,29 @@ fn SRoute::search(
           }
           if g.mates[j] != n.id {
             price += 5
+          }
+        }
+      }
+      if style is Some(u) {
+        if via {
+          price = u.via + (if z > 1 || dz > 1 { u.stub } else { 0 })
+          if g.escape[xy] != 0 || g.escape[xy + RC] != 0 {
+            price += 180
+          }
+        } else {
+          price = (if dir >= 4 { 14 } else { 10 }) +
+            (if bend { u.bend } else { 0 })
+          if z >= 2 {
+            price += u.inner
+          }
+          if g.escape[j] != 0 && g.escape[j] != n.id {
+            price += 33
+          }
+          if s.history[j] > 0 {
+            price += u.parallel
+          }
+          if g.mates[j] != n.id {
+            price += u.split
           }
         }
       }

@@ -204,6 +204,9 @@ type T1Window
 #derive(Eq, @json.FromJson)
 type T1WindowStats
 
+#derive(Eq, @json.FromJson)
+type ULeg
+
 type WorkerCall
 
 // Type aliases

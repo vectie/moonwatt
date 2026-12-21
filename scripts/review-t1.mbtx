@@ -15,7 +15,7 @@ async fn main {
   let revisions = @env.args().filter(s => {
     [
       "--rev-c", "--rev-d", "--rev-e", "--rev-f", "--rev-g", "--rev-h", "--rev-i",
-      "--rev-j", "--rev-k", "--rev-l", "--rev-m", "--rev-n", "--rev-o", "--rev-p", "--rev-q", "--rev-r", "--rev-s", "--rev-t",
+      "--rev-j", "--rev-k", "--rev-l", "--rev-m", "--rev-n", "--rev-o", "--rev-p", "--rev-q", "--rev-r", "--rev-s", "--rev-t", "--rev-u",
     ].contains(s)
   })
   let rev = match revisions {
@@ -38,9 +38,10 @@ async fn main {
     ["--rev-r"] => "R"
     ["--rev-s"] => "S"
     ["--rev-t"] => "T"
+    ["--rev-u"] => "U"
     _ => fail("Choose one revision")
   }
-  let d = ["D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T"].contains(rev)
+  let d = ["D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U"].contains(rev)
   let c = rev == "C"
   let args = @env.args().filter(s => !revisions.contains(s))
   let flags = revisions
@@ -63,7 +64,7 @@ async fn main {
   let file = "T1-" + rev
   @shell.Cmd(
     "moon",
-    ["run", "cmd/t1_export", "--target", "native", ..if rev=="R" || rev=="S" || rev=="T" {["--release"]}else{[]}, "--", dir] + flags,
+    ["run", "cmd/t1_export", "--target", "native", ..if rev=="R" || rev=="S" || rev=="T" || rev=="U" {["--release"]}else{[]}, "--", dir] + flags,
   ).run()
   for
     ext in [
@@ -71,7 +72,7 @@ async fn main {
       "json",
     ] +
     (if (rev == "K" || rev == "L" || rev == "M" || rev == "N" || rev == "O" || rev == "P" || rev == "Q") { ["contacts.csv"] } else if d { [] } else { ["JLC-BOM.csv", "JLC-CPL.csv", "fit.svg"] }) +
-    (if c { ["search.json"] } else if rev=="S" || rev=="T" {[..if rev=="T" {["tuning.json"]}else{[]}, "search.json","finish.json","gaps.json","sites.json","contacts.csv"]} else if rev=="R" {["gaps.json","sites.json","contacts.csv"]} else { [] }) {
+    (if c { ["search.json"] } else if rev=="U" {["tuning.json","gaps.json","sites.json","contacts.csv"]} else if rev=="S" || rev=="T" {[..if rev=="T" {["tuning.json"]}else{[]}, "search.json","finish.json","gaps.json","sites.json","contacts.csv"]} else if rev=="R" {["gaps.json","sites.json","contacts.csv"]} else { [] }) {
     let f = file + "." + ext
     // The frozen Q export advertised two unused layers outside its six-layer
     // stack. Compare all other bytes, then run KiCad on the corrected export.
@@ -125,7 +126,7 @@ async fn main {
     "drc.json",
     file + ".kicad_pcb",
   ])
-  if rev=="S" || rev=="T" {
+  if rev=="S" || rev=="T" || rev=="U" {
     let command = ["run","cmd/t1_export","--target","native","--release","--"]
     @shell.Cmd("moon", command + ["--rev-"+rev.to_lower(),"--check-copper",dir+"/"+file+".kicad_pcb",dir+"/"+file+".copper.json"]).run()
     @shell.Cmd("moon", command + ["--audit-"+rev.to_lower(),dir,dir]).run()

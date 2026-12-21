@@ -8,7 +8,7 @@ struct TLeg {
 }
 
 ///|
-fn t_leg(g : Geometry, net : String, side : String) -> TLeg raise {
+fn t_terminals(g : Geometry, net : String, side : String) -> (RPin, RPin) raise {
   let pins : Array[RPin] = []
   for p in g.parts {
     for a in p.pads {
@@ -42,12 +42,29 @@ fn t_leg(g : Geometry, net : String, side : String) -> TLeg raise {
   guard pins is [start, dest] else {
     fail("Ambiguous channel " + net + " " + pins.map(p => p.address).join(", "))
   }
+  (start, dest)
+}
+
+///|
+fn t_leg(g : Geometry, net : String, side : String) -> TLeg raise {
+  let (start, dest) = t_terminals(g, net, side)
+  t_measure(g.traces, net, start, dest)
+}
+
+///|
+fn t_measure(
+  traces : Array[@t1.Track],
+  net : String,
+  start : RPin,
+  dest : RPin,
+  witness? : Array[Int32],
+) -> TLeg raise {
   let edges : Map[Int32, Array[(Int32, Int32)]] = Map([])
   fn join(a : Int32, b : Int32, cost : Int32) -> Unit {
     edges.get_or_init(a, () => []).push((b, cost))
     edges.get_or_init(b, () => []).push((a, cost))
   }
-  for t in g.traces {
+  for t in traces {
     if t.net != net {
       continue
     }
@@ -79,15 +96,19 @@ fn t_leg(g : Geometry, net : String, side : String) -> TLeg raise {
   }
   let q : @pq.PriorityQueue[Step] = @pq.PriorityQueue([])
   let best : Map[Int32, Int32] = Map([])
-  fn visit(cell : Int32, cost : Int32) -> Unit {
+  let parent : Map[Int32, Int32] = Map([])
+  fn visit(cell : Int32, cost : Int32, prev : Int32) -> Unit {
     if cost < best.get(cell).unwrap_or(2147483647) {
       best[cell] = cost
+      if witness is Some(_) {
+        parent[cell] = prev
+      }
       q.push({ cell, cost, score: -cost, })
     }
   }
   for z in 0..<4 {
     if start.hole || z == start.cell / RC {
-      visit(start.cell % RC + z * RC, 0)
+      visit(start.cell % RC + z * RC, 0, -1)
     }
   }
   while q.pop() is Some(step) {
@@ -95,6 +116,14 @@ fn t_leg(g : Geometry, net : String, side : String) -> TLeg raise {
       continue
     }
     if step.cell == dest.cell || (dest.hole && step.cell % RC == dest.cell % RC) {
+      if witness is Some(path) {
+        let mut k = step.cell
+        while k >= 0 {
+          path.push(k)
+          k = parent[k]
+        }
+        path.rev_in_place()
+      }
       return {
         first: start.address,
         last: dest.address,
@@ -102,7 +131,7 @@ fn t_leg(g : Geometry, net : String, side : String) -> TLeg raise {
       }
     }
     for (other, cost) in edges.get(step.cell).unwrap_or([]) {
-      visit(other, step.cost + cost)
+      visit(other, step.cost + cost, step.cell)
     }
   }
   fail("Missing centreline " + net + " " + start.address + " " + dest.address)
@@ -171,7 +200,12 @@ fn t_channels(g : Geometry) -> Map[String, Array[TLeg]] raise {
 }
 
 ///|
-fn RAudit::channels(r : RAudit, s : Geometry, g : Geometry) -> Unit raise {
+fn RAudit::channels(
+  r : RAudit,
+  s : Geometry,
+  g : Geometry,
+  tag~ : String = "T",
+) -> Unit raise {
   let old = t_channels(s)
   let new = t_channels(g)
   let keys = new.keys().collect()
@@ -212,9 +246,13 @@ fn RAudit::channels(r : RAudit, s : Geometry, g : Geometry) -> Unit raise {
       n.last +
       " · " +
       r_fmt(n.length) +
-      " mm · Δ S " +
+      " mm · Δ " +
+      (if tag == "U" { "T" } else { "S" }) +
+      " " +
       r_fmt(before) +
-      " → T " +
+      " → " +
+      tag +
+      " " +
       r_fmt(now) +
       " mm",
       if now > 0.25 {

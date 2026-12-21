@@ -44,6 +44,7 @@ struct T1Desk {
   io : RPanel?
   io_tab : String
   io_filter : String
+  channel : String
   instrument : T1Instrument?
   scope_pending : Bool
   scope_failed : Bool
@@ -87,14 +88,14 @@ let t1_copper_layers : Array[String] = [
 fn t1_onboard(rev : String) -> Bool {
   [
     "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S",
-    "T",
+    "T", "U",
   ].contains(rev)
 }
 
 ///|
 fn t1_layers(rev : String) -> Array[String] {
   if t1_onboard(rev) &&
-    !["H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T"].contains(
+    !["H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U"].contains(
       rev,
     ) {
     ["F.Cu", "In1.Cu", "In2.Cu", "In3.Cu", "In4.Cu", "In5.Cu", "In6.Cu", "B.Cu"]
@@ -121,12 +122,15 @@ fn t1_initial(
   {
     instrument: None,
     io: None,
-    io_tab: if rev == "T" {
+    io_tab: if rev == "U" {
+      "Channels"
+    } else if rev == "T" {
       "S → T"
     } else {
       "Interfaces"
     },
     io_filter: "",
+    channel: "",
     scope_pending: false,
     scope_failed: false,
     rev: if t1_onboard(rev) {
@@ -226,7 +230,9 @@ fn t1_initial(
 
 ///|
 fn t1_path(rev : String) -> String {
-  if rev == "T" {
+  if rev == "U" {
+    "/t1-u/T1-U."
+  } else if rev == "T" {
     "/t1-t/T1-T."
   } else if rev == "S" {
     "/t1-s/T1-S."
@@ -298,6 +304,23 @@ fn T1Desk::change(m : T1Desk, msg : T1Msg) -> T1Desk {
     IOReport(io) => { ..m, io, comparing: false, compare_failed: io is None, }
     SetT1("io-tab", io_tab) => { ..m, io_tab, io_filter: "", }
     SetT1("io-find", io_filter) => { ..m, io_filter, }
+    SetT1("channel", key) => {
+      if key == m.channel {
+        return { ..m, channel: "", }
+      }
+      guard m.io is Some(report) &&
+        report.channels is Some(paths) &&
+        paths.get(key) is Some([p, n]) else {
+        return m
+      }
+      let address = m.selection + ":" + m.plot.pad
+      let focus = if [p.first, p.last, n.first, n.last].contains(address) {
+        m
+      } else {
+        m.change(SetT1("pad", p.first))
+      }
+      { ..focus, channel: key, }
+    }
     Instrument(instrument) =>
       {
         ..m,
@@ -343,7 +366,7 @@ fn T1Desk::change(m : T1Desk, msg : T1Msg) -> T1Desk {
     SetT1("view", view) => { ..m, view, }
     SetT1("plot", key) => { ..m, plot: m.plot.toggle(key, m.net), }
     SetT1("inspect", address) if [
-        "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T",
+        "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U",
       ].contains(m.rev) => {
       let picked = m.change(SetT1("pad", address))
       guard picked.selection + ":" + picked.plot.pad == address &&
@@ -377,7 +400,7 @@ fn T1Desk::change(m : T1Desk, msg : T1Msg) -> T1Desk {
       }
     }
     SetT1("escape", ball) if [
-        "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T",
+        "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U",
       ].contains(m.rev) => {
       let picked = m.change(SetT1("pad", "U22:" + ball))
       guard picked.selection == "U22" && picked.plot.pad == ball && ball != "" else {
@@ -396,7 +419,7 @@ fn T1Desk::change(m : T1Desk, msg : T1Msg) -> T1Desk {
       }
     }
     SetT1("plane", layer) if [
-        "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T",
+        "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U",
       ].contains(m.rev) &&
       ["In2.Cu", "In3.Cu"].contains(layer) => {
       guard m.design is Some(d) else { return m }

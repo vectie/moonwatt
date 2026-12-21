@@ -36,7 +36,7 @@ fn t1_workspace(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
         class="t1-revs",
         [
           "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P",
-          "Q", "R", "S", "T",
+          "Q", "R", "S", "T", "U",
         ].map(rev => {
           a(
             escape=true,
@@ -78,7 +78,7 @@ fn t1_workspace(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
       span(
         class="t1-state",
         if t1_onboard(m.rev) {
-          if m.rev == "S" || m.rev == "T" {
+          if m.rev == "S" || m.rev == "T" || m.rev == "U" {
             "Routing review · HOLD"
           } else if m.rev == "R" {
             "Partial routing · HOLD"
@@ -376,7 +376,7 @@ fn t1_sidebar(
     h2(p.id + " · " + p.value),
     code(p.mpn),
     @html.p(
-      if ["K", "L", "M", "N", "O", "P", "Q", "R", "S", "T"].contains(m.rev) &&
+      if ["K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U"].contains(m.rev) &&
         p.id == "J3" {
         "USB3 host · check finished holes and the shell datum 11.78 mm from the edge. See Connector tolerances below."
       } else if t1_onboard(m.rev) && p.group == "Control" {
@@ -390,7 +390,13 @@ fn t1_sidebar(
     ),
     if m.net != "" {
       div(class="t1-stat", [
-        strong(m.net),
+        strong(
+          if m.rev == "U" && m.plot.pad != "" {
+            p.id + ":" + m.plot.pad + " · " + m.net
+          } else {
+            m.net
+          },
+        ),
         span("\{pi_round3(length)} mm · all tracks"),
       ])
     } else {
@@ -401,9 +407,19 @@ fn t1_sidebar(
       [
         ..pins.map(a => {
           button(
-            on_click=emit(SetT1("net", a.net)),
+            on_click=emit(
+              if m.rev == "U" {
+                SetT1("pad", p.id + ":" + a.id)
+              } else {
+                SetT1("net", a.net)
+              },
+            ),
             attrs=attrs([
-              ("aria-pressed", (a.net == m.net).to_string()),
+              (
+                "aria-pressed",
+                (a.net == m.net &&
+                (m.rev != "U" || m.plot.pad == "" || m.plot.pad == a.id)).to_string(),
+              ),
               (
                 "title",
                 a.name +
@@ -460,11 +476,17 @@ fn t1_sidebar(
                 "Routing audit"
               },
             ),
-            ..if m.rev == "S" || m.rev == "T" {
+            ..if m.rev == "S" || m.rev == "T" || m.rev == "U" {
               [
-                ("search.json", "Routing passes"),
-                ("finish.json", "Routing adjustments"),
-                ..if m.rev == "T" {
+                ..if m.rev == "U" {
+                  []
+                } else {
+                  [
+                    ("search.json", "Routing passes"),
+                    ("finish.json", "Routing adjustments"),
+                  ]
+                },
+                ..if m.rev == "T" || m.rev == "U" {
                   [
                     ("tuning.json", "Differential tuning"),
                     ("stubs.csv", "Stub locations · review only"),
