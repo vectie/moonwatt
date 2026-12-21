@@ -230,7 +230,7 @@ fn t1_plot_drawing(
       )
     }
     for k, a in c.pads {
-      let hole = hole || (m.rev == "R" && a.id.has_prefix("NP"))
+      let hole = hole || (t1_io_rev(m.rev) && a.id.has_prefix("NP"))
       if m.selection == c.id && m.plot.pad == a.id {
         target = (a.x, a.y, a.w, a.h)
       }
@@ -274,7 +274,7 @@ fn t1_plot_drawing(
         )
       }
       if !map &&
-        ["J", "K", "L", "M", "N", "O", "P", "Q", "R"].contains(m.rev) &&
+        ["J", "K", "L", "M", "N", "O", "P", "Q", "R", "S"].contains(m.rev) &&
         c.id == "U23" &&
         a.id == "57" &&
         m.selection == "U23" &&
@@ -298,7 +298,7 @@ fn t1_plot_drawing(
       )
     }
   }
-  if !map && m.rev == "R" && m.io is Some(report) {
+  if !map && t1_io_rev(m.rev) && m.io is Some(report) {
     for row in report.rows {
       if row.section != "Opens" || row.net != m.net {
         continue

@@ -1,4 +1,9 @@
 ///|
+fn t1_io_rev(rev : String) -> Bool {
+  rev == "R" || rev == "S"
+}
+
+///|
 #derive(Eq, FromJson)
 struct RRow {
   section : String
@@ -197,6 +202,7 @@ fn t1_r_view(emit : @rabbita.Emit[T1Msg], m : T1Desk, d : T1Layout) -> Html {
     ])
   }
   let tab = m.io_tab
+  let s = m.rev == "S"
   let shown = r.filtered(tab, m.io_filter)
   let help = match tab {
     "Interfaces" =>
@@ -207,6 +213,14 @@ fn t1_r_view(emit : @rabbita.Emit[T1Msg], m : T1Desk, d : T1Layout) -> Html {
       "Routed segments per net, including branches. Outer-layer impedance and 3W spacing are estimates. Missing routes have no valid skew."
     "RGMII" =>
       "Each data or control line is compared with its own TX or RX clock across the series resistor. Copper length includes pull branches and excludes package delay. Verify PHY delays separately."
+    "R → S" =>
+      "Rev R open branches and connector risks checked again on the refilled S board. Follow the pin to inspect the revised copper."
+    "Returns" =>
+      "Monitored signal vias and nearest GND barrels in mm. Above 1.5 mm is flagged. Open the pin and choose the matching Focus return number. Distance alone cannot establish a low-impedance return."
+    "Rails" =>
+      "ΣR sums individual track resistances using 35 µm outer and 15.2 µm inner copper. It excludes planes, barrels and current splitting. Check load, temperature and current sharing on hardware."
+    "Layout" if s =>
+      "Top-datum coordinates in mm. Positions are compared with R on both faces. Cable and enclosure fit still need physical checks."
     "Layout" =>
       "Local search on both faces with frozen Rev Q copper, weighted data and supply distances, and thermal keepouts."
     "Fit" =>
@@ -220,14 +234,25 @@ fn t1_r_view(emit : @rabbita.Emit[T1Msg], m : T1Desk, d : T1Layout) -> Html {
   }
   section(class="t1-scroll t1-r", [
     div(class="t1-compare-title", [
-      h2("Rev R · Compute interfaces"),
+      h2("Rev " + m.rev + " · Compute interfaces"),
       code(d.size() + " · 6 layers"),
     ]),
     div(class="r-summary", [
-      button(
-        on_click=emit(SetT1("io-tab", "Opens")),
-        "\{r.gaps} unrouted branches",
-      ),
+      if s && r.nets == 0 {
+        button(
+          on_click=emit(SetT1("io-tab", "Copper")),
+          "\{r.total} connected nets",
+        )
+      } else {
+        button(
+          on_click=emit(SetT1("io-tab", "Opens")),
+          if s {
+            "\{r.nets} open nets"
+          } else {
+            "\{r.gaps} unrouted branches"
+          },
+        )
+      },
       span(
         "KiCad opens \{r.unwired} · Other findings \{r.violations} · Parity issues \{r.parity}",
       ),
@@ -236,7 +261,19 @@ fn t1_r_view(emit : @rabbita.Emit[T1Msg], m : T1Desk, d : T1Layout) -> Html {
     div(
       class="r-tabs",
       [
-        "Interfaces", "Pins", "Layout", "Pairs", "RGMII", "Fit", "Copper", "Opens",
+        "Interfaces",
+        ..if s {
+          ["R → S", "Rails", "Returns"]
+        } else {
+          []
+        },
+        "Pins",
+        "Layout",
+        "Pairs",
+        "RGMII",
+        "Fit",
+        "Copper",
+        "Opens",
         "History",
       ].map(t => {
         t1_switch(
@@ -265,9 +302,13 @@ fn t1_r_view(emit : @rabbita.Emit[T1Msg], m : T1Desk, d : T1Layout) -> Html {
         attrs=attrs([("aria-label", "Filter interface report")]),
         on_input=emit.map(value => SetT1("io-find", value)),
       ),
-      code("\{shown.length()} rows · \{r.nets} nets flagged across R"),
+      code("\{shown.length()} rows · \{r.nets} open nets across " + m.rev),
     ]),
-    if shown.is_empty() {
+    if tab == "Opens" && r.nets == 0 {
+      p(
+        "No open connections in the refilled copper. Inspect Continuity for each net.",
+      )
+    } else if shown.is_empty() {
       p("No matches. Clear the filter to see all rows.")
     } else {
       div(
@@ -284,7 +325,7 @@ fn t1_r_view(emit : @rabbita.Emit[T1Msg], m : T1Desk, d : T1Layout) -> Html {
             ]),
             span(x.info),
             span(attrs=attrs([("data-state", x.state)]), x.state),
-            if tab == "History" {
+            if tab == "History" && x.net != "" {
               a(
                 escape=true,
                 href="/?source=t1&view=compare&rev=" + x.net,

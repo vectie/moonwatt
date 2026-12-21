@@ -37,10 +37,10 @@ fn t1_plot_layers(m : T1Desk) -> Array[String] {
     if m.plot.back {
       layers.push("B.Cu")
     }
-    if m.rev == "R" && m.plot.inner_3 {
+    if t1_io_rev(m.rev) && m.plot.inner_3 {
       layers.push("In3.Cu")
     }
-    if m.rev == "R" && m.plot.inner_2 {
+    if t1_io_rev(m.rev) && m.plot.inner_2 {
       layers.push("In2.Cu")
     }
     if m.plot.front {
@@ -275,14 +275,14 @@ fn t1_plot_panel(
             "No copper on this layer"
           },
         ),
-        ..if m.rev == "R" {
+        ..if t1_io_rev(m.rev) {
           [span(r_net_state(m))]
         } else {
           []
         },
         ..if m.design is Some(board) {
           let labels = if m.net == "FP10" &&
-            ["H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R"].contains(
+            ["H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S"].contains(
               m.rev,
             ) {
             @opt.core_returns(board.parts, board.traces).map(t => t.ball) catch {
@@ -395,7 +395,7 @@ fn t1_plot_panel(
             m.plot.back,
             !m.plot.front,
           ),
-          ..if m.rev == "R" {
+          ..if t1_io_rev(m.rev) {
             [
               toggle(
                 "In2.Cu",
@@ -426,15 +426,19 @@ fn t1_plot_panel(
           div(class="t1-plot-head", [span("Through board")]),
           div([swatch(t1_through_ink), span("Plated holes & vias")]),
           div([swatch(t1_edge_ink), span("Board outline")]),
-          ..if m.rev == "R" {
+          ..if t1_io_rev(m.rev) {
             [
-              div([swatch("#ff9651"), span("Dashed · open branch")]),
+              ..if m.io is Some(report) && report.gaps > 0 {
+                [div([swatch("#ff9651"), span("Dashed · open branch")])]
+              } else {
+                []
+              },
               p("Inspect refilled planes in Net map."),
             ]
           } else {
             []
           },
-          if ["J", "K", "L", "M", "N", "O", "P", "Q", "R"].contains(m.rev) &&
+          if ["J", "K", "L", "M", "N", "O", "P", "Q", "R", "S"].contains(m.rev) &&
             m.selection == "U23" &&
             m.plot.pad == "57" &&
             m.plot.front {
@@ -444,17 +448,18 @@ fn t1_plot_panel(
           },
           if m.design is Some(board) &&
             (
+              t1_signal_returns(m) ||
               @opt.local_returns().contains(m.net) ||
               (
                 m.net == "FP10" &&
-                ["H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R"].contains(
+                ["H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S"].contains(
                   m.rev,
                 )
               )
             ) &&
-            ["F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R"].contains(
-              m.rev,
-            ) {
+            [
+              "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S",
+            ].contains(m.rev) {
             let sites = t1_return_sites(m, board)
             div([
               swatch(t1_return_ink),

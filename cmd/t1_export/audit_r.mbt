@@ -357,7 +357,7 @@ fn r_fmt(x : Double) -> String {
 ///|
 /// Centreline and parallel-run screening only. A missing leg never gets a
 /// zero skew. Reference distances measure ground transfers, not field strength.
-fn RAudit::pairs(r : RAudit, g : Geometry) -> Unit {
+fn RAudit::pairs(r : RAudit, g : Geometry, reasons~ : Bool = false) -> Unit {
   let names = r.hits.keys().collect()
   names.sort()
   for pos in names {
@@ -470,19 +470,43 @@ fn RAudit::pairs(r : RAudit, g : Geometry) -> Unit {
     } else {
       "max ΔZ ~" + r_fmt(worst) + " Ω"
     }
-    let info = "\{goal} Ω · \{r_fmt(lp)} / \{r_fmt(ln)} mm · \{skew} · \{vias} vias · GND ≤\{r_fmt(gap)} mm · stub \{r_fmt(stub)} mm · parallel risk \{r_fmt(close)} mm · coupled \{r_fmt(paired)} mm · inner \{r_fmt(inner)} mm · \{z}"
+    let flags = []
+    if (lp - ln).abs() > 0.25 {
+      flags.push("skew >0.25 mm")
+    }
+    if gap > 1.5 {
+      flags.push("return >1.5 mm")
+    }
+    if close > 0 {
+      flags.push("3W spacing")
+    }
+    if stub > 0.5 {
+      flags.push("stub >0.5 mm")
+    }
+    if worst > goal.to_double() / 10 {
+      flags.push("ΔZ >10%")
+    }
+    if paired == 0 {
+      flags.push("no outer coupling sample")
+    }
+    let ground = if reasons && vias == 0 {
+      "no layer transfer"
+    } else {
+      "GND ≤\{r_fmt(gap)} mm"
+    }
+    let info = "\{goal} Ω · \{r_fmt(lp)} / \{r_fmt(ln)} mm · \{skew} · \{vias} vias · \{ground} · stub \{r_fmt(stub)} mm · parallel risk \{r_fmt(close)} mm · coupled \{r_fmt(paired)} mm · inner \{r_fmt(inner)} mm · \{z}" +
+      (if reasons && !missing && !flags.is_empty() {
+        " · Check " + flags.join(", ")
+      } else {
+        ""
+      })
     r.add(
       "Pairs",
       root,
       info,
       if missing {
         "Open"
-      } else if (lp - ln).abs() > 0.25 ||
-        gap > 1.5 ||
-        close > 0 ||
-        stub > 0.5 ||
-        worst > goal.to_double() / 10 ||
-        paired == 0 {
+      } else if !flags.is_empty() {
         "Risk"
       } else {
         "Review"
@@ -599,8 +623,8 @@ fn RAudit::mechanics(r : RAudit, sites : Array[RSite]) -> Unit {
 }
 
 ///|
-fn r_audit(dir : String, review : String) -> Unit raise {
-  let base = dir + "/T1-R."
+fn r_audit(dir : String, review : String, tag~ : String = "R") -> Unit raise {
+  let base = dir + "/T1-" + tag + "."
   let g = i_baseline(base)
   let q = i_baseline("public/t1-q/T1-Q.")
   let gaps : Array[RGap] = @json.from_json(
@@ -620,7 +644,7 @@ fn r_audit(dir : String, review : String) -> Unit raise {
     fail("Incomplete KiCad check")
   }
   guard @fs.read_file_to_string(base + "json") ==
-    @fs.read_file_to_string(review + "/T1-R.json") else {
+    @fs.read_file_to_string(review + "/T1-" + tag + ".json") else {
     fail("Mismatched review design")
   }
   guard @json.parse(@fs.read_file_to_string(base + "copper.json"))
@@ -631,7 +655,7 @@ fn r_audit(dir : String, review : String) -> Unit raise {
       ..
     } &&
     reports.length() == net_ids(g.parts).length() else {
-    fail("Missing R copper readback")
+    fail("Missing " + tag + " copper readback")
   }
   let opens : Set[String] = Set([])
   for name, status in reports {
@@ -669,10 +693,15 @@ fn r_audit(dir : String, review : String) -> Unit raise {
         ..
       } {
       let contacts = r.hits[n]
+      let islands = if tag == "S" && count == 1 {
+        "1 island"
+      } else {
+        "\{count.to_int()} islands"
+      }
       r.add(
         "Copper",
         n,
-        "\{contacts.length()} pads · \{count.to_int()} islands · \{shorts.to_int()} shorts · \{other.to_int()} unsupported · " +
+        "\{contacts.length()} pads · \{islands} · \{shorts.to_int()} shorts · \{other.to_int()} unsupported · " +
         contacts[:contacts.length().min(5)].to_owned().join(" "),
         if opens.contains(n) {
           "Open"
@@ -697,8 +726,11 @@ fn r_audit(dir : String, review : String) -> Unit raise {
   r.resources(q.parts)
   r.interfaces()
   r.mechanics(sites)
-  r.pairs(g)
+  r.pairs(g, reasons=tag == "S")
   r.rgmii(g)
+  if tag == "S" {
+    r.updates(g, base)
+  }
   for a in gaps {
     r.add("Opens", a.net, a.pin + " → " + a.to, "Open", a.pin, a.net)
   }
@@ -718,15 +750,35 @@ fn r_audit(dir : String, review : String) -> Unit raise {
   }
   for
     rev in [
-      "R", "Q", "P", "O", "N", "M", "L", "K", "J", "I", "H", "G", "F", "E", "D",
-      "C", "B",
+      ..if tag == "S" {
+        ["S"]
+      } else {
+        []
+      },
+      "R",
+      "Q",
+      "P",
+      "O",
+      "N",
+      "M",
+      "L",
+      "K",
+      "J",
+      "I",
+      "H",
+      "G",
+      "F",
+      "E",
+      "D",
+      "C",
+      "B",
     ] {
     let prefix = "public/t1" +
       (if rev == "B" { "" } else { "-" + rev.to_lower() }) +
       "/T1-" +
       rev +
       "."
-    let b = if rev == "R" { g } else { i_baseline(prefix) }
+    let b = if rev == tag { g } else { i_baseline(prefix) }
     let m = b.planes[0].polygon[2]
     let vias = b.traces.filter(t => t.layer == "via").length()
     let len = r_fmt(k_sum(b.traces))
@@ -735,7 +787,13 @@ fn r_audit(dir : String, review : String) -> Unit raise {
       "History",
       "Rev " + rev,
       info,
-      if rev == "R" {
+      if rev == "S" {
+        if opens.is_empty() && issues.is_empty() && parity.is_empty() {
+          "Review"
+        } else {
+          "Partial"
+        }
+      } else if rev == "R" {
         "Partial"
       } else {
         "Archive"

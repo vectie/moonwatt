@@ -85,15 +85,15 @@ let t1_copper_layers : Array[String] = [
 
 ///|
 fn t1_onboard(rev : String) -> Bool {
-  ["D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R"].contains(
-    rev,
-  )
+  [
+    "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S",
+  ].contains(rev)
 }
 
 ///|
 fn t1_layers(rev : String) -> Array[String] {
   if t1_onboard(rev) &&
-    !["H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R"].contains(rev) {
+    !["H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S"].contains(rev) {
     ["F.Cu", "In1.Cu", "In2.Cu", "In3.Cu", "In4.Cu", "In5.Cu", "In6.Cu", "B.Cu"]
   } else {
     t1_copper_layers
@@ -156,7 +156,7 @@ fn t1_initial(
     } else {
       "board"
     },
-    selection: if rev == "R" {
+    selection: if t1_io_rev(rev) {
       "J39"
     } else if ["H", "I", "J", "K", "L", "M", "N", "O", "P", "Q"].contains(rev) {
       "U22"
@@ -169,7 +169,7 @@ fn t1_initial(
     } else {
       "P3"
     },
-    net: if rev == "R" {
+    net: if t1_io_rev(rev) {
       "S_PCIE_TX_P"
     } else if ["I", "J", "K", "L", "M", "N", "O", "P", "Q"].contains(rev) {
       "FP10"
@@ -219,7 +219,9 @@ fn t1_initial(
 
 ///|
 fn t1_path(rev : String) -> String {
-  if rev == "R" {
+  if rev == "S" {
+    "/t1-s/T1-S."
+  } else if rev == "R" {
     "/t1-r/T1-R."
   } else if rev == "Q" {
     "/t1-q/T1-Q."
@@ -331,16 +333,16 @@ fn T1Desk::change(m : T1Desk, msg : T1Msg) -> T1Desk {
       m.rev != "Q" => m
     SetT1("view", view) => { ..m, view, }
     SetT1("plot", key) => { ..m, plot: m.plot.toggle(key, m.net), }
-    SetT1("inspect", address) if ["J", "K", "L", "M", "N", "O", "P", "Q", "R"].contains(
-        m.rev,
-      ) => {
+    SetT1("inspect", address) if [
+        "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S",
+      ].contains(m.rev) => {
       let picked = m.change(SetT1("pad", address))
       guard picked.selection + ":" + picked.plot.pad == address &&
         picked.plot.pad != "" else {
         return m
       }
       fn uses(layer) {
-        m.rev == "R" &&
+        t1_io_rev(m.rev) &&
         m.design is Some(d) &&
         d.traces.any(t => t.net == picked.net && t.layer == layer)
       }
@@ -359,7 +361,7 @@ fn T1Desk::change(m : T1Desk, msg : T1Msg) -> T1Desk {
       }
     }
     SetT1("escape", ball) if [
-        "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R",
+        "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S",
       ].contains(m.rev) => {
       let picked = m.change(SetT1("pad", "U22:" + ball))
       guard picked.selection == "U22" && picked.plot.pad == ball && ball != "" else {
@@ -378,7 +380,7 @@ fn T1Desk::change(m : T1Desk, msg : T1Msg) -> T1Desk {
       }
     }
     SetT1("plane", layer) if [
-        "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R",
+        "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S",
       ].contains(m.rev) &&
       ["In2.Cu", "In3.Cu"].contains(layer) => {
       guard m.design is Some(d) else { return m }
@@ -606,7 +608,7 @@ fn mount_t1() -> Unit {
             ]),
           )
         }
-        if next.rev == "R" &&
+        if t1_io_rev(next.rev) &&
           next.design is Some(_) &&
           !next.comparing &&
           !next.compare_failed &&
@@ -617,7 +619,7 @@ fn mount_t1() -> Unit {
               cmd,
               @commands.perform(emit.0, async fn() noraise {
                 IOReport(
-                  Some(@json.from_json(t1_fetch("compare.json", rev="R"))),
+                  Some(@json.from_json(t1_fetch("compare.json", rev=next.rev))),
                 ) catch {
                   _ => IOReport(None)
                 }
@@ -625,7 +627,7 @@ fn mount_t1() -> Unit {
             ]),
           )
         }
-        if next.rev != "R" &&
+        if !t1_io_rev(next.rev) &&
           next.view == "compare" &&
           next.design is Some(_) &&
           !next.comparing &&

@@ -1,8 +1,8 @@
 ///|
 fn onboard(rev : String) -> Bool {
-  ["D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R"].contains(
-    rev,
-  )
+  [
+    "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S",
+  ].contains(rev)
 }
 
 ///|
@@ -12,7 +12,7 @@ fn main {
     [
       "--rev-c", "--rev-d", "--rev-e", "--rev-f", "--rev-g", "--rev-h", "--rev-i",
       "--rev-j", "--rev-k", "--rev-l", "--rev-m", "--rev-n", "--rev-o", "--rev-p",
-      "--rev-q", "--rev-r",
+      "--rev-q", "--rev-r", "--rev-s",
     ].contains(s)
   })
   let rev = match revisions {
@@ -33,12 +33,17 @@ fn main {
     ["--rev-p"] => "P"
     ["--rev-q"] => "Q"
     ["--rev-r"] => "R"
+    ["--rev-s"] => "S"
     _ => fail("Choose one revision")
   }
   let c = rev == "C"
   let d = onboard(rev)
   let name = "T1-" + rev + "."
   let options = args.filter(s => !revisions.contains(s))
+  if options is [_, "--audit-s", dir, review] {
+    r_audit(dir, review, tag="S")
+    return
+  }
   if options is [_, "--audit-r", dir, review] {
     r_audit(dir, review)
     return
@@ -68,7 +73,7 @@ fn main {
     return
   }
   if options is [_, "--check-windows", dir] &&
-    ["J", "K", "L", "M", "N", "O", "P", "Q", "R"].contains(rev) {
+    ["J", "K", "L", "M", "N", "O", "P", "Q", "R", "S"].contains(rev) {
     for ext in ["F_Mask.gts", "F_Paste.gtp"] {
       check_j_windows(
         @fs.read_file_to_string(dir + "/T1-" + rev + "-" + ext),
@@ -158,7 +163,10 @@ fn main {
   fn write(ext : String, data : String) -> Unit raise {
     @fs.write_string_to_file(dir + "/" + name + ext, data)
   }
-  let (ps, traces, width, height) = if rev == "R" {
+  let (ps, traces, width, height) = if rev == "S" {
+    let r = s_design(dir)
+    (r.parts, r.traces, r.width, r.height)
+  } else if rev == "R" {
     let r = r_design(dir)
     (r.parts, r.traces, r.width, r.height)
   } else if rev == "Q" {
@@ -233,8 +241,12 @@ fn main {
     rev == "O" ||
     rev == "P" ||
     rev == "Q" ||
-    rev == "R" {
-    write("contacts.csv", k_contacts(ps))
+    rev == "R" ||
+    rev == "S" {
+    write(
+      "contacts.csv",
+      k_contacts(ps, usb_x=if rev == "S" { 37000 } else { 35000 }),
+    )
   }
   write("pins.csv", pinmap(ps))
   write("placement.csv", positions(ps))

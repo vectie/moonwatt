@@ -110,7 +110,8 @@ fn board(
     rev != "O" &&
     rev != "P" &&
     rev != "Q" &&
-    rev != "R" {
+    rev != "R" &&
+    rev != "S" {
     "(5 \"In5.Cu\" power)(6 \"In6.Cu\" power) "
   } else {
     ""
@@ -142,7 +143,7 @@ fn board(
       $| \{back}(35 "F.Paste" user "F.Paste") (37 "F.SilkS" user "F.Silkscreen")
       $| (38 "B.Mask" user "B.Mask") (39 "F.Mask" user "F.Mask") (44 "Edge.Cuts" user)
       $| (47 "F.CrtYd" user "F.Courtyard") (49 "F.Fab" user))
-      $|(setup \{if (rev=="K" || rev=="L" || rev=="M" || rev=="N" || rev=="O" || rev=="P" || rev=="Q" || rev=="R") {k_stack()} else {""}}(pad_to_mask_clearance 0.03))
+      $|(setup \{if (rev=="K" || rev=="L" || rev=="M" || rev=="N" || rev=="O" || rev=="P" || rev=="Q" || (rev=="R" || rev=="S")) {k_stack()} else {""}}(pad_to_mask_clearance 0.03))
       $|(net 0 "")
     ),
   )
@@ -224,7 +225,7 @@ fn footprint(
       }
     } else if p.footprint == "NPTH" || a.id.has_prefix("NP") {
       "np_thru_hole circle"
-    } else if a.w != a.h && rev == "R" {
+    } else if a.w != a.h && (rev == "R" || rev == "S") {
       "thru_hole oval"
     } else if k == 0 && p.id != "J3" {
       "thru_hole rect"
@@ -240,7 +241,8 @@ fn footprint(
         rev == "O" ||
         rev == "P" ||
         rev == "Q" ||
-        rev == "R"
+        rev == "R" ||
+        rev == "S"
       ) &&
       p.id == "U23" &&
       a.id == "57" {
@@ -263,7 +265,7 @@ fn footprint(
       } else {
         "(layers \"F.Cu\" \"F.Paste\" \"F.Mask\")"
       }
-    } else if rev == "R" && a.w != a.h {
+    } else if (rev == "R" || rev == "S") && a.w != a.h {
       let len = if p.id == "J35" { 2500 } else { a.w.max(a.h) - 400 }
       "(drill oval \{pos(if a.w>a.h {len}else{a.drill},if a.w>a.h {a.drill}else{len})})(layers \"*.Cu\" \"*.Mask\")"
     } else {
@@ -307,7 +309,7 @@ fn finish_board(
     }) {
     let xy = z.polygon.map(p => "(xy \{pos(p.0,p.1)})").join(" ")
     push(
-      "(zone (net \{nets[z.net]})(net_name \"\{z.net}\")(layer \"\{z.layer}\")(hatch edge 0.5)(connect_pads yes(clearance \{if rev == "I" || rev == "J" || (rev=="K" || rev=="L" || rev=="M" || rev=="N" || rev=="O" || rev=="P" || rev=="Q" || rev=="R") { "0.135" } else { "0.16" }}))(min_thickness 0.15)(fill yes(thermal_gap 0.3)(thermal_bridge_width 0.3))(polygon (pts \{xy})))",
+      "(zone (net \{nets[z.net]})(net_name \"\{z.net}\")(layer \"\{z.layer}\")(hatch edge 0.5)(connect_pads yes(clearance \{if rev == "I" || rev == "J" || (rev=="K" || rev=="L" || rev=="M" || rev=="N" || rev=="O" || rev=="P" || rev=="Q" || (rev=="R" || rev=="S")) { "0.135" } else { "0.16" }}))(min_thickness 0.15)(fill yes(thermal_gap 0.3)(thermal_bridge_width 0.3))(polygon (pts \{xy})))",
     )
   }
   fn silk(x : Int32, y : Int32, s : String) -> Unit {
@@ -389,7 +391,9 @@ fn finish_board(
 
 ///|
 fn dense_rules(rev : String) -> String {
-  let (diameter, drill) = if rev == "I" ||
+  let (diameter, drill) = if rev == "S" {
+    ("0.4", "0.2")
+  } else if rev == "I" ||
     rev == "J" ||
     rev == "K" ||
     rev == "L" ||
@@ -418,7 +422,8 @@ fn dense_rules(rev : String) -> String {
     rev == "O" ||
     rev == "P" ||
     rev == "Q" ||
-    rev == "R" {
+    rev == "R" ||
+    rev == "S" {
     settings.replace_all(
       old="\"track_width\":0.12,",
       new="\"track_width\":0.12,\"diff_pair_width\":0.16,\"diff_pair_gap\":0.24,",

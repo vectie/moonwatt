@@ -1,5 +1,8 @@
 ///|
 fn dense_planes(rev : String) -> Array[@t1.Zone] {
+  if rev == "S" {
+    return s_planes(dense_planes("R"))
+  }
   // Keep FP18 north of the wider LP0 launch. With overlapping zones,
   // refilling the same outlines can change the usable FP10 cross-section.
   if rev == "J" ||

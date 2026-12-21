@@ -1,7 +1,7 @@
 ///|
 /// Check the socket landing pattern independently from the KiCad writer.
 /// This is the ELF pattern, not evidence that another supplier mates.
-fn k_contacts(parts : Array[@t1.Part]) -> String raise {
+fn k_contacts(parts : Array[@t1.Part], usb_x~ : Int32 = 35000) -> String raise {
   let out = StringBuilder()
   out.write_string(
     row([
@@ -100,7 +100,7 @@ fn k_contacts(parts : Array[@t1.Part]) -> String raise {
     let shield = id.has_prefix("S")
     guard p.pads.iter().find_first(a => a.id == id) is Some(a) &&
       (a.x, a.y, a.net, a.drill) ==
-      (35000 + dx, y, net, if shield { 2300 } else { 700 }) else {
+      (usb_x + dx, y, net, if shield { 2300 } else { 700 }) else {
       fail("J3 pin or board edge mismatch " + id)
     }
     add(p, a, if shield { 100 } else { 50 })

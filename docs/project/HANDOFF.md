@@ -835,3 +835,9 @@ The 3D view and the original desk selection use separate focus state.
   Do not ship the refilled file as the original generator output. Never
   substitute a Q power simulation for measurement of R or use the partial
   reader to qualify a production board.
+
+### T1 Rev S · copper review
+
+- Zero outstanding router branches can coexist with split fills. Refill a separate copy of the board, run KiCad DRC with schematic parity and run strict MoonBit copper readback. In S, LOGIC33 at U3, C11 and CYB needed explicit links. Preserve the generated PCB next to the source geometry and keep the refill witness separate.
+- Both faces share the top coordinate system. Back-side NPTHs pierce front routing. Moving J40 exposed a collision with RADIO_RX and an unassigned pad near the CE10 ground via. Check unmapped pads and old fixed copper after placement changes.
+- Rev R is an intentionally incomplete baseline. Only its partial command tolerates opens in the review script. S compares each R branch by both terminal addresses and net. Compare total trace length only alongside connected path counts.

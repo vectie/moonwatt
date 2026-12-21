@@ -94,7 +94,9 @@ fn bom(
         "PCB",
         "\{width/1000} x \{height/1000} x 1.6 mm",
         "T1-" + rev,
-        if rev == "K" ||
+        if rev == "S" {
+          "HOLD 6-layer 1.6 mm ENIG - 0.40/0.20 and 0.45/0.20 vias + 0.60/0.30 thermal - confirm stack, fill, cap and impedance coupons"
+        } else if rev == "K" ||
           rev == "L" ||
           rev == "M" ||
           rev == "N" ||

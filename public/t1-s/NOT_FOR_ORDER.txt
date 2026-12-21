@@ -1,0 +1,10 @@
+T1 Compute Rev S   |   Engineering review only   |   DO NOT FABRICATE OR POWER
+
+The KiCad project contains MoonBit generator output. Refill zones on a copy.
+drc.json and T1-S.copper.json cover the independently refilled design.
+ERC uses passive symbols. Continuity checks the declared nets and cannot
+establish electrical function, delay matching or current capacity.
+Inspect the Pairs, RGMII, Returns, Rails and Fit tabs in MoonWatt.
+The BOM, socket mates, dimensions, stack, port power and cooling need
+vendor and bench verification. No production CAM or order data is included.
+See docs/T1_REV_S.md in vectie/moonwatt.

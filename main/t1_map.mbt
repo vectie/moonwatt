@@ -165,7 +165,7 @@ fn t1_assembly(d : T1Layout, m : T1Desk, p : @t1.Part) -> Html {
           c.x,
           c.y,
           c.height,
-          if m.rev == "R" {
+          if t1_io_rev(m.rev) {
             r_port_label(c.id)
           } else {
             c.id

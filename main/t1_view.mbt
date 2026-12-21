@@ -36,7 +36,7 @@ fn t1_workspace(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
         class="t1-revs",
         [
           "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P",
-          "Q", "R",
+          "Q", "R", "S",
         ].map(rev => {
           a(
             escape=true,
@@ -78,7 +78,9 @@ fn t1_workspace(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
       span(
         class="t1-state",
         if t1_onboard(m.rev) {
-          if m.rev == "R" {
+          if m.rev == "S" {
+            "Routing review · HOLD"
+          } else if m.rev == "R" {
             "Partial routing · HOLD"
           } else {
             "Engineering review"
@@ -221,7 +223,7 @@ fn t1_workspace(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
           ]),
           match m.view {
             "compare" =>
-              if m.rev == "R" {
+              if t1_io_rev(m.rev) {
                 t1_r_view(emit, m, d)
               } else {
                 t1_compare_view(emit, m, d)
@@ -374,7 +376,7 @@ fn t1_sidebar(
     h2(p.id + " · " + p.value),
     code(p.mpn),
     @html.p(
-      if ["K", "L", "M", "N", "O", "P", "Q", "R"].contains(m.rev) &&
+      if ["K", "L", "M", "N", "O", "P", "Q", "R", "S"].contains(m.rev) &&
         p.id == "J3" {
         "USB3 host · check finished holes and the shell datum 11.78 mm from the edge. See Connector tolerances below."
       } else if t1_onboard(m.rev) && p.group == "Control" {
@@ -458,7 +460,15 @@ fn t1_sidebar(
                 "Routing audit"
               },
             ),
-            ..if m.rev == "R" {
+            ..if m.rev == "S" {
+              [
+                ("search.json", "Routing passes"),
+                ("finish.json", "Routing adjustments"),
+                ("contacts.csv", "Socket and USB-A checks"),
+                ("sites.json", "R and S coordinates"),
+                ("copper.json", "Refilled copper report"),
+              ]
+            } else if m.rev == "R" {
               [
                 ("gaps.json", "Open branches"),
                 ("sites.json", "Placement trials"),
@@ -516,7 +526,7 @@ fn t1_circuit(emit : @rabbita.Emit[T1Msg], d : T1Layout, m : T1Desk) -> Html {
   section(class="t1-scroll", [
     h2(m.net),
     p(
-      if m.rev == "R" {
+      if t1_io_rev(m.rev) {
         r_net_state(m)
       } else {
         "Shared net · choose a terminal, then a different pin to follow the circuit."
