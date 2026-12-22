@@ -6,3 +6,108 @@ test "review escapes labels and distinguishes unknown from measured zero" {
   assert_true(unknown.contains("待验证") && !unknown.contains("通过"))
   assert_true(pass.contains("0 mV") && pass.contains("通过"))
 }
+
+///|
+test "review preserves small threshold crossings and reports one-sided data" {
+  let cross = change_values({
+    "before": 0.5000001,
+    "after": 0.4999999,
+    "before_unit": "mV",
+    "unit": "mV",
+    "state": "review",
+  })
+  assert_true(
+    cross.contains("0.5000001") &&
+    cross.contains("0.4999999") &&
+    cross.contains("复核"),
+  )
+  let one = change_values({ "after": 0, "unit": "脚", "state": "block" })
+  assert_true(one.contains("0 脚") && one.contains("阻断"))
+  assert_true(
+    cell({
+      "state": "review",
+      "level": 4,
+      "value": 0.4999999,
+      "unit": "mV",
+      "limit": 0.5,
+    }).contains("0.4999999"),
+  )
+}
+
+///|
+test "bank cells use actual retention, profile and failures" {
+  fn corner(r : Double, m : Double, v : Int32) -> Json {
+    {
+      "retain": r,
+      "margin_mv": m,
+      "phase_deg": 50,
+      "voltage_masks_outside": v,
+      "loop_masks_outside": 0,
+    }
+  }
+  let samples = [corner(0.4, 0.7, 0), corner(0.35, 0.6, 0), corner(0.5, 1.2, 0)]
+  assert_true(bank_result(samples, 0.5, 45).1)
+  assert_false(bank_result(samples, 0.65, 45).1)
+  samples[0] = corner(0.4, 0.7, 1)
+  let (html, ok) = bank_result(samples, 0.5, 45)
+  assert_false(ok)
+  assert_true(
+    html.contains("电压越界 1") &&
+    html.has_prefix("<td class=\"pass\">1.2 mV"),
+  )
+}
+
+///|
+test "published review is reproducible and links every blank ELF contact to its pad" {
+  let data = @json.parse(@fs.read_file_to_string("public/assessment.json"))
+  let build = @json.parse(
+    @fs.read_file_to_string("public/t2-d/T2.compile.json"),
+  )
+  let html = render(data, build)
+  assert_true(html == @fs.read_file_to_string("public/review.html"))
+  guard data
+    is { "t2_d_contacts": Array(pads), "regression": Array(changes), .. } else {
+    fail("Missing pin evidence")
+  }
+  let blank = pads.filter(p => p is { "elf": "", .. })
+  assert_eq(blank.length(), 99)
+  for row in blank {
+    guard row
+      is {
+        "ref": String(port),
+        "pin": Number(n, ..),
+        "net": "",
+        "module": { "signal": String(s), .. },
+        ..
+      } else {
+      fail("No module signal for blank contact")
+    }
+    let pin = n.to_int().to_string()
+    assert_true(
+      html.contains(
+        "ref=" +
+        port +
+        "&amp;pad=" +
+        pin +
+        "\">" +
+        port +
+        ":" +
+        pin +
+        "</a></td><td>" +
+        safe(s) +
+        "</td>",
+      ),
+    )
+  }
+  assert_true(html.contains("P3:88 · PWRON_L") && html.contains("T2.som.csv"))
+  assert_true(
+    changes[0] is { "changes": Array(items), .. } &&
+    items.any(v => v is { "result": "available", "after": 18, .. }),
+  )
+  assert_true(
+    changes[2] is { "changes": Array(items), .. } &&
+    items.any(v => {
+      v is { "result": "better", "before": 1, "after": 0, "unit": "个", .. }
+    }),
+  )
+}

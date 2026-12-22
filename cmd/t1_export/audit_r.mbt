@@ -136,7 +136,15 @@ fn RAudit::resources(r : RAudit, elf : Array[@t1.Part]) -> Unit {
       if signal {
         assigned[net] = key
       }
-      let source = if a.name == "" { "No ELF label" } else { "ELF " + a.name }
+      let source = if state == "Unknown" &&
+        @compiler.fet_idle(key, a.name, net) is Some(pin) {
+        state = "Documented"
+        "FET V1.6 · " + pin.label() + " · No ELF label · Carrier NC"
+      } else if a.name == "" {
+        "No ELF label"
+      } else {
+        "ELF " + a.name
+      }
       r.add(
         "Pins",
         key,

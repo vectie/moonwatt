@@ -226,6 +226,9 @@ type T2Pi
 type T2Review
 
 #derive(Eq, @json.FromJson)
+type T2Robust
+
+#derive(Eq, @json.FromJson)
 type T2Tree
 
 #derive(Eq, @json.FromJson)

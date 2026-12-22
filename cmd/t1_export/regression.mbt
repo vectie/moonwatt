@@ -10,43 +10,91 @@ fn check_map(a : SheetReview) -> Map[String, Finding] raise {
 }
 
 ///|
+fn comparison_kind(c : Finding, d : Finding) -> String? {
+  guard c.value is Some(x) else {
+    return if d.value is Some(_) { Some("available") } else { None }
+  }
+  guard d.value is Some(y) else { return Some("lost") }
+  if c.unit != d.unit || c.rule != d.rule || c.limit != d.limit {
+    return Some("incompatible")
+  }
+  if d.level < c.level {
+    return Some("downgraded")
+  }
+  // Apply the report resolution only to changes inside one status band.
+  // A real crossing always takes precedence over display precision.
+  if (x - y).abs() < 0.0001 && c.state == d.state {
+    return if d.level > c.level { Some("upgraded") } else { None }
+  }
+  if c.rule == "inventory" {
+    Some("changed")
+  } else if (c.rule == "floor" || c.rule == "max") == (y > x) {
+    Some("better")
+  } else {
+    Some("worse")
+  }
+}
+
+///|
+fn reading(value : Double?) -> Json {
+  match value {
+    Some(x) => @json.to_json(x)
+    None => @json.null
+  }
+}
+
+///|
 fn delta(a : SheetReview, b : SheetReview) -> Json raise {
   let old = check_map(a)
   let current = check_map(b)
   let changes : Array[Json] = []
   for c in a.checks {
     let id = c.domain + "/" + c.key
-    guard current.get(id) is Some(d) &&
-      d.unit == c.unit &&
-      d.rule == c.rule &&
-      d.limit == c.limit &&
-      d.level >= c.level else {
-      changes.push({ "key": id, "result": "lost" })
-      continue
-    }
-    if c.value is Some(x) && d.value is Some(y) && (x - y).abs() > 0.000001 {
-      let status = if c.rule == "inventory" {
-        "changed"
-      } else if (c.rule == "floor" || c.rule == "max") == (y > x) {
-        "better"
-      } else {
-        "worse"
-      }
+    guard current.get(id) is Some(d) else {
       changes.push({
         "key": id,
-        "before": x,
-        "after": y,
-        "unit": c.unit,
+        "before": reading(c.value),
+        "before_unit": c.unit,
+        "before_level": c.level,
+        "before_state": c.state,
+        "result": if c.value is None {
+          "removed"
+        } else {
+          "lost"
+        },
+      })
+      continue
+    }
+    if comparison_kind(c, d) is Some(status) {
+      changes.push({
+        "key": id,
+        "before": reading(c.value),
+        "after": reading(d.value),
+        "before_unit": c.unit,
+        "unit": d.unit,
+        "before_rule": c.rule,
+        "rule": d.rule,
+        "before_limit": reading(c.limit),
+        "limit": reading(d.limit),
+        "before_state": c.state,
+        "state": d.state,
+        "before_level": c.level,
+        "level": d.level,
         "result": status,
       })
-    } else if c.value is Some(_) && d.value is None {
-      changes.push({ "key": id, "result": "lost" })
     }
   }
   for c in b.checks {
     let id = c.domain + "/" + c.key
     if !old.contains(id) {
-      changes.push({ "key": id, "result": "new", "state": c.state })
+      changes.push({
+        "key": id,
+        "result": "new",
+        "state": c.state,
+        "after": reading(c.value),
+        "unit": c.unit,
+        "level": c.level,
+      })
     }
   }
   { "from": a.board, "to": b.board, "changes": changes }
@@ -83,8 +131,17 @@ fn assessment(
     sources.push(("T2-D", dir + "/T2."))
   }
   let comparisons : Array[Json] = []
+  guard @json.parse(@fs.read_file_to_string("public/t2/T2.compile.json"))
+    is { "spec": raw_spec, .. } else {
+    fail("Missing common T2 measurement scope")
+  }
+  let spec : @compiler.Spec = @json.from_json(raw_spec)
+  let mut contacts = []
   for i, (name, prefix) in sources {
-    let sheet = assess_t(power_carrier(name, prefix), prefix)
+    let (sheet, pins) = assess_t(power_carrier(name, prefix), prefix, spec)
+    if name == "T2-D" {
+      contacts = pins
+    }
     if i > 0 {
       comparisons.push(delta(sheets[i], sheet))
     }
@@ -122,7 +179,18 @@ fn assessment(
   let layout : Array[Json] = []
   if extra is Some(dir) {
     guard @json.parse(@fs.read_file_to_string(dir + "/T2.compile.json"))
-      is { "robust": { "profile": profile, .. }, .. } else {
+      is {
+        "winner": String(winner),
+        "robust": { "profile": profile, "parent": parent, "search": search, .. },
+        ..
+      } &&
+      search is { "source": String(digest), "copper": String(copper), .. } &&
+      digest == review_hash("public/t2-c/T2.json") &&
+      copper == review_hash("public/t2-c/T2.copper.json") &&
+      @json.parse(@fs.read_file_to_string("public/t2-c/T2.compile.json"))
+      is { "compiled": stats, .. } &&
+      parent == stats &&
+      robust_bank(search, @json.from_json(profile)) == winner else {
       fail("No D recipe")
     }
     let (expected, analysis) = width_tradeoff(
@@ -145,6 +213,7 @@ fn assessment(
     "regression": comparisons,
     "elf_drc_sha256": review_hash(drc),
     "layout": layout,
+    "t2_d_contacts": contacts,
   }
   @fs.write_string_to_file(out, data.stringify(indent=2))
 }

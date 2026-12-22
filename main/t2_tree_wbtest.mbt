@@ -47,7 +47,8 @@ test "Rev C compare, circuit, assembly, all six layers and downloads use the sam
   assert_eq(p.connected, 1678)
   assert_eq(p.channels.unwrap().length(), 42)
   assert_eq(p.filtered("Interfaces", "").length(), 14)
-  assert_eq(p.filtered("Pins", "Unknown").length(), 99)
+  assert_eq(p.filtered("Pins", "Unknown").length(), 0)
+  assert_eq(p.filtered("Pins", "Documented").length(), 99)
   assert_eq(b.tree.unwrap().parent.vias, 1818)
   assert_true(b.source("FP10").contains("Rev B"))
   for net in b.rerouted {

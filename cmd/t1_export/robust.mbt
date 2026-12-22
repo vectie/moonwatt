@@ -42,39 +42,70 @@ fn robust_parts(parts : Array[@t1.Part]) -> Array[@t1.Part] raise {
 }
 
 ///|
-fn robust_bank(search : Json, cfg : RobustSpec) -> String raise {
-  guard search is { "front": Array(rows), "cases": Array(cases), .. } else {
-    fail("Missing frontier")
+fn ordered_corners(cs : Array[Json]) -> Array[Json] raise {
+  guard cs.length() == 3 else { fail("Incomplete corner coverage") }
+  [0.5, 0.4, 0.35].map(f => {
+    guard cs
+      .iter()
+      .find_first(c => c is { "retain": Number(rate, ..), .. } && rate == f)
+      is Some(corner) else {
+      fail("Missing FP10 retention case " + f.to_string())
+    }
+    corner
+  })
+}
+
+///|
+/// The stored front covers the baseline case. Apply all three requirements
+/// to the full population before comparing tradeoffs for a D build.
+fn robust_frontier(search : Json, cfg : RobustSpec) -> Array[OptionPoint] raise {
+  guard search is { "cases": Array(records), .. } && records.length() == 6 else {
+    fail("Missing bank evidence")
   }
+  let points : Array[OptionPoint] = []
+  for uf in [10, 22, 47] {
+    for dense in [false, true] {
+      let name = uf.to_string() + (if dense { "+dense" } else { "+stock" })
+      guard records
+        .iter()
+        .find_first(r => r is { "name": String(label), .. } && label == name)
+        is Some({ "cases": Array(cases), .. }) else {
+        fail("Missing bank " + name)
+      }
+      let costs = []
+      let constraints = []
+      for c in ordered_corners(cases) {
+        guard c
+          is {
+            "margin_mv": Number(m, ..),
+            "phase_deg": Number(p, ..),
+            "voltage_masks_outside": Number(v, ..),
+            "loop_masks_outside": Number(l, ..),
+            ..
+          } else {
+          fail("Missing FP10 corner results")
+        }
+        costs.push(-m)
+        costs.push(-p)
+        constraints.push(
+          Some(m >= cfg.floor_mv && p >= cfg.floor_deg && v == 0 && l == 0),
+        )
+      }
+      costs.push(uf.to_double() + (if dense { 20.0 } else { 6.9 }))
+      points.push({ name, costs, constraints, })
+    }
+  }
+  frontier(points, 7, required=3)
+}
+
+///|
+fn robust_bank(search : Json, cfg : RobustSpec) -> String raise {
   let mut best = ""
   let mut smallest = 1000.0
-  for row in rows {
-    guard row
-      is {
-        "name": String(label),
-        "costs": [_, _, _, _, _, _, Number(uf, ..)],
-        ..
-      } &&
-      cases.iter().find_first(r => r is { "name": String(n), .. } && n == label)
-      is Some({ "cases": Array(cs), .. }) &&
-      cs.length() == 3 else {
-      fail("Incomplete corner coverage")
-    }
-    if cs.all(c => {
-        c
-        is {
-          "margin_mv": Number(m, ..),
-          "phase_deg": Number(p, ..),
-          "voltage_masks_outside": 0,
-          "loop_masks_outside": 0,
-          ..
-        } &&
-        m >= cfg.floor_mv &&
-        p >= cfg.floor_deg
-      }) &&
-      uf < smallest {
-      best = label
-      smallest = uf
+  for p in robust_frontier(search, cfg) {
+    if p.costs[6] < smallest {
+      best = p.name
+      smallest = p.costs[6]
     }
   }
   guard best == "47+dense" else {

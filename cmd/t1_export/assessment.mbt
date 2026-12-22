@@ -143,7 +143,8 @@ fn SheetReview::drc(a : SheetReview, file : String, elf : Bool) -> Unit raise {
     "T1-U" => "T1-U.kicad_pcb"
     _ => "T2.kicad_pcb"
   }
-  guard @json.parse(@fs.read_file_to_string(file))
+  let drc = @json.parse(@fs.read_file_to_string(file))
+  guard drc
     is {
       "source": String(source),
       "violations": Array(rows),
@@ -152,6 +153,20 @@ fn SheetReview::drc(a : SheetReview, file : String, elf : Bool) -> Unit raise {
     } &&
     source == expected else {
     fail("No matching DRC for " + a.board)
+  }
+  if !elf {
+    guard drc is { "schematic_parity": Array(parity), .. } else {
+      fail("Missing schematic comparison for " + a.board)
+    }
+    a.add(
+      "电气",
+      "原理图差异",
+      parity.length().to_double(),
+      "项",
+      3,
+      rule="gate",
+      limit=0,
+    )
   }
   let errors = rows.filter(r => {
     r is { "severity": "error", .. } && !(r is { "excluded": true, .. })
@@ -303,7 +318,11 @@ fn assess_elf(raw : Json, file : String) -> SheetReview raise {
 }
 
 ///|
-fn assess_t(raw : Json, prefix : String) -> SheetReview raise {
+fn assess_t(
+  raw : Json,
+  prefix : String,
+  spec : @compiler.Spec,
+) -> (SheetReview, Array[Json]) raise {
   guard raw
     is {
       "board": String(name),
@@ -324,7 +343,7 @@ fn assess_t(raw : Json, prefix : String) -> SheetReview raise {
       "channels": Object(channels),
       "connected": Number(n, ..),
       "attempted": Number(total, ..),
-      "parity": Number(parity, ..),
+      "parity": 0,
       ..
     } else {
     fail("Incomplete carrier evidence")
@@ -334,6 +353,30 @@ fn assess_t(raw : Json, prefix : String) -> SheetReview raise {
   let dir = prefix.split("/").to_array()
   let basename = dir.last().unwrap().to_owned()
   let root = prefix[:prefix.length() - basename.length()].to_owned()
+  let design = @compiler.index(g.parts, g.traces, g.planes)
+  let paths = design.pins.values().filter(p => p.net != "").count() -
+    design.nets.length()
+  guard total > 0 &&
+    total == paths.to_double() &&
+    n <= total &&
+    !channels.is_empty() else {
+    fail("Incomplete route coverage for " + name)
+  }
+  let contacts = a.som(design, rows)
+  let m = @compiler.measure(design, spec)
+  a.add(
+    "回流",
+    "控制与候选信号过孔接地距离超 1.5 mm",
+    m.return_risks.to_double(),
+    "个",
+    3,
+    rule="screen",
+    limit=0,
+    lesson="return",
+  )
+  a.add("制造", "走线分段", m.segments.to_double(), "段", 3, rule="min")
+  a.add("制造", "CAN 控制线长", m.can_mm, "mm", 3, rule="min")
+  a.add("电源", "电源树走线总长", m.supply_mm, "mm", 3, rule="min")
   a.drc(root + "drc.json", false)
   guard @json.parse(@fs.read_file_to_string(root + "erc.json"))
     is {
@@ -376,7 +419,6 @@ fn assess_t(raw : Json, prefix : String) -> SheetReview raise {
   )
   a.placement(places)
   a.add("电气", "未证实路径", total - n, "条", 3, rule="gate", limit=0)
-  a.add("电气", "原理图差异", parity, "项", 3, rule="gate", limit=0)
   a.add(
     "时序",
     "PG 与 EN 引脚不匹配",
@@ -402,7 +444,7 @@ fn assess_t(raw : Json, prefix : String) -> SheetReview raise {
   )
   a.add(
     "回流",
-    "最远接地距离",
+    "高速换层最远接地距离",
     worst,
     "mm",
     3,
@@ -447,7 +489,7 @@ fn assess_t(raw : Json, prefix : String) -> SheetReview raise {
     rule="screen",
     limit=0,
   )
-  for i, c in cases {
+  for c in ordered_corners(cases) {
     guard c
       is {
         "margin_mv": Number(m, ..),
@@ -480,7 +522,7 @@ fn assess_t(raw : Json, prefix : String) -> SheetReview raise {
       limit=45,
       lesson="loop",
     )
-    let rule = if i == 0 { "gate" } else { "screen" }
+    let rule = if f == 0.5 { "gate" } else { "screen" }
     a.add(
       "电源",
       k + "电压越界",
@@ -561,7 +603,6 @@ fn assess_t(raw : Json, prefix : String) -> SheetReview raise {
   }
   for
     (category, section, state) in [
-      ("软硬件", "Pins", "Unknown"),
       ("信号", "Pairs", "Risk"),
       ("机械", "Fit", "Risk"),
       ("电气", "Interfaces", "Missing"),
@@ -641,9 +682,31 @@ fn assess_t(raw : Json, prefix : String) -> SheetReview raise {
     }
     a.add("信号", "阻抗筛查", z, "项", 3, rule="screen", limit=0)
     guard @json.parse(@fs.read_file_to_string(prefix + "compile.json"))
-      is { "rails": Array(rails), .. } else {
-      fail("No rails")
+      is {
+        "board": String(version),
+        "compiled": compiled,
+        "rails": Array(rails),
+        ..
+      } &&
+      name == version &&
+      rails.length() == spec.rails.length() &&
+      spec.rails.all(r => {
+        rails.any(v => v is { "net": String(k), .. } && k == r.0)
+      }) else {
+      fail("Missing or stale supply model for " + name)
     }
+    let saved : @compiler.Metrics = @json.from_json(compiled)
+    guard m == saved else {
+      fail("Compiler metrics differ from " + name + " geometry")
+    }
+    a.add(
+      "热",
+      "各电源轨的稳态功耗估计",
+      rails.length().to_double(),
+      "路",
+      4,
+      lesson="loss",
+    )
     for r in rails {
       guard r
         is {
@@ -679,5 +742,5 @@ fn assess_t(raw : Json, prefix : String) -> SheetReview raise {
   } else {
     a.missing("热", "各电源轨的稳态功耗估计", lesson="loss")
   }
-  a
+  (a, contacts)
 }

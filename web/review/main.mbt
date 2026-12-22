@@ -8,6 +8,15 @@ fn safe(s : String) -> String {
 }
 
 ///|
+fn display_key(k : String) -> String {
+  if k == "Pins · Unknown" {
+    "手册未定义的触点"
+  } else {
+    safe(k)
+  }
+}
+
+///|
 fn number(v : Double) -> String {
   ((v * 10000).round() / 10000).to_string()
 }
@@ -18,7 +27,14 @@ fn cell(item : Json) -> String raise {
     fail("Missing status")
   }
   let x = if item is { "value": Number(v, ..), "unit": String(u), .. } {
-    number(v) + " " + safe(u)
+    let shown = if item is { "limit": Number(t, ..), .. } &&
+      v != t &&
+      number(v) == number(t) {
+      v.to_string()
+    } else {
+      number(v)
+    }
+    shown + " " + safe(u)
   } else {
     "待验证"
   }
@@ -50,6 +66,7 @@ fn render(data : Json, build : Json) -> String raise {
       "boards": Array(boards),
       "regression": Array(deltas),
       "lessons": Array(lessons),
+      "t2_d_contacts": Array(contacts),
       ..
     } &&
     build
@@ -57,6 +74,11 @@ fn render(data : Json, build : Json) -> String raise {
       "board": "T2-D",
       "winner": String(winner),
       "robust": {
+        "profile": {
+          "floor_mv": Number(floor_mv, ..),
+          "floor_deg": Number(floor_deg, ..),
+          ..
+        },
         "search": { "cases": Array(samples), "front": Array(front), .. },
         ..
       },
@@ -83,7 +105,7 @@ fn render(data : Json, build : Json) -> String raise {
       #|small{display:block;color:#66788a;font-size:12px;font-weight:400}.block,.worse{color:#a52630;background:#fff2f1}.review,.lost{color:#874400;background:#fff7e5}.unknown{color:#637081;background:#f1f3f5}.pass,.better,b{color:#00665c}
       #|summary{padding:12px 16px;cursor:pointer;font-weight:600}summary:hover,a:hover{background:#e5f5f6}details p{padding:0 16px}.hold{color:#a52630}tr:last-child td{border:0}header{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
       #|</style>
-      #|<nav><a href="./">MoonWatt　/　板卡库</a><a href="./?source=t2-d&amp;view=board">打开 T2-D</a><a href="#diff">版本变化</a><a href="#bank">电容方案</a><a href="#all">逐项核查</a><a href="assessment.json">评估数据</a></nav>
+      #|<nav><a href="./">MoonWatt　/　板卡库</a><a href="./?source=t2-d&amp;view=board">打开 T2-D</a><a href="#diff">版本变化</a><a href="#pins">核心板触点</a><a href="#bank">电容方案</a><a href="#all">逐项核查</a><a href="assessment.json">评估数据</a></nav>
       #|<main><header><h1>跨版本工程评审</h1><strong class="hold">HOLD · 仅供评审</strong></header>
       #|<p>所有版本仍有阻断项和未验证项目。计数包含逐网络记录和相关子项，不能据此给不同板卡排名。请勿据此投产或上电。</p>
       #|<section><table><tr><th>板卡</th><th>记录</th><th>阻断</th><th>待复核</th><th>未知</th><th>设计文件</th></tr>
@@ -143,11 +165,17 @@ fn render(data : Json, build : Json) -> String raise {
       ("电磁兼容", "NetL2_1 · 输入旁路两端距离和"),
       ("电源", "VBUS_A2 · 窄线累计"),
       ("制造", "总线长"),
-      ("回流", "最远接地距离"),
+      ("制造", "走线分段"),
+      ("制造", "过孔数"),
+      ("制造", "CAN 控制线长"),
+      ("电源", "电源树走线总长"),
+      ("回流", "高速换层最远接地距离"),
+      ("回流", "控制与候选信号过孔接地距离超 1.5 mm"),
       ("信号", "阻抗筛查"),
+      ("软硬件", "手册补全且载板未接"),
       ("软硬件", "Pins · Unknown"),
     ] {
-    out.write_string("<tr><td>" + safe(k) + "</td>")
+    out.write_string("<tr><td>" + display_key(k) + "</td>")
     for name in columns {
       if lookup.get((name, group, k)) is Some(item) {
         out.write_string(cell(item))
@@ -158,7 +186,7 @@ fn render(data : Json, build : Json) -> String raise {
     out.write_string("</tr>")
   }
   out.write_string(
-    "</table></section><h2 id=\"diff\">版本变化</h2><p>同一指标逐项比较。展开查看退化、改善、记录变化和缺失证据。ELF 仅作布局参考。</p>",
+    "</table></section><h2 id=\"diff\">版本变化</h2><p>同单位、方向和门槛下比较。忽略小于 0.0001 显示单位的变化，跨过门槛仍报告。ELF 仅作布局参考。</p>",
   )
   for i in 0..<deltas.length() {
     guard deltas[deltas.length() - 1 - i]
@@ -166,7 +194,12 @@ fn render(data : Json, build : Json) -> String raise {
       fail("Missing comparison")
     }
     let count = changes
-      .filter(c => c is { "result": "worse" | "lost", .. })
+      .filter(c => c is { "result": "worse" | "lost" | "downgraded", .. })
+      .length()
+    let stops = changes
+      .filter(c => {
+        c is { "state": "block", .. } && !(c is { "before_state": "block", .. })
+      })
       .length()
     out.write_string(
       "<details" +
@@ -177,11 +210,18 @@ fn render(data : Json, build : Json) -> String raise {
       safe(b) +
       "　" +
       count.to_string() +
-      " 项退化或缺失</summary><table><tr><th>指标</th><th>原值</th><th>新值</th><th>判断</th></tr>",
+      " 项退化或证据下降" +
+      (if stops > 0 { " · 新增阻断 " + stops.to_string() } else { "" }) +
+      "</summary><table><tr><th>指标</th><th>原值</th><th>新值</th><th>判断</th></tr>",
     )
     for
       (kind, text) in [
-        ("lost", "缺失"),
+        ("lost", "证据缺失"),
+        ("downgraded", "证据降级"),
+        ("incompatible", "口径变化"),
+        ("removed", "移除未核项"),
+        ("available", "补充证据"),
+        ("upgraded", "证据升级"),
         ("worse", "退化"),
         ("better", "改善"),
         ("changed", "变化"),
@@ -189,17 +229,7 @@ fn render(data : Json, build : Json) -> String raise {
       ] {
       for c in changes {
         if c is { "result": String(t), "key": String(k), .. } && t == kind {
-          let values = if c
-            is {
-              "before": Number(x, ..),
-              "after": Number(y, ..),
-              "unit": String(u),
-              ..
-            } {
-            number(x) + " " + safe(u) + "</td><td>" + number(y) + " " + safe(u)
-          } else {
-            "—</td><td>—"
-          }
+          let values = change_values(c)
           out.write_string(
             "<tr><td>" +
             safe(k) +
@@ -216,11 +246,14 @@ fn render(data : Json, build : Json) -> String raise {
     }
     out.write_string("</table></details>")
   }
+  out.write_string(contact_table(contacts))
   out.write_string(
-    (
-      #|<h2 id="bank">FP10 电容方案</h2><p>以 T2-C 铜面筛选。每档 16 组寄生参数，表中为电压余量与最低相位裕度。三档均要求至少 0.5 mV 和 45°，再优先选变更位置总标称容量较小的方案。dense 表示 CF05 与 CF06 均改为 10 µF。保留率基于模型有效容量。</p>
-      #|<section><table><tr><th>CFB0 (µF) + 负载端</th><th>50%</th><th>40%</th><th>35%</th><th>Pareto 前沿</th></tr>
-    ),
+    "<h2 id=\"bank\">FP10 电容方案</h2><p>以 T2-C 铜面筛选。基准前沿仅预筛 50% 档。D 版要求三档各 16 组寄生参数均无电压和环路越界，余量至少 " +
+    number(floor_mv) +
+    " mV，相位裕度至少 " +
+    number(floor_deg) +
+    "°，再比较合格方案。dense 表示 CF05 与 CF06 均改为 10 µF。保留率基于模型有效容量。</p>" +
+    "<section><table><tr><th>CFB0 (µF) + 负载端</th><th>50%</th><th>40%</th><th>35%</th><th>基准前沿</th><th>D 版三档筛选</th></tr>",
   )
   for s in samples {
     guard s is { "name": String(n), "cases": Array(cs), .. } else {
@@ -232,20 +265,9 @@ fn render(data : Json, build : Json) -> String raise {
       (if n == winner { " <b>已选</b>" } else { "" }) +
       "</td>",
     )
-    for c in cs {
-      guard c is { "margin_mv": Number(m, ..), "phase_deg": Number(p, ..), .. } else {
-        fail("No margin")
-      }
-      out.write_string(
-        "<td class=\"" +
-        (if m >= 0.5 && p >= 45 { "pass" } else { "review" }) +
-        "\">" +
-        number(m) +
-        " mV · " +
-        number(p) +
-        "°</td>",
-      )
-    }
+    let (html, passed) = bank_result(cs, floor_mv, floor_deg)
+    guard n != winner || passed else { fail("Selected bank fails its profile") }
+    out.write_string(html)
     out.write_string(
       "<td>" +
       (if front.any(f => f is { "name": String(label), .. } && label == n) {
@@ -253,6 +275,8 @@ fn render(data : Json, build : Json) -> String raise {
       } else {
         "否"
       }) +
+      "</td><td>" +
+      (if passed { "通过" } else { "未通过" }) +
       "</td></tr>",
     )
   }
@@ -362,13 +386,14 @@ fn render(data : Json, build : Json) -> String raise {
     }
     out.write_string("</tr>")
     for k in keys[domain] {
-      let mut hint = ""
+      let hints : Map[String, Array[String]] = Map([])
       let cells = []
       for n in columns {
         if lookup.get((n, domain, k)) is Some(item) {
           cells.push(cell(item))
           if item is { "lesson": String(id), "rule": String(rule), .. } {
-            hint = if item is { "limit": Number(l, ..), "unit": String(u), .. } {
+            let mut hint = if item
+              is { "limit": Number(l, ..), "unit": String(u), .. } {
               (if rule == "floor" { "≥ " } else { "≤ " }) +
               number(l) +
               " " +
@@ -382,14 +407,27 @@ fn render(data : Json, build : Json) -> String raise {
               ""
             }
             hint += cues.get(id).unwrap_or("")
+            hints.get_or_init(hint, () => []).push(n)
           }
         } else {
           cells.push("<td>—</td>")
         }
       }
+      let hint = hints
+        .keys()
+        .filter(h => h != "")
+        .map(h => {
+          if hints.length() == 1 {
+            h
+          } else {
+            safe(hints[h].join("、")) + "　" + h
+          }
+        })
+        .collect()
+        .join("<br>")
       out.write_string(
         "<tr><td>" +
-        safe(k) +
+        display_key(k) +
         "<small>" +
         hint +
         "</small></td>" +

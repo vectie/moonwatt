@@ -75,14 +75,27 @@ fn r_net_state(m : T1Desk) -> String {
 ///|
 fn RPanel::filtered(r : RPanel, tab : String, filter : String) -> Array[RRow] {
   let s = filter.trim().to_owned().to_lower()
-  r.rows.filter(x => {
-    x.section == tab &&
-    (
-      s == "" ||
-      (x.name + " " + x.at + " " + x.net + " " + x.info + " " + x.state)
-      .to_lower()
-      .contains(s)
-    )
+  let rows = r.rows.filter(x => x.section == tab)
+  // Preserve archived ELF-only evidence and resolve only blank, unused contacts.
+  if tab == "Pins" {
+    for i, x in rows {
+      if x.state == "Unknown" &&
+        x.info == "No ELF label" &&
+        x.at == x.name &&
+        @compiler.fet_idle(x.at, "", x.net) is Some(pin) {
+        rows[i] = {
+          ..x,
+          state: "Documented",
+          info: "FET V1.6 · " + pin.label() + " · No ELF label · Carrier NC",
+        }
+      }
+    }
+  }
+  rows.filter(x => {
+    s == "" ||
+    (x.name + " " + x.at + " " + x.net + " " + x.info + " " + x.state)
+    .to_lower()
+    .contains(s)
   })
 }
 
@@ -213,7 +226,7 @@ fn t1_r_view(emit : @rabbita.Emit[T1Msg], m : T1Desk, d : T1Layout) -> Html {
     "Interfaces" =>
       "Select a contact to inspect copper. Open includes shared supply nets. Review still requires physical verification."
     "Pins" =>
-      "\{r.faults} assignment conflicts · Carrier contacts P1–P4. Idle means an unused ELF label. Unknown contacts require a module pin check."
+      "\{r.faults} assignment conflicts · Carrier contacts P1–P4. Idle uses an ELF label. Documented adds the module pinout for unconnected contacts. Check the actual module and boot configuration."
     "Pairs" =>
       "Routed segments per net, including branches. Outer-layer impedance and 3W spacing are estimates. Missing routes have no valid skew."
     "RGMII" =>

@@ -9,11 +9,16 @@ struct OptionPoint {
 }
 
 ///|
-fn OptionPoint::admissible(self : OptionPoint, axes : Int32) -> Bool {
+fn OptionPoint::admissible(
+  self : OptionPoint,
+  axes : Int32,
+  required : Int32,
+) -> Bool {
   axes > 0 &&
   self.costs.length() == axes &&
   self.costs.all(x => x.abs() < 1.0e100) &&
-  !self.constraints.is_empty() &&
+  required > 0 &&
+  self.constraints.length() == required &&
   self.constraints.all(c => c == Some(true))
 }
 
@@ -35,8 +40,12 @@ fn better_vector(a : Array[Double], b : Array[Double]) -> Bool {
 }
 
 ///|
-fn frontier(points : Array[OptionPoint], axes : Int32) -> Array[OptionPoint] {
-  let viable = points.filter(p => p.admissible(axes))
+fn frontier(
+  points : Array[OptionPoint],
+  axes : Int32,
+  required~ : Int32 = 1,
+) -> Array[OptionPoint] {
+  let viable = points.filter(p => p.admissible(axes, required))
   viable.filter(p => !viable.any(q => better_vector(q.costs, p.costs)))
 }
 

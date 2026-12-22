@@ -70,6 +70,7 @@ test "D width frontier preserves copper outside the approved nets and ECO" {
     fail("D evidence missing")
   }
   assert_eq(robust_bank(search, cfg), "47+dense")
+  assert_eq(robust_frontier(search, cfg).map(p => p.name), ["47+dense"])
   assert_true(
     t2_reject(() => ignore(robust_bank(search, { ..cfg, floor_mv: 1.0, }))),
   )
@@ -110,4 +111,126 @@ test "D width frontier preserves copper outside the approved nets and ECO" {
       }
     }
   }
+}
+
+///|
+test "metric deltas separate evidence from units, noise, thresholds and zero" {
+  let a : SheetReview = { board: "C", source: "test", checks: [], }
+  let b : SheetReview = { board: "D", source: "test", checks: [], }
+  a.missing("thermal", "loss")
+  b.add("thermal", "loss", 18, "rails", 4)
+  a.add("pi", "stable", 0.767968, "mV", 4, rule="floor", limit=0)
+  b.add("pi", "stable", 0.767999, "mV", 4, rule="floor", limit=0)
+  a.add("pi", "cross", 0.5000001, "mV", 4, rule="floor", limit=0.5)
+  b.add("pi", "cross", 0.4999999, "mV", 4, rule="floor", limit=0.5)
+  for
+    (key, level, unit) in [
+      ("scope", 3, "mm"),
+      ("upgrade", 4, "mV"),
+      ("drop", 2, "mV"),
+    ] {
+    a.add("test", key, 0, "mV", 3)
+    b.add("test", key, 0, unit, level)
+  }
+  a.missing("thermal", "old")
+  a.add("test", "missing", 0, "mA", 2)
+  b.add("test", "new", 2, "pins", 2, rule="gate", limit=0)
+  assert_true(
+    delta(a, b)
+    is {
+      "changes": [
+        { "result": "available", "after": 18, .. },
+        { "result": "worse", "state": "review", "before_state": "pass", .. },
+        { "result": "incompatible", "unit": "mm", "before_unit": "mV", .. },
+        { "result": "upgraded", .. },
+        { "result": "downgraded", .. },
+        { "result": "removed", .. },
+        { "result": "lost", "before": 0, .. },
+        { "result": "new", "state": "block", "after": 2, .. },
+      ],
+      ..
+    },
+  )
+}
+
+///|
+test "missing constraints and duplicate corners cannot qualify a candidate" {
+  let partial : OptionPoint = {
+    name: "partial",
+    costs: [0],
+    constraints: [Some(true)],
+  }
+  let complete : OptionPoint = {
+    name: "ok",
+    costs: [1],
+    constraints: [Some(true), Some(true)],
+  }
+  assert_eq(frontier([partial, complete], 1, required=2).map(p => p.name), [
+    "ok",
+  ])
+  let a : Json = { "retain": 0.5 }
+  let b : Json = { "retain": 0.4 }
+  let c : Json = { "retain": 0.35 }
+  assert_true(ordered_corners([b, c, a]) == [a, b, c])
+  assert_true(t2_reject(() => ignore(ordered_corners([a, a, c]))))
+  assert_true(t2_reject(() => ignore(ordered_corners([a, c]))))
+}
+
+///|
+test "D pin audit reconciles 400 physical contacts and keeps ELF blanks distinct from nets" {
+  let prefix = "public/t2-d/T2."
+  let g = i_baseline(prefix)
+  let d = @compiler.index(g.parts, g.traces, g.planes)
+  guard @json.parse(@fs.read_file_to_string(prefix + "compare.json"))
+    is { "rows": Array(rows), .. } else {
+    fail("No rows")
+  }
+  let a : SheetReview = { board: "T2-D", source: "test", checks: [], }
+  let csv = som_csv(d)
+  assert_eq(csv, @fs.read_file_to_string(prefix + "som.csv"))
+  assert_eq(csv.split("\n").count(), 402)
+  assert_true(csv.contains("\"P3\",\"88\",\"PWRON_L\",\"\",\"\",\"\",\"NC\""))
+  let pins = a.som(d, rows)
+  assert_eq(pins.length(), 400)
+  assert_eq(pins.filter(c => c is { "elf": "", "net": "", .. }).length(), 99)
+  assert_eq(pins.filter(c => c is { "net": "", .. }).length(), 154)
+  assert_eq(pins.filter(c => c is { "net": "GND", .. }).length(), 100)
+  assert_eq(pins.filter(c => c is { "net": "SOM12", .. }).length(), 7)
+  assert_true(
+    pins[287]
+    is {
+      "ref": "P3",
+      "pin": 88,
+      "module": { "signal": "PWRON_L", "ball": "", .. },
+      "elf": "",
+      "net": "",
+      ..
+    },
+  )
+  assert_true(a.checks.all(c => c.state != "block"))
+  assert_true(
+    a.checks.any(c => c.key.contains("PWRON_L") && c.state == "review"),
+  )
+  let fewer = rows.filter(r => {
+    !(r is { "section": "Pins", "name": "P3:88", .. })
+  })
+  assert_true(t2_reject(() => ignore(a.som(d, fewer))))
+  let pad = d.pins["P1:4"]
+  d.pins["P1:4"] = { ..pad, net: "GND", }
+  assert_true(t2_reject(() => ignore(a.som(d, rows))))
+  let changed = rows.map(r => {
+    if r is { "section": "Pins", "name": "P1:4", .. } {
+      let replacement : Json = {
+        "section": "Pins",
+        "name": "P1:4",
+        "state": "Rail",
+        "net": "GND",
+      }
+      replacement
+    } else {
+      r
+    }
+  })
+  ignore(a.som(d, changed))
+  assert_true(a.checks.any(c => c.state == "block" && c.key.contains("冲突")))
 }

@@ -234,6 +234,7 @@ fn t2_review(review : String, dir : String) -> Unit raise {
     },
   }
   @fs.write_string_to_file(prefix + "compare.json", packet.stringify())
+  @fs.write_string_to_file(prefix + "som.csv", som_csv(model))
   println(
     "T2 reviewed · \{channels.length()} channels · \{transitions} returns · \{stubs} stubs",
   )

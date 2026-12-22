@@ -2758,6 +2758,120 @@
       "source": "b523eb22b3af2bc1b8a9d1faf8e1f8055e51db644838b656ee245b803a8529f7",
       "checks": [
         {
+          "domain": "时序",
+          "key": "P3:88 PWRON_L 未接，复核启动策略",
+          "unit": "项",
+          "level": 3,
+          "rule": "screen",
+          "lesson": "",
+          "value": 1,
+          "limit": 0,
+          "state": "review"
+        },
+        {
+          "domain": "软硬件",
+          "key": "ELF 缺少网络标签",
+          "unit": "脚",
+          "level": 2,
+          "rule": "inventory",
+          "lesson": "",
+          "value": 99,
+          "state": "info"
+        },
+        {
+          "domain": "软硬件",
+          "key": "手册补全且载板未接",
+          "unit": "脚",
+          "level": 2,
+          "rule": "inventory",
+          "lesson": "",
+          "value": 99,
+          "state": "info"
+        },
+        {
+          "domain": "软硬件",
+          "key": "Pins · Unknown",
+          "unit": "项",
+          "level": 2,
+          "rule": "gate",
+          "lesson": "",
+          "value": 0,
+          "limit": 0,
+          "state": "pass"
+        },
+        {
+          "domain": "软硬件",
+          "key": "模块电源、地或分配冲突",
+          "unit": "脚",
+          "level": 3,
+          "rule": "gate",
+          "lesson": "",
+          "value": 0,
+          "limit": 0,
+          "state": "pass"
+        },
+        {
+          "domain": "软硬件",
+          "key": "实装模块版本、引脚复用与悬空条件",
+          "unit": "",
+          "level": 0,
+          "rule": "gate",
+          "lesson": "",
+          "state": "unknown"
+        },
+        {
+          "domain": "回流",
+          "key": "控制与候选信号过孔接地距离超 1.5 mm",
+          "unit": "个",
+          "level": 3,
+          "rule": "screen",
+          "lesson": "return",
+          "value": 3,
+          "limit": 0,
+          "state": "review"
+        },
+        {
+          "domain": "制造",
+          "key": "走线分段",
+          "unit": "段",
+          "level": 3,
+          "rule": "min",
+          "lesson": "",
+          "value": 8374,
+          "state": "objective"
+        },
+        {
+          "domain": "制造",
+          "key": "CAN 控制线长",
+          "unit": "mm",
+          "level": 3,
+          "rule": "min",
+          "lesson": "",
+          "value": 434.13219169393835,
+          "state": "objective"
+        },
+        {
+          "domain": "电源",
+          "key": "电源树走线总长",
+          "unit": "mm",
+          "level": 3,
+          "rule": "min",
+          "lesson": "",
+          "value": 1276.8177771291914,
+          "state": "objective"
+        },
+        {
+          "domain": "电气",
+          "key": "原理图差异",
+          "unit": "项",
+          "level": 3,
+          "rule": "gate",
+          "lesson": "",
+          "value": 0,
+          "limit": 0,
+          "state": "pass"
+        },
+        {
           "domain": "制造",
           "key": "当前规则 DRC 错误",
           "unit": "项",
@@ -3014,17 +3128,6 @@
           "state": "pass"
         },
         {
-          "domain": "电气",
-          "key": "原理图差异",
-          "unit": "项",
-          "level": 3,
-          "rule": "gate",
-          "lesson": "",
-          "value": 0,
-          "limit": 0,
-          "state": "pass"
-        },
-        {
           "domain": "时序",
           "key": "PG 与 EN 引脚不匹配",
           "unit": "项",
@@ -3047,7 +3150,7 @@
         },
         {
           "domain": "回流",
-          "key": "最远接地距离",
+          "key": "高速换层最远接地距离",
           "unit": "mm",
           "level": 3,
           "rule": "gate",
@@ -5393,17 +5496,6 @@
           "state": "objective"
         },
         {
-          "domain": "软硬件",
-          "key": "Pins · Unknown",
-          "unit": "项",
-          "level": 3,
-          "rule": "gate",
-          "lesson": "",
-          "value": 99,
-          "limit": 0,
-          "state": "block"
-        },
-        {
           "domain": "信号",
           "key": "Pairs · Risk",
           "unit": "项",
@@ -5509,15 +5601,129 @@
           "state": "unknown"
         }
       ],
-      "unknown": 19,
-      "blocked": 4,
-      "review": 11,
+      "unknown": 20,
+      "blocked": 3,
+      "review": 13,
       "decision": "HOLD"
     },
     {
       "board": "T2",
       "source": "defded50a8bc1391d647996e9bb839a2fc4cfe40fddd82f73a53f516232087ce",
       "checks": [
+        {
+          "domain": "时序",
+          "key": "P3:88 PWRON_L 未接，复核启动策略",
+          "unit": "项",
+          "level": 3,
+          "rule": "screen",
+          "lesson": "",
+          "value": 1,
+          "limit": 0,
+          "state": "review"
+        },
+        {
+          "domain": "软硬件",
+          "key": "ELF 缺少网络标签",
+          "unit": "脚",
+          "level": 2,
+          "rule": "inventory",
+          "lesson": "",
+          "value": 99,
+          "state": "info"
+        },
+        {
+          "domain": "软硬件",
+          "key": "手册补全且载板未接",
+          "unit": "脚",
+          "level": 2,
+          "rule": "inventory",
+          "lesson": "",
+          "value": 99,
+          "state": "info"
+        },
+        {
+          "domain": "软硬件",
+          "key": "Pins · Unknown",
+          "unit": "项",
+          "level": 2,
+          "rule": "gate",
+          "lesson": "",
+          "value": 0,
+          "limit": 0,
+          "state": "pass"
+        },
+        {
+          "domain": "软硬件",
+          "key": "模块电源、地或分配冲突",
+          "unit": "脚",
+          "level": 3,
+          "rule": "gate",
+          "lesson": "",
+          "value": 0,
+          "limit": 0,
+          "state": "pass"
+        },
+        {
+          "domain": "软硬件",
+          "key": "实装模块版本、引脚复用与悬空条件",
+          "unit": "",
+          "level": 0,
+          "rule": "gate",
+          "lesson": "",
+          "state": "unknown"
+        },
+        {
+          "domain": "回流",
+          "key": "控制与候选信号过孔接地距离超 1.5 mm",
+          "unit": "个",
+          "level": 3,
+          "rule": "screen",
+          "lesson": "return",
+          "value": 3,
+          "limit": 0,
+          "state": "review"
+        },
+        {
+          "domain": "制造",
+          "key": "走线分段",
+          "unit": "段",
+          "level": 3,
+          "rule": "min",
+          "lesson": "",
+          "value": 8436,
+          "state": "objective"
+        },
+        {
+          "domain": "制造",
+          "key": "CAN 控制线长",
+          "unit": "mm",
+          "level": 3,
+          "rule": "min",
+          "lesson": "",
+          "value": 397.6141873107307,
+          "state": "objective"
+        },
+        {
+          "domain": "电源",
+          "key": "电源树走线总长",
+          "unit": "mm",
+          "level": 3,
+          "rule": "min",
+          "lesson": "",
+          "value": 1276.8177771291914,
+          "state": "objective"
+        },
+        {
+          "domain": "电气",
+          "key": "原理图差异",
+          "unit": "项",
+          "level": 3,
+          "rule": "gate",
+          "lesson": "",
+          "value": 0,
+          "limit": 0,
+          "state": "pass"
+        },
         {
           "domain": "制造",
           "key": "当前规则 DRC 错误",
@@ -5775,17 +5981,6 @@
           "state": "pass"
         },
         {
-          "domain": "电气",
-          "key": "原理图差异",
-          "unit": "项",
-          "level": 3,
-          "rule": "gate",
-          "lesson": "",
-          "value": 0,
-          "limit": 0,
-          "state": "pass"
-        },
-        {
           "domain": "时序",
           "key": "PG 与 EN 引脚不匹配",
           "unit": "项",
@@ -5808,7 +6003,7 @@
         },
         {
           "domain": "回流",
-          "key": "最远接地距离",
+          "key": "高速换层最远接地距离",
           "unit": "mm",
           "level": 3,
           "rule": "gate",
@@ -8154,17 +8349,6 @@
           "state": "objective"
         },
         {
-          "domain": "软硬件",
-          "key": "Pins · Unknown",
-          "unit": "项",
-          "level": 3,
-          "rule": "gate",
-          "lesson": "",
-          "value": 99,
-          "limit": 0,
-          "state": "block"
-        },
-        {
           "domain": "信号",
           "key": "Pairs · Risk",
           "unit": "项",
@@ -8270,6 +8454,16 @@
           "value": 15,
           "limit": 0,
           "state": "review"
+        },
+        {
+          "domain": "热",
+          "key": "各电源轨的稳态功耗估计",
+          "unit": "路",
+          "level": 4,
+          "rule": "inventory",
+          "lesson": "loss",
+          "value": 18,
+          "state": "info"
         },
         {
           "domain": "热",
@@ -8812,15 +9006,129 @@
           "state": "info"
         }
       ],
-      "unknown": 18,
-      "blocked": 4,
-      "review": 12,
+      "unknown": 19,
+      "blocked": 3,
+      "review": 14,
       "decision": "HOLD"
     },
     {
       "board": "T2-B",
       "source": "64dd8d50f15e13a46e28ad7d5ce7311c5ad482d47f51eb3534d66e099cfadbb4",
       "checks": [
+        {
+          "domain": "时序",
+          "key": "P3:88 PWRON_L 未接，复核启动策略",
+          "unit": "项",
+          "level": 3,
+          "rule": "screen",
+          "lesson": "",
+          "value": 1,
+          "limit": 0,
+          "state": "review"
+        },
+        {
+          "domain": "软硬件",
+          "key": "ELF 缺少网络标签",
+          "unit": "脚",
+          "level": 2,
+          "rule": "inventory",
+          "lesson": "",
+          "value": 99,
+          "state": "info"
+        },
+        {
+          "domain": "软硬件",
+          "key": "手册补全且载板未接",
+          "unit": "脚",
+          "level": 2,
+          "rule": "inventory",
+          "lesson": "",
+          "value": 99,
+          "state": "info"
+        },
+        {
+          "domain": "软硬件",
+          "key": "Pins · Unknown",
+          "unit": "项",
+          "level": 2,
+          "rule": "gate",
+          "lesson": "",
+          "value": 0,
+          "limit": 0,
+          "state": "pass"
+        },
+        {
+          "domain": "软硬件",
+          "key": "模块电源、地或分配冲突",
+          "unit": "脚",
+          "level": 3,
+          "rule": "gate",
+          "lesson": "",
+          "value": 0,
+          "limit": 0,
+          "state": "pass"
+        },
+        {
+          "domain": "软硬件",
+          "key": "实装模块版本、引脚复用与悬空条件",
+          "unit": "",
+          "level": 0,
+          "rule": "gate",
+          "lesson": "",
+          "state": "unknown"
+        },
+        {
+          "domain": "回流",
+          "key": "控制与候选信号过孔接地距离超 1.5 mm",
+          "unit": "个",
+          "level": 3,
+          "rule": "screen",
+          "lesson": "return",
+          "value": 1,
+          "limit": 0,
+          "state": "review"
+        },
+        {
+          "domain": "制造",
+          "key": "走线分段",
+          "unit": "段",
+          "level": 3,
+          "rule": "min",
+          "lesson": "",
+          "value": 8047,
+          "state": "objective"
+        },
+        {
+          "domain": "制造",
+          "key": "CAN 控制线长",
+          "unit": "mm",
+          "level": 3,
+          "rule": "min",
+          "lesson": "",
+          "value": 386.60588290914285,
+          "state": "objective"
+        },
+        {
+          "domain": "电源",
+          "key": "电源树走线总长",
+          "unit": "mm",
+          "level": 3,
+          "rule": "min",
+          "lesson": "",
+          "value": 1265.6928459555943,
+          "state": "objective"
+        },
+        {
+          "domain": "电气",
+          "key": "原理图差异",
+          "unit": "项",
+          "level": 3,
+          "rule": "gate",
+          "lesson": "",
+          "value": 0,
+          "limit": 0,
+          "state": "pass"
+        },
         {
           "domain": "制造",
           "key": "当前规则 DRC 错误",
@@ -9078,17 +9386,6 @@
           "state": "pass"
         },
         {
-          "domain": "电气",
-          "key": "原理图差异",
-          "unit": "项",
-          "level": 3,
-          "rule": "gate",
-          "lesson": "",
-          "value": 0,
-          "limit": 0,
-          "state": "pass"
-        },
-        {
           "domain": "时序",
           "key": "PG 与 EN 引脚不匹配",
           "unit": "项",
@@ -9111,7 +9408,7 @@
         },
         {
           "domain": "回流",
-          "key": "最远接地距离",
+          "key": "高速换层最远接地距离",
           "unit": "mm",
           "level": 3,
           "rule": "gate",
@@ -11457,17 +11754,6 @@
           "state": "objective"
         },
         {
-          "domain": "软硬件",
-          "key": "Pins · Unknown",
-          "unit": "项",
-          "level": 3,
-          "rule": "gate",
-          "lesson": "",
-          "value": 99,
-          "limit": 0,
-          "state": "block"
-        },
-        {
           "domain": "信号",
           "key": "Pairs · Risk",
           "unit": "项",
@@ -11573,6 +11859,16 @@
           "value": 15,
           "limit": 0,
           "state": "review"
+        },
+        {
+          "domain": "热",
+          "key": "各电源轨的稳态功耗估计",
+          "unit": "路",
+          "level": 4,
+          "rule": "inventory",
+          "lesson": "loss",
+          "value": 18,
+          "state": "info"
         },
         {
           "domain": "热",
@@ -12115,15 +12411,129 @@
           "state": "info"
         }
       ],
-      "unknown": 18,
-      "blocked": 4,
-      "review": 12,
+      "unknown": 19,
+      "blocked": 3,
+      "review": 14,
       "decision": "HOLD"
     },
     {
       "board": "T2-C",
       "source": "6e9db9b7c5f472e5200c8537d84381cb6d98ba76fe94a6421a7e76045c6b8b3e",
       "checks": [
+        {
+          "domain": "时序",
+          "key": "P3:88 PWRON_L 未接，复核启动策略",
+          "unit": "项",
+          "level": 3,
+          "rule": "screen",
+          "lesson": "",
+          "value": 1,
+          "limit": 0,
+          "state": "review"
+        },
+        {
+          "domain": "软硬件",
+          "key": "ELF 缺少网络标签",
+          "unit": "脚",
+          "level": 2,
+          "rule": "inventory",
+          "lesson": "",
+          "value": 99,
+          "state": "info"
+        },
+        {
+          "domain": "软硬件",
+          "key": "手册补全且载板未接",
+          "unit": "脚",
+          "level": 2,
+          "rule": "inventory",
+          "lesson": "",
+          "value": 99,
+          "state": "info"
+        },
+        {
+          "domain": "软硬件",
+          "key": "Pins · Unknown",
+          "unit": "项",
+          "level": 2,
+          "rule": "gate",
+          "lesson": "",
+          "value": 0,
+          "limit": 0,
+          "state": "pass"
+        },
+        {
+          "domain": "软硬件",
+          "key": "模块电源、地或分配冲突",
+          "unit": "脚",
+          "level": 3,
+          "rule": "gate",
+          "lesson": "",
+          "value": 0,
+          "limit": 0,
+          "state": "pass"
+        },
+        {
+          "domain": "软硬件",
+          "key": "实装模块版本、引脚复用与悬空条件",
+          "unit": "",
+          "level": 0,
+          "rule": "gate",
+          "lesson": "",
+          "state": "unknown"
+        },
+        {
+          "domain": "回流",
+          "key": "控制与候选信号过孔接地距离超 1.5 mm",
+          "unit": "个",
+          "level": 3,
+          "rule": "screen",
+          "lesson": "return",
+          "value": 0,
+          "limit": 0,
+          "state": "pass"
+        },
+        {
+          "domain": "制造",
+          "key": "走线分段",
+          "unit": "段",
+          "level": 3,
+          "rule": "min",
+          "lesson": "",
+          "value": 8030,
+          "state": "objective"
+        },
+        {
+          "domain": "制造",
+          "key": "CAN 控制线长",
+          "unit": "mm",
+          "level": 3,
+          "rule": "min",
+          "lesson": "",
+          "value": 386.418839461345,
+          "state": "objective"
+        },
+        {
+          "domain": "电源",
+          "key": "电源树走线总长",
+          "unit": "mm",
+          "level": 3,
+          "rule": "min",
+          "lesson": "",
+          "value": 1265.6928459555943,
+          "state": "objective"
+        },
+        {
+          "domain": "电气",
+          "key": "原理图差异",
+          "unit": "项",
+          "level": 3,
+          "rule": "gate",
+          "lesson": "",
+          "value": 0,
+          "limit": 0,
+          "state": "pass"
+        },
         {
           "domain": "制造",
           "key": "当前规则 DRC 错误",
@@ -12381,17 +12791,6 @@
           "state": "pass"
         },
         {
-          "domain": "电气",
-          "key": "原理图差异",
-          "unit": "项",
-          "level": 3,
-          "rule": "gate",
-          "lesson": "",
-          "value": 0,
-          "limit": 0,
-          "state": "pass"
-        },
-        {
           "domain": "时序",
           "key": "PG 与 EN 引脚不匹配",
           "unit": "项",
@@ -12414,7 +12813,7 @@
         },
         {
           "domain": "回流",
-          "key": "最远接地距离",
+          "key": "高速换层最远接地距离",
           "unit": "mm",
           "level": 3,
           "rule": "gate",
@@ -14760,17 +15159,6 @@
           "state": "objective"
         },
         {
-          "domain": "软硬件",
-          "key": "Pins · Unknown",
-          "unit": "项",
-          "level": 3,
-          "rule": "gate",
-          "lesson": "",
-          "value": 99,
-          "limit": 0,
-          "state": "block"
-        },
-        {
           "domain": "信号",
           "key": "Pairs · Risk",
           "unit": "项",
@@ -14876,6 +15264,16 @@
           "value": 15,
           "limit": 0,
           "state": "review"
+        },
+        {
+          "domain": "热",
+          "key": "各电源轨的稳态功耗估计",
+          "unit": "路",
+          "level": 4,
+          "rule": "inventory",
+          "lesson": "loss",
+          "value": 18,
+          "state": "info"
         },
         {
           "domain": "热",
@@ -15418,15 +15816,129 @@
           "state": "info"
         }
       ],
-      "unknown": 18,
-      "blocked": 4,
-      "review": 12,
+      "unknown": 19,
+      "blocked": 3,
+      "review": 13,
       "decision": "HOLD"
     },
     {
       "board": "T2-D",
       "source": "90562b8b682fe196521b76c4b80539020b5be04e94a663285f10fa974a6206d4",
       "checks": [
+        {
+          "domain": "时序",
+          "key": "P3:88 PWRON_L 未接，复核启动策略",
+          "unit": "项",
+          "level": 3,
+          "rule": "screen",
+          "lesson": "",
+          "value": 1,
+          "limit": 0,
+          "state": "review"
+        },
+        {
+          "domain": "软硬件",
+          "key": "ELF 缺少网络标签",
+          "unit": "脚",
+          "level": 2,
+          "rule": "inventory",
+          "lesson": "",
+          "value": 99,
+          "state": "info"
+        },
+        {
+          "domain": "软硬件",
+          "key": "手册补全且载板未接",
+          "unit": "脚",
+          "level": 2,
+          "rule": "inventory",
+          "lesson": "",
+          "value": 99,
+          "state": "info"
+        },
+        {
+          "domain": "软硬件",
+          "key": "Pins · Unknown",
+          "unit": "项",
+          "level": 2,
+          "rule": "gate",
+          "lesson": "",
+          "value": 0,
+          "limit": 0,
+          "state": "pass"
+        },
+        {
+          "domain": "软硬件",
+          "key": "模块电源、地或分配冲突",
+          "unit": "脚",
+          "level": 3,
+          "rule": "gate",
+          "lesson": "",
+          "value": 0,
+          "limit": 0,
+          "state": "pass"
+        },
+        {
+          "domain": "软硬件",
+          "key": "实装模块版本、引脚复用与悬空条件",
+          "unit": "",
+          "level": 0,
+          "rule": "gate",
+          "lesson": "",
+          "state": "unknown"
+        },
+        {
+          "domain": "回流",
+          "key": "控制与候选信号过孔接地距离超 1.5 mm",
+          "unit": "个",
+          "level": 3,
+          "rule": "screen",
+          "lesson": "return",
+          "value": 0,
+          "limit": 0,
+          "state": "pass"
+        },
+        {
+          "domain": "制造",
+          "key": "走线分段",
+          "unit": "段",
+          "level": 3,
+          "rule": "min",
+          "lesson": "",
+          "value": 8032,
+          "state": "objective"
+        },
+        {
+          "domain": "制造",
+          "key": "CAN 控制线长",
+          "unit": "mm",
+          "level": 3,
+          "rule": "min",
+          "lesson": "",
+          "value": 386.418839461345,
+          "state": "objective"
+        },
+        {
+          "domain": "电源",
+          "key": "电源树走线总长",
+          "unit": "mm",
+          "level": 3,
+          "rule": "min",
+          "lesson": "",
+          "value": 1267.4900410497892,
+          "state": "objective"
+        },
+        {
+          "domain": "电气",
+          "key": "原理图差异",
+          "unit": "项",
+          "level": 3,
+          "rule": "gate",
+          "lesson": "",
+          "value": 0,
+          "limit": 0,
+          "state": "pass"
+        },
         {
           "domain": "制造",
           "key": "当前规则 DRC 错误",
@@ -15684,17 +16196,6 @@
           "state": "pass"
         },
         {
-          "domain": "电气",
-          "key": "原理图差异",
-          "unit": "项",
-          "level": 3,
-          "rule": "gate",
-          "lesson": "",
-          "value": 0,
-          "limit": 0,
-          "state": "pass"
-        },
-        {
           "domain": "时序",
           "key": "PG 与 EN 引脚不匹配",
           "unit": "项",
@@ -15717,7 +16218,7 @@
         },
         {
           "domain": "回流",
-          "key": "最远接地距离",
+          "key": "高速换层最远接地距离",
           "unit": "mm",
           "level": 3,
           "rule": "gate",
@@ -18063,17 +18564,6 @@
           "state": "objective"
         },
         {
-          "domain": "软硬件",
-          "key": "Pins · Unknown",
-          "unit": "项",
-          "level": 3,
-          "rule": "gate",
-          "lesson": "",
-          "value": 99,
-          "limit": 0,
-          "state": "block"
-        },
-        {
           "domain": "信号",
           "key": "Pairs · Risk",
           "unit": "项",
@@ -18179,6 +18669,16 @@
           "value": 15,
           "limit": 0,
           "state": "review"
+        },
+        {
+          "domain": "热",
+          "key": "各电源轨的稳态功耗估计",
+          "unit": "路",
+          "level": 4,
+          "rule": "inventory",
+          "lesson": "loss",
+          "value": 18,
+          "state": "info"
         },
         {
           "domain": "热",
@@ -18721,9 +19221,9 @@
           "state": "info"
         }
       ],
-      "unknown": 18,
-      "blocked": 4,
-      "review": 4,
+      "unknown": 19,
+      "blocked": 3,
+      "review": 5,
       "decision": "HOLD"
     }
   ],
@@ -18733,325 +19233,588 @@
       "to": "T2",
       "changes": [
         {
+          "key": "制造/走线分段",
+          "before": 8374,
+          "after": 8436,
+          "before_unit": "段",
+          "unit": "段",
+          "before_rule": "min",
+          "rule": "min",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "objective",
+          "state": "objective",
+          "before_level": 3,
+          "level": 3,
+          "result": "worse"
+        },
+        {
+          "key": "制造/CAN 控制线长",
+          "before": 434.13219169393835,
+          "after": 397.6141873107307,
+          "before_unit": "mm",
+          "unit": "mm",
+          "before_rule": "min",
+          "rule": "min",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "objective",
+          "state": "objective",
+          "before_level": 3,
+          "level": 3,
+          "result": "better"
+        },
+        {
           "key": "回流/GND · 过孔",
           "before": 736,
           "after": 724,
+          "before_unit": "个",
           "unit": "个",
+          "before_rule": "inventory",
+          "rule": "inventory",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "info",
+          "state": "info",
+          "before_level": 3,
+          "level": 3,
           "result": "changed"
         },
         {
           "key": "信号/Pairs · Risk",
           "before": 51,
           "after": 50,
+          "before_unit": "项",
           "unit": "项",
+          "before_rule": "screen",
+          "rule": "screen",
+          "before_limit": 0,
+          "limit": 0,
+          "before_state": "review",
+          "state": "review",
+          "before_level": 3,
+          "level": 3,
           "result": "better"
         },
         {
           "key": "装配/HOLD",
           "before": 379,
           "after": 382,
+          "before_unit": "处",
           "unit": "处",
+          "before_rule": "gate",
+          "rule": "gate",
+          "before_limit": 0,
+          "limit": 0,
+          "before_state": "block",
+          "state": "block",
+          "before_level": 2,
+          "level": 2,
           "result": "worse"
         },
         {
           "key": "供应链/待定料号",
           "before": 90,
           "after": 85,
+          "before_unit": "处",
           "unit": "处",
+          "before_rule": "gate",
+          "rule": "gate",
+          "before_limit": 0,
+          "limit": 0,
+          "before_state": "block",
+          "state": "block",
+          "before_level": 2,
+          "level": 2,
           "result": "better"
         },
         {
           "key": "制造/过孔数",
           "before": 1834,
           "after": 1824,
+          "before_unit": "个",
           "unit": "个",
+          "before_rule": "min",
+          "rule": "min",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "objective",
+          "state": "objective",
+          "before_level": 3,
+          "level": 3,
           "result": "better"
         },
         {
           "key": "制造/总线长",
           "before": 11977.108335373696,
           "after": 11942.030330990476,
+          "before_unit": "mm",
           "unit": "mm",
+          "before_rule": "min",
+          "rule": "min",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "objective",
+          "state": "objective",
+          "before_level": 3,
+          "level": 3,
           "result": "better"
         },
         {
           "key": "热/各电源轨的稳态功耗估计",
-          "result": "lost"
+          "before": null,
+          "after": 18,
+          "before_unit": "",
+          "unit": "路",
+          "before_rule": "gate",
+          "rule": "inventory",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "unknown",
+          "state": "info",
+          "before_level": 0,
+          "level": 4,
+          "result": "available"
         },
         {
           "key": "信号/阻抗筛查",
           "result": "new",
-          "state": "review"
+          "state": "review",
+          "after": 15,
+          "unit": "项",
+          "level": 3
         },
         {
           "key": "热/J1 · SOM12 估温",
           "result": "new",
-          "state": "objective"
+          "state": "objective",
+          "after": 40,
+          "unit": "°C",
+          "level": 4
         },
         {
           "key": "热/J1 · SOM12 损耗",
           "result": "new",
-          "state": "objective"
+          "state": "objective",
+          "after": 7.105427357601002e-15,
+          "unit": "W",
+          "level": 4
         },
         {
           "key": "系统/SOM12 · 预算电流",
           "result": "new",
-          "state": "info"
+          "state": "info",
+          "after": 3602.2154693262687,
+          "unit": "mA",
+          "level": 4
         },
         {
           "key": "热/J2 · CTRL_IN 估温",
           "result": "new",
-          "state": "objective"
+          "state": "objective",
+          "after": 40,
+          "unit": "°C",
+          "level": 4
         },
         {
           "key": "热/J2 · CTRL_IN 损耗",
           "result": "new",
-          "state": "objective"
+          "state": "objective",
+          "after": 0,
+          "unit": "W",
+          "level": 4
         },
         {
           "key": "系统/CTRL_IN · 预算电流",
           "result": "new",
-          "state": "info"
+          "state": "info",
+          "after": 941.6331066657864,
+          "unit": "mA",
+          "level": 4
         },
         {
           "key": "热/U6 · CTRL12 估温",
           "result": "new",
-          "state": "objective"
+          "state": "objective",
+          "after": 44.51983891199575,
+          "unit": "°C",
+          "level": 4
         },
         {
           "key": "热/U6 · CTRL12 损耗",
           "result": "new",
-          "state": "objective"
+          "state": "objective",
+          "after": 0.1129959727998937,
+          "unit": "W",
+          "level": 4
         },
         {
           "key": "系统/CTRL12 · 预算电流",
           "result": "new",
-          "state": "info"
+          "state": "info",
+          "after": 932.2167755991286,
+          "unit": "mA",
+          "level": 4
         },
         {
           "key": "热/U1 · AUX5 估温",
           "result": "new",
-          "state": "objective"
+          "state": "objective",
+          "after": 59.089705882352945,
+          "unit": "°C",
+          "level": 4
         },
         {
           "key": "热/U1 · AUX5 损耗",
           "result": "new",
-          "state": "objective"
+          "state": "objective",
+          "after": 0.4242156862745099,
+          "unit": "W",
+          "level": 4
         },
         {
           "key": "系统/AUX5 · 预算电流",
           "result": "new",
-          "state": "info"
+          "state": "info",
+          "after": 763.5882352941176,
+          "unit": "mA",
+          "level": 4
         },
         {
           "key": "热/U2 · RT5 估温",
           "result": "new",
-          "state": "objective"
+          "state": "objective",
+          "after": 71.25,
+          "unit": "°C",
+          "level": 4
         },
         {
           "key": "热/U2 · RT5 损耗",
           "result": "new",
-          "state": "objective"
+          "state": "objective",
+          "after": 0.6944444444444446,
+          "unit": "W",
+          "level": 4
         },
         {
           "key": "系统/RT5 · 预算电流",
           "result": "new",
-          "state": "info"
+          "state": "info",
+          "after": 1250,
+          "unit": "mA",
+          "level": 4
         },
         {
           "key": "热/U30 · FP10 估温",
           "result": "new",
-          "state": "objective"
+          "state": "objective",
+          "after": 53.72411764705883,
+          "unit": "°C",
+          "level": 4
         },
         {
           "key": "热/U30 · FP10 损耗",
           "result": "new",
-          "state": "objective"
+          "state": "objective",
+          "after": 0.249529411764706,
+          "unit": "W",
+          "level": 4
         },
         {
           "key": "系统/FP10 · 预算电流",
           "result": "new",
-          "state": "info"
+          "state": "info",
+          "after": 1400,
+          "unit": "mA",
+          "level": 4
         },
         {
           "key": "热/U31 · FP18 估温",
           "result": "new",
-          "state": "objective"
+          "state": "objective",
+          "after": 44.36764705882353,
+          "unit": "°C",
+          "level": 4
         },
         {
           "key": "热/U31 · FP18 损耗",
           "result": "new",
-          "state": "objective"
+          "state": "objective",
+          "after": 0.07941176470588235,
+          "unit": "W",
+          "level": 4
         },
         {
           "key": "系统/FP18 · 预算电流",
           "result": "new",
-          "state": "info"
+          "state": "info",
+          "after": 250,
+          "unit": "mA",
+          "level": 4
         },
         {
           "key": "热/U32 · FP33 估温",
           "result": "new",
-          "state": "objective"
+          "state": "objective",
+          "after": 47.425,
+          "unit": "°C",
+          "level": 4
         },
         {
           "key": "热/U32 · FP33 损耗",
           "result": "new",
-          "state": "objective"
+          "state": "objective",
+          "after": 0.135,
+          "unit": "W",
+          "level": 4
         },
         {
           "key": "系统/FP33 · 预算电流",
           "result": "new",
-          "state": "info"
+          "state": "info",
+          "after": 300,
+          "unit": "mA",
+          "level": 4
         },
         {
           "key": "热/U33 · LOGIC33 估温",
           "result": "new",
-          "state": "objective"
+          "state": "objective",
+          "after": 59.8,
+          "unit": "°C",
+          "level": 4
         },
         {
           "key": "热/U33 · LOGIC33 损耗",
           "result": "new",
-          "state": "objective"
+          "state": "objective",
+          "after": 0.3599999999999999,
+          "unit": "W",
+          "level": 4
         },
         {
           "key": "系统/LOGIC33 · 预算电流",
           "result": "new",
-          "state": "info"
+          "state": "info",
+          "after": 800,
+          "unit": "mA",
+          "level": 4
         },
         {
           "key": "热/U5 · HOST33 估温",
           "result": "new",
-          "state": "objective"
+          "state": "objective",
+          "after": 45.525,
+          "unit": "°C",
+          "level": 4
         },
         {
           "key": "热/U5 · HOST33 损耗",
           "result": "new",
-          "state": "objective"
+          "state": "objective",
+          "after": 0.08499999999999999,
+          "unit": "W",
+          "level": 4
         },
         {
           "key": "系统/HOST33 · 预算电流",
           "result": "new",
-          "state": "info"
+          "state": "info",
+          "after": 50,
+          "unit": "mA",
+          "level": 4
         },
         {
           "key": "热/U203 · IO5 估温",
           "result": "new",
-          "state": "objective"
+          "state": "objective",
+          "after": 67.77582982702198,
+          "unit": "°C",
+          "level": 4
         },
         {
           "key": "热/U203 · IO5 损耗",
           "result": "new",
-          "state": "objective"
+          "state": "objective",
+          "after": 0.9258609942340659,
+          "unit": "W",
+          "level": 4
         },
         {
           "key": "系统/IO5 · 预算电流",
           "result": "new",
-          "state": "info"
+          "state": "info",
+          "after": 2460.144927536232,
+          "unit": "mA",
+          "level": 4
         },
         {
           "key": "热/U204 · IO33 估温",
           "result": "new",
-          "state": "objective"
+          "state": "objective",
+          "after": 61.14202898550725,
+          "unit": "°C",
+          "level": 4
         },
         {
           "key": "热/U204 · IO33 损耗",
           "result": "new",
-          "state": "objective"
+          "state": "objective",
+          "after": 0.6040579710144929,
+          "unit": "W",
+          "level": 4
         },
         {
           "key": "系统/IO33 · 预算电流",
           "result": "new",
-          "state": "info"
+          "state": "info",
+          "after": 2105.050505050505,
+          "unit": "mA",
+          "level": 4
         },
         {
           "key": "热/U201 · IO18 估温",
           "result": "new",
-          "state": "objective"
+          "state": "objective",
+          "after": 54.95,
+          "unit": "°C",
+          "level": 4
         },
         {
           "key": "热/U201 · IO18 损耗",
           "result": "new",
-          "state": "objective"
+          "state": "objective",
+          "after": 0.22999999999999998,
+          "unit": "W",
+          "level": 4
         },
         {
           "key": "系统/IO18 · 预算电流",
           "result": "new",
-          "state": "info"
+          "state": "info",
+          "after": 150,
+          "unit": "mA",
+          "level": 4
         },
         {
           "key": "热/U210 · VCC1V2_CAM 估温",
           "result": "new",
-          "state": "objective"
+          "state": "objective",
+          "after": 53.86666666666667,
+          "unit": "°C",
+          "level": 4
         },
         {
           "key": "热/U210 · VCC1V2_CAM 损耗",
           "result": "new",
-          "state": "objective"
+          "state": "objective",
+          "after": 0.21333333333333332,
+          "unit": "W",
+          "level": 4
         },
         {
           "key": "系统/VCC1V2_CAM · 预算电流",
           "result": "new",
-          "state": "info"
+          "state": "info",
+          "after": 100,
+          "unit": "mA",
+          "level": 4
         },
         {
           "key": "热/U211 · VCC2V8_CAM 估温",
           "result": "new",
-          "state": "objective"
+          "state": "objective",
+          "after": 43.46666666666667,
+          "unit": "°C",
+          "level": 4
         },
         {
           "key": "热/U211 · VCC2V8_CAM 损耗",
           "result": "new",
-          "state": "objective"
+          "state": "objective",
+          "after": 0.053333333333333344,
+          "unit": "W",
+          "level": 4
         },
         {
           "key": "系统/VCC2V8_CAM · 预算电流",
           "result": "new",
-          "state": "info"
+          "state": "info",
+          "after": 100,
+          "unit": "mA",
+          "level": 4
         },
         {
           "key": "热/U212 · VCC1V8_CAM 估温",
           "result": "new",
-          "state": "objective"
+          "state": "objective",
+          "after": 49.96666666666667,
+          "unit": "°C",
+          "level": 4
         },
         {
           "key": "热/U212 · VCC1V8_CAM 损耗",
           "result": "new",
-          "state": "objective"
+          "state": "objective",
+          "after": 0.15333333333333332,
+          "unit": "W",
+          "level": 4
         },
         {
           "key": "系统/VCC1V8_CAM · 预算电流",
           "result": "new",
-          "state": "info"
+          "state": "info",
+          "after": 100,
+          "unit": "mA",
+          "level": 4
         },
         {
           "key": "热/U218 · VCC_1V8_CODEC 估温",
           "result": "new",
-          "state": "objective"
+          "state": "objective",
+          "after": 44.983333333333334,
+          "unit": "°C",
+          "level": 4
         },
         {
           "key": "热/U218 · VCC_1V8_CODEC 损耗",
           "result": "new",
-          "state": "objective"
+          "state": "objective",
+          "after": 0.07666666666666666,
+          "unit": "W",
+          "level": 4
         },
         {
           "key": "系统/VCC_1V8_CODEC · 预算电流",
           "result": "new",
-          "state": "info"
+          "state": "info",
+          "after": 50,
+          "unit": "mA",
+          "level": 4
         },
         {
           "key": "热/U219 · VCC_3V3_CODEC 估温",
           "result": "new",
-          "state": "objective"
+          "state": "objective",
+          "after": 45.525,
+          "unit": "°C",
+          "level": 4
         },
         {
           "key": "热/U219 · VCC_3V3_CODEC 损耗",
           "result": "new",
-          "state": "objective"
+          "state": "objective",
+          "after": 0.08499999999999999,
+          "unit": "W",
+          "level": 4
         },
         {
           "key": "系统/VCC_3V3_CODEC · 预算电流",
           "result": "new",
-          "state": "info"
+          "state": "info",
+          "after": 50,
+          "unit": "mA",
+          "level": 4
         }
       ]
     },
@@ -19060,437 +19823,1059 @@
       "to": "T2-B",
       "changes": [
         {
+          "key": "回流/控制与候选信号过孔接地距离超 1.5 mm",
+          "before": 3,
+          "after": 1,
+          "before_unit": "个",
+          "unit": "个",
+          "before_rule": "screen",
+          "rule": "screen",
+          "before_limit": 0,
+          "limit": 0,
+          "before_state": "review",
+          "state": "review",
+          "before_level": 3,
+          "level": 3,
+          "result": "better"
+        },
+        {
+          "key": "制造/走线分段",
+          "before": 8436,
+          "after": 8047,
+          "before_unit": "段",
+          "unit": "段",
+          "before_rule": "min",
+          "rule": "min",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "objective",
+          "state": "objective",
+          "before_level": 3,
+          "level": 3,
+          "result": "better"
+        },
+        {
+          "key": "制造/CAN 控制线长",
+          "before": 397.6141873107307,
+          "after": 386.60588290914285,
+          "before_unit": "mm",
+          "unit": "mm",
+          "before_rule": "min",
+          "rule": "min",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "objective",
+          "state": "objective",
+          "before_level": 3,
+          "level": 3,
+          "result": "better"
+        },
+        {
+          "key": "电源/电源树走线总长",
+          "before": 1276.8177771291914,
+          "after": 1265.6928459555943,
+          "before_unit": "mm",
+          "unit": "mm",
+          "before_rule": "min",
+          "rule": "min",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "objective",
+          "state": "objective",
+          "before_level": 3,
+          "level": 3,
+          "result": "better"
+        },
+        {
           "key": "电磁兼容/NetC8_1 · 走线长宽乘积之和",
           "before": 4.892326924251369,
           "after": 4.882522277326782,
+          "before_unit": "mm²",
           "unit": "mm²",
+          "before_rule": "min",
+          "rule": "min",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "objective",
+          "state": "objective",
+          "before_level": 3,
+          "level": 3,
           "result": "better"
         },
         {
           "key": "电源/NetFB4_2 · 离散走线",
           "before": 33.291538213182726,
           "after": 32.8600405309042,
+          "before_unit": "mm",
           "unit": "mm",
+          "before_rule": "inventory",
+          "rule": "inventory",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "info",
+          "state": "info",
+          "before_level": 3,
+          "level": 3,
           "result": "changed"
         },
         {
           "key": "电源/NetFB4_2 · 窄线累计",
           "before": 33.291538213182726,
           "after": 32.8600405309042,
+          "before_unit": "mm",
           "unit": "mm",
+          "before_rule": "min",
+          "rule": "min",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "objective",
+          "state": "objective",
+          "before_level": 3,
+          "level": 3,
           "result": "better"
         },
         {
           "key": "电源/NetFB4_2 · 分段阻值和",
           "before": 193.97143675078198,
           "after": 190.47921199750718,
+          "before_unit": "mΩ",
           "unit": "mΩ",
+          "before_rule": "min",
+          "rule": "min",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "objective",
+          "state": "objective",
+          "before_level": 3,
+          "level": 3,
           "result": "better"
         },
         {
           "key": "电源/VCC_1V8_CODEC · 离散走线",
           "before": 47.06055408295935,
           "after": 46.20084888071194,
+          "before_unit": "mm",
           "unit": "mm",
+          "before_rule": "inventory",
+          "rule": "inventory",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "info",
+          "state": "info",
+          "before_level": 3,
+          "level": 3,
           "result": "changed"
         },
         {
           "key": "电源/VCC_1V8_CODEC · 窄线累计",
           "before": 47.06055408295935,
           "after": 46.20084888071194,
+          "before_unit": "mm",
           "unit": "mm",
+          "before_rule": "min",
+          "rule": "min",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "objective",
+          "state": "objective",
+          "before_level": 3,
+          "level": 3,
           "result": "better"
         },
         {
           "key": "电源/VCC_1V8_CODEC · 分段阻值和",
           "before": 202.18571690959598,
           "after": 198.0476231811635,
+          "before_unit": "mΩ",
           "unit": "mΩ",
+          "before_rule": "min",
+          "rule": "min",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "objective",
+          "state": "objective",
+          "before_level": 3,
+          "level": 3,
           "result": "better"
         },
         {
           "key": "电源/VCC_3V3_CODEC · 离散走线",
           "before": 37.35350647362943,
           "after": 36.96791712523344,
+          "before_unit": "mm",
           "unit": "mm",
+          "before_rule": "inventory",
+          "rule": "inventory",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "info",
+          "state": "info",
+          "before_level": 3,
+          "level": 3,
           "result": "changed"
         },
         {
           "key": "电源/VCC_3V3_CODEC · 窄线累计",
           "before": 37.35350647362943,
           "after": 36.96791712523344,
+          "before_unit": "mm",
           "unit": "mm",
+          "before_rule": "min",
+          "rule": "min",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "objective",
+          "state": "objective",
+          "before_level": 3,
+          "level": 3,
           "result": "better"
         },
         {
           "key": "电源/VCC_3V3_CODEC · 分段阻值和",
           "before": 153.32725038223128,
           "after": 151.74449791405345,
+          "before_unit": "mΩ",
           "unit": "mΩ",
+          "before_rule": "min",
+          "rule": "min",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "objective",
+          "state": "objective",
+          "before_level": 3,
+          "level": 3,
           "result": "better"
         },
         {
           "key": "电源/GND · 离散走线",
           "before": 467.95746820967923,
           "after": 467.621569096441,
+          "before_unit": "mm",
           "unit": "mm",
+          "before_rule": "inventory",
+          "rule": "inventory",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "info",
+          "state": "info",
+          "before_level": 3,
+          "level": 3,
           "result": "changed"
         },
         {
           "key": "电源/GND · 窄线累计",
           "before": 352.6391399054703,
           "after": 352.5904292920741,
+          "before_unit": "mm",
           "unit": "mm",
+          "before_rule": "min",
+          "rule": "min",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "objective",
+          "state": "objective",
+          "before_level": 3,
+          "level": 3,
           "result": "better"
         },
         {
           "key": "电源/GND · 分段阻值和",
           "before": 1547.7989018875116,
           "after": 1546.955952555303,
+          "before_unit": "mΩ",
           "unit": "mΩ",
+          "before_rule": "min",
+          "rule": "min",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "objective",
+          "state": "objective",
+          "before_level": 3,
+          "level": 3,
           "result": "better"
         },
         {
           "key": "回流/GND · 过孔",
           "before": 724,
           "after": 726,
+          "before_unit": "个",
           "unit": "个",
+          "before_rule": "inventory",
+          "rule": "inventory",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "info",
+          "state": "info",
+          "before_level": 3,
+          "level": 3,
           "result": "changed"
         },
         {
           "key": "电源/IO5 · 离散走线",
           "before": 268.87279641135007,
           "after": 267.8805301647028,
+          "before_unit": "mm",
           "unit": "mm",
+          "before_rule": "inventory",
+          "rule": "inventory",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "info",
+          "state": "info",
+          "before_level": 3,
+          "level": 3,
           "result": "changed"
         },
         {
           "key": "电源/IO5 · 窄线累计",
           "before": 145.84561610080706,
           "after": 145.44676191084318,
+          "before_unit": "mm",
           "unit": "mm",
+          "before_rule": "min",
+          "rule": "min",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "objective",
+          "state": "objective",
+          "before_level": 3,
+          "level": 3,
           "result": "better"
         },
         {
           "key": "电源/IO5 · 分段阻值和",
           "before": 814.6517385669428,
           "after": 812.3181384295304,
+          "before_unit": "mΩ",
           "unit": "mΩ",
+          "before_rule": "min",
+          "rule": "min",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "objective",
+          "state": "objective",
+          "before_level": 3,
+          "level": 3,
           "result": "better"
         },
         {
           "key": "电源/IO18 · 离散走线",
           "before": 182.82950062859388,
           "after": 182.2479440349365,
+          "before_unit": "mm",
           "unit": "mm",
+          "before_rule": "inventory",
+          "rule": "inventory",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "info",
+          "state": "info",
+          "before_level": 3,
+          "level": 3,
           "result": "changed"
         },
         {
           "key": "电源/IO18 · 窄线累计",
           "before": 96.51582679168014,
           "after": 96.33601534595827,
+          "before_unit": "mm",
           "unit": "mm",
+          "before_rule": "min",
+          "rule": "min",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "objective",
+          "state": "objective",
+          "before_level": 3,
+          "level": 3,
           "result": "better"
         },
         {
           "key": "电源/IO18 · 分段阻值和",
           "before": 735.8449348760113,
           "after": 733.3723934657163,
+          "before_unit": "mΩ",
           "unit": "mΩ",
+          "before_rule": "min",
+          "rule": "min",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "objective",
+          "state": "objective",
+          "before_level": 3,
+          "level": 3,
           "result": "better"
         },
         {
           "key": "电源/IO33 · 离散走线",
           "before": 455.5087559042439,
           "after": 453.9146693165303,
+          "before_unit": "mm",
           "unit": "mm",
+          "before_rule": "inventory",
+          "rule": "inventory",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "info",
+          "state": "info",
+          "before_level": 3,
+          "level": 3,
           "result": "changed"
         },
         {
           "key": "电源/IO33 · 窄线累计",
           "before": 217.14048475881714,
           "after": 216.20201535113148,
+          "before_unit": "mm",
           "unit": "mm",
+          "before_rule": "min",
+          "rule": "min",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "objective",
+          "state": "objective",
+          "before_level": 3,
+          "level": 3,
           "result": "better"
         },
         {
           "key": "电源/IO33 · 分段阻值和",
           "before": 1620.4714320889577,
           "after": 1614.8187179940971,
+          "before_unit": "mΩ",
           "unit": "mΩ",
+          "before_rule": "min",
+          "rule": "min",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "objective",
+          "state": "objective",
+          "before_level": 3,
+          "level": 3,
           "result": "better"
         },
         {
           "key": "电源/VBUS · 离散走线",
           "before": 20.74842712474619,
           "after": 20.61380325830922,
+          "before_unit": "mm",
           "unit": "mm",
+          "before_rule": "inventory",
+          "rule": "inventory",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "info",
+          "state": "info",
+          "before_level": 3,
+          "level": 3,
           "result": "changed"
         },
         {
           "key": "电源/VBUS · 窄线累计",
           "before": 11.437645019878172,
           "after": 11.303021153441197,
+          "before_unit": "mm",
           "unit": "mm",
+          "before_rule": "min",
+          "rule": "min",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "objective",
+          "state": "objective",
+          "before_level": 3,
+          "level": 3,
           "result": "better"
         },
         {
           "key": "电源/VBUS · 分段阻值和",
           "before": 64.46278734683123,
           "after": 63.50846355679282,
+          "before_unit": "mΩ",
           "unit": "mΩ",
+          "before_rule": "min",
+          "rule": "min",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "objective",
+          "state": "objective",
+          "before_level": 3,
+          "level": 3,
           "result": "better"
         },
         {
           "key": "电源/SOM12 · 离散走线",
           "before": 32.31517602880202,
           "after": 26.260802065129933,
+          "before_unit": "mm",
           "unit": "mm",
+          "before_rule": "inventory",
+          "rule": "inventory",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "info",
+          "state": "info",
+          "before_level": 3,
+          "level": 3,
           "result": "changed"
         },
         {
           "key": "电源/SOM12 · 窄线累计",
           "before": 3.250193359837562,
           "after": 3.20846245808415,
+          "before_unit": "mm",
           "unit": "mm",
+          "before_rule": "min",
+          "rule": "min",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "objective",
+          "state": "objective",
+          "before_level": 3,
+          "level": 3,
           "result": "better"
         },
         {
           "key": "电源/SOM12 · 分段阻值和",
           "before": 69.59895122247282,
           "after": 56.74199095939547,
+          "before_unit": "mΩ",
           "unit": "mΩ",
+          "before_rule": "min",
+          "rule": "min",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "objective",
+          "state": "objective",
+          "before_level": 3,
+          "level": 3,
           "result": "better"
         },
         {
           "key": "回流/SOM12 · 过孔",
           "before": 10,
           "after": 11,
+          "before_unit": "个",
           "unit": "个",
+          "before_rule": "inventory",
+          "rule": "inventory",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "info",
+          "state": "info",
+          "before_level": 3,
+          "level": 3,
           "result": "changed"
         },
         {
           "key": "电源/LOGIC33 · 离散走线",
           "before": 60.07114039367902,
           "after": 59.98999063034807,
+          "before_unit": "mm",
           "unit": "mm",
+          "before_rule": "inventory",
+          "rule": "inventory",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "info",
+          "state": "info",
+          "before_level": 3,
+          "level": 3,
           "result": "changed"
         },
         {
           "key": "电源/LOGIC33 · 分段阻值和",
           "before": 124.47547180484786,
           "after": 124.29378064642891,
+          "before_unit": "mΩ",
           "unit": "mΩ",
+          "before_rule": "min",
+          "rule": "min",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "objective",
+          "state": "objective",
+          "before_level": 3,
+          "level": 3,
           "result": "better"
         },
         {
           "key": "电源/NetC8_1 · 离散走线",
           "before": 19.36097546470558,
           "after": 19.29969642142691,
+          "before_unit": "mm",
           "unit": "mm",
+          "before_rule": "inventory",
+          "rule": "inventory",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "info",
+          "state": "info",
+          "before_level": 3,
+          "level": 3,
           "result": "changed"
         },
         {
           "key": "电源/NetC8_1 · 窄线累计",
           "before": 10.626274169979695,
           "after": 10.564995126701024,
+          "before_unit": "mm",
           "unit": "mm",
+          "before_rule": "min",
+          "rule": "min",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "objective",
+          "state": "objective",
+          "before_level": 3,
+          "level": 3,
           "result": "better"
         },
         {
           "key": "电源/NetC8_1 · 分段阻值和",
           "before": 46.292492925584284,
           "after": 46.10384101377637,
+          "before_unit": "mΩ",
           "unit": "mΩ",
+          "before_rule": "min",
+          "rule": "min",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "objective",
+          "state": "objective",
+          "before_level": 3,
+          "level": 3,
           "result": "better"
         },
         {
           "key": "电源/VBUS_A2 · 离散走线",
           "before": 49.299174567543126,
           "after": 49.169407085700776,
+          "before_unit": "mm",
           "unit": "mm",
+          "before_rule": "inventory",
+          "rule": "inventory",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "info",
+          "state": "info",
+          "before_level": 3,
+          "level": 3,
           "result": "changed"
         },
         {
           "key": "电源/VBUS_A2 · 窄线累计",
           "before": 41.5566348931015,
           "after": 41.42686741125916,
+          "before_unit": "mm",
           "unit": "mm",
+          "before_rule": "min",
+          "rule": "min",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "objective",
+          "state": "objective",
+          "before_level": 3,
+          "level": 3,
           "result": "better"
         },
         {
           "key": "电源/VBUS_A2 · 分段阻值和",
           "before": 160.0412318802027,
           "after": 159.64173341824517,
+          "before_unit": "mΩ",
           "unit": "mΩ",
+          "before_rule": "min",
+          "rule": "min",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "objective",
+          "state": "objective",
+          "before_level": 3,
+          "level": 3,
           "result": "better"
         },
         {
           "key": "电源/ETH0_AVDDL · 离散走线",
           "before": 44.4815468787005,
           "after": 43.94914267398075,
+          "before_unit": "mm",
           "unit": "mm",
+          "before_rule": "inventory",
+          "rule": "inventory",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "info",
+          "state": "info",
+          "before_level": 3,
+          "level": 3,
           "result": "changed"
         },
         {
           "key": "电源/ETH0_AVDDL · 窄线累计",
           "before": 25.481748904055827,
           "after": 25.176937281223896,
+          "before_unit": "mm",
           "unit": "mm",
+          "before_rule": "min",
+          "rule": "min",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "objective",
+          "state": "objective",
+          "before_level": 3,
+          "level": 3,
           "result": "better"
         },
         {
           "key": "电源/ETH0_AVDDL · 分段阻值和",
           "before": 147.0710474399237,
           "after": 145.39391115991472,
+          "before_unit": "mΩ",
           "unit": "mΩ",
+          "before_rule": "min",
+          "rule": "min",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "objective",
+          "state": "objective",
+          "before_level": 3,
+          "level": 3,
           "result": "better"
         },
         {
           "key": "电源/ETH1_AVDDL · 离散走线",
           "before": 44.30644153326394,
           "after": 44.21304470838696,
+          "before_unit": "mm",
           "unit": "mm",
+          "before_rule": "inventory",
+          "rule": "inventory",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "info",
+          "state": "info",
+          "before_level": 3,
+          "level": 3,
           "result": "changed"
         },
         {
           "key": "电源/ETH1_AVDDL · 分段阻值和",
           "before": 193.738222861607,
           "after": 193.31449621400725,
+          "before_unit": "mΩ",
           "unit": "mΩ",
+          "before_rule": "min",
+          "rule": "min",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "objective",
+          "state": "objective",
+          "before_level": 3,
+          "level": 3,
           "result": "better"
         },
         {
           "key": "电源/ETH1_DVDDL · 离散走线",
           "before": 23.7435151391472,
           "after": 23.600030972227852,
+          "before_unit": "mm",
           "unit": "mm",
+          "before_rule": "inventory",
+          "rule": "inventory",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "info",
+          "state": "info",
+          "before_level": 3,
+          "level": 3,
           "result": "changed"
         },
         {
           "key": "电源/ETH1_DVDDL · 窄线累计",
           "before": 14.115088014401007,
           "after": 14.07136537501071,
+          "before_unit": "mm",
           "unit": "mm",
+          "before_rule": "min",
+          "rule": "min",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "objective",
+          "state": "objective",
+          "before_level": 3,
+          "level": 3,
           "result": "better"
         },
         {
           "key": "电源/ETH1_DVDDL · 分段阻值和",
           "before": 70.7064504360217,
           "after": 70.33042069895097,
+          "before_unit": "mΩ",
           "unit": "mΩ",
+          "before_rule": "min",
+          "rule": "min",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "objective",
+          "state": "objective",
+          "before_level": 3,
+          "level": 3,
           "result": "better"
         },
         {
           "key": "电源/VCC1V8_CAM · 离散走线",
           "before": 36.43898987322333,
           "after": 36.157858121545246,
+          "before_unit": "mm",
           "unit": "mm",
+          "before_rule": "inventory",
+          "rule": "inventory",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "info",
+          "state": "info",
+          "before_level": 3,
+          "level": 3,
           "result": "changed"
         },
         {
           "key": "电源/VCC1V8_CAM · 分段阻值和",
           "before": 101.37389188945288,
           "after": 100.59480618121252,
+          "before_unit": "mΩ",
           "unit": "mΩ",
+          "before_rule": "min",
+          "rule": "min",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "objective",
+          "state": "objective",
+          "before_level": 3,
+          "level": 3,
           "result": "better"
         },
         {
           "key": "电源/VCC2V8_CAM · 离散走线",
           "before": 40.19468396369034,
           "after": 39.899612247436615,
+          "before_unit": "mm",
           "unit": "mm",
+          "before_rule": "inventory",
+          "rule": "inventory",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "info",
+          "state": "info",
+          "before_level": 3,
+          "level": 3,
           "result": "changed"
         },
         {
           "key": "电源/VCC2V8_CAM · 分段阻值和",
           "before": 97.10803413302098,
           "after": 96.56142395460266,
+          "before_unit": "mΩ",
           "unit": "mΩ",
+          "before_rule": "min",
+          "rule": "min",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "objective",
+          "state": "objective",
+          "before_level": 3,
+          "level": 3,
           "result": "better"
         },
         {
           "key": "电源/VBUS_TYPEC0 · 离散走线",
           "before": 49.7691832330609,
           "after": 49.53586478434779,
+          "before_unit": "mm",
           "unit": "mm",
+          "before_rule": "inventory",
+          "rule": "inventory",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "info",
+          "state": "info",
+          "before_level": 3,
+          "level": 3,
           "result": "changed"
         },
         {
           "key": "电源/VBUS_TYPEC0 · 分段阻值和",
           "before": 195.7764318386463,
           "after": 195.59106731994518,
+          "before_unit": "mΩ",
           "unit": "mΩ",
+          "before_rule": "min",
+          "rule": "min",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "objective",
+          "state": "objective",
+          "before_level": 3,
+          "level": 3,
           "result": "better"
         },
         {
           "key": "电源/VCC5V_HDMI_TX0 · 离散走线",
           "before": 26.001950929411166,
           "after": 25.654499269370554,
+          "before_unit": "mm",
           "unit": "mm",
+          "before_rule": "inventory",
+          "rule": "inventory",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "info",
+          "state": "info",
+          "before_level": 3,
+          "level": 3,
           "result": "changed"
         },
         {
           "key": "电源/VCC5V_HDMI_TX0 · 窄线累计",
           "before": 20.62156420973604,
           "after": 20.274112549695428,
+          "before_unit": "mm",
           "unit": "mm",
+          "before_rule": "min",
+          "rule": "min",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "objective",
+          "state": "objective",
+          "before_level": 3,
+          "level": 3,
           "result": "better"
         },
         {
           "key": "电源/VCC5V_HDMI_TX0 · 分段阻值和",
           "before": 80.44035916200232,
           "after": 79.01415282412134,
+          "before_unit": "mΩ",
           "unit": "mΩ",
+          "before_rule": "min",
+          "rule": "min",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "objective",
+          "state": "objective",
+          "before_level": 3,
+          "level": 3,
           "result": "better"
         },
         {
           "key": "电源/ETH0_VDDIO_1.8V · 离散走线",
           "before": 28.534095218659882,
           "after": 28.438686814426333,
+          "before_unit": "mm",
           "unit": "mm",
+          "before_rule": "inventory",
+          "rule": "inventory",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "info",
+          "state": "info",
+          "before_level": 3,
+          "level": 3,
           "result": "changed"
         },
         {
           "key": "电源/ETH0_VDDIO_1.8V · 窄线累计",
           "before": 20.29547473407613,
           "after": 20.20006632984258,
+          "before_unit": "mm",
           "unit": "mm",
+          "before_rule": "min",
+          "rule": "min",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "objective",
+          "state": "objective",
+          "before_level": 3,
+          "level": 3,
           "result": "better"
         },
         {
           "key": "电源/ETH0_VDDIO_1.8V · 分段阻值和",
           "before": 91.5447132304771,
           "after": 91.1530844473851,
+          "before_unit": "mΩ",
           "unit": "mΩ",
+          "before_rule": "min",
+          "rule": "min",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "objective",
+          "state": "objective",
+          "before_level": 3,
+          "level": 3,
           "result": "better"
         },
         {
           "key": "信号/Pairs · Risk",
           "before": 50,
           "after": 49,
+          "before_unit": "项",
           "unit": "项",
+          "before_rule": "screen",
+          "rule": "screen",
+          "before_limit": 0,
+          "limit": 0,
+          "before_state": "review",
+          "state": "review",
+          "before_level": 3,
+          "level": 3,
           "result": "better"
         },
         {
           "key": "机械/板框面积",
           "before": 13786,
           "after": 13603,
+          "before_unit": "mm²",
           "unit": "mm²",
+          "before_rule": "min",
+          "rule": "min",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "objective",
+          "state": "objective",
+          "before_level": 3,
+          "level": 3,
           "result": "better"
         },
         {
           "key": "制造/过孔数",
           "before": 1824,
           "after": 1818,
+          "before_unit": "个",
           "unit": "个",
+          "before_rule": "min",
+          "rule": "min",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "objective",
+          "state": "objective",
+          "before_level": 3,
+          "level": 3,
           "result": "better"
         },
         {
           "key": "制造/总线长",
           "before": 11942.030330990476,
           "after": 11900.24649141256,
+          "before_unit": "mm",
           "unit": "mm",
+          "before_rule": "min",
+          "rule": "min",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "objective",
+          "state": "objective",
+          "before_level": 3,
+          "level": 3,
           "result": "better"
         }
       ]
@@ -19500,59 +20885,83 @@
       "to": "T2-C",
       "changes": [
         {
-          "key": "电源/FP10 50% · 余量",
-          "before": 0.7679987797938326,
-          "after": 0.7679676193602658,
-          "unit": "mV",
-          "result": "worse"
-        },
-        {
-          "key": "可靠性/FP10 50% · 相位裕度",
-          "before": 45.968319610707795,
-          "after": 45.96833532594519,
-          "unit": "°",
+          "key": "回流/控制与候选信号过孔接地距离超 1.5 mm",
+          "before": 1,
+          "after": 0,
+          "before_unit": "个",
+          "unit": "个",
+          "before_rule": "screen",
+          "rule": "screen",
+          "before_limit": 0,
+          "limit": 0,
+          "before_state": "review",
+          "state": "pass",
+          "before_level": 3,
+          "level": 3,
           "result": "better"
         },
         {
-          "key": "电源/FP10 40% · 余量",
-          "before": -1.341276407743841,
-          "after": -1.3413082857581804,
-          "unit": "mV",
-          "result": "worse"
-        },
-        {
-          "key": "可靠性/FP10 40% · 相位裕度",
-          "before": 41.88350805073682,
-          "after": 41.88352279689286,
-          "unit": "°",
+          "key": "制造/走线分段",
+          "before": 8047,
+          "after": 8030,
+          "before_unit": "段",
+          "unit": "段",
+          "before_rule": "min",
+          "rule": "min",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "objective",
+          "state": "objective",
+          "before_level": 3,
+          "level": 3,
           "result": "better"
         },
         {
-          "key": "电源/FP10 35% · 余量",
-          "before": -2.7496283847106007,
-          "after": -2.749659735537202,
-          "unit": "mV",
-          "result": "worse"
-        },
-        {
-          "key": "可靠性/FP10 35% · 相位裕度",
-          "before": 39.53324244411107,
-          "after": 39.533256521339865,
-          "unit": "°",
+          "key": "制造/CAN 控制线长",
+          "before": 386.60588290914285,
+          "after": 386.418839461345,
+          "before_unit": "mm",
+          "unit": "mm",
+          "before_rule": "min",
+          "rule": "min",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "objective",
+          "state": "objective",
+          "before_level": 3,
+          "level": 3,
           "result": "better"
         },
         {
           "key": "制造/过孔数",
           "before": 1818,
           "after": 1816,
+          "before_unit": "个",
           "unit": "个",
+          "before_rule": "min",
+          "rule": "min",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "objective",
+          "state": "objective",
+          "before_level": 3,
+          "level": 3,
           "result": "better"
         },
         {
           "key": "制造/总线长",
           "before": 11900.24649141256,
           "after": 11894.862970393015,
+          "before_unit": "mm",
           "unit": "mm",
+          "before_rule": "min",
+          "rule": "min",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "objective",
+          "state": "objective",
+          "before_level": 3,
+          "level": 3,
           "result": "better"
         }
       ]
@@ -19562,276 +20971,659 @@
       "to": "T2-D",
       "changes": [
         {
+          "key": "制造/走线分段",
+          "before": 8030,
+          "after": 8032,
+          "before_unit": "段",
+          "unit": "段",
+          "before_rule": "min",
+          "rule": "min",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "objective",
+          "state": "objective",
+          "before_level": 3,
+          "level": 3,
+          "result": "worse"
+        },
+        {
+          "key": "电源/电源树走线总长",
+          "before": 1265.6928459555943,
+          "after": 1267.4900410497892,
+          "before_unit": "mm",
+          "unit": "mm",
+          "before_rule": "min",
+          "rule": "min",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "objective",
+          "state": "objective",
+          "before_level": 3,
+          "level": 3,
+          "result": "worse"
+        },
+        {
           "key": "电源/FP10 输出标称电容合计",
           "before": 113.9,
           "after": 164,
+          "before_unit": "µF",
           "unit": "µF",
+          "before_rule": "inventory",
+          "rule": "inventory",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "info",
+          "state": "info",
+          "before_level": 2,
+          "level": 2,
           "result": "changed"
         },
         {
           "key": "电磁兼容/NetC8_1 · 输入旁路两端距离和",
           "before": 12.817942003444063,
           "after": 2.3226418794818646,
+          "before_unit": "mm",
           "unit": "mm",
+          "before_rule": "min",
+          "rule": "min",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "objective",
+          "state": "objective",
+          "before_level": 3,
+          "level": 3,
           "result": "better"
         },
         {
           "key": "电磁兼容/NetL2_1 · 输入旁路两端距离和",
           "before": 14.634441102978721,
           "after": 4.368233493467903,
+          "before_unit": "mm",
           "unit": "mm",
+          "before_rule": "min",
+          "rule": "min",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "objective",
+          "state": "objective",
+          "before_level": 3,
+          "level": 3,
           "result": "better"
         },
         {
           "key": "电磁兼容/NetC8_1 · 走线长宽乘积之和",
           "before": 4.882522277326782,
           "after": 5.1587220823948226,
+          "before_unit": "mm²",
           "unit": "mm²",
+          "before_rule": "min",
+          "rule": "min",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "objective",
+          "state": "objective",
+          "before_level": 3,
+          "level": 3,
           "result": "worse"
         },
         {
           "key": "电磁兼容/NetL2_1 · 走线长宽乘积之和",
           "before": 2.761892639411674,
           "after": 2.951962942194618,
+          "before_unit": "mm²",
           "unit": "mm²",
+          "before_rule": "min",
+          "rule": "min",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "objective",
+          "state": "objective",
+          "before_level": 3,
+          "level": 3,
           "result": "worse"
         },
         {
           "key": "电源/FP10 50% · 余量",
           "before": 0.7679676193602658,
           "after": 1.2693977715676485,
+          "before_unit": "mV",
           "unit": "mV",
+          "before_rule": "floor",
+          "rule": "floor",
+          "before_limit": 0,
+          "limit": 0,
+          "before_state": "pass",
+          "state": "pass",
+          "before_level": 4,
+          "level": 4,
           "result": "better"
         },
         {
           "key": "可靠性/FP10 50% · 相位裕度",
           "before": 45.96833532594519,
           "after": 57.48646603367071,
+          "before_unit": "°",
           "unit": "°",
+          "before_rule": "floor",
+          "rule": "floor",
+          "before_limit": 45,
+          "limit": 45,
+          "before_state": "pass",
+          "state": "pass",
+          "before_level": 4,
+          "level": 4,
           "result": "better"
         },
         {
           "key": "电源/FP10 40% · 余量",
           "before": -1.3413082857581804,
           "after": 1.289630309097456,
+          "before_unit": "mV",
           "unit": "mV",
+          "before_rule": "floor",
+          "rule": "floor",
+          "before_limit": 0,
+          "limit": 0,
+          "before_state": "review",
+          "state": "pass",
+          "before_level": 4,
+          "level": 4,
           "result": "better"
         },
         {
           "key": "可靠性/FP10 40% · 相位裕度",
           "before": 41.88352279689286,
           "after": 53.31214185749299,
+          "before_unit": "°",
           "unit": "°",
+          "before_rule": "floor",
+          "rule": "floor",
+          "before_limit": 45,
+          "limit": 45,
+          "before_state": "review",
+          "state": "pass",
+          "before_level": 4,
+          "level": 4,
           "result": "better"
         },
         {
           "key": "电源/FP10 40% · 电压越界",
           "before": 12,
           "after": 0,
+          "before_unit": "/16",
           "unit": "/16",
+          "before_rule": "screen",
+          "rule": "screen",
+          "before_limit": 0,
+          "limit": 0,
+          "before_state": "review",
+          "state": "pass",
+          "before_level": 4,
+          "level": 4,
           "result": "better"
         },
         {
           "key": "可靠性/FP10 40% · 环路越界",
           "before": 12,
           "after": 0,
+          "before_unit": "/16",
           "unit": "/16",
+          "before_rule": "screen",
+          "rule": "screen",
+          "before_limit": 0,
+          "limit": 0,
+          "before_state": "review",
+          "state": "pass",
+          "before_level": 4,
+          "level": 4,
           "result": "better"
         },
         {
           "key": "电源/FP10 35% · 余量",
           "before": -2.749659735537202,
           "after": 0.9036310896018973,
+          "before_unit": "mV",
           "unit": "mV",
+          "before_rule": "floor",
+          "rule": "floor",
+          "before_limit": 0,
+          "limit": 0,
+          "before_state": "review",
+          "state": "pass",
+          "before_level": 4,
+          "level": 4,
           "result": "better"
         },
         {
           "key": "可靠性/FP10 35% · 相位裕度",
           "before": 39.533256521339865,
           "after": 50.82100430758413,
+          "before_unit": "°",
           "unit": "°",
+          "before_rule": "floor",
+          "rule": "floor",
+          "before_limit": 45,
+          "limit": 45,
+          "before_state": "review",
+          "state": "pass",
+          "before_level": 4,
+          "level": 4,
           "result": "better"
         },
         {
           "key": "电源/FP10 35% · 电压越界",
           "before": 16,
           "after": 0,
+          "before_unit": "/16",
           "unit": "/16",
+          "before_rule": "screen",
+          "rule": "screen",
+          "before_limit": 0,
+          "limit": 0,
+          "before_state": "review",
+          "state": "pass",
+          "before_level": 4,
+          "level": 4,
           "result": "better"
         },
         {
           "key": "可靠性/FP10 35% · 环路越界",
           "before": 16,
           "after": 0,
+          "before_unit": "/16",
           "unit": "/16",
+          "before_rule": "screen",
+          "rule": "screen",
+          "before_limit": 0,
+          "limit": 0,
+          "before_state": "review",
+          "state": "pass",
+          "before_level": 4,
+          "level": 4,
           "result": "better"
         },
         {
           "key": "电源/VCC1V2_CAM · 窄线累计",
           "before": 18.91370849898476,
           "after": 12.231555544218267,
+          "before_unit": "mm",
           "unit": "mm",
+          "before_rule": "min",
+          "rule": "min",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "objective",
+          "state": "objective",
+          "before_level": 3,
+          "level": 3,
           "result": "better"
         },
         {
           "key": "电源/VCC1V2_CAM · 分段阻值和",
           "before": 77.63627012440412,
           "after": 59.395281591852424,
+          "before_unit": "mΩ",
           "unit": "mΩ",
+          "before_rule": "min",
+          "rule": "min",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "objective",
+          "state": "objective",
+          "before_level": 3,
+          "level": 3,
           "result": "better"
         },
         {
           "key": "电源/NetFB4_2 · 窄线累计",
           "before": 32.8600405309042,
           "after": 22.859291461600606,
+          "before_unit": "mm",
           "unit": "mm",
+          "before_rule": "min",
+          "rule": "min",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "objective",
+          "state": "objective",
+          "before_level": 3,
+          "level": 3,
           "result": "better"
         },
         {
           "key": "电源/NetFB4_2 · 分段阻值和",
           "before": 190.47921199750718,
           "after": 159.48867856329406,
+          "before_unit": "mΩ",
           "unit": "mΩ",
+          "before_rule": "min",
+          "rule": "min",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "objective",
+          "state": "objective",
+          "before_level": 3,
+          "level": 3,
           "result": "better"
         },
         {
           "key": "电源/VCC_1V8_CODEC · 窄线累计",
           "before": 46.20084888071194,
           "after": 17.458035916363073,
+          "before_unit": "mm",
           "unit": "mm",
+          "before_rule": "min",
+          "rule": "min",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "objective",
+          "state": "objective",
+          "before_level": 3,
+          "level": 3,
           "result": "better"
         },
         {
           "key": "电源/VCC_1V8_CODEC · 分段阻值和",
           "before": 198.0476231811635,
           "after": 119.81222320882547,
+          "before_unit": "mΩ",
           "unit": "mΩ",
+          "before_rule": "min",
+          "rule": "min",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "objective",
+          "state": "objective",
+          "before_level": 3,
+          "level": 3,
           "result": "better"
         },
         {
           "key": "电源/VCC_3V3_CODEC · 窄线累计",
           "before": 36.96791712523344,
           "after": 8.45685424949238,
+          "before_unit": "mm",
           "unit": "mm",
+          "before_rule": "min",
+          "rule": "min",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "objective",
+          "state": "objective",
+          "before_level": 3,
+          "level": 3,
           "result": "better"
         },
         {
           "key": "电源/VCC_3V3_CODEC · 分段阻值和",
           "before": 151.74449791405345,
           "after": 88.00149991891288,
+          "before_unit": "mΩ",
           "unit": "mΩ",
+          "before_rule": "min",
+          "rule": "min",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "objective",
+          "state": "objective",
+          "before_level": 3,
+          "level": 3,
           "result": "better"
         },
         {
           "key": "电源/GND · 离散走线",
           "before": 467.621569096441,
           "after": 468.87176450521224,
+          "before_unit": "mm",
           "unit": "mm",
+          "before_rule": "inventory",
+          "rule": "inventory",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "info",
+          "state": "info",
+          "before_level": 3,
+          "level": 3,
           "result": "changed"
         },
         {
           "key": "电源/GND · 窄线累计",
           "before": 352.5904292920741,
           "after": 351.3104292920741,
+          "before_unit": "mm",
           "unit": "mm",
+          "before_rule": "min",
+          "rule": "min",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "objective",
+          "state": "objective",
+          "before_level": 3,
+          "level": 3,
           "result": "better"
         },
         {
           "key": "电源/GND · 分段阻值和",
           "before": 1546.955952555303,
           "after": 1546.8947821799716,
+          "before_unit": "mΩ",
           "unit": "mΩ",
+          "before_rule": "min",
+          "rule": "min",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "objective",
+          "state": "objective",
+          "before_level": 3,
+          "level": 3,
           "result": "better"
         },
         {
           "key": "回流/GND · 过孔",
           "before": 726,
           "after": 724,
+          "before_unit": "个",
           "unit": "个",
+          "before_rule": "inventory",
+          "rule": "inventory",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "info",
+          "state": "info",
+          "before_level": 3,
+          "level": 3,
           "result": "changed"
         },
         {
           "key": "电源/IO5 · 离散走线",
           "before": 267.8805301647028,
           "after": 268.55253016470283,
+          "before_unit": "mm",
           "unit": "mm",
+          "before_rule": "inventory",
+          "rule": "inventory",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "info",
+          "state": "info",
+          "before_level": 3,
+          "level": 3,
           "result": "changed"
         },
         {
           "key": "电源/IO5 · 分段阻值和",
           "before": 812.3181384295304,
           "after": 813.4214984295304,
+          "before_unit": "mΩ",
           "unit": "mΩ",
+          "before_rule": "min",
+          "rule": "min",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "objective",
+          "state": "objective",
+          "before_level": 3,
+          "level": 3,
           "result": "worse"
         },
         {
           "key": "回流/IO5 · 过孔",
           "before": 29,
           "after": 30,
+          "before_unit": "个",
           "unit": "个",
+          "before_rule": "inventory",
+          "rule": "inventory",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "info",
+          "state": "info",
+          "before_level": 3,
+          "level": 3,
           "result": "changed"
         },
         {
           "key": "电源/SOM12 · 离散走线",
           "before": 26.260802065129933,
           "after": 27.385997159324713,
+          "before_unit": "mm",
           "unit": "mm",
+          "before_rule": "inventory",
+          "rule": "inventory",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "info",
+          "state": "info",
+          "before_level": 3,
+          "level": 3,
           "result": "changed"
         },
         {
           "key": "电源/SOM12 · 分段阻值和",
           "before": 56.74199095939547,
           "after": 59.05131993843333,
+          "before_unit": "mΩ",
           "unit": "mΩ",
+          "before_rule": "min",
+          "rule": "min",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "objective",
+          "state": "objective",
+          "before_level": 3,
+          "level": 3,
           "result": "worse"
         },
         {
           "key": "电源/NetC8_1 · 窄线累计",
           "before": 10.564995126701024,
           "after": 8,
+          "before_unit": "mm",
           "unit": "mm",
+          "before_rule": "min",
+          "rule": "min",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "objective",
+          "state": "objective",
+          "before_level": 3,
+          "level": 3,
           "result": "better"
         },
         {
           "key": "电源/NetC8_1 · 分段阻值和",
           "before": 46.10384101377637,
           "after": 43.45565687147902,
+          "before_unit": "mΩ",
           "unit": "mΩ",
+          "before_rule": "min",
+          "rule": "min",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "objective",
+          "state": "objective",
+          "before_level": 3,
+          "level": 3,
           "result": "better"
         },
         {
           "key": "电源/NetL2_1 · 分段阻值和",
           "before": 45.56220405716468,
           "after": 44.83077280270531,
+          "before_unit": "mΩ",
           "unit": "mΩ",
+          "before_rule": "min",
+          "rule": "min",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "objective",
+          "state": "objective",
+          "before_level": 3,
+          "level": 3,
           "result": "better"
         },
         {
           "key": "电源/VBUS_A2 · 窄线累计",
           "before": 41.42686741125916,
           "after": 27.522926394116745,
+          "before_unit": "mm",
           "unit": "mm",
+          "before_rule": "min",
+          "rule": "min",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "objective",
+          "state": "objective",
+          "before_level": 3,
+          "level": 3,
           "result": "better"
         },
         {
           "key": "电源/VBUS_A2 · 分段阻值和",
           "before": 159.64173341824517,
           "after": 142.175485413444,
+          "before_unit": "mΩ",
           "unit": "mΩ",
+          "before_rule": "min",
+          "rule": "min",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "objective",
+          "state": "objective",
+          "before_level": 3,
+          "level": 3,
           "result": "better"
         },
         {
           "key": "制造/过孔数",
           "before": 1816,
           "after": 1815,
+          "before_unit": "个",
           "unit": "个",
+          "before_rule": "min",
+          "rule": "min",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "objective",
+          "state": "objective",
+          "before_level": 3,
+          "level": 3,
           "result": "better"
         },
         {
           "key": "制造/总线长",
           "before": 11894.862970393015,
           "after": 11897.91036089598,
+          "before_unit": "mm",
           "unit": "mm",
+          "before_rule": "min",
+          "rule": "min",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "objective",
+          "state": "objective",
+          "before_level": 3,
+          "level": 3,
           "result": "worse"
         }
       ]
@@ -19976,6 +21768,5208 @@
         "400"
       ],
       "chosen_um": "400"
+    }
+  ],
+  "t2_d_contacts": [
+    {
+      "ref": "P1",
+      "pin": 1,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 13.45,
+      "y_mm": 36.2
+    },
+    {
+      "ref": "P1",
+      "pin": 2,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 16.55,
+      "y_mm": 36.2
+    },
+    {
+      "ref": "P1",
+      "pin": 3,
+      "module": {
+        "signal": "SDMMC_D1",
+        "ball": "AD1",
+        "voltage": "3.3V"
+      },
+      "elf": "SDMMC0_D1",
+      "net": "",
+      "x_mm": 13.45,
+      "y_mm": 36.6
+    },
+    {
+      "ref": "P1",
+      "pin": 4,
+      "module": {
+        "signal": "HDMI_RX_CLKN",
+        "ball": "AF5",
+        "voltage": ""
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 16.55,
+      "y_mm": 36.6
+    },
+    {
+      "ref": "P1",
+      "pin": 5,
+      "module": {
+        "signal": "SDMMC_D0",
+        "ball": "AD2",
+        "voltage": "3.3V"
+      },
+      "elf": "SDMMC0_D0",
+      "net": "",
+      "x_mm": 13.45,
+      "y_mm": 37
+    },
+    {
+      "ref": "P1",
+      "pin": 6,
+      "module": {
+        "signal": "HDMI_RX_CLKP",
+        "ball": "AF6",
+        "voltage": ""
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 16.55,
+      "y_mm": 37
+    },
+    {
+      "ref": "P1",
+      "pin": 7,
+      "module": {
+        "signal": "SDMMC_CLK/MCU_JTAG_TMS_M0",
+        "ball": "AE1",
+        "voltage": "3.3V"
+      },
+      "elf": "SDMMC0_CLK",
+      "net": "",
+      "x_mm": 13.45,
+      "y_mm": 37.4
+    },
+    {
+      "ref": "P1",
+      "pin": 8,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 16.55,
+      "y_mm": 37.4
+    },
+    {
+      "ref": "P1",
+      "pin": 9,
+      "module": {
+        "signal": "SDMMC_CMD/MCU_JTAG_TCK_M0",
+        "ball": "AE2",
+        "voltage": "3.3V"
+      },
+      "elf": "SDMMC0_CMD",
+      "net": "",
+      "x_mm": 13.45,
+      "y_mm": 37.8
+    },
+    {
+      "ref": "P1",
+      "pin": 10,
+      "module": {
+        "signal": "HDMI_RX_D0N",
+        "ball": "AG4",
+        "voltage": ""
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 16.55,
+      "y_mm": 37.8
+    },
+    {
+      "ref": "P1",
+      "pin": 11,
+      "module": {
+        "signal": "SDMMC_D3/JTAG_TMS_M0",
+        "ball": "AF1",
+        "voltage": "3.3V"
+      },
+      "elf": "SDMMC0_D3",
+      "net": "",
+      "x_mm": 13.45,
+      "y_mm": 38.2
+    },
+    {
+      "ref": "P1",
+      "pin": 12,
+      "module": {
+        "signal": "HDMI_RX_D0P",
+        "ball": "AG5",
+        "voltage": ""
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 16.55,
+      "y_mm": 38.2
+    },
+    {
+      "ref": "P1",
+      "pin": 13,
+      "module": {
+        "signal": "SDMMC_D2/JTAG_TCK_M0",
+        "ball": "AF2",
+        "voltage": "3.3V"
+      },
+      "elf": "SDMMC0_D2",
+      "net": "",
+      "x_mm": 13.45,
+      "y_mm": 38.6
+    },
+    {
+      "ref": "P1",
+      "pin": 14,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 16.55,
+      "y_mm": 38.6
+    },
+    {
+      "ref": "P1",
+      "pin": 15,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 13.45,
+      "y_mm": 39
+    },
+    {
+      "ref": "P1",
+      "pin": 16,
+      "module": {
+        "signal": "HDMI_RX_D1N",
+        "ball": "AH5",
+        "voltage": ""
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 16.55,
+      "y_mm": 39
+    },
+    {
+      "ref": "P1",
+      "pin": 17,
+      "module": {
+        "signal": "HDMI0_TX_SBDN/EDP0_TX_AUXN",
+        "ball": "AG1",
+        "voltage": ""
+      },
+      "elf": "HDMI_TX_SBD_N",
+      "net": "HDMI_TX_SBD_N",
+      "x_mm": 13.45,
+      "y_mm": 39.4
+    },
+    {
+      "ref": "P1",
+      "pin": 18,
+      "module": {
+        "signal": "HDMI_RX_D1P",
+        "ball": "AH6",
+        "voltage": ""
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 16.55,
+      "y_mm": 39.4
+    },
+    {
+      "ref": "P1",
+      "pin": 19,
+      "module": {
+        "signal": "HDMI0_TX_SBDP/EDP0_TX_AUXP",
+        "ball": "AG2",
+        "voltage": ""
+      },
+      "elf": "HDMI_TX_SBD_P",
+      "net": "HDMI_TX_SBD_P",
+      "x_mm": 13.45,
+      "y_mm": 39.8
+    },
+    {
+      "ref": "P1",
+      "pin": 20,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 16.55,
+      "y_mm": 39.8
+    },
+    {
+      "ref": "P1",
+      "pin": 21,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 13.45,
+      "y_mm": 40.2
+    },
+    {
+      "ref": "P1",
+      "pin": 22,
+      "module": {
+        "signal": "HDMI_RX_D2N",
+        "ball": "AJ4",
+        "voltage": ""
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 16.55,
+      "y_mm": 40.2
+    },
+    {
+      "ref": "P1",
+      "pin": 23,
+      "module": {
+        "signal": "HDMI0_TX3N_PORT/EDP0_TX_D3N",
+        "ball": "AH2",
+        "voltage": ""
+      },
+      "elf": "HDMI_TX_D3_N",
+      "net": "HDMI_TX_D3_N",
+      "x_mm": 13.45,
+      "y_mm": 40.6
+    },
+    {
+      "ref": "P1",
+      "pin": 24,
+      "module": {
+        "signal": "HDMI_RX_D2P",
+        "ball": "AJ5",
+        "voltage": ""
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 16.55,
+      "y_mm": 40.6
+    },
+    {
+      "ref": "P1",
+      "pin": 25,
+      "module": {
+        "signal": "HDMI0_TX3P_PORT/EDP0_TX_D3P",
+        "ball": "AH3",
+        "voltage": ""
+      },
+      "elf": "HDMI_TX_D3_P",
+      "net": "HDMI_TX_D3_P",
+      "x_mm": 13.45,
+      "y_mm": 41
+    },
+    {
+      "ref": "P1",
+      "pin": 26,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 16.55,
+      "y_mm": 41
+    },
+    {
+      "ref": "P1",
+      "pin": 27,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 13.45,
+      "y_mm": 41.4
+    },
+    {
+      "ref": "P1",
+      "pin": 28,
+      "module": {
+        "signal": "BOOT_SARADC_IN0",
+        "ball": "AM16",
+        "voltage": "1.8V"
+      },
+      "elf": "SARADC_VIN0_BOOT",
+      "net": "SARADC_VIN0_BOOT",
+      "x_mm": 16.55,
+      "y_mm": 41.4
+    },
+    {
+      "ref": "P1",
+      "pin": 29,
+      "module": {
+        "signal": "HDMI0_TX0N_PORT/EDP0_TX_D0N",
+        "ball": "AJ1",
+        "voltage": ""
+      },
+      "elf": "HDMI_TX_D0_N",
+      "net": "HDMI_TX_D0_N",
+      "x_mm": 13.45,
+      "y_mm": 41.8
+    },
+    {
+      "ref": "P1",
+      "pin": 30,
+      "module": {
+        "signal": "SARADC_VIN1",
+        "ball": "AL16",
+        "voltage": "1.8V"
+      },
+      "elf": "SARADC_VIN1_RECOVERY",
+      "net": "SARADC_VIN1_RECOVERY",
+      "x_mm": 16.55,
+      "y_mm": 41.8
+    },
+    {
+      "ref": "P1",
+      "pin": 31,
+      "module": {
+        "signal": "HDMI0_TX0P_PORT/EDP0_TX_D0P",
+        "ball": "AJ2",
+        "voltage": ""
+      },
+      "elf": "HDMI_TX_D0_P",
+      "net": "HDMI_TX_D0_P",
+      "x_mm": 13.45,
+      "y_mm": 42.2
+    },
+    {
+      "ref": "P1",
+      "pin": 32,
+      "module": {
+        "signal": "SARADC_VIN2",
+        "ball": "AK16",
+        "voltage": "1.8V"
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 16.55,
+      "y_mm": 42.2
+    },
+    {
+      "ref": "P1",
+      "pin": 33,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 13.45,
+      "y_mm": 42.6
+    },
+    {
+      "ref": "P1",
+      "pin": 34,
+      "module": {
+        "signal": "SARADC_VIN3",
+        "ball": "AN17",
+        "voltage": "1.8V"
+      },
+      "elf": "SARADC_VIN3_HP_HOOK",
+      "net": "SARADC_VIN3_HP_HOOK",
+      "x_mm": 16.55,
+      "y_mm": 42.6
+    },
+    {
+      "ref": "P1",
+      "pin": 35,
+      "module": {
+        "signal": "HDMI0_TX1N_PORT/EDP0_TX_D1N",
+        "ball": "AK2",
+        "voltage": ""
+      },
+      "elf": "HDMI_TX_D1_N",
+      "net": "HDMI_TX_D1_N",
+      "x_mm": 13.45,
+      "y_mm": 43
+    },
+    {
+      "ref": "P1",
+      "pin": 36,
+      "module": {
+        "signal": "SARADC_VIN4",
+        "ball": "AM17",
+        "voltage": "1.8V"
+      },
+      "elf": "SARADC_VIN4",
+      "net": "",
+      "x_mm": 16.55,
+      "y_mm": 43
+    },
+    {
+      "ref": "P1",
+      "pin": 37,
+      "module": {
+        "signal": "HDMI0_TX1P_PORT/EDP0_TX_D1P",
+        "ball": "AK3",
+        "voltage": ""
+      },
+      "elf": "HDMI_TX_D1_P",
+      "net": "HDMI_TX_D1_P",
+      "x_mm": 13.45,
+      "y_mm": 43.4
+    },
+    {
+      "ref": "P1",
+      "pin": 38,
+      "module": {
+        "signal": "SARADC_VIN5",
+        "ball": "AK15",
+        "voltage": "1.8V"
+      },
+      "elf": "SARADC_VIN5",
+      "net": "",
+      "x_mm": 16.55,
+      "y_mm": 43.4
+    },
+    {
+      "ref": "P1",
+      "pin": 39,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 13.45,
+      "y_mm": 43.8
+    },
+    {
+      "ref": "P1",
+      "pin": 40,
+      "module": {
+        "signal": "SARADC_VIN6",
+        "ball": "AL17",
+        "voltage": "1.8V"
+      },
+      "elf": "SARADC_VIN6",
+      "net": "",
+      "x_mm": 16.55,
+      "y_mm": 43.8
+    },
+    {
+      "ref": "P1",
+      "pin": 41,
+      "module": {
+        "signal": "HDMI0_TX2N_PORT/EDP0_TX_D2N",
+        "ball": "AL1",
+        "voltage": ""
+      },
+      "elf": "HDMI_TX_D2_N",
+      "net": "HDMI_TX_D2_N",
+      "x_mm": 13.45,
+      "y_mm": 44.2
+    },
+    {
+      "ref": "P1",
+      "pin": 42,
+      "module": {
+        "signal": "SARADC_VIN7",
+        "ball": "AK17",
+        "voltage": "1.8V"
+      },
+      "elf": "SARADC_VIN7",
+      "net": "",
+      "x_mm": 16.55,
+      "y_mm": 44.2
+    },
+    {
+      "ref": "P1",
+      "pin": 43,
+      "module": {
+        "signal": "HDMI0_TX2P_PORT/EDP0_TX_D2P",
+        "ball": "AL2",
+        "voltage": ""
+      },
+      "elf": "HDMI_TX_D2_P",
+      "net": "HDMI_TX_D2_P",
+      "x_mm": 13.45,
+      "y_mm": 44.6
+    },
+    {
+      "ref": "P1",
+      "pin": 44,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 16.55,
+      "y_mm": 44.6
+    },
+    {
+      "ref": "P1",
+      "pin": 45,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 13.45,
+      "y_mm": 45
+    },
+    {
+      "ref": "P1",
+      "pin": 46,
+      "module": {
+        "signal": "GPIO4_B1",
+        "ball": "AL24",
+        "voltage": "3.3V"
+      },
+      "elf": "HDMI_ON",
+      "net": "HDMI_ON",
+      "x_mm": 16.55,
+      "y_mm": 45
+    },
+    {
+      "ref": "P1",
+      "pin": 47,
+      "module": {
+        "signal": "HDMI1_TX_SBDN/EDP1_TX_AUXN",
+        "ball": "AP2",
+        "voltage": ""
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 13.45,
+      "y_mm": 45.4
+    },
+    {
+      "ref": "P1",
+      "pin": 48,
+      "module": {
+        "signal": "GPIO4_B0",
+        "ball": "AK26",
+        "voltage": "3.3V"
+      },
+      "elf": "GPIO2_A7--GPIO4_B0--PUPDCTL2",
+      "net": "GPIO2_A7--GPIO4_B0--PUPDCTL2",
+      "x_mm": 16.55,
+      "y_mm": 45.4
+    },
+    {
+      "ref": "P1",
+      "pin": 49,
+      "module": {
+        "signal": "HDMI1_TX_SBDP/EDP1_TX_AUXP",
+        "ball": "AN2",
+        "voltage": ""
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 13.45,
+      "y_mm": 45.8
+    },
+    {
+      "ref": "P1",
+      "pin": 50,
+      "module": {
+        "signal": "GPIO4_B6",
+        "ball": "AJ27",
+        "voltage": "3.3V"
+      },
+      "elf": "CAM2_GPIO",
+      "net": "CAM2_GPIO",
+      "x_mm": 16.55,
+      "y_mm": 45.8
+    },
+    {
+      "ref": "P1",
+      "pin": 51,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 13.45,
+      "y_mm": 46.2
+    },
+    {
+      "ref": "P1",
+      "pin": 52,
+      "module": {
+        "signal": "GPIO4_C1",
+        "ball": "AK24",
+        "voltage": "3.3V"
+      },
+      "elf": "HDMI_CEC",
+      "net": "HDMI_CEC",
+      "x_mm": 16.55,
+      "y_mm": 46.2
+    },
+    {
+      "ref": "P1",
+      "pin": 53,
+      "module": {
+        "signal": "HDMI1_TX3N_PORT/EDP1_TX_D3N",
+        "ball": "AN3",
+        "voltage": ""
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 13.45,
+      "y_mm": 46.6
+    },
+    {
+      "ref": "P1",
+      "pin": 54,
+      "module": {
+        "signal": "GPIO4_B2",
+        "ball": "AK25",
+        "voltage": "3.3V"
+      },
+      "elf": "GPIO3_A3--GPIO4_B2",
+      "net": "",
+      "x_mm": 16.55,
+      "y_mm": 46.6
+    },
+    {
+      "ref": "P1",
+      "pin": 55,
+      "module": {
+        "signal": "HDMI1_TX3P_PORT/EDP1_TX_D3P",
+        "ball": "AM3",
+        "voltage": ""
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 13.45,
+      "y_mm": 47
+    },
+    {
+      "ref": "P1",
+      "pin": 56,
+      "module": {
+        "signal": "GPIO4_B5",
+        "ball": "AJ26",
+        "voltage": "3.3V"
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 16.55,
+      "y_mm": 47
+    },
+    {
+      "ref": "P1",
+      "pin": 57,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 13.45,
+      "y_mm": 47.4
+    },
+    {
+      "ref": "P1",
+      "pin": 58,
+      "module": {
+        "signal": "GPIO4_C0",
+        "ball": "AJ25",
+        "voltage": "3.3V"
+      },
+      "elf": "HDMI_SDA",
+      "net": "HDMI_SDA",
+      "x_mm": 16.55,
+      "y_mm": 47.4
+    },
+    {
+      "ref": "P1",
+      "pin": 59,
+      "module": {
+        "signal": "HDMI1_TX0N_PORT/EDP1_TX_D0N",
+        "ball": "AP4",
+        "voltage": ""
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 13.45,
+      "y_mm": 47.8
+    },
+    {
+      "ref": "P1",
+      "pin": 60,
+      "module": {
+        "signal": "GPIO4_B4",
+        "ball": "AL26",
+        "voltage": "3.3V"
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 16.55,
+      "y_mm": 47.8
+    },
+    {
+      "ref": "P1",
+      "pin": 61,
+      "module": {
+        "signal": "HDMI1_TX0P_PORT/EDP1_TX_D0P",
+        "ball": "AN4",
+        "voltage": ""
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 13.45,
+      "y_mm": 48.2
+    },
+    {
+      "ref": "P1",
+      "pin": 62,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 16.55,
+      "y_mm": 48.2
+    },
+    {
+      "ref": "P1",
+      "pin": 63,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 13.45,
+      "y_mm": 48.6
+    },
+    {
+      "ref": "P1",
+      "pin": 64,
+      "module": {
+        "signal": "GPIO4_A5",
+        "ball": "AK27",
+        "voltage": "3.3V"
+      },
+      "elf": "SSD_PERST_L",
+      "net": "SSD_PERST_L",
+      "x_mm": 16.55,
+      "y_mm": 48.6
+    },
+    {
+      "ref": "P1",
+      "pin": 65,
+      "module": {
+        "signal": "HDMI1_TX1N_PORT/EDP1_TX_D1N",
+        "ball": "AN5",
+        "voltage": ""
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 13.45,
+      "y_mm": 49
+    },
+    {
+      "ref": "P1",
+      "pin": 66,
+      "module": {
+        "signal": "GPIO4_B3",
+        "ball": "AM25",
+        "voltage": "3.3V"
+      },
+      "elf": "GPIO3_A2--GPIO4_B3",
+      "net": "",
+      "x_mm": 16.55,
+      "y_mm": 49
+    },
+    {
+      "ref": "P1",
+      "pin": 67,
+      "module": {
+        "signal": "HDMI1_TX1P_PORT/EDP1_TX_D1P",
+        "ball": "AM5",
+        "voltage": ""
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 13.45,
+      "y_mm": 49.4
+    },
+    {
+      "ref": "P1",
+      "pin": 68,
+      "module": {
+        "signal": "GPIO4_B7",
+        "ball": "AJ28",
+        "voltage": "3.3V"
+      },
+      "elf": "HDMI_SCL",
+      "net": "HDMI_SCL",
+      "x_mm": 16.55,
+      "y_mm": 49.4
+    },
+    {
+      "ref": "P1",
+      "pin": 69,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 13.45,
+      "y_mm": 49.8
+    },
+    {
+      "ref": "P1",
+      "pin": 70,
+      "module": {
+        "signal": "GPIO4_A6",
+        "ball": "AL27",
+        "voltage": "3.3V"
+      },
+      "elf": "I2C5_SCL",
+      "net": "I2C5_SCL",
+      "x_mm": 16.55,
+      "y_mm": 49.8
+    },
+    {
+      "ref": "P1",
+      "pin": 71,
+      "module": {
+        "signal": "HDMI1_TX2N_PORT/EDP1_TX_D2N",
+        "ball": "AP6",
+        "voltage": ""
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 13.45,
+      "y_mm": 50.2
+    },
+    {
+      "ref": "P1",
+      "pin": 72,
+      "module": {
+        "signal": "GPIO4_A7",
+        "ball": "AM27",
+        "voltage": "3.3V"
+      },
+      "elf": "I2C5_SDA",
+      "net": "I2C5_SDA",
+      "x_mm": 16.55,
+      "y_mm": 50.2
+    },
+    {
+      "ref": "P1",
+      "pin": 73,
+      "module": {
+        "signal": "HDMI1_TX2P_PORT/EDP1_TX_D2P",
+        "ball": "AN6",
+        "voltage": ""
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 13.45,
+      "y_mm": 50.6
+    },
+    {
+      "ref": "P1",
+      "pin": 74,
+      "module": {
+        "signal": "GPIO4_A4",
+        "ball": "AL28",
+        "voltage": "3.3V"
+      },
+      "elf": "SSD_WAKE_L",
+      "net": "SSD_WAKE_L",
+      "x_mm": 16.55,
+      "y_mm": 50.6
+    },
+    {
+      "ref": "P1",
+      "pin": 75,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 13.45,
+      "y_mm": 51
+    },
+    {
+      "ref": "P1",
+      "pin": 76,
+      "module": {
+        "signal": "GPIO4_A2",
+        "ball": "AM29",
+        "voltage": "3.3V"
+      },
+      "elf": "CAM2_EN",
+      "net": "CAM2_EN",
+      "x_mm": 16.55,
+      "y_mm": 51
+    },
+    {
+      "ref": "P1",
+      "pin": 77,
+      "module": {
+        "signal": "TYPEC1_SSRX1N",
+        "ball": "AP8",
+        "voltage": ""
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 13.45,
+      "y_mm": 51.4
+    },
+    {
+      "ref": "P1",
+      "pin": 78,
+      "module": {
+        "signal": "GPIO4_A3",
+        "ball": "AL29",
+        "voltage": "3.3V"
+      },
+      "elf": "SSD_CLKREQ_L",
+      "net": "SSD_CLKREQ_L",
+      "x_mm": 16.55,
+      "y_mm": 51.4
+    },
+    {
+      "ref": "P1",
+      "pin": 79,
+      "module": {
+        "signal": "TYPEC1_SSRX1P",
+        "ball": "AN8",
+        "voltage": ""
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 13.45,
+      "y_mm": 51.8
+    },
+    {
+      "ref": "P1",
+      "pin": 80,
+      "module": {
+        "signal": "GPIO4_A1",
+        "ball": "AL30",
+        "voltage": "3.3V"
+      },
+      "elf": "GPIO2_B1--GPIO4_A1--USB_RST",
+      "net": "",
+      "x_mm": 16.55,
+      "y_mm": 51.8
+    },
+    {
+      "ref": "P1",
+      "pin": 81,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 13.45,
+      "y_mm": 52.2
+    },
+    {
+      "ref": "P1",
+      "pin": 82,
+      "module": {
+        "signal": "GPIO4_A0",
+        "ball": "AK30",
+        "voltage": "3.3V"
+      },
+      "elf": "GPIO2_A6--GPIO4_A0--PUPDCTL1",
+      "net": "GPIO2_A6--GPIO4_A0--PUPDCTL1",
+      "x_mm": 16.55,
+      "y_mm": 52.2
+    },
+    {
+      "ref": "P1",
+      "pin": 83,
+      "module": {
+        "signal": "TYPEC1_SSTX1P",
+        "ball": "AP9",
+        "voltage": ""
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 13.45,
+      "y_mm": 52.6
+    },
+    {
+      "ref": "P1",
+      "pin": 84,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 16.55,
+      "y_mm": 52.6
+    },
+    {
+      "ref": "P1",
+      "pin": 85,
+      "module": {
+        "signal": "TYPEC1_SSTX1N",
+        "ball": "AN9",
+        "voltage": ""
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 13.45,
+      "y_mm": 53
+    },
+    {
+      "ref": "P1",
+      "pin": 86,
+      "module": {
+        "signal": "USB20_HOST0_DP",
+        "ball": "AK6",
+        "voltage": ""
+      },
+      "elf": "HOST0_P",
+      "net": "HOST0_P",
+      "x_mm": 16.55,
+      "y_mm": 53
+    },
+    {
+      "ref": "P1",
+      "pin": 87,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 13.45,
+      "y_mm": 53.4
+    },
+    {
+      "ref": "P1",
+      "pin": 88,
+      "module": {
+        "signal": "USB20_HOST0_DM",
+        "ball": "AL6",
+        "voltage": ""
+      },
+      "elf": "HOST0_N",
+      "net": "HOST0_N",
+      "x_mm": 16.55,
+      "y_mm": 53.4
+    },
+    {
+      "ref": "P1",
+      "pin": 89,
+      "module": {
+        "signal": "TYPEC1_SSRX2N",
+        "ball": "AP10",
+        "voltage": ""
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 13.45,
+      "y_mm": 53.8
+    },
+    {
+      "ref": "P1",
+      "pin": 90,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 16.55,
+      "y_mm": 53.8
+    },
+    {
+      "ref": "P1",
+      "pin": 91,
+      "module": {
+        "signal": "TYPEC1_SSRX2P",
+        "ball": "AN10",
+        "voltage": ""
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 13.45,
+      "y_mm": 54.2
+    },
+    {
+      "ref": "P1",
+      "pin": 92,
+      "module": {
+        "signal": "USB20_HOST1_DP",
+        "ball": "AL7",
+        "voltage": ""
+      },
+      "elf": "USB2_HOST1_D_P",
+      "net": "D_P",
+      "x_mm": 16.55,
+      "y_mm": 54.2
+    },
+    {
+      "ref": "P1",
+      "pin": 93,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 13.45,
+      "y_mm": 54.6
+    },
+    {
+      "ref": "P1",
+      "pin": 94,
+      "module": {
+        "signal": "USB20_HOST1_DM",
+        "ball": "AM7",
+        "voltage": ""
+      },
+      "elf": "USB2_HOST1_D_N",
+      "net": "D_N",
+      "x_mm": 16.55,
+      "y_mm": 54.6
+    },
+    {
+      "ref": "P1",
+      "pin": 95,
+      "module": {
+        "signal": "TYPEC1_SSTX2P",
+        "ball": "AP11",
+        "voltage": ""
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 13.45,
+      "y_mm": 55
+    },
+    {
+      "ref": "P1",
+      "pin": 96,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 16.55,
+      "y_mm": 55
+    },
+    {
+      "ref": "P1",
+      "pin": 97,
+      "module": {
+        "signal": "TYPEC1_SSTX2N",
+        "ball": "AN11",
+        "voltage": ""
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 13.45,
+      "y_mm": 55.4
+    },
+    {
+      "ref": "P1",
+      "pin": 98,
+      "module": {
+        "signal": "TYPEC1_USB20_OTG_ID",
+        "ball": "AK8",
+        "voltage": ""
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 16.55,
+      "y_mm": 55.4
+    },
+    {
+      "ref": "P1",
+      "pin": 99,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 13.45,
+      "y_mm": 55.8
+    },
+    {
+      "ref": "P1",
+      "pin": 100,
+      "module": {
+        "signal": "TYPEC1_USB20_VBUSDET",
+        "ball": "AL8",
+        "voltage": ""
+      },
+      "elf": "USB2_OTG1_VBUSDET",
+      "net": "USB2_OTG1_VBUSDET",
+      "x_mm": 16.55,
+      "y_mm": 55.8
+    },
+    {
+      "ref": "P2",
+      "pin": 1,
+      "module": {
+        "signal": "GPIO0_C0",
+        "ball": "T31",
+        "voltage": "3.3V"
+      },
+      "elf": "I2C2_SDA",
+      "net": "I2C2_SDA",
+      "x_mm": 56.45,
+      "y_mm": 36.2
+    },
+    {
+      "ref": "P2",
+      "pin": 2,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 59.55,
+      "y_mm": 36.2
+    },
+    {
+      "ref": "P2",
+      "pin": 3,
+      "module": {
+        "signal": "GPIO0_C4",
+        "ball": "R30",
+        "voltage": "3.3V"
+      },
+      "elf": "PWM0--PWM2",
+      "net": "",
+      "x_mm": 56.45,
+      "y_mm": 36.6
+    },
+    {
+      "ref": "P2",
+      "pin": 4,
+      "module": {
+        "signal": "PCIE30_PORT1_REFCLKP_IN",
+        "ball": "A28",
+        "voltage": ""
+      },
+      "elf": "PCIE30_PORT1_REFCLK_IN_P",
+      "net": "",
+      "x_mm": 59.55,
+      "y_mm": 36.6
+    },
+    {
+      "ref": "P2",
+      "pin": 5,
+      "module": {
+        "signal": "GPIO0_C5",
+        "ball": "P30",
+        "voltage": "3.3V"
+      },
+      "elf": "PWM1--PWM4",
+      "net": "",
+      "x_mm": 56.45,
+      "y_mm": 37
+    },
+    {
+      "ref": "P2",
+      "pin": 6,
+      "module": {
+        "signal": "PCIE30_PORT1_REFCLKN_IN",
+        "ball": "B28",
+        "voltage": ""
+      },
+      "elf": "PCIE30_PORT1_REFCLK_IN_N",
+      "net": "",
+      "x_mm": 59.55,
+      "y_mm": 37
+    },
+    {
+      "ref": "P2",
+      "pin": 7,
+      "module": {
+        "signal": "GPIO0_B5",
+        "ball": "P29",
+        "voltage": "3.3V"
+      },
+      "elf": "UART0--UART2--TX_DEBUG",
+      "net": "DEBUG_TX",
+      "x_mm": 56.45,
+      "y_mm": 37.4
+    },
+    {
+      "ref": "P2",
+      "pin": 8,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 59.55,
+      "y_mm": 37.4
+    },
+    {
+      "ref": "P2",
+      "pin": 9,
+      "module": {
+        "signal": "GPIO0_B6",
+        "ball": "R29",
+        "voltage": "3.3V"
+      },
+      "elf": "UART0--UART2--RX_DEBUG",
+      "net": "DEBUG_RX",
+      "x_mm": 56.45,
+      "y_mm": 37.8
+    },
+    {
+      "ref": "P2",
+      "pin": 10,
+      "module": {
+        "signal": "PCIE30_PORT1_TX3N",
+        "ball": "B29",
+        "voltage": ""
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 59.55,
+      "y_mm": 37.8
+    },
+    {
+      "ref": "P2",
+      "pin": 11,
+      "module": {
+        "signal": "GPIO0_B7",
+        "ball": "T28",
+        "voltage": "3.3V"
+      },
+      "elf": "I2C2_SCL",
+      "net": "I2C2_SCL",
+      "x_mm": 56.45,
+      "y_mm": 38.2
+    },
+    {
+      "ref": "P2",
+      "pin": 12,
+      "module": {
+        "signal": "PCIE30_PORT1_TX3P",
+        "ball": "C29",
+        "voltage": ""
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 59.55,
+      "y_mm": 38.2
+    },
+    {
+      "ref": "P2",
+      "pin": 13,
+      "module": {
+        "signal": "GPIO0_C6",
+        "ball": "T29",
+        "voltage": "3.3V"
+      },
+      "elf": "PWM5",
+      "net": "PWM5",
+      "x_mm": 56.45,
+      "y_mm": 38.6
+    },
+    {
+      "ref": "P2",
+      "pin": 14,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 59.55,
+      "y_mm": 38.6
+    },
+    {
+      "ref": "P2",
+      "pin": 15,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 56.45,
+      "y_mm": 39
+    },
+    {
+      "ref": "P2",
+      "pin": 16,
+      "module": {
+        "signal": "PCIE30_PORT1_TX2N",
+        "ball": "A30",
+        "voltage": ""
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 59.55,
+      "y_mm": 39
+    },
+    {
+      "ref": "P2",
+      "pin": 17,
+      "module": {
+        "signal": "GPIO1_D7",
+        "ball": "F25",
+        "voltage": "1.8V"
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 56.45,
+      "y_mm": 39.4
+    },
+    {
+      "ref": "P2",
+      "pin": 18,
+      "module": {
+        "signal": "PCIE30_PORT1_TX2P",
+        "ball": "B30",
+        "voltage": ""
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 59.55,
+      "y_mm": 39.4
+    },
+    {
+      "ref": "P2",
+      "pin": 19,
+      "module": {
+        "signal": "GPIO1_B5",
+        "ball": "E25",
+        "voltage": "1.8V"
+      },
+      "elf": "GMAC1_INT",
+      "net": "GMAC1_INT",
+      "x_mm": 56.45,
+      "y_mm": 39.8
+    },
+    {
+      "ref": "P2",
+      "pin": 20,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 59.55,
+      "y_mm": 39.8
+    },
+    {
+      "ref": "P2",
+      "pin": 21,
+      "module": {
+        "signal": "GPIO1_B4",
+        "ball": "E24",
+        "voltage": "1.8V"
+      },
+      "elf": "GMAC1_RESET",
+      "net": "GMAC1_RESET",
+      "x_mm": 56.45,
+      "y_mm": 40.2
+    },
+    {
+      "ref": "P2",
+      "pin": 22,
+      "module": {
+        "signal": "PCIE30_PORT1_RX3N",
+        "ball": "B31",
+        "voltage": ""
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 59.55,
+      "y_mm": 40.2
+    },
+    {
+      "ref": "P2",
+      "pin": 23,
+      "module": {
+        "signal": "GPIO1_B1",
+        "ball": "D25",
+        "voltage": "1.8V"
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 56.45,
+      "y_mm": 40.6
+    },
+    {
+      "ref": "P2",
+      "pin": 24,
+      "module": {
+        "signal": "PCIE30_PORT1_RX3P",
+        "ball": "C31",
+        "voltage": ""
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 59.55,
+      "y_mm": 40.6
+    },
+    {
+      "ref": "P2",
+      "pin": 25,
+      "module": {
+        "signal": "GPIO1_A7",
+        "ball": "C25",
+        "voltage": "1.8V"
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 56.45,
+      "y_mm": 41
+    },
+    {
+      "ref": "P2",
+      "pin": 26,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 59.55,
+      "y_mm": 41
+    },
+    {
+      "ref": "P2",
+      "pin": 27,
+      "module": {
+        "signal": "GPIO1_A6",
+        "ball": "C24",
+        "voltage": "1.8V"
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 56.45,
+      "y_mm": 41.4
+    },
+    {
+      "ref": "P2",
+      "pin": 28,
+      "module": {
+        "signal": "PCIE30_PORT1_RX2N",
+        "ball": "A32",
+        "voltage": ""
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 59.55,
+      "y_mm": 41.4
+    },
+    {
+      "ref": "P2",
+      "pin": 29,
+      "module": {
+        "signal": "GPIO1_B2",
+        "ball": "D26",
+        "voltage": "1.8V"
+      },
+      "elf": "HP_DET_L",
+      "net": "HP_DET_L",
+      "x_mm": 56.45,
+      "y_mm": 41.8
+    },
+    {
+      "ref": "P2",
+      "pin": 30,
+      "module": {
+        "signal": "PCIE30_PORT1_RX2P",
+        "ball": "B32",
+        "voltage": ""
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 59.55,
+      "y_mm": 41.8
+    },
+    {
+      "ref": "P2",
+      "pin": 31,
+      "module": {
+        "signal": "GPIO1_D0",
+        "ball": "F26",
+        "voltage": "1.8V"
+      },
+      "elf": "I2C5--I2C7--SCL",
+      "net": "",
+      "x_mm": 56.45,
+      "y_mm": 42.2
+    },
+    {
+      "ref": "P2",
+      "pin": 32,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 59.55,
+      "y_mm": 42.2
+    },
+    {
+      "ref": "P2",
+      "pin": 33,
+      "module": {
+        "signal": "GPIO1_D1",
+        "ball": "F27",
+        "voltage": "1.8V"
+      },
+      "elf": "I2C5--I2C7--SDA",
+      "net": "",
+      "x_mm": 56.45,
+      "y_mm": 42.6
+    },
+    {
+      "ref": "P2",
+      "pin": 34,
+      "module": {
+        "signal": "PCIE30_PORT0_TX1N",
+        "ball": "C34",
+        "voltage": ""
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 59.55,
+      "y_mm": 42.6
+    },
+    {
+      "ref": "P2",
+      "pin": 35,
+      "module": {
+        "signal": "GPIO1_C1",
+        "ball": "G27",
+        "voltage": "1.8V"
+      },
+      "elf": "I2C3_SCL",
+      "net": "I2C3_SCL",
+      "x_mm": 56.45,
+      "y_mm": 43
+    },
+    {
+      "ref": "P2",
+      "pin": 36,
+      "module": {
+        "signal": "PCIE30_PORT0_TX1P",
+        "ball": "C33",
+        "voltage": ""
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 59.55,
+      "y_mm": 43
+    },
+    {
+      "ref": "P2",
+      "pin": 37,
+      "module": {
+        "signal": "GPIO1_D6",
+        "ball": "F24",
+        "voltage": "1.8V"
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 56.45,
+      "y_mm": 43.4
+    },
+    {
+      "ref": "P2",
+      "pin": 38,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 59.55,
+      "y_mm": 43.4
+    },
+    {
+      "ref": "P2",
+      "pin": 39,
+      "module": {
+        "signal": "GPIO1_D2",
+        "ball": "F28",
+        "voltage": "1.8V"
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 56.45,
+      "y_mm": 43.8
+    },
+    {
+      "ref": "P2",
+      "pin": 40,
+      "module": {
+        "signal": "PCIE30_PORT0_TX0N",
+        "ball": "D33",
+        "voltage": ""
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 59.55,
+      "y_mm": 43.8
+    },
+    {
+      "ref": "P2",
+      "pin": 41,
+      "module": {
+        "signal": "GPIO1_B7",
+        "ball": "E27",
+        "voltage": "1.8V"
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 56.45,
+      "y_mm": 44.2
+    },
+    {
+      "ref": "P2",
+      "pin": 42,
+      "module": {
+        "signal": "PCIE30_PORT0_TX0P",
+        "ball": "D32",
+        "voltage": ""
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 59.55,
+      "y_mm": 44.2
+    },
+    {
+      "ref": "P2",
+      "pin": 43,
+      "module": {
+        "signal": "GPIO1_C0",
+        "ball": "G29",
+        "voltage": "1.8V"
+      },
+      "elf": "I2C3_SDA",
+      "net": "I2C3_SDA",
+      "x_mm": 56.45,
+      "y_mm": 44.6
+    },
+    {
+      "ref": "P2",
+      "pin": 44,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 59.55,
+      "y_mm": 44.6
+    },
+    {
+      "ref": "P2",
+      "pin": 45,
+      "module": {
+        "signal": "GPIO1_B6",
+        "ball": "E26",
+        "voltage": "1.8V"
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 56.45,
+      "y_mm": 45
+    },
+    {
+      "ref": "P2",
+      "pin": 46,
+      "module": {
+        "signal": "PCIE30_PORT0_REFCLKN_IN",
+        "ball": "E34",
+        "voltage": ""
+      },
+      "elf": "PCIE30_PORT0_REFCLK_IN_N",
+      "net": "",
+      "x_mm": 59.55,
+      "y_mm": 45
+    },
+    {
+      "ref": "P2",
+      "pin": 47,
+      "module": {
+        "signal": "GPIO1_B3",
+        "ball": "D27",
+        "voltage": "1.8V"
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 56.45,
+      "y_mm": 45.4
+    },
+    {
+      "ref": "P2",
+      "pin": 48,
+      "module": {
+        "signal": "PCIE30_PORT0_REFCLKP_IN",
+        "ball": "E33",
+        "voltage": ""
+      },
+      "elf": "PCIE30_PORT0_REFCLK_IN_P",
+      "net": "",
+      "x_mm": 59.55,
+      "y_mm": 45.4
+    },
+    {
+      "ref": "P2",
+      "pin": 49,
+      "module": {
+        "signal": "GPIO1_C7",
+        "ball": "E29",
+        "voltage": "1.8V"
+      },
+      "elf": "I2S0_SDO0",
+      "net": "I2S0_SDO0",
+      "x_mm": 56.45,
+      "y_mm": 45.8
+    },
+    {
+      "ref": "P2",
+      "pin": 50,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 59.55,
+      "y_mm": 45.8
+    },
+    {
+      "ref": "P2",
+      "pin": 51,
+      "module": {
+        "signal": "GPIO1_C6",
+        "ball": "D29",
+        "voltage": "1.8V"
+      },
+      "elf": "CAM1_RST_L",
+      "net": "CAM1_RST_L",
+      "x_mm": 56.45,
+      "y_mm": 46.2
+    },
+    {
+      "ref": "P2",
+      "pin": 52,
+      "module": {
+        "signal": "PCIE30_PORT0_RX1N",
+        "ball": "F33",
+        "voltage": ""
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 59.55,
+      "y_mm": 46.2
+    },
+    {
+      "ref": "P2",
+      "pin": 53,
+      "module": {
+        "signal": "GPIO1_C5",
+        "ball": "D30",
+        "voltage": "1.8V"
+      },
+      "elf": "I2S0_LRCK",
+      "net": "I2S0_LRCK",
+      "x_mm": 56.45,
+      "y_mm": 46.6
+    },
+    {
+      "ref": "P2",
+      "pin": 54,
+      "module": {
+        "signal": "PCIE30_PORT0_RX1P",
+        "ball": "F32",
+        "voltage": ""
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 59.55,
+      "y_mm": 46.6
+    },
+    {
+      "ref": "P2",
+      "pin": 55,
+      "module": {
+        "signal": "GPIO1_C3",
+        "ball": "E31",
+        "voltage": "1.8V"
+      },
+      "elf": "I2S0_SCLK",
+      "net": "I2S0_SCLK",
+      "x_mm": 56.45,
+      "y_mm": 47
+    },
+    {
+      "ref": "P2",
+      "pin": 56,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 59.55,
+      "y_mm": 47
+    },
+    {
+      "ref": "P2",
+      "pin": 57,
+      "module": {
+        "signal": "GPIO1_D5",
+        "ball": "G26",
+        "voltage": "1.8V"
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 56.45,
+      "y_mm": 47.4
+    },
+    {
+      "ref": "P2",
+      "pin": 58,
+      "module": {
+        "signal": "PCIE30_PORT0_RX0N",
+        "ball": "G34",
+        "voltage": ""
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 59.55,
+      "y_mm": 47.4
+    },
+    {
+      "ref": "P2",
+      "pin": 59,
+      "module": {
+        "signal": "GPIO1_D4",
+        "ball": "D28",
+        "voltage": "1.8V"
+      },
+      "elf": "I2S0_SDI0",
+      "net": "I2S0_SDI0",
+      "x_mm": 56.45,
+      "y_mm": 47.8
+    },
+    {
+      "ref": "P2",
+      "pin": 60,
+      "module": {
+        "signal": "PCIE30_PORT0_RX0P",
+        "ball": "G33",
+        "voltage": ""
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 59.55,
+      "y_mm": 47.8
+    },
+    {
+      "ref": "P2",
+      "pin": 61,
+      "module": {
+        "signal": "GPIO1_D3",
+        "ball": "E28",
+        "voltage": "1.8V"
+      },
+      "elf": "CAM1_PWDN",
+      "net": "CAM1_PWDN",
+      "x_mm": 56.45,
+      "y_mm": 48.2
+    },
+    {
+      "ref": "P2",
+      "pin": 62,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 59.55,
+      "y_mm": 48.2
+    },
+    {
+      "ref": "P2",
+      "pin": 63,
+      "module": {
+        "signal": "GPIO1_C4",
+        "ball": "E30",
+        "voltage": "1.8V"
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 56.45,
+      "y_mm": 48.6
+    },
+    {
+      "ref": "P2",
+      "pin": 64,
+      "module": {
+        "signal": "PCIE20_1_REFCLKN",
+        "ball": "H33",
+        "voltage": ""
+      },
+      "elf": "PCIE20_1_REFCLK_N",
+      "net": "PCIE20_1_REFCLK_N",
+      "x_mm": 59.55,
+      "y_mm": 48.6
+    },
+    {
+      "ref": "P2",
+      "pin": 65,
+      "module": {
+        "signal": "GPIO1_C2",
+        "ball": "F30",
+        "voltage": "1.8V"
+      },
+      "elf": "I2S0_MCLK",
+      "net": "I2S0_MCLK",
+      "x_mm": 56.45,
+      "y_mm": 49
+    },
+    {
+      "ref": "P2",
+      "pin": 66,
+      "module": {
+        "signal": "PCIE20_1_REFCLKP",
+        "ball": "H32",
+        "voltage": ""
+      },
+      "elf": "PCIE20_1_REFCLK_P",
+      "net": "PCIE20_1_REFCLK_P",
+      "x_mm": 59.55,
+      "y_mm": 49
+    },
+    {
+      "ref": "P2",
+      "pin": 67,
+      "module": {
+        "signal": "GPIO1_A4",
+        "ball": "B25",
+        "voltage": "1.8V"
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 56.45,
+      "y_mm": 49.4
+    },
+    {
+      "ref": "P2",
+      "pin": 68,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 59.55,
+      "y_mm": 49.4
+    },
+    {
+      "ref": "P2",
+      "pin": 69,
+      "module": {
+        "signal": "GPIO1_A0",
+        "ball": "A24",
+        "voltage": "1.8V"
+      },
+      "elf": "SPI1--SPI4--MISO",
+      "net": "",
+      "x_mm": 56.45,
+      "y_mm": 49.8
+    },
+    {
+      "ref": "P2",
+      "pin": 70,
+      "module": {
+        "signal": "PCIE20_1_RXN/SATA30_1_RXN",
+        "ball": "J34",
+        "voltage": ""
+      },
+      "elf": "PCIE20_1_RX_N",
+      "net": "PCIE20_1_RX_N",
+      "x_mm": 59.55,
+      "y_mm": 49.8
+    },
+    {
+      "ref": "P2",
+      "pin": 71,
+      "module": {
+        "signal": "GPIO1_A5",
+        "ball": "B26",
+        "voltage": "1.8V"
+      },
+      "elf": "HDMI_HPD_18",
+      "net": "HDMI_HPD_18",
+      "x_mm": 56.45,
+      "y_mm": 50.2
+    },
+    {
+      "ref": "P2",
+      "pin": 72,
+      "module": {
+        "signal": "PCIE20_1_RXP/SATA30_1_RXP",
+        "ball": "J33",
+        "voltage": ""
+      },
+      "elf": "PCIE20_1_RX_P",
+      "net": "PCIE20_1_RX_P",
+      "x_mm": 59.55,
+      "y_mm": 50.2
+    },
+    {
+      "ref": "P2",
+      "pin": 73,
+      "module": {
+        "signal": "GPIO1_A1",
+        "ball": "A25",
+        "voltage": "1.8V"
+      },
+      "elf": "SPI1--SPI4--MOSI",
+      "net": "",
+      "x_mm": 56.45,
+      "y_mm": 50.6
+    },
+    {
+      "ref": "P2",
+      "pin": 74,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 59.55,
+      "y_mm": 50.6
+    },
+    {
+      "ref": "P2",
+      "pin": 75,
+      "module": {
+        "signal": "GPIO1_B0",
+        "ball": "C27",
+        "voltage": "1.8V"
+      },
+      "elf": "TYPEC0_INT",
+      "net": "TYPEC0_INT",
+      "x_mm": 56.45,
+      "y_mm": 51
+    },
+    {
+      "ref": "P2",
+      "pin": 76,
+      "module": {
+        "signal": "PCIE20_1_TXN/SATA30_1_TXN",
+        "ball": "K34",
+        "voltage": ""
+      },
+      "elf": "PCIE20_1_TX_N",
+      "net": "PCIE20_1_TX_N",
+      "x_mm": 59.55,
+      "y_mm": 51
+    },
+    {
+      "ref": "P2",
+      "pin": 77,
+      "module": {
+        "signal": "GPIO1_A2",
+        "ball": "A26",
+        "voltage": "1.8V"
+      },
+      "elf": "SPI1--SPI4--CLK",
+      "net": "",
+      "x_mm": 56.45,
+      "y_mm": 51.4
+    },
+    {
+      "ref": "P2",
+      "pin": 78,
+      "module": {
+        "signal": "PCIE20_1_TXP/SATA30_1_TXP",
+        "ball": "K33",
+        "voltage": ""
+      },
+      "elf": "PCIE20_1_TX_P",
+      "net": "PCIE20_1_TX_P",
+      "x_mm": 59.55,
+      "y_mm": 51.4
+    },
+    {
+      "ref": "P2",
+      "pin": 79,
+      "module": {
+        "signal": "GPIO1_A3",
+        "ball": "A27",
+        "voltage": "1.8V"
+      },
+      "elf": "SPI1--SPI4--CS",
+      "net": "",
+      "x_mm": 56.45,
+      "y_mm": 51.8
+    },
+    {
+      "ref": "P2",
+      "pin": 80,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 59.55,
+      "y_mm": 51.8
+    },
+    {
+      "ref": "P2",
+      "pin": 81,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 56.45,
+      "y_mm": 52.2
+    },
+    {
+      "ref": "P2",
+      "pin": 82,
+      "module": {
+        "signal": "PCIE20_0_REFCLKN",
+        "ball": "L33",
+        "voltage": ""
+      },
+      "elf": "PCIE20_0_REFCLK_N",
+      "net": "",
+      "x_mm": 59.55,
+      "y_mm": 52.2
+    },
+    {
+      "ref": "P2",
+      "pin": 83,
+      "module": {
+        "signal": "PCIE20_2_REFCLKP",
+        "ball": "G31",
+        "voltage": ""
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 56.45,
+      "y_mm": 52.6
+    },
+    {
+      "ref": "P2",
+      "pin": 84,
+      "module": {
+        "signal": "PCIE20_0_REFCLKP",
+        "ball": "L32",
+        "voltage": ""
+      },
+      "elf": "PCIE20_0_REFCLK_P",
+      "net": "",
+      "x_mm": 59.55,
+      "y_mm": 52.6
+    },
+    {
+      "ref": "P2",
+      "pin": 85,
+      "module": {
+        "signal": "PCIE20_2_REFCLKN",
+        "ball": "G30",
+        "voltage": ""
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 56.45,
+      "y_mm": 53
+    },
+    {
+      "ref": "P2",
+      "pin": 86,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 59.55,
+      "y_mm": 53
+    },
+    {
+      "ref": "P2",
+      "pin": 87,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 56.45,
+      "y_mm": 53.4
+    },
+    {
+      "ref": "P2",
+      "pin": 88,
+      "module": {
+        "signal": "PCIE20_0_TXN/SATA30_0_TXN",
+        "ball": "M33",
+        "voltage": ""
+      },
+      "elf": "PCIE20_0_TX_N",
+      "net": "",
+      "x_mm": 59.55,
+      "y_mm": 53.4
+    },
+    {
+      "ref": "P2",
+      "pin": 89,
+      "module": {
+        "signal": "PCIE20_2_TXP/SATA30_2_TXP",
+        "ball": "H30",
+        "voltage": ""
+      },
+      "elf": "USB3_HOST1_SSTX_P",
+      "net": "TX_P",
+      "x_mm": 56.45,
+      "y_mm": 53.8
+    },
+    {
+      "ref": "P2",
+      "pin": 90,
+      "module": {
+        "signal": "PCIE20_0_TXP/SATA30_0_TXP",
+        "ball": "M34",
+        "voltage": ""
+      },
+      "elf": "PCIE20_0_TX_P",
+      "net": "",
+      "x_mm": 59.55,
+      "y_mm": 53.8
+    },
+    {
+      "ref": "P2",
+      "pin": 91,
+      "module": {
+        "signal": "PCIE20_2_TXN/SATA30_2_TXN",
+        "ball": "H29",
+        "voltage": ""
+      },
+      "elf": "USB3_HOST1_SSTX_N",
+      "net": "TX_N",
+      "x_mm": 56.45,
+      "y_mm": 54.2
+    },
+    {
+      "ref": "P2",
+      "pin": 92,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 59.55,
+      "y_mm": 54.2
+    },
+    {
+      "ref": "P2",
+      "pin": 93,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 56.45,
+      "y_mm": 54.6
+    },
+    {
+      "ref": "P2",
+      "pin": 94,
+      "module": {
+        "signal": "PCIE20_0_RXN/SATA30_0_RXN",
+        "ball": "N34",
+        "voltage": ""
+      },
+      "elf": "PCIE20_0_RX_N",
+      "net": "",
+      "x_mm": 59.55,
+      "y_mm": 54.6
+    },
+    {
+      "ref": "P2",
+      "pin": 95,
+      "module": {
+        "signal": "PCIE20_2_RXP/SATA30_2_RXP",
+        "ball": "J31",
+        "voltage": ""
+      },
+      "elf": "USB3_HOST1_SSRX_P",
+      "net": "RX_P",
+      "x_mm": 56.45,
+      "y_mm": 55
+    },
+    {
+      "ref": "P2",
+      "pin": 96,
+      "module": {
+        "signal": "PCIE20_0_RXP/SATA30_0_RXP",
+        "ball": "N33",
+        "voltage": ""
+      },
+      "elf": "PCIE20_0_RX_P",
+      "net": "",
+      "x_mm": 59.55,
+      "y_mm": 55
+    },
+    {
+      "ref": "P2",
+      "pin": 97,
+      "module": {
+        "signal": "PCIE20_2_RXN/SATA30_2_RXN",
+        "ball": "J30",
+        "voltage": ""
+      },
+      "elf": "USB3_HOST1_SSRX_N",
+      "net": "RX_N",
+      "x_mm": 56.45,
+      "y_mm": 55.4
+    },
+    {
+      "ref": "P2",
+      "pin": 98,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 59.55,
+      "y_mm": 55.4
+    },
+    {
+      "ref": "P2",
+      "pin": 99,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 56.45,
+      "y_mm": 55.8
+    },
+    {
+      "ref": "P2",
+      "pin": 100,
+      "module": {
+        "signal": "RESET_L",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "RESET_L",
+      "net": "RESET_L",
+      "x_mm": 59.55,
+      "y_mm": 55.8
+    },
+    {
+      "ref": "P3",
+      "pin": 1,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 12.95,
+      "y_mm": 70.2
+    },
+    {
+      "ref": "P3",
+      "pin": 2,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 16.05,
+      "y_mm": 70.2
+    },
+    {
+      "ref": "P3",
+      "pin": 3,
+      "module": {
+        "signal": "TYPEC0_SSRX1N",
+        "ball": "AP13",
+        "voltage": ""
+      },
+      "elf": "USB3_OTG0_SSRX1_N",
+      "net": "USB3_OTG0_SSRX1_N",
+      "x_mm": 12.95,
+      "y_mm": 70.6
+    },
+    {
+      "ref": "P3",
+      "pin": 4,
+      "module": {
+        "signal": "TYPEC1_OTG_DM",
+        "ball": "AL9",
+        "voltage": ""
+      },
+      "elf": "SERVICE_N",
+      "net": "SERVICE_N",
+      "x_mm": 16.05,
+      "y_mm": 70.6
+    },
+    {
+      "ref": "P3",
+      "pin": 5,
+      "module": {
+        "signal": "TYPEC0_SSRX1P",
+        "ball": "AN13",
+        "voltage": ""
+      },
+      "elf": "USB3_OTG0_SSRX1_P",
+      "net": "USB3_OTG0_SSRX1_P",
+      "x_mm": 12.95,
+      "y_mm": 71
+    },
+    {
+      "ref": "P3",
+      "pin": 6,
+      "module": {
+        "signal": "TYPEC1_OTG_DP",
+        "ball": "AK9",
+        "voltage": ""
+      },
+      "elf": "SERVICE_P",
+      "net": "SERVICE_P",
+      "x_mm": 16.05,
+      "y_mm": 71
+    },
+    {
+      "ref": "P3",
+      "pin": 7,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 12.95,
+      "y_mm": 71.4
+    },
+    {
+      "ref": "P3",
+      "pin": 8,
+      "module": {
+        "signal": "TYPEC1_SBU1",
+        "ball": "AL10",
+        "voltage": ""
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 16.05,
+      "y_mm": 71.4
+    },
+    {
+      "ref": "P3",
+      "pin": 9,
+      "module": {
+        "signal": "TYPEC0_SSTX1P",
+        "ball": "AP14",
+        "voltage": ""
+      },
+      "elf": "USB3_OTG0_SSTX1_P",
+      "net": "USB3_OTG0_SSTX1_P",
+      "x_mm": 12.95,
+      "y_mm": 71.8
+    },
+    {
+      "ref": "P3",
+      "pin": 10,
+      "module": {
+        "signal": "TYPEC1_SBU2",
+        "ball": "AM10",
+        "voltage": ""
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 16.05,
+      "y_mm": 71.8
+    },
+    {
+      "ref": "P3",
+      "pin": 11,
+      "module": {
+        "signal": "TYPEC0_SSTX1N",
+        "ball": "AN14",
+        "voltage": ""
+      },
+      "elf": "USB3_OTG0_SSTX1_N",
+      "net": "USB3_OTG0_SSTX1_N",
+      "x_mm": 12.95,
+      "y_mm": 72.2
+    },
+    {
+      "ref": "P3",
+      "pin": 12,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 16.05,
+      "y_mm": 72.2
+    },
+    {
+      "ref": "P3",
+      "pin": 13,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 12.95,
+      "y_mm": 72.6
+    },
+    {
+      "ref": "P3",
+      "pin": 14,
+      "module": {
+        "signal": "TYPEC0_USB20_OTG_ID",
+        "ball": "AL14",
+        "voltage": ""
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 16.05,
+      "y_mm": 72.6
+    },
+    {
+      "ref": "P3",
+      "pin": 15,
+      "module": {
+        "signal": "TYPEC0_SSRX2N",
+        "ball": "AP15",
+        "voltage": ""
+      },
+      "elf": "USB3_OTG0_SSRX2_N",
+      "net": "USB3_OTG0_SSRX2_N",
+      "x_mm": 12.95,
+      "y_mm": 73
+    },
+    {
+      "ref": "P3",
+      "pin": 16,
+      "module": {
+        "signal": "TYPEC0_USB20_VBUSDET",
+        "ball": "AM14",
+        "voltage": ""
+      },
+      "elf": "USB2_OTG0_VBUSDET",
+      "net": "USB2_OTG0_VBUSDET",
+      "x_mm": 16.05,
+      "y_mm": 73
+    },
+    {
+      "ref": "P3",
+      "pin": 17,
+      "module": {
+        "signal": "TYPEC0_SSRX2P",
+        "ball": "AN15",
+        "voltage": ""
+      },
+      "elf": "USB3_OTG0_SSRX2_P",
+      "net": "USB3_OTG0_SSRX2_P",
+      "x_mm": 12.95,
+      "y_mm": 73.4
+    },
+    {
+      "ref": "P3",
+      "pin": 18,
+      "module": {
+        "signal": "TYPEC0_OTG_DM",
+        "ball": "AM12",
+        "voltage": ""
+      },
+      "elf": "USB2_OTG0_D_N",
+      "net": "USB2_OTG0_D_N",
+      "x_mm": 16.05,
+      "y_mm": 73.4
+    },
+    {
+      "ref": "P3",
+      "pin": 19,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 12.95,
+      "y_mm": 73.8
+    },
+    {
+      "ref": "P3",
+      "pin": 20,
+      "module": {
+        "signal": "TYPEC0_OTG_DP",
+        "ball": "AL12",
+        "voltage": ""
+      },
+      "elf": "USB2_OTG0_D_P",
+      "net": "USB2_OTG0_D_P",
+      "x_mm": 16.05,
+      "y_mm": 73.8
+    },
+    {
+      "ref": "P3",
+      "pin": 21,
+      "module": {
+        "signal": "TYPEC0_SSTX2P",
+        "ball": "AP16",
+        "voltage": ""
+      },
+      "elf": "USB3_OTG0_SSTX2_P",
+      "net": "USB3_OTG0_SSTX2_P",
+      "x_mm": 12.95,
+      "y_mm": 74.2
+    },
+    {
+      "ref": "P3",
+      "pin": 22,
+      "module": {
+        "signal": "TYPEC0_SBU1",
+        "ball": "AL15",
+        "voltage": ""
+      },
+      "elf": "DP_TX_AUX_P",
+      "net": "DP_TX_AUX_P",
+      "x_mm": 16.05,
+      "y_mm": 74.2
+    },
+    {
+      "ref": "P3",
+      "pin": 23,
+      "module": {
+        "signal": "TYPEC0_SSTX2N",
+        "ball": "AN16",
+        "voltage": ""
+      },
+      "elf": "USB3_OTG0_SSTX2_N",
+      "net": "USB3_OTG0_SSTX2_N",
+      "x_mm": 12.95,
+      "y_mm": 74.6
+    },
+    {
+      "ref": "P3",
+      "pin": 24,
+      "module": {
+        "signal": "TYPEC0_SBU2",
+        "ball": "AM15",
+        "voltage": ""
+      },
+      "elf": "DP_TX_AUX_N",
+      "net": "DP_TX_AUX_N",
+      "x_mm": 16.05,
+      "y_mm": 74.6
+    },
+    {
+      "ref": "P3",
+      "pin": 25,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 12.95,
+      "y_mm": 75
+    },
+    {
+      "ref": "P3",
+      "pin": 26,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 16.05,
+      "y_mm": 75
+    },
+    {
+      "ref": "P3",
+      "pin": 27,
+      "module": {
+        "signal": "MIPI_DPHY1_TX_D0N",
+        "ball": "AP18",
+        "voltage": ""
+      },
+      "elf": "SDMMC1_D1_M0",
+      "net": "",
+      "x_mm": 12.95,
+      "y_mm": 75.4
+    },
+    {
+      "ref": "P3",
+      "pin": 28,
+      "module": {
+        "signal": "MIPI_DPHY1_RX_D0P",
+        "ball": "AK18",
+        "voltage": ""
+      },
+      "elf": "UART4_TX_M1",
+      "net": "",
+      "x_mm": 16.05,
+      "y_mm": 75.4
+    },
+    {
+      "ref": "P3",
+      "pin": 29,
+      "module": {
+        "signal": "MIPI_DPHY1_TX_D0P",
+        "ball": "AN18",
+        "voltage": ""
+      },
+      "elf": "SDMMC1_D0_M0",
+      "net": "",
+      "x_mm": 12.95,
+      "y_mm": 75.8
+    },
+    {
+      "ref": "P3",
+      "pin": 30,
+      "module": {
+        "signal": "MIPI_DPHY1_RX_D0N",
+        "ball": "AL18",
+        "voltage": ""
+      },
+      "elf": "UART4_RX_M1",
+      "net": "",
+      "x_mm": 16.05,
+      "y_mm": 75.8
+    },
+    {
+      "ref": "P3",
+      "pin": 31,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 12.95,
+      "y_mm": 76.2
+    },
+    {
+      "ref": "P3",
+      "pin": 32,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 16.05,
+      "y_mm": 76.2
+    },
+    {
+      "ref": "P3",
+      "pin": 33,
+      "module": {
+        "signal": "MIPI_DPHY1_TX_D1N",
+        "ball": "AP19",
+        "voltage": ""
+      },
+      "elf": "SDMMC1_CLK_M0",
+      "net": "",
+      "x_mm": 12.95,
+      "y_mm": 76.6
+    },
+    {
+      "ref": "P3",
+      "pin": 34,
+      "module": {
+        "signal": "MIPI_DPHY1_RX_D1P",
+        "ball": "AK19",
+        "voltage": ""
+      },
+      "elf": "UART4_RTSN_M1",
+      "net": "",
+      "x_mm": 16.05,
+      "y_mm": 76.6
+    },
+    {
+      "ref": "P3",
+      "pin": 35,
+      "module": {
+        "signal": "MIPI_DPHY1_TX_D1P",
+        "ball": "AN19",
+        "voltage": ""
+      },
+      "elf": "SDMMC1_CMD_M0",
+      "net": "",
+      "x_mm": 12.95,
+      "y_mm": 77
+    },
+    {
+      "ref": "P3",
+      "pin": 36,
+      "module": {
+        "signal": "MIPI_DPHY1_RX_D1N",
+        "ball": "AL19",
+        "voltage": ""
+      },
+      "elf": "UART4_CTSN_M1",
+      "net": "",
+      "x_mm": 16.05,
+      "y_mm": 77
+    },
+    {
+      "ref": "P3",
+      "pin": 37,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 12.95,
+      "y_mm": 77.4
+    },
+    {
+      "ref": "P3",
+      "pin": 38,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 16.05,
+      "y_mm": 77.4
+    },
+    {
+      "ref": "P3",
+      "pin": 39,
+      "module": {
+        "signal": "MIPI_DPHY1_TX_CLKN",
+        "ball": "AP20",
+        "voltage": ""
+      },
+      "elf": "SDMMC1_D3_M0",
+      "net": "",
+      "x_mm": 12.95,
+      "y_mm": 77.8
+    },
+    {
+      "ref": "P3",
+      "pin": 40,
+      "module": {
+        "signal": "MIPI_DPHY1_RX_CLKP",
+        "ball": "AK20",
+        "voltage": ""
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 16.05,
+      "y_mm": 77.8
+    },
+    {
+      "ref": "P3",
+      "pin": 41,
+      "module": {
+        "signal": "MIPI_DPHY1_TX_CLKP",
+        "ball": "AN20",
+        "voltage": ""
+      },
+      "elf": "SDMMC1_D2_M0",
+      "net": "",
+      "x_mm": 12.95,
+      "y_mm": 78.2
+    },
+    {
+      "ref": "P3",
+      "pin": 42,
+      "module": {
+        "signal": "MIPI_DPHY1_RX_CLKN",
+        "ball": "AL20",
+        "voltage": ""
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 16.05,
+      "y_mm": 78.2
+    },
+    {
+      "ref": "P3",
+      "pin": 43,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 12.95,
+      "y_mm": 78.6
+    },
+    {
+      "ref": "P3",
+      "pin": 44,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 16.05,
+      "y_mm": 78.6
+    },
+    {
+      "ref": "P3",
+      "pin": 45,
+      "module": {
+        "signal": "MIPI_DPHY1_TX_D2N",
+        "ball": "AP21",
+        "voltage": ""
+      },
+      "elf": "I2S2_SDO_M0",
+      "net": "",
+      "x_mm": 12.95,
+      "y_mm": 79
+    },
+    {
+      "ref": "P3",
+      "pin": 46,
+      "module": {
+        "signal": "MIPI_DPHY1_RX_D2P",
+        "ball": "AK21",
+        "voltage": ""
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 16.05,
+      "y_mm": 79
+    },
+    {
+      "ref": "P3",
+      "pin": 47,
+      "module": {
+        "signal": "MIPI_DPHY1_TX_D2P",
+        "ball": "AN21",
+        "voltage": ""
+      },
+      "elf": "I2S2_SCLK_M0",
+      "net": "",
+      "x_mm": 12.95,
+      "y_mm": 79.4
+    },
+    {
+      "ref": "P3",
+      "pin": 48,
+      "module": {
+        "signal": "MIPI_DPHY1_RX_D2N",
+        "ball": "AL21",
+        "voltage": ""
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 16.05,
+      "y_mm": 79.4
+    },
+    {
+      "ref": "P3",
+      "pin": 49,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 12.95,
+      "y_mm": 79.8
+    },
+    {
+      "ref": "P3",
+      "pin": 50,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 16.05,
+      "y_mm": 79.8
+    },
+    {
+      "ref": "P3",
+      "pin": 51,
+      "module": {
+        "signal": "MIPI_DPHY1_TX_D3N",
+        "ball": "AP22",
+        "voltage": ""
+      },
+      "elf": "I2S2_LRCK_M0",
+      "net": "",
+      "x_mm": 12.95,
+      "y_mm": 80.2
+    },
+    {
+      "ref": "P3",
+      "pin": 52,
+      "module": {
+        "signal": "MIPI_DPHY1_RX_D3P",
+        "ball": "AK22",
+        "voltage": ""
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 16.05,
+      "y_mm": 80.2
+    },
+    {
+      "ref": "P3",
+      "pin": 53,
+      "module": {
+        "signal": "MIPI_DPHY1_TX_D3P",
+        "ball": "AN22",
+        "voltage": ""
+      },
+      "elf": "I2S2_SDI_M0",
+      "net": "",
+      "x_mm": 12.95,
+      "y_mm": 80.6
+    },
+    {
+      "ref": "P3",
+      "pin": 54,
+      "module": {
+        "signal": "MIPI_DPHY1_RX_D3N",
+        "ball": "AL22",
+        "voltage": ""
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 16.05,
+      "y_mm": 80.6
+    },
+    {
+      "ref": "P3",
+      "pin": 55,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 12.95,
+      "y_mm": 81
+    },
+    {
+      "ref": "P3",
+      "pin": 56,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 16.05,
+      "y_mm": 81
+    },
+    {
+      "ref": "P3",
+      "pin": 57,
+      "module": {
+        "signal": "MIPI_DPHY0_TX_D0N",
+        "ball": "AP24",
+        "voltage": ""
+      },
+      "elf": "MIPI_DPHY_DSI_TX_D0_N",
+      "net": "MIPI_DPHY_DSI_TX_D0_N",
+      "x_mm": 12.95,
+      "y_mm": 81.4
+    },
+    {
+      "ref": "P3",
+      "pin": 58,
+      "module": {
+        "signal": "MIPI_DPHY0_RX_D0P",
+        "ball": "AN29",
+        "voltage": ""
+      },
+      "elf": "MIPI_DPHY_CSI0_RX_D0_P",
+      "net": "MIPI_DPHY_CSI0_RX_D0_P",
+      "x_mm": 16.05,
+      "y_mm": 81.4
+    },
+    {
+      "ref": "P3",
+      "pin": 59,
+      "module": {
+        "signal": "MIPI_DPHY0_TX_D0P",
+        "ball": "AN24",
+        "voltage": ""
+      },
+      "elf": "MIPI_DPHY_DSI_TX_D0_P",
+      "net": "MIPI_DPHY_DSI_TX_D0_P",
+      "x_mm": 12.95,
+      "y_mm": 81.8
+    },
+    {
+      "ref": "P3",
+      "pin": 60,
+      "module": {
+        "signal": "MIPI_DPHY0_RX_D0N",
+        "ball": "AP29",
+        "voltage": ""
+      },
+      "elf": "MIPI_DPHY_CSI0_RX_D0_N",
+      "net": "MIPI_DPHY_CSI0_RX_D0_N",
+      "x_mm": 16.05,
+      "y_mm": 81.8
+    },
+    {
+      "ref": "P3",
+      "pin": 61,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 12.95,
+      "y_mm": 82.2
+    },
+    {
+      "ref": "P3",
+      "pin": 62,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 16.05,
+      "y_mm": 82.2
+    },
+    {
+      "ref": "P3",
+      "pin": 63,
+      "module": {
+        "signal": "MIPI_DPHY0_TX_D1N",
+        "ball": "AP25",
+        "voltage": ""
+      },
+      "elf": "MIPI_DPHY_DSI_TX_D1_N",
+      "net": "MIPI_DPHY_DSI_TX_D1_N",
+      "x_mm": 12.95,
+      "y_mm": 82.6
+    },
+    {
+      "ref": "P3",
+      "pin": 64,
+      "module": {
+        "signal": "MIPI_DPHY0_RX_D1P",
+        "ball": "AN30",
+        "voltage": ""
+      },
+      "elf": "MIPI_DPHY_CSI0_RX_D1_P",
+      "net": "MIPI_DPHY_CSI0_RX_D1_P",
+      "x_mm": 16.05,
+      "y_mm": 82.6
+    },
+    {
+      "ref": "P3",
+      "pin": 65,
+      "module": {
+        "signal": "MIPI_DPHY0_TX_D1P",
+        "ball": "AN25",
+        "voltage": ""
+      },
+      "elf": "MIPI_DPHY_DSI_TX_D1_P",
+      "net": "MIPI_DPHY_DSI_TX_D1_P",
+      "x_mm": 12.95,
+      "y_mm": 83
+    },
+    {
+      "ref": "P3",
+      "pin": 66,
+      "module": {
+        "signal": "MIPI_DPHY0_RX_D1N",
+        "ball": "AP30",
+        "voltage": ""
+      },
+      "elf": "MIPI_DPHY_CSI0_RX_D1_N",
+      "net": "MIPI_DPHY_CSI0_RX_D1_N",
+      "x_mm": 16.05,
+      "y_mm": 83
+    },
+    {
+      "ref": "P3",
+      "pin": 67,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 12.95,
+      "y_mm": 83.4
+    },
+    {
+      "ref": "P3",
+      "pin": 68,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 16.05,
+      "y_mm": 83.4
+    },
+    {
+      "ref": "P3",
+      "pin": 69,
+      "module": {
+        "signal": "MIPI_DPHY0_TX_CLKN",
+        "ball": "AP26",
+        "voltage": ""
+      },
+      "elf": "MIPI_DPHY_DSI_TX_CLK_N",
+      "net": "MIPI_DPHY_DSI_TX_CLK_N",
+      "x_mm": 12.95,
+      "y_mm": 83.8
+    },
+    {
+      "ref": "P3",
+      "pin": 70,
+      "module": {
+        "signal": "MIPI_DPHY0_RX_CLKP",
+        "ball": "AN32",
+        "voltage": ""
+      },
+      "elf": "MIPI_DPHY_CSI0_RX_CLK_P",
+      "net": "MIPI_DPHY_CSI0_RX_CLK_P",
+      "x_mm": 16.05,
+      "y_mm": 83.8
+    },
+    {
+      "ref": "P3",
+      "pin": 71,
+      "module": {
+        "signal": "MIPI_DPHY0_TX_CLKP",
+        "ball": "AN26",
+        "voltage": ""
+      },
+      "elf": "MIPI_DPHY_DSI_TX_CLK_P",
+      "net": "MIPI_DPHY_DSI_TX_CLK_P",
+      "x_mm": 12.95,
+      "y_mm": 84.2
+    },
+    {
+      "ref": "P3",
+      "pin": 72,
+      "module": {
+        "signal": "MIPI_DPHY0_RX_CLKN",
+        "ball": "AP31",
+        "voltage": ""
+      },
+      "elf": "MIPI_DPHY_CSI0_RX_CLK_N",
+      "net": "MIPI_DPHY_CSI0_RX_CLK_N",
+      "x_mm": 16.05,
+      "y_mm": 84.2
+    },
+    {
+      "ref": "P3",
+      "pin": 73,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 12.95,
+      "y_mm": 84.6
+    },
+    {
+      "ref": "P3",
+      "pin": 74,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 16.05,
+      "y_mm": 84.6
+    },
+    {
+      "ref": "P3",
+      "pin": 75,
+      "module": {
+        "signal": "MIPI_DPHY0_TX_D2N",
+        "ball": "AP27",
+        "voltage": ""
+      },
+      "elf": "MIPI_DPHY_DSI_TX_D2_N",
+      "net": "MIPI_DPHY_DSI_TX_D2_N",
+      "x_mm": 12.95,
+      "y_mm": 85
+    },
+    {
+      "ref": "P3",
+      "pin": 76,
+      "module": {
+        "signal": "MIPI_DPHY0_RX_D2P",
+        "ball": "AN33",
+        "voltage": ""
+      },
+      "elf": "MIPI_DPHY_CSI0_RX_D2_P",
+      "net": "MIPI_DPHY_CSI0_RX_D2_P",
+      "x_mm": 16.05,
+      "y_mm": 85
+    },
+    {
+      "ref": "P3",
+      "pin": 77,
+      "module": {
+        "signal": "MIPI_DPHY0_TX_D2P",
+        "ball": "AN27",
+        "voltage": ""
+      },
+      "elf": "MIPI_DPHY_DSI_TX_D2_P",
+      "net": "MIPI_DPHY_DSI_TX_D2_P",
+      "x_mm": 12.95,
+      "y_mm": 85.4
+    },
+    {
+      "ref": "P3",
+      "pin": 78,
+      "module": {
+        "signal": "MIPI_DPHY0_RX_D2N",
+        "ball": "AP32",
+        "voltage": ""
+      },
+      "elf": "MIPI_DPHY_CSI0_RX_D2_N",
+      "net": "MIPI_DPHY_CSI0_RX_D2_N",
+      "x_mm": 16.05,
+      "y_mm": 85.4
+    },
+    {
+      "ref": "P3",
+      "pin": 79,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 12.95,
+      "y_mm": 85.8
+    },
+    {
+      "ref": "P3",
+      "pin": 80,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 16.05,
+      "y_mm": 85.8
+    },
+    {
+      "ref": "P3",
+      "pin": 81,
+      "module": {
+        "signal": "MIPI_DPHY0_TX_D3N",
+        "ball": "AP28",
+        "voltage": ""
+      },
+      "elf": "MIPI_DPHY_DSI_TX_D3_N",
+      "net": "MIPI_DPHY_DSI_TX_D3_N",
+      "x_mm": 12.95,
+      "y_mm": 86.2
+    },
+    {
+      "ref": "P3",
+      "pin": 82,
+      "module": {
+        "signal": "MIPI_DPHY0_RX_D3P",
+        "ball": "AN34",
+        "voltage": ""
+      },
+      "elf": "MIPI_DPHY_CSI0_RX_D3_P",
+      "net": "MIPI_DPHY_CSI0_RX_D3_P",
+      "x_mm": 16.05,
+      "y_mm": 86.2
+    },
+    {
+      "ref": "P3",
+      "pin": 83,
+      "module": {
+        "signal": "MIPI_DPHY0_TX_D3P",
+        "ball": "AN28",
+        "voltage": ""
+      },
+      "elf": "MIPI_DPHY_DSI_TX_D3_P",
+      "net": "MIPI_DPHY_DSI_TX_D3_P",
+      "x_mm": 12.95,
+      "y_mm": 86.6
+    },
+    {
+      "ref": "P3",
+      "pin": 84,
+      "module": {
+        "signal": "MIPI_DPHY0_RX_D3N",
+        "ball": "AP33",
+        "voltage": ""
+      },
+      "elf": "MIPI_DPHY_CSI0_RX_D3_N",
+      "net": "MIPI_DPHY_CSI0_RX_D3_N",
+      "x_mm": 16.05,
+      "y_mm": 86.6
+    },
+    {
+      "ref": "P3",
+      "pin": 85,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 12.95,
+      "y_mm": 87
+    },
+    {
+      "ref": "P3",
+      "pin": 86,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 16.05,
+      "y_mm": 87
+    },
+    {
+      "ref": "P3",
+      "pin": 87,
+      "module": {
+        "signal": "CARRIER_BOARD_EN",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "CARRIER_EN",
+      "net": "CARRIER_EN",
+      "x_mm": 12.95,
+      "y_mm": 87.4
+    },
+    {
+      "ref": "P3",
+      "pin": 88,
+      "module": {
+        "signal": "PWRON_L",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 16.05,
+      "y_mm": 87.4
+    },
+    {
+      "ref": "P3",
+      "pin": 89,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 12.95,
+      "y_mm": 87.8
+    },
+    {
+      "ref": "P3",
+      "pin": 90,
+      "module": {
+        "signal": "GPIO0_A4",
+        "ball": "P31",
+        "voltage": "1.8V"
+      },
+      "elf": "SDMMC0_DET_L",
+      "net": "",
+      "x_mm": 16.05,
+      "y_mm": 87.8
+    },
+    {
+      "ref": "P3",
+      "pin": 91,
+      "module": {
+        "signal": "VCC_DCIN",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "VCC12V_DCIN",
+      "net": "SOM12",
+      "x_mm": 12.95,
+      "y_mm": 88.2
+    },
+    {
+      "ref": "P3",
+      "pin": 92,
+      "module": {
+        "signal": "GPIO0_B0",
+        "ball": "L30",
+        "voltage": "1.8V"
+      },
+      "elf": "GMAC0_RESET",
+      "net": "GMAC0_RESET",
+      "x_mm": 16.05,
+      "y_mm": 88.2
+    },
+    {
+      "ref": "P3",
+      "pin": 93,
+      "module": {
+        "signal": "VCC_DCIN",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "VCC12V_DCIN",
+      "net": "SOM12",
+      "x_mm": 12.95,
+      "y_mm": 88.6
+    },
+    {
+      "ref": "P3",
+      "pin": 94,
+      "module": {
+        "signal": "GPIO0_B3",
+        "ball": "L29",
+        "voltage": "1.8V"
+      },
+      "elf": "GMAC0_INT",
+      "net": "GMAC0_INT",
+      "x_mm": 16.05,
+      "y_mm": 88.6
+    },
+    {
+      "ref": "P3",
+      "pin": 95,
+      "module": {
+        "signal": "VCC_DCIN",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "VCC12V_DCIN",
+      "net": "SOM12",
+      "x_mm": 12.95,
+      "y_mm": 89
+    },
+    {
+      "ref": "P3",
+      "pin": 96,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 16.05,
+      "y_mm": 89
+    },
+    {
+      "ref": "P3",
+      "pin": 97,
+      "module": {
+        "signal": "VCC_DCIN",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "VCC12V_DCIN",
+      "net": "SOM12",
+      "x_mm": 12.95,
+      "y_mm": 89.4
+    },
+    {
+      "ref": "P3",
+      "pin": 98,
+      "module": {
+        "signal": "VCC_DCIN",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "VCC12V_DCIN",
+      "net": "SOM12",
+      "x_mm": 16.05,
+      "y_mm": 89.4
+    },
+    {
+      "ref": "P3",
+      "pin": 99,
+      "module": {
+        "signal": "VCC_DCIN",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "VCC12V_DCIN",
+      "net": "SOM12",
+      "x_mm": 12.95,
+      "y_mm": 89.8
+    },
+    {
+      "ref": "P3",
+      "pin": 100,
+      "module": {
+        "signal": "VCC_DCIN",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "VCC12V_DCIN",
+      "net": "SOM12",
+      "x_mm": 16.05,
+      "y_mm": 89.8
+    },
+    {
+      "ref": "P4",
+      "pin": 1,
+      "module": {
+        "signal": "GPIO3_C0",
+        "ball": "Y29",
+        "voltage": "3.3V"
+      },
+      "elf": "DSI_INT",
+      "net": "DSI_INT",
+      "x_mm": 56.95,
+      "y_mm": 70.2
+    },
+    {
+      "ref": "P4",
+      "pin": 2,
+      "module": {
+        "signal": "GPIO0_C7",
+        "ball": "V31",
+        "voltage": "3.3V"
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 60.05,
+      "y_mm": 70.2
+    },
+    {
+      "ref": "P4",
+      "pin": 3,
+      "module": {
+        "signal": "GPIO3_C1",
+        "ball": "Y27",
+        "voltage": "3.3V"
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 56.95,
+      "y_mm": 70.6
+    },
+    {
+      "ref": "P4",
+      "pin": 4,
+      "module": {
+        "signal": "GPIO0_D0",
+        "ball": "W31",
+        "voltage": "3.3V"
+      },
+      "elf": "TYPEC0_PWREN",
+      "net": "TYPEC0_PWREN",
+      "x_mm": 60.05,
+      "y_mm": 70.6
+    },
+    {
+      "ref": "P4",
+      "pin": 5,
+      "module": {
+        "signal": "GMAC1_MDIO",
+        "ball": "Y30",
+        "voltage": "3.3V"
+      },
+      "elf": "GMAC1_MDIO",
+      "net": "GMAC1_MDIO",
+      "x_mm": 56.95,
+      "y_mm": 71
+    },
+    {
+      "ref": "P4",
+      "pin": 6,
+      "module": {
+        "signal": "GPIO0_D3",
+        "ball": "U33",
+        "voltage": "3.3V"
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 60.05,
+      "y_mm": 71
+    },
+    {
+      "ref": "P4",
+      "pin": 7,
+      "module": {
+        "signal": "GMAC1_MDC",
+        "ball": "Y31",
+        "voltage": "3.3V"
+      },
+      "elf": "GMAC1_MDC",
+      "net": "GMAC1_MDC",
+      "x_mm": 56.95,
+      "y_mm": 71.4
+    },
+    {
+      "ref": "P4",
+      "pin": 8,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 60.05,
+      "y_mm": 71.4
+    },
+    {
+      "ref": "P4",
+      "pin": 9,
+      "module": {
+        "signal": "GPIO3_B7",
+        "ball": "AA28",
+        "voltage": "3.3V"
+      },
+      "elf": "DSI_RESET",
+      "net": "DSI_RESET",
+      "x_mm": 56.95,
+      "y_mm": 71.8
+    },
+    {
+      "ref": "P4",
+      "pin": 10,
+      "module": {
+        "signal": "GMAC0_TXD3",
+        "ball": "AC34",
+        "voltage": "1.8V"
+      },
+      "elf": "GMAC0_TXD3_M0",
+      "net": "GMAC0_TXD3_M0",
+      "x_mm": 60.05,
+      "y_mm": 71.8
+    },
+    {
+      "ref": "P4",
+      "pin": 11,
+      "module": {
+        "signal": "GPIO3_D0",
+        "ball": "AH24",
+        "voltage": "3.3V"
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 56.95,
+      "y_mm": 72.2
+    },
+    {
+      "ref": "P4",
+      "pin": 12,
+      "module": {
+        "signal": "GMAC0_TXD2",
+        "ball": "AC33",
+        "voltage": "1.8V"
+      },
+      "elf": "GMAC0_TXD2_M0",
+      "net": "GMAC0_TXD2_M0",
+      "x_mm": 60.05,
+      "y_mm": 72.2
+    },
+    {
+      "ref": "P4",
+      "pin": 13,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 56.95,
+      "y_mm": 72.6
+    },
+    {
+      "ref": "P4",
+      "pin": 14,
+      "module": {
+        "signal": "GMAC0_TXD1",
+        "ball": "AD34",
+        "voltage": "1.8V"
+      },
+      "elf": "GMAC0_TXD1_M0",
+      "net": "GMAC0_TXD1_M0",
+      "x_mm": 60.05,
+      "y_mm": 72.6
+    },
+    {
+      "ref": "P4",
+      "pin": 15,
+      "module": {
+        "signal": "GPIO3_D1",
+        "ball": "AG23",
+        "voltage": "3.3V"
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 56.95,
+      "y_mm": 73
+    },
+    {
+      "ref": "P4",
+      "pin": 16,
+      "module": {
+        "signal": "GMAC0_TXD0",
+        "ball": "AD33",
+        "voltage": "1.8V"
+      },
+      "elf": "GMAC0_TXD0_M0",
+      "net": "GMAC0_TXD0_M0",
+      "x_mm": 60.05,
+      "y_mm": 73
+    },
+    {
+      "ref": "P4",
+      "pin": 17,
+      "module": {
+        "signal": "GPIO3_D3",
+        "ball": "AG24",
+        "voltage": "3.3V"
+      },
+      "elf": "GPIO4_C6--GPIO3_D3",
+      "net": "",
+      "x_mm": 56.95,
+      "y_mm": 73.4
+    },
+    {
+      "ref": "P4",
+      "pin": 18,
+      "module": {
+        "signal": "GMAC0_TXEN",
+        "ball": "AE34",
+        "voltage": "1.8V"
+      },
+      "elf": "GMAC0_TXCTL_M0",
+      "net": "GMAC0_TXCTL_M0",
+      "x_mm": 60.05,
+      "y_mm": 73.4
+    },
+    {
+      "ref": "P4",
+      "pin": 19,
+      "module": {
+        "signal": "GPIO3_D2",
+        "ball": "AG25",
+        "voltage": "3.3V"
+      },
+      "elf": "GPIO4_C7--GPIO3_D2",
+      "net": "",
+      "x_mm": 56.95,
+      "y_mm": 73.8
+    },
+    {
+      "ref": "P4",
+      "pin": 20,
+      "module": {
+        "signal": "GMAC0_TXCLK",
+        "ball": "AE33",
+        "voltage": "1.8V"
+      },
+      "elf": "GMAC0_TXCLK_M0",
+      "net": "GMAC0_TXCLK_M0",
+      "x_mm": 60.05,
+      "y_mm": 73.8
+    },
+    {
+      "ref": "P4",
+      "pin": 21,
+      "module": {
+        "signal": "GPIO3_D5",
+        "ball": "AB28",
+        "voltage": "3.3V"
+      },
+      "elf": "UART6--UART9--TX",
+      "net": "RK_TX",
+      "x_mm": 56.95,
+      "y_mm": 74.2
+    },
+    {
+      "ref": "P4",
+      "pin": 22,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 60.05,
+      "y_mm": 74.2
+    },
+    {
+      "ref": "P4",
+      "pin": 23,
+      "module": {
+        "signal": "GPIO3_D4",
+        "ball": "AA27",
+        "voltage": "3.3V"
+      },
+      "elf": "UART6--UART9--RX",
+      "net": "RK_RX",
+      "x_mm": 56.95,
+      "y_mm": 74.6
+    },
+    {
+      "ref": "P4",
+      "pin": 24,
+      "module": {
+        "signal": "GMAC0_RXD3",
+        "ball": "AC31",
+        "voltage": "1.8V"
+      },
+      "elf": "GMAC0_RXD3_M0",
+      "net": "GMAC0_RXD3_M0",
+      "x_mm": 60.05,
+      "y_mm": 74.6
+    },
+    {
+      "ref": "P4",
+      "pin": 25,
+      "module": {
+        "signal": "GPIO3_C6",
+        "ball": "AG26",
+        "voltage": "3.3V"
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 56.95,
+      "y_mm": 75
+    },
+    {
+      "ref": "P4",
+      "pin": 26,
+      "module": {
+        "signal": "GMAC0_RXD2",
+        "ball": "AC32",
+        "voltage": "1.8V"
+      },
+      "elf": "GMAC0_RXD2_M0",
+      "net": "GMAC0_RXD2_M0",
+      "x_mm": 60.05,
+      "y_mm": 75
+    },
+    {
+      "ref": "P4",
+      "pin": 27,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 56.95,
+      "y_mm": 75.4
+    },
+    {
+      "ref": "P4",
+      "pin": 28,
+      "module": {
+        "signal": "GMAC0_RXD1",
+        "ball": "AD31",
+        "voltage": "1.8V"
+      },
+      "elf": "GMAC0_RXD1_M0",
+      "net": "GMAC0_RXD1_M0",
+      "x_mm": 60.05,
+      "y_mm": 75.4
+    },
+    {
+      "ref": "P4",
+      "pin": 29,
+      "module": {
+        "signal": "GPIO3_C5",
+        "ball": "AH25",
+        "voltage": "3.3V"
+      },
+      "elf": "GPIO4_A4--GPIO3_C5",
+      "net": "",
+      "x_mm": 56.95,
+      "y_mm": 75.8
+    },
+    {
+      "ref": "P4",
+      "pin": 30,
+      "module": {
+        "signal": "GMAC0_RXD0",
+        "ball": "AD32",
+        "voltage": "1.8V"
+      },
+      "elf": "GMAC0_RXD0_M0",
+      "net": "GMAC0_RXD0_M0",
+      "x_mm": 60.05,
+      "y_mm": 75.8
+    },
+    {
+      "ref": "P4",
+      "pin": 31,
+      "module": {
+        "signal": "GPIO3_C4",
+        "ball": "AH26",
+        "voltage": "3.3V"
+      },
+      "elf": "GPIO4_A6--GPIO3_C4",
+      "net": "",
+      "x_mm": 56.95,
+      "y_mm": 76.2
+    },
+    {
+      "ref": "P4",
+      "pin": 32,
+      "module": {
+        "signal": "GMAC0_RXDV_CRS",
+        "ball": "AE31",
+        "voltage": "1.8V"
+      },
+      "elf": "GMAC0_RXCTL_M0",
+      "net": "GMAC0_RXCTL_M0",
+      "x_mm": 60.05,
+      "y_mm": 76.2
+    },
+    {
+      "ref": "P4",
+      "pin": 33,
+      "module": {
+        "signal": "GPIO3_C7",
+        "ball": "AJ24",
+        "voltage": "3.3V"
+      },
+      "elf": "GPIO0_B6--GPIO3_C7",
+      "net": "",
+      "x_mm": 56.95,
+      "y_mm": 76.6
+    },
+    {
+      "ref": "P4",
+      "pin": 34,
+      "module": {
+        "signal": "GMAC0_RXCLK",
+        "ball": "AE32",
+        "voltage": "1.8V"
+      },
+      "elf": "GMAC0_RXCLK_M0",
+      "net": "GMAC0_RXCLK_M0",
+      "x_mm": 60.05,
+      "y_mm": 76.6
+    },
+    {
+      "ref": "P4",
+      "pin": 35,
+      "module": {
+        "signal": "ETH1_REFCLKO_25M",
+        "ball": "AH27",
+        "voltage": "3.3V"
+      },
+      "elf": "GPIO2_D6--GPIO3_A6",
+      "net": "",
+      "x_mm": 56.95,
+      "y_mm": 77
+    },
+    {
+      "ref": "P4",
+      "pin": 36,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 60.05,
+      "y_mm": 77
+    },
+    {
+      "ref": "P4",
+      "pin": 37,
+      "module": {
+        "signal": "GMAC1_MCLKINOUT",
+        "ball": "AE29",
+        "voltage": "3.3V"
+      },
+      "elf": "GPIO2_D7--GPIO3_B6",
+      "net": "",
+      "x_mm": 56.95,
+      "y_mm": 77.4
+    },
+    {
+      "ref": "P4",
+      "pin": 38,
+      "module": {
+        "signal": "GMAC1_TXD3",
+        "ball": "AA30",
+        "voltage": "3.3V"
+      },
+      "elf": "GMAC1_TXD3",
+      "net": "GMAC1_TXD3",
+      "x_mm": 60.05,
+      "y_mm": 77.4
+    },
+    {
+      "ref": "P4",
+      "pin": 39,
+      "module": {
+        "signal": "GPIO3_B2",
+        "ball": "AE28",
+        "voltage": "3.3V"
+      },
+      "elf": "DSI_EN",
+      "net": "DSI_EN",
+      "x_mm": 56.95,
+      "y_mm": 77.8
+    },
+    {
+      "ref": "P4",
+      "pin": 40,
+      "module": {
+        "signal": "GMAC1_TXD2",
+        "ball": "AA29",
+        "voltage": "3.3V"
+      },
+      "elf": "GMAC1_TXD2",
+      "net": "GMAC1_TXD2",
+      "x_mm": 60.05,
+      "y_mm": 77.8
+    },
+    {
+      "ref": "P4",
+      "pin": 41,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 56.95,
+      "y_mm": 78.2
+    },
+    {
+      "ref": "P4",
+      "pin": 42,
+      "module": {
+        "signal": "GMAC1_TXD1",
+        "ball": "AC29",
+        "voltage": "3.3V"
+      },
+      "elf": "GMAC1_TXD1",
+      "net": "GMAC1_TXD1",
+      "x_mm": 60.05,
+      "y_mm": 78.2
+    },
+    {
+      "ref": "P4",
+      "pin": 43,
+      "module": {
+        "signal": "GPIO2_B4",
+        "ball": "AB31",
+        "voltage": "1.8V"
+      },
+      "elf": "I2C4--I2C4--SDA",
+      "net": "",
+      "x_mm": 56.95,
+      "y_mm": 78.6
+    },
+    {
+      "ref": "P4",
+      "pin": 44,
+      "module": {
+        "signal": "GMAC1_TXD0",
+        "ball": "AC28",
+        "voltage": "3.3V"
+      },
+      "elf": "GMAC1_TXD0",
+      "net": "GMAC1_TXD0",
+      "x_mm": 60.05,
+      "y_mm": 78.6
+    },
+    {
+      "ref": "P4",
+      "pin": 45,
+      "module": {
+        "signal": "GPIO2_B5",
+        "ball": "AB30",
+        "voltage": "1.8V"
+      },
+      "elf": "I2C4--I2C4--SCL",
+      "net": "",
+      "x_mm": 56.95,
+      "y_mm": 79
+    },
+    {
+      "ref": "P4",
+      "pin": 46,
+      "module": {
+        "signal": "GMAC1_TXEN",
+        "ball": "AD29",
+        "voltage": "3.3V"
+      },
+      "elf": "GMAC1_TXCTL",
+      "net": "GMAC1_TXCTL",
+      "x_mm": 60.05,
+      "y_mm": 79
+    },
+    {
+      "ref": "P4",
+      "pin": 47,
+      "module": {
+        "signal": "GMAC0_MDIO",
+        "ball": "AB33",
+        "voltage": "1.8V"
+      },
+      "elf": "GMAC0_MDIO_M0",
+      "net": "GMAC0_MDIO_M0",
+      "x_mm": 56.95,
+      "y_mm": 79.4
+    },
+    {
+      "ref": "P4",
+      "pin": 48,
+      "module": {
+        "signal": "GMAC1_TXCLK",
+        "ball": "AD28",
+        "voltage": "3.3V"
+      },
+      "elf": "GMAC1_TXCLK",
+      "net": "GMAC1_TXCLK",
+      "x_mm": 60.05,
+      "y_mm": 79.4
+    },
+    {
+      "ref": "P4",
+      "pin": 49,
+      "module": {
+        "signal": "GMAC0_MDC",
+        "ball": "AB34",
+        "voltage": "1.8V"
+      },
+      "elf": "GMAC0_MDC_M0",
+      "net": "GMAC0_MDC_M0",
+      "x_mm": 56.95,
+      "y_mm": 79.8
+    },
+    {
+      "ref": "P4",
+      "pin": 50,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 60.05,
+      "y_mm": 79.8
+    },
+    {
+      "ref": "P4",
+      "pin": 51,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 56.95,
+      "y_mm": 80.2
+    },
+    {
+      "ref": "P4",
+      "pin": 52,
+      "module": {
+        "signal": "GMAC1_RXD3",
+        "ball": "AE27",
+        "voltage": "3.3V"
+      },
+      "elf": "GMAC1_RXD3",
+      "net": "GMAC1_RXD3",
+      "x_mm": 60.05,
+      "y_mm": 80.2
+    },
+    {
+      "ref": "P4",
+      "pin": 53,
+      "module": {
+        "signal": "GPIO2_C4",
+        "ball": "AC30",
+        "voltage": "1.8V"
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 56.95,
+      "y_mm": 80.6
+    },
+    {
+      "ref": "P4",
+      "pin": 54,
+      "module": {
+        "signal": "GMAC1_RXD2",
+        "ball": "AD27",
+        "voltage": "3.3V"
+      },
+      "elf": "GMAC1_RXD2",
+      "net": "GMAC1_RXD2",
+      "x_mm": 60.05,
+      "y_mm": 80.6
+    },
+    {
+      "ref": "P4",
+      "pin": 55,
+      "module": {
+        "signal": "GPIO2_C5",
+        "ball": "AE30",
+        "voltage": "1.8V"
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 56.95,
+      "y_mm": 81
+    },
+    {
+      "ref": "P4",
+      "pin": 56,
+      "module": {
+        "signal": "GMAC1_RXD1",
+        "ball": "AG28",
+        "voltage": "3.3V"
+      },
+      "elf": "GMAC1_RXD1",
+      "net": "GMAC1_RXD1",
+      "x_mm": 60.05,
+      "y_mm": 81
+    },
+    {
+      "ref": "P4",
+      "pin": 57,
+      "module": {
+        "signal": "ETH0_REFCLKO_25M",
+        "ball": "AD30",
+        "voltage": "1.8V"
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 56.95,
+      "y_mm": 81.4
+    },
+    {
+      "ref": "P4",
+      "pin": 58,
+      "module": {
+        "signal": "GMAC1_RXD0",
+        "ball": "AG29",
+        "voltage": "3.3V"
+      },
+      "elf": "GMAC1_RXD0",
+      "net": "GMAC1_RXD0",
+      "x_mm": 60.05,
+      "y_mm": 81.4
+    },
+    {
+      "ref": "P4",
+      "pin": 59,
+      "module": {
+        "signal": "GPIO4_C6",
+        "ball": "AF33",
+        "voltage": "1.8V"
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 56.95,
+      "y_mm": 81.8
+    },
+    {
+      "ref": "P4",
+      "pin": 60,
+      "module": {
+        "signal": "GMAC1_RXDV_CRS",
+        "ball": "AH29",
+        "voltage": "3.3V"
+      },
+      "elf": "GMAC1_RXCTL",
+      "net": "GMAC1_RXCTL",
+      "x_mm": 60.05,
+      "y_mm": 81.8
+    },
+    {
+      "ref": "P4",
+      "pin": 61,
+      "module": {
+        "signal": "GMAC0_MCLKINOUT",
+        "ball": "AF34",
+        "voltage": "1.8V"
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 56.95,
+      "y_mm": 82.2
+    },
+    {
+      "ref": "P4",
+      "pin": 62,
+      "module": {
+        "signal": "GMAC1_RXCLK",
+        "ball": "AH30",
+        "voltage": "3.3V"
+      },
+      "elf": "GMAC1_RXCLK",
+      "net": "GMAC1_RXCLK",
+      "x_mm": 60.05,
+      "y_mm": 82.2
+    },
+    {
+      "ref": "P4",
+      "pin": 63,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 56.95,
+      "y_mm": 82.6
+    },
+    {
+      "ref": "P4",
+      "pin": 64,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 60.05,
+      "y_mm": 82.6
+    },
+    {
+      "ref": "P4",
+      "pin": 65,
+      "module": {
+        "signal": "MIPI_CSI1_RX_D0N",
+        "ball": "AG32",
+        "voltage": ""
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 56.95,
+      "y_mm": 83
+    },
+    {
+      "ref": "P4",
+      "pin": 66,
+      "module": {
+        "signal": "MIPI_CSI0_RX_D0P",
+        "ball": "AG33",
+        "voltage": ""
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 60.05,
+      "y_mm": 83
+    },
+    {
+      "ref": "P4",
+      "pin": 67,
+      "module": {
+        "signal": "MIPI_CSI1_RX_D0P",
+        "ball": "AG31",
+        "voltage": ""
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 56.95,
+      "y_mm": 83.4
+    },
+    {
+      "ref": "P4",
+      "pin": 68,
+      "module": {
+        "signal": "MIPI_CSI0_RX_D0N",
+        "ball": "AG34",
+        "voltage": ""
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 60.05,
+      "y_mm": 83.4
+    },
+    {
+      "ref": "P4",
+      "pin": 69,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 56.95,
+      "y_mm": 83.8
+    },
+    {
+      "ref": "P4",
+      "pin": 70,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 60.05,
+      "y_mm": 83.8
+    },
+    {
+      "ref": "P4",
+      "pin": 71,
+      "module": {
+        "signal": "MIPI_CSI1_RX_D1N",
+        "ball": "AH32",
+        "voltage": ""
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 56.95,
+      "y_mm": 84.2
+    },
+    {
+      "ref": "P4",
+      "pin": 72,
+      "module": {
+        "signal": "MIPI_CSI0_RX_D1P",
+        "ball": "AH33",
+        "voltage": ""
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 60.05,
+      "y_mm": 84.2
+    },
+    {
+      "ref": "P4",
+      "pin": 73,
+      "module": {
+        "signal": "MIPI_CSI1_RX_D1P",
+        "ball": "AH31",
+        "voltage": ""
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 56.95,
+      "y_mm": 84.6
+    },
+    {
+      "ref": "P4",
+      "pin": 74,
+      "module": {
+        "signal": "MIPI_CSI0_RX_D1N",
+        "ball": "AH34",
+        "voltage": ""
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 60.05,
+      "y_mm": 84.6
+    },
+    {
+      "ref": "P4",
+      "pin": 75,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 56.95,
+      "y_mm": 85
+    },
+    {
+      "ref": "P4",
+      "pin": 76,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 60.05,
+      "y_mm": 85
+    },
+    {
+      "ref": "P4",
+      "pin": 77,
+      "module": {
+        "signal": "MIPI_CSI1_RX_CLK0N",
+        "ball": "AJ32",
+        "voltage": ""
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 56.95,
+      "y_mm": 85.4
+    },
+    {
+      "ref": "P4",
+      "pin": 78,
+      "module": {
+        "signal": "MIPI_CSI0_RX_CLK0P",
+        "ball": "AJ33",
+        "voltage": ""
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 60.05,
+      "y_mm": 85.4
+    },
+    {
+      "ref": "P4",
+      "pin": 79,
+      "module": {
+        "signal": "MIPI_CSI1_RX_CLK0P",
+        "ball": "AJ31",
+        "voltage": ""
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 56.95,
+      "y_mm": 85.8
+    },
+    {
+      "ref": "P4",
+      "pin": 80,
+      "module": {
+        "signal": "MIPI_CSI0_RX_CLK0N",
+        "ball": "AJ34",
+        "voltage": ""
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 60.05,
+      "y_mm": 85.8
+    },
+    {
+      "ref": "P4",
+      "pin": 81,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 56.95,
+      "y_mm": 86.2
+    },
+    {
+      "ref": "P4",
+      "pin": 82,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 60.05,
+      "y_mm": 86.2
+    },
+    {
+      "ref": "P4",
+      "pin": 83,
+      "module": {
+        "signal": "MIPI_CSI1_RX_D2N",
+        "ball": "AK32",
+        "voltage": ""
+      },
+      "elf": "MIPI_DPHY_CSI2_RX_D0_N",
+      "net": "MIPI_DPHY_CSI2_RX_D0_N",
+      "x_mm": 56.95,
+      "y_mm": 86.6
+    },
+    {
+      "ref": "P4",
+      "pin": 84,
+      "module": {
+        "signal": "MIPI_CSI0_RX_D2P",
+        "ball": "AK33",
+        "voltage": ""
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 60.05,
+      "y_mm": 86.6
+    },
+    {
+      "ref": "P4",
+      "pin": 85,
+      "module": {
+        "signal": "MIPI_CSI1_RX_D2P",
+        "ball": "AK31",
+        "voltage": ""
+      },
+      "elf": "MIPI_DPHY_CSI2_RX_D0_P",
+      "net": "MIPI_DPHY_CSI2_RX_D0_P",
+      "x_mm": 56.95,
+      "y_mm": 87
+    },
+    {
+      "ref": "P4",
+      "pin": 86,
+      "module": {
+        "signal": "MIPI_CSI0_RX_D2N",
+        "ball": "AK34",
+        "voltage": ""
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 60.05,
+      "y_mm": 87
+    },
+    {
+      "ref": "P4",
+      "pin": 87,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 56.95,
+      "y_mm": 87.4
+    },
+    {
+      "ref": "P4",
+      "pin": 88,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 60.05,
+      "y_mm": 87.4
+    },
+    {
+      "ref": "P4",
+      "pin": 89,
+      "module": {
+        "signal": "MIPI_CSI1_RX_D3N",
+        "ball": "AL32",
+        "voltage": ""
+      },
+      "elf": "MIPI_DPHY_CSI2_RX_D1_N",
+      "net": "MIPI_DPHY_CSI2_RX_D1_N",
+      "x_mm": 56.95,
+      "y_mm": 87.8
+    },
+    {
+      "ref": "P4",
+      "pin": 90,
+      "module": {
+        "signal": "MIPI_CSI0_RX_D3P",
+        "ball": "AL33",
+        "voltage": ""
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 60.05,
+      "y_mm": 87.8
+    },
+    {
+      "ref": "P4",
+      "pin": 91,
+      "module": {
+        "signal": "MIPI_CSI1_RX_D3P",
+        "ball": "AL31",
+        "voltage": ""
+      },
+      "elf": "MIPI_DPHY_CSI2_RX_D1_P",
+      "net": "MIPI_DPHY_CSI2_RX_D1_P",
+      "x_mm": 56.95,
+      "y_mm": 88.2
+    },
+    {
+      "ref": "P4",
+      "pin": 92,
+      "module": {
+        "signal": "MIPI_CSI0_RX_D3N",
+        "ball": "AL34",
+        "voltage": ""
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 60.05,
+      "y_mm": 88.2
+    },
+    {
+      "ref": "P4",
+      "pin": 93,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 56.95,
+      "y_mm": 88.6
+    },
+    {
+      "ref": "P4",
+      "pin": 94,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 60.05,
+      "y_mm": 88.6
+    },
+    {
+      "ref": "P4",
+      "pin": 95,
+      "module": {
+        "signal": "MIPI_CSI1_RX_CLK1N",
+        "ball": "AM32",
+        "voltage": ""
+      },
+      "elf": "MIPI_DPHY_CSI2_RX_CLK_N",
+      "net": "MIPI_DPHY_CSI2_RX_CLK_N",
+      "x_mm": 56.95,
+      "y_mm": 89
+    },
+    {
+      "ref": "P4",
+      "pin": 96,
+      "module": {
+        "signal": "MIPI_CSI0_RX_CLK1P",
+        "ball": "AM33",
+        "voltage": ""
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 60.05,
+      "y_mm": 89
+    },
+    {
+      "ref": "P4",
+      "pin": 97,
+      "module": {
+        "signal": "MIPI_CSI1_RX_CLK1P",
+        "ball": "AM31",
+        "voltage": ""
+      },
+      "elf": "MIPI_DPHY_CSI2_RX_CLK_P",
+      "net": "MIPI_DPHY_CSI2_RX_CLK_P",
+      "x_mm": 56.95,
+      "y_mm": 89.4
+    },
+    {
+      "ref": "P4",
+      "pin": 98,
+      "module": {
+        "signal": "MIPI_CSI0_RX_CLK1N",
+        "ball": "AM34",
+        "voltage": ""
+      },
+      "elf": "",
+      "net": "",
+      "x_mm": 60.05,
+      "y_mm": 89.4
+    },
+    {
+      "ref": "P4",
+      "pin": 99,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 56.95,
+      "y_mm": 89.8
+    },
+    {
+      "ref": "P4",
+      "pin": 100,
+      "module": {
+        "signal": "GND",
+        "ball": "",
+        "voltage": ""
+      },
+      "elf": "GND",
+      "net": "GND",
+      "x_mm": 60.05,
+      "y_mm": 89.8
     }
   ]
 }

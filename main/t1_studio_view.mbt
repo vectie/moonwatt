@@ -361,222 +361,254 @@ fn u_desk(
     } else {
       u_viewport(emit, d, m)
     },
-    aside(class="u-inspector", [
-      div(class="u-selection", [
-        h2([
-          desk_icon("chip"),
-          span(if pin is Some(_) { address } else { piece.id }),
-        ]),
-        if m.view != "circuit" {
-          if !here && m.studio.via < 0 {
-            button(on_click=emit(PickT1(piece.id)), "Show " + side)
+    aside(
+      class="u-inspector",
+      [
+        div(class="u-selection", [
+          h2([
+            desk_icon("chip"),
+            span(if pin is Some(_) { address } else { piece.id }),
+          ]),
+          if m.view != "circuit" {
+            if !here && m.studio.via < 0 {
+              button(on_click=emit(PickT1(piece.id)), "Show " + side)
+            } else {
+              button(on_click=emit(SetT1("camera", "find")), [
+                desk_icon("find"),
+                span("Focus"),
+              ])
+            }
           } else {
-            button(on_click=emit(SetT1("camera", "find")), [
-              desk_icon("find"),
-              span("Focus"),
-            ])
-          }
-        } else {
-          button(on_click=emit(SetT1("view", "copper")), "See copper")
-        },
-      ]),
-      label([
-        span("Component"),
-        select(
-          attrs=attrs([("aria-label", "Component")]),
-          on_change=emit.map(id => PickT1(id)),
-          d.parts.map(p => {
-            option(
-              value=p.id,
-              selected=p.id == piece.id,
-              p.id + " · " + p.value,
-            )
-          }),
-        ),
-      ]),
-      div(class="u-fields", [
+            button(on_click=emit(SetT1("view", "copper")), "See copper")
+          },
+        ]),
         label([
-          span("Pad"),
+          span("Component"),
           select(
-            attrs=attrs([("aria-label", "Pad")]),
-            on_change=emit.map(value => {
-              if value == "" {
-                SetT1("unpin", "")
-              } else {
-                SetT1("pad", value)
-              }
+            attrs=attrs([("aria-label", "Component")]),
+            on_change=emit.map(id => PickT1(id)),
+            d.parts.map(p => {
+              option(
+                value=p.id,
+                selected=p.id == piece.id,
+                p.id + " · " + p.value,
+              )
             }),
-            [
-              option(value="", selected=m.plot.pad == "", "All"),
-              ..piece.pads.map(a => {
-                option(
-                  value=piece.id + ":" + a.id,
-                  selected=a.id == m.plot.pad,
-                  a.id +
-                  (if a.name == "" || a.name == a.id {
-                    ""
+          ),
+        ]),
+        div(class="u-fields", [
+          label([
+            span("Pad"),
+            select(
+              attrs=attrs([("aria-label", "Pad")]),
+              on_change=emit.map(value => {
+                if value == "" {
+                  SetT1("unpin", "")
+                } else {
+                  SetT1("pad", value)
+                }
+              }),
+              [
+                option(value="", selected=m.plot.pad == "", "All"),
+                ..piece.pads.map(a => {
+                  option(
+                    value=piece.id + ":" + a.id,
+                    selected=a.id == m.plot.pad,
+                    a.id +
+                    (if piece.value == "FET3588-C mate" &&
+                      @compiler.fet_idle(piece.id + ":" + a.id, a.name, a.net)
+                      is Some(pin) {
+                      " · " + pin.signal
+                    } else if a.name == "" || a.name == a.id {
+                      ""
+                    } else {
+                      " · " + a.name
+                    }) +
+                    (if a.net == "" {
+                      " · NC"
+                    } else if a.net == a.name {
+                      ""
+                    } else {
+                      " · " + a.net
+                    }),
+                  )
+                }),
+              ],
+            ),
+          ]),
+          label([
+            span("Electrical net"),
+            select(
+              attrs=attrs([("aria-label", "Electrical net")]),
+              on_change=emit.map(value => SetT1("net", value)),
+              [
+                ..if m.net == "" {
+                  [option(value="", selected=true, "No net")]
+                } else {
+                  []
+                },
+                ..nets.map(n => option(value=n, selected=m.net == n, n)),
+              ],
+            ),
+          ]),
+        ]),
+        ..if piece.value == "FET3588-C mate" &&
+          @compiler.fet_contact(address) is Some(contact) {
+          [
+            div(
+              [
+                strong(contact.label()),
+                p(
+                  "FET3588-C manual V1.6 · " +
+                  (if m.net == "" {
+                    "Carrier unconnected"
                   } else {
-                    " · " + a.name
-                  }) +
-                  (if a.net == "" {
-                    " · NC"
-                  } else if a.net == a.name {
-                    ""
-                  } else {
-                    " · " + a.net
+                    "Carrier " + m.net
                   }),
+                ),
+                ..if contact.signal == "PWRON_L" && m.net == "" {
+                  [p("Power key input · verify startup without a switch.")]
+                } else {
+                  []
+                },
+              ],
+            ),
+          ]
+        } else {
+          []
+        },
+        label([
+          span("Via cross-section · " + vias.length().to_string()),
+          select(
+            attrs=attrs([("aria-label", "Via cross-section")]),
+            on_change=emit.map(value => SetT1("via", value)),
+            [
+              option(
+                value="-1",
+                selected=m.studio.via < 0,
+                if vias.is_empty() {
+                  "No vias on this net"
+                } else {
+                  "Choose via by X, Y"
+                },
+              ),
+              ..vias.map(i => {
+                let t = d.traces[i]
+                option(
+                  value=i.to_string(),
+                  selected=m.studio.via == i,
+                  "#" + i.to_string() + " · " + u_xy(t.x, t.y),
                 )
               }),
             ],
           ),
         ]),
-        label([
-          span("Electrical net"),
-          select(
-            attrs=attrs([("aria-label", "Electrical net")]),
-            on_change=emit.map(value => SetT1("net", value)),
-            [
-              ..if m.net == "" {
-                [option(value="", selected=true, "No net")]
-              } else {
-                []
-              },
-              ..nets.map(n => option(value=n, selected=m.net == n, n)),
-            ],
-          ),
-        ]),
-      ]),
-      label([
-        span("Via cross-section · " + vias.length().to_string()),
-        select(
-          attrs=attrs([("aria-label", "Via cross-section")]),
-          on_change=emit.map(value => SetT1("via", value)),
+        if m.studio.via >= 0 {
+          u_section(emit, d, m)
+        } else {
+          span("")
+        },
+        section(
+          class="u-summary",
           [
-            option(
-              value="-1",
-              selected=m.studio.via < 0,
-              if vias.is_empty() {
-                "No vias on this net"
-              } else {
-                "Choose via by X, Y"
-              },
+            h3(if piece.mpn != "" { piece.mpn } else { piece.value }),
+            p(
+              side +
+              " · " +
+              @studio.family(piece) +
+              " · " +
+              piece.footprint +
+              " · " +
+              piece.fit,
             ),
-            ..vias.map(i => {
-              let t = d.traces[i]
-              option(
-                value=i.to_string(),
-                selected=m.studio.via == i,
-                "#" + i.to_string() + " · " + u_xy(t.x, t.y),
+            code(u_xy(piece.x, piece.y)),
+            if pin is Some(a) {
+              div(class="u-pin", [
+                strong(a.id + "  " + a.name),
+                code(u_xy(a.x, a.y)),
+                p(
+                  u_mm(a.w) +
+                  " × " +
+                  u_mm(a.h) +
+                  " mm" +
+                  (if a.drill > 0 {
+                    " · Ø " + u_mm(a.drill)
+                  } else {
+                    " · SMD"
+                  }),
+                ),
+              ])
+            } else {
+              p(piece.pads.length().to_string() + " pads · " + piece.group)
+            },
+            p(r_net_state(m)),
+            ..if m.t2 && m.io is Some({ build: Some(b), .. }) {
+              [p(b.source(m.net))]
+            } else {
+              []
+            },
+          ],
+        ),
+        if m.net != "" {
+          u_runs(emit, m, d)
+        } else {
+          span("")
+        },
+        details(
+          class="u-source",
+          [
+            summary("Geometry & evidence"),
+            p(t1_context(piece)),
+            p(
+              (if m.synthesis {
+                "T2 Rev " + m.t2_letter() + " compiled design · "
+              } else if m.t2 {
+                "T2 compiled design · "
+              } else {
+                "Rev U routed design · "
+              }) +
+              d.parts.length().to_string() +
+              " footprints · " +
+              nets.length().to_string() +
+              " nets. Pads, tracks, drills and refilled contours use PCB coordinates.",
+            ),
+            p(
+              "Package bodies and SOM are parametric estimates. HOLD parts show proposed fit. Refs are annotations. Only the front has printed legends.",
+            ),
+            p(
+              "Nominal stack and 30 µm mask expansion. Via plating and tenting are unverified. No bench or manufacturing approval.",
+            ),
+            ..[
+              ("review.zip", "KiCad project"),
+              ("json", "Layout"),
+              ("copper.json", "Fills"),
+              ("kicad_pcb", "PCB"),
+              ("kicad_sch", "Schematic"),
+              ("bom.csv", "BOM"),
+              ("pins.csv", "Pins"),
+              ("placement.csv", "Placement"),
+              if m.t2 {
+                ("compile.json", "Build record")
+              } else {
+                ("stubs.csv", "Stubs")
+              },
+            ].map(k => {
+              t1_download(
+                k.0,
+                k.1,
+                rev=if m.synthesis {
+                  "T2-" + m.t2_letter()
+                } else if m.t2 {
+                  "T2"
+                } else {
+                  "U"
+                },
               )
             }),
           ],
         ),
-      ]),
-      if m.studio.via >= 0 {
-        u_section(emit, d, m)
-      } else {
-        span("")
-      },
-      section(
-        class="u-summary",
-        [
-          h3(if piece.mpn != "" { piece.mpn } else { piece.value }),
-          p(
-            side +
-            " · " +
-            @studio.family(piece) +
-            " · " +
-            piece.footprint +
-            " · " +
-            piece.fit,
-          ),
-          code(u_xy(piece.x, piece.y)),
-          if pin is Some(a) {
-            div(class="u-pin", [
-              strong(a.id + "  " + a.name),
-              code(u_xy(a.x, a.y)),
-              p(
-                u_mm(a.w) +
-                " × " +
-                u_mm(a.h) +
-                " mm" +
-                (if a.drill > 0 {
-                  " · Ø " + u_mm(a.drill)
-                } else {
-                  " · SMD"
-                }),
-              ),
-            ])
-          } else {
-            p(piece.pads.length().to_string() + " pads · " + piece.group)
-          },
-          p(r_net_state(m)),
-          ..if m.t2 && m.io is Some({ build: Some(b), .. }) {
-            [p(b.source(m.net))]
-          } else {
-            []
-          },
-        ],
-      ),
-      if m.net != "" {
-        u_runs(emit, m, d)
-      } else {
-        span("")
-      },
-      details(
-        class="u-source",
-        [
-          summary("Geometry & evidence"),
-          p(t1_context(piece)),
-          p(
-            (if m.synthesis {
-              "T2 Rev " + m.t2_letter() + " compiled design · "
-            } else if m.t2 {
-              "T2 compiled design · "
-            } else {
-              "Rev U routed design · "
-            }) +
-            d.parts.length().to_string() +
-            " footprints · " +
-            nets.length().to_string() +
-            " nets. Pads, tracks, drills and refilled contours use PCB coordinates.",
-          ),
-          p(
-            "Package bodies and SOM are parametric estimates. HOLD parts show proposed fit. Refs are annotations. Only the front has printed legends.",
-          ),
-          p(
-            "Nominal stack and 30 µm mask expansion. Via plating and tenting are unverified. No bench or manufacturing approval.",
-          ),
-          ..[
-            ("review.zip", "KiCad project"),
-            ("json", "Layout"),
-            ("copper.json", "Fills"),
-            ("kicad_pcb", "PCB"),
-            ("kicad_sch", "Schematic"),
-            ("bom.csv", "BOM"),
-            ("pins.csv", "Pins"),
-            ("placement.csv", "Placement"),
-            if m.t2 {
-              ("compile.json", "Build record")
-            } else {
-              ("stubs.csv", "Stubs")
-            },
-          ].map(k => {
-            t1_download(
-              k.0,
-              k.1,
-              rev=if m.synthesis {
-                "T2-" + m.t2_letter()
-              } else if m.t2 {
-                "T2"
-              } else {
-                "U"
-              },
-            )
-          }),
-        ],
-      ),
-    ]),
+      ],
+    ),
   ])
 }
 

@@ -13,6 +13,10 @@ pub fn blind(Array[@t1.Part], Array[String]) -> Array[@t1.Part]
 
 pub fn equivalent(Design, Design, Netlist, Array[Int32]) -> Unit raise
 
+pub fn fet_contact(String) -> FetContact?
+
+pub fn fet_idle(String, String, String) -> FetContact?
+
 pub fn floorplan(Array[Array[Double]], Int32, (Int32, Int32, Int32, Int32) -> Double?) -> Array[FloorPlan]
 
 pub fn improve(Metrics, Metrics, Weights) -> Bool
@@ -46,6 +50,14 @@ pub(all) struct Design {
   traces : Array[@t1.Track]
   planes : Array[@t1.Zone]
 }
+
+#derive(Eq, @json.ToJson)
+pub(all) struct FetContact {
+  signal : String
+  ball : String
+  voltage : String
+}
+pub fn FetContact::label(Self) -> String
 
 pub(all) struct FloorPlan {
   picks : Array[Int32]

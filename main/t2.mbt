@@ -20,8 +20,15 @@ struct T2Link {
 
 ///|
 #derive(Eq, FromJson)
+struct T2Robust {
+  parent : @compiler.Metrics
+  profile : Json
+}
+
+///|
+#derive(Eq, FromJson)
 struct T2Build {
-  robust : Json?
+  robust : T2Robust?
   tree : T2Tree?
   global : T2Floor?
   spec : @compiler.Spec
@@ -187,85 +194,6 @@ fn t2_report(emit : @rabbita.Emit[T1Msg], m : T1Desk, d : T1Layout) -> Html {
   let x = b.baseline
   let y = b.compiled
   let rev = if m.synthesis { "T2-" + m.t2_letter() } else { "T2" }
-  if m.robust && m.view != "power" && m.view != "bom" {
-    return section(class="t1-scroll t2-report", [
-      div(class="t2-title", [
-        div([
-          code("T2-D  /  " + d.size() + "  ·  HOLD"),
-          h2("Multi-objective review"),
-        ]),
-        div(class="t2-files", [
-          a(escape=true, href="/review.html", "Review all boards"),
-          t1_download("review.zip", "KiCad project", rev~),
-          t1_download("compile.json", "Build record", rev~),
-        ]),
-      ]),
-      h3("FP10 · " + b.winner),
-      p(
-        "50% effective capacitance scenario · " +
-        pi_round3(v.pi.margin_mv) +
-        " mV headroom · " +
-        pi_round3(v.pi.phase) +
-        "° minimum phase margin. Model only.",
-      ),
-      p(
-        "CFB0, CF05 and CF06 remain on hold. Check effective capacitance, inrush, startup and load transients before qualification.",
-      ),
-      h3("Layout and verification"),
-      p(
-        "C211 and C222 moved closer to the regulators. Modified copper on " +
-        b.rerouted.join(", ") +
-        ".",
-      ),
-      p(
-        panel.connected.to_string() +
-        " refilled paths · " +
-        v.impedance.to_string() +
-        " impedance flags · " +
-        v.stubs.to_string() +
-        " stubs. Unverified interfaces and assembly decisions remain open.",
-      ),
-      div(class="t2-files", [
-        a(escape=true, href="/review.html#diff", "Compare C and D"),
-        a(escape=true, href="/review.html#bank", "Compare capacitor options"),
-        a(
-          escape=true,
-          href="/?source=t2-d&view=copper&layer=B.Cu&ref=C211&net=SOM12",
-          "Locate C211",
-        ),
-        a(
-          escape=true,
-          href="/?source=t2-d&view=copper&layer=B.Cu&ref=C222&net=IO5",
-          "Locate C222",
-        ),
-      ]),
-    ])
-  }
-  let parent = if b.global is Some(f) { f.parent } else { x }
-  let parent_area = comparison_number(
-    b.spec.width.to_double() * b.spec.height.to_double() / 1.0e6,
-  )
-  fn save(spec : @compiler.Spec) {
-    if b.tree is Some(t) {
-      a(
-        escape=true,
-        href="data:application/json;charset=utf-8," +
-          pcb_encode(t.profile.stringify(indent=2)),
-        attrs=attrs([("download", "t2-c.json")]),
-        "Save routing inputs",
-      )
-    } else if b.global is Some(f) {
-      a(
-        escape=true,
-        href="data:application/json;charset=utf-8," +
-          pcb_encode(floor_profile(f, spec).stringify(indent=2)),
-        attrs=attrs([("download", "t2-b.json")]),
-        "Save layout profile",
-      )
-    } else {
-      t2_save_profile(spec)
-    }
-  }
   fn metric(label : String, a : Double, z : Double) {
     tr([
       td(label),
@@ -280,23 +208,20 @@ fn t2_report(emit : @rabbita.Emit[T1Msg], m : T1Desk, d : T1Layout) -> Html {
       ),
     ])
   }
-  let w = b.weights(m.criterion)
-  let best = b.best(w)
-  let spec = {
-    ..b.spec,
-    weights: w,
-    ambient_c: m.ambient.unwrap_or(b.spec.ambient_c),
-  }
-  let rails = if spec.ambient_c == b.spec.ambient_c {
-    Some(b.rails)
-  } else {
-    t2_power_preview(spec, d)
-  }
   fn signal(n : String) {
     button(on_click=emit(SetT1("trace-t2", n)), n)
   }
+  let pins = if m.view == "power" || m.view == "bom" {
+    []
+  } else {
+    panel.filtered("Pins", "")
+  }
   fn review_rows(tab : String, state : String, label : String) {
-    let rows = panel.rows.filter(r => r.section == tab && r.state == state)
+    let rows = if tab == "Pins" {
+      pins.filter(r => r.state == state)
+    } else {
+      panel.rows.filter(r => r.section == tab && r.state == state)
+    }
     details([
       summary(label + " · " + rows.length().to_string()),
       table([
@@ -316,6 +241,182 @@ fn t2_report(emit : @rabbita.Emit[T1Msg], m : T1Desk, d : T1Layout) -> Html {
         ),
       ]),
     ])
+  }
+  fn som_panel() {
+    div(
+      [
+        h3("FET3588-C · module pinout"),
+        p(
+          "Carrier NC means no net on this board. Check module version, unused pins and boot settings before power-up.",
+        ),
+        div(
+          class="t2-files",
+          [
+            a(
+              escape=true,
+              href="https://docs.forlinx.net/rockchip/ok3588-c/OK3588-C_User_Hardware_Manual.html",
+              "Forlinx V1.6 · §2.5.2",
+            ),
+            ..if m.robust {
+              [
+                a(escape=true, href="/review.html#pins", "Contact table"),
+                t1_download("som.csv", "Module pinout CSV", rev~),
+              ]
+            } else {
+              []
+            },
+          ],
+        ),
+        ..if pins.any(r => r.at == "P3:88" && r.state == "Documented") {
+          [
+            button(
+              on_click=emit(SetT1("pin-t2", "P3:88")),
+              "P3:88 · PWRON_L · check startup",
+            ),
+          ]
+        } else {
+          []
+        },
+        review_rows(
+          "Pins", "Documented", "Documented module contacts without ELF labels",
+        ),
+        ..if pins.any(r => r.state == "Unknown") {
+          [review_rows("Pins", "Unknown", "Unresolved contacts")]
+        } else {
+          []
+        },
+      ],
+    )
+  }
+  if m.robust && m.view != "power" && m.view != "bom" {
+    return section(
+      class="t1-scroll t2-report",
+      [
+        div(class="t2-title", [
+          div([
+            code("T2-D  /  " + d.size() + "  ·  HOLD"),
+            h2("Multi-objective review"),
+          ]),
+          div(class="t2-files", [
+            a(escape=true, href="/review.html", "Review all boards"),
+            t1_download("review.zip", "KiCad project", rev~),
+            t1_download("compile.json", "Build record", rev~),
+          ]),
+        ]),
+        ..if b.robust is Some(build) {
+          let c = build.parent
+          [
+            table([
+              thead([tr([th("Layout"), th("T2-C"), th("T2-D"), th("Change")])]),
+              tbody([
+                metric("All tracks · mm", c.mm, y.mm),
+                metric("Supply · mm", c.supply_mm, y.supply_mm),
+                metric("CAN control · mm", c.can_mm, y.can_mm),
+                metric("Vias", c.vias.to_double(), y.vias.to_double()),
+                metric(
+                  "Segments",
+                  c.segments.to_double(),
+                  y.segments.to_double(),
+                ),
+                metric(
+                  "Control return gaps",
+                  c.return_risks.to_double(),
+                  y.return_risks.to_double(),
+                ),
+              ]),
+            ]),
+          ]
+        } else {
+          [p("Missing Rev D inputs.")]
+        },
+        h3("FP10 · " + b.winner),
+        p(
+          "50% effective capacitance scenario · " +
+          pi_round3(v.pi.margin_mv) +
+          " mV headroom · " +
+          pi_round3(v.pi.phase) +
+          "° minimum phase margin. Model only.",
+        ),
+        p(
+          "CFB0, CF05 and CF06 remain on hold. Check effective capacitance, inrush, startup and load transients before qualification.",
+        ),
+        h3("Layout and verification"),
+        p(
+          "C211 and C222 moved closer to the regulators. Modified copper on " +
+          b.rerouted.join(", ") +
+          ".",
+        ),
+        p(
+          panel.connected.to_string() +
+          " refilled paths · " +
+          v.impedance.to_string() +
+          " impedance flags · " +
+          v.stubs.to_string() +
+          " stubs. Unverified interfaces and assembly decisions remain open.",
+        ),
+        div(class="t2-files", [
+          a(escape=true, href="/review.html#diff", "Compare C and D"),
+          a(escape=true, href="/review.html#bank", "Compare capacitor options"),
+          a(
+            escape=true,
+            href="/?source=t2-d&view=copper&layer=B.Cu&ref=C211&net=SOM12",
+            "Locate C211",
+          ),
+          a(
+            escape=true,
+            href="/?source=t2-d&view=copper&layer=B.Cu&ref=C222&net=IO5",
+            "Locate C222",
+          ),
+        ]),
+        som_panel(),
+      ],
+    )
+  }
+  let parent = if b.global is Some(f) { f.parent } else { x }
+  let parent_area = comparison_number(
+    b.spec.width.to_double() * b.spec.height.to_double() / 1.0e6,
+  )
+  fn save(spec : @compiler.Spec) {
+    if m.robust {
+      guard b.robust is Some(build) else { return span("Missing Rev D inputs") }
+      a(
+        escape=true,
+        href="data:application/json;charset=utf-8," +
+          pcb_encode(build.profile.stringify(indent=2)),
+        attrs=attrs([("download", "t2-d.json")]),
+        "Save Rev D recipe · excludes ambient preview",
+      )
+    } else if b.tree is Some(t) {
+      a(
+        escape=true,
+        href="data:application/json;charset=utf-8," +
+          pcb_encode(t.profile.stringify(indent=2)),
+        attrs=attrs([("download", "t2-c.json")]),
+        "Save routing inputs",
+      )
+    } else if b.global is Some(f) {
+      a(
+        escape=true,
+        href="data:application/json;charset=utf-8," +
+          pcb_encode(floor_profile(f, spec).stringify(indent=2)),
+        attrs=attrs([("download", "t2-b.json")]),
+        "Save layout profile",
+      )
+    } else {
+      t2_save_profile(spec)
+    }
+  }
+  let w = b.weights(m.criterion)
+  let best = b.best(w)
+  let spec = {
+    ..b.spec,
+    weights: w,
+    ambient_c: m.ambient.unwrap_or(b.spec.ambient_c),
+  }
+  let rails = if spec.ambient_c == b.spec.ambient_c {
+    Some(b.rails)
+  } else {
+    t2_power_preview(spec, d)
   }
   section(class="t1-scroll t2-report", [
     div(class="t2-title", [
@@ -376,7 +477,9 @@ fn t2_report(emit : @rabbita.Emit[T1Msg], m : T1Desk, d : T1Layout) -> Html {
           pi_round3(v.pi.high) +
           " V. Minimum phase margin " +
           comparison_number(v.pi.phase) +
-          "°. Voltage margin " +
+          "°. Voltage margin from T1 U to " +
+          rev +
+          " · " +
           pi_round3(v.prior.margin_mv) +
           " → " +
           pi_round3(v.pi.margin_mv) +
@@ -672,7 +775,7 @@ fn t2_report(emit : @rabbita.Emit[T1Msg], m : T1Desk, d : T1Layout) -> Html {
           } else {
             []
           },
-          review_rows("Pins", "Unknown", "Unlabelled SOM contacts"),
+          som_panel(),
           review_rows("Rails", "Risk", "Power routing"),
           review_rows("Pairs", "Risk", "Differential pair geometry"),
           h3("Explore the trade-offs"),

@@ -52,7 +52,7 @@ fn width_tradeoff(base : Geometry, cfg : RobustSpec) -> (Geometry, Json) raise {
       ],
     })
   }
-  let front = frontier(points, axes.length())
+  let front = frontier(points, axes.length(), required=2)
   // Among equal residual narrow lengths prefer lower summed relative
   // segment resistance. Break exact ties with smaller switch copper.
   let m = cfg.supplies.length()
