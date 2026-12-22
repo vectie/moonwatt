@@ -18,7 +18,7 @@ fn T1Layout::height(d : T1Layout) -> Int32 {
 
 ///|
 fn T1Layout::size(d : T1Layout) -> String {
-  "\{d.width()/1000} × \{d.height()/1000} mm"
+  "\{d.width().to_double()/1000} × \{d.height().to_double()/1000} mm"
 }
 
 ///|
@@ -42,6 +42,7 @@ struct BenchReport {
 #derive(Eq)
 struct T1Desk {
   t2 : Bool
+  synthesis : Bool
   ambient : Int32?
   studio : UStudio
   io : RPanel?
@@ -76,7 +77,7 @@ struct T1Desk {
 
 ///|
 fn t1_requested() -> Bool {
-  ["t1", "t2"].contains(route_param("source")) &&
+  ["t1", "t2", "t2-b"].contains(route_param("source")) &&
   !pcb_inspector_requested() &&
   !lab_requested() &&
   !console_r2_requested()
@@ -122,9 +123,11 @@ fn t1_initial(
   layer~ : String = "All",
   rev~ : String = "B",
   t2~ : Bool = false,
+  synthesis~ : Bool = false,
 ) -> T1Desk {
   {
     t2,
+    synthesis,
     ambient: None,
     studio: u_defaults(),
     instrument: None,
@@ -242,7 +245,9 @@ fn t1_initial(
 
 ///|
 fn t1_path(rev : String) -> String {
-  if rev == "T2" {
+  if rev == "T2-B" {
+    "/t2-b/T2."
+  } else if rev == "T2" {
     "/t2/T2."
   } else if rev == "U" {
     "/t1-u/T1-U."
@@ -552,7 +557,9 @@ fn T1Desk::base_change(m : T1Desk, msg : T1Msg) -> T1Desk {
 
 ///|
 fn t1_plot_url(m : T1Desk) -> String {
-  let url = if m.t2 {
+  let url = if m.synthesis {
+    "/?source=t2-b&view=" + m.view
+  } else if m.t2 {
     "/?source=t2&view=" + m.view
   } else {
     "/?source=t1&view=" +
@@ -570,13 +577,14 @@ fn t1_plot_url(m : T1Desk) -> String {
 
 ///|
 fn mount_t1() -> Unit {
-  let t2 = route_param("source") == "t2"
+  let synthesis = route_param("source") == "t2-b"
+  let t2 = synthesis || route_param("source") == "t2"
   let rev = if t2 {
     "U"
   } else {
     t1_initial("board", rev=route_param("rev")).rev
   }
-  let asset = if t2 { "T2" } else { rev }
+  let asset = if synthesis { "T2-B" } else if t2 { "T2" } else { rev }
   let entry_net = route_param("net")
   let entry_ref = route_param("ref")
   let entry_pad = route_param("pad")
@@ -587,7 +595,13 @@ fn mount_t1() -> Unit {
     let (model, emit) = @rabbita.create_state_with_init(
       init=fn(emit) {
         (
-          t1_initial(desk_route(), layer=route_param("layer"), rev~, t2~),
+          t1_initial(
+            desk_route(),
+            layer=route_param("layer"),
+            rev~,
+            t2~,
+            synthesis~,
+          ),
           @commands.batch([
             @commands.perform(emit.0, async fn() noraise {
               if t1_onboard(rev) {
@@ -663,7 +677,13 @@ fn mount_t1() -> Unit {
               put(
                 g("document"),
                 "title",
-                (if t2 { "T2 Compute" } else { "T1 Compute" }) +
+                (if synthesis {
+                  "T2 Rev B"
+                } else if t2 {
+                  "T2 Compute"
+                } else {
+                  "T1 Compute"
+                }) +
                 " · " +
                 next.view +
                 " · MoonWatt",

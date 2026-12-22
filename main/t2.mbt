@@ -1,6 +1,7 @@
 ///|
 #derive(Eq, FromJson)
 struct T2Trial {
+  cost : Double?
   name : String
   metrics : @compiler.Metrics?
   eligible : Bool?
@@ -20,6 +21,7 @@ struct T2Link {
 ///|
 #derive(Eq, FromJson)
 struct T2Build {
+  global : T2Floor?
   spec : @compiler.Spec
   baseline : @compiler.Metrics
   compiled : @compiler.Metrics
@@ -33,6 +35,29 @@ struct T2Build {
   aliases : Map[String, String]
   slots : Array[Int32]
   skew : Double
+}
+
+///|
+#derive(Eq, FromJson)
+struct T2Floor {
+  parent : @compiler.Metrics
+  width : Int32
+  height : Int32
+  moves : Array[(String, Int32, Int32)]
+  cells : Array[(String, Int32, Int32, Int32, Array[String])]
+  outlines : Array[(Int32, Double, Int32)]
+  search : Json
+}
+
+///|
+fn T2Trial::score(
+  t : T2Trial,
+  z : @compiler.Metrics,
+  w : @compiler.Weights,
+  source : @compiler.Weights,
+) -> Double {
+  @compiler.score(z, w) +
+  (t.cost.unwrap_or(@compiler.score(z, source)) - @compiler.score(z, source))
 }
 
 ///|
@@ -72,10 +97,14 @@ fn T2Build::best(b : T2Build, w : @compiler.Weights) -> String {
   let mut best = 1.0e12
   for t in b.trials {
     if t.metrics is Some(x) &&
-      @compiler.improve(b.baseline, x, w) &&
-      @compiler.score(x, w) < best {
+      (if b.global is Some(_) {
+        t.eligible == Some(true)
+      } else {
+        @compiler.improve(b.baseline, x, w)
+      }) &&
+      t.score(x, w, b.spec.weights) < best {
       winner = t.name
-      best = @compiler.score(x, w)
+      best = t.score(x, w, b.spec.weights)
     }
   }
   winner
@@ -88,9 +117,15 @@ fn T2Build::source(b : T2Build, net : String) -> String {
   } else if b.aliases.values().any(x => x == net) {
     "Direct copper · link removed"
   } else if b.reused.contains(net) {
-    "Retained from T1 Rev U"
+    if b.global is Some(_) {
+      "Retained from T2"
+    } else {
+      "Retained from T1 Rev U"
+    }
   } else if net == "GND" {
     "Rechecked ground stitching"
+  } else if b.global is Some(_) {
+    "Placed or simplified copper · see build record"
   } else {
     "No route classification"
   }
@@ -121,6 +156,15 @@ fn t2_save_profile(spec : @compiler.Spec) -> Html {
 }
 
 ///|
+fn floor_profile(f : T2Floor, spec : @compiler.Spec) -> Json {
+  guard f.search is Object(fields) else { return f.search }
+  let exported = fields.copy()
+  exported["weights"] = @json.to_json(spec.weights)
+  exported["ambient_c"] = @json.to_json(spec.ambient_c)
+  @json.to_json(exported)
+}
+
+///|
 fn t2_report(emit : @rabbita.Emit[T1Msg], m : T1Desk, d : T1Layout) -> Html {
   guard m.io is Some(panel) && panel.build is Some(b) && panel.review is Some(v) else {
     return section(class="t1-scroll t2-report", [
@@ -136,6 +180,24 @@ fn t2_report(emit : @rabbita.Emit[T1Msg], m : T1Desk, d : T1Layout) -> Html {
   }
   let x = b.baseline
   let y = b.compiled
+  let rev = if m.synthesis { "T2-B" } else { "T2" }
+  let parent = if b.global is Some(f) { f.parent } else { x }
+  let parent_area = comparison_number(
+    b.spec.width.to_double() * b.spec.height.to_double() / 1.0e6,
+  )
+  fn save(spec : @compiler.Spec) {
+    if b.global is Some(f) {
+      a(
+        escape=true,
+        href="data:application/json;charset=utf-8," +
+          pcb_encode(floor_profile(f, spec).stringify(indent=2)),
+        attrs=attrs([("download", "t2-b.json")]),
+        "Save layout profile",
+      )
+    } else {
+      t2_save_profile(spec)
+    }
+  }
   fn metric(label : String, a : Double, z : Double) {
     tr([
       td(label),
@@ -190,21 +252,25 @@ fn t2_report(emit : @rabbita.Emit[T1Msg], m : T1Desk, d : T1Layout) -> Html {
   section(class="t1-scroll t2-report", [
     div(class="t2-title", [
       div([
-        code("T2  /  FET3588-C     ·     122 × 113 mm     ·     6 layers"),
+        code(
+          rev + "  /  FET3588-C     ·     " + d.size() + "     ·     6 layers",
+        ),
         h2(
           if m.view == "power" {
             "Power budget"
           } else if m.view == "bom" {
             "Parts & placement"
+          } else if m.synthesis {
+            "Global layout"
           } else {
             "PCB compiler"
           },
         ),
       ]),
       div(class="t2-files", [
-        t1_download("review.zip", "KiCad project", rev="T2"),
-        t1_download("bom.csv", "BOM", rev="T2"),
-        t1_download("compile.json", "Build record", rev="T2"),
+        t1_download("review.zip", "KiCad project", rev~),
+        t1_download("bom.csv", "BOM", rev~),
+        t1_download("compile.json", "Build record", rev~),
       ]),
     ]),
     if m.view == "power" {
@@ -223,7 +289,7 @@ fn t2_report(emit : @rabbita.Emit[T1Msg], m : T1Desk, d : T1Layout) -> Html {
               )
             }),
             if rails is Some(_) {
-              t2_save_profile(spec)
+              save(spec)
             } else {
               span("Profile outside budget")
             },
@@ -306,43 +372,123 @@ fn t2_report(emit : @rabbita.Emit[T1Msg], m : T1Desk, d : T1Layout) -> Html {
       ])
     } else if m.view == "bom" {
       div([
-        t1_download("placement.csv", "Placement CSV", rev="T2"),
+        t1_download("placement.csv", "Placement CSV", rev~),
         t1_table(emit, d),
       ])
     } else {
       div(
         [
           div(class="t2-grid", [
-            div([
-              h3("T1 Rev U → T2"),
-              table([
-                thead([tr([th("Measure"), th("Rev U"), th("T2"), th("Change")])]),
-                tbody([
-                  metric("CAN control · mm", x.can_mm, y.can_mm),
-                  metric("All tracks · mm", x.mm, y.mm),
-                  metric("Vias", x.vias.to_double(), y.vias.to_double()),
-                  metric(
-                    "Segments",
-                    x.segments.to_double(),
-                    y.segments.to_double(),
-                  ),
-                  metric(
-                    "Fitted + hold",
-                    x.fitted.to_double(),
-                    y.fitted.to_double(),
-                  ),
-                  metric("Rail tracks · mm", x.supply_mm, y.supply_mm),
-                  metric(
-                    "TBD part numbers",
-                    x.tbd.to_double(),
-                    y.tbd.to_double(),
+            if b.global is Some(f) {
+              div([
+                h3("Six-layer comparison"),
+                table([
+                  thead([tr([th("Measure"), th("T1 U"), th("T2"), th("T2 B")])]),
+                  tbody(
+                    [
+                      tr([
+                        td("Area · mm²"),
+                        td(parent_area),
+                        td(parent_area),
+                        td([
+                          strong(
+                            comparison_number(
+                              f.width.to_double() * f.height.to_double() / 1.0e6,
+                            ),
+                          ),
+                        ]),
+                      ]),
+                      ..[
+                        ("All tracks · mm", x.mm, parent.mm, y.mm),
+                        (
+                          "Vias",
+                          x.vias.to_double(),
+                          parent.vias.to_double(),
+                          y.vias.to_double(),
+                        ),
+                        (
+                          "Segments",
+                          x.segments.to_double(),
+                          parent.segments.to_double(),
+                          y.segments.to_double(),
+                        ),
+                        (
+                          "Rail tracks · mm",
+                          x.supply_mm,
+                          parent.supply_mm,
+                          y.supply_mm,
+                        ),
+                        ("CAN control · mm", x.can_mm, parent.can_mm, y.can_mm),
+                        (
+                          "Return gaps > 1.5 mm",
+                          x.return_risks.to_double(),
+                          parent.return_risks.to_double(),
+                          y.return_risks.to_double(),
+                        ),
+                        (
+                          "Fitted + hold",
+                          x.fitted.to_double(),
+                          parent.fitted.to_double(),
+                          y.fitted.to_double(),
+                        ),
+                      ].map(row => {
+                        tr([
+                          td(row.0),
+                          td(comparison_number(row.1)),
+                          td(comparison_number(row.2)),
+                          td([strong(comparison_number(row.3))]),
+                        ])
+                      }),
+                    ],
                   ),
                 ]),
-              ]),
-              p(
-                "Fixed board outline and stack. \{b.pruned_ground.length()} ground stitches removed. \{y.hold} placements still on hold.",
-              ),
-            ]),
+                p(
+                  "\{f.moves.length()} placements changed · \{f.outlines.length()} feasible outlines. Return gaps count monitored control vias. \{y.hold} holds · \{y.tbd} TBD part numbers.",
+                ),
+                div(class="t2-files", [
+                  a(
+                    escape=true,
+                    href="/?source=t1&rev=U&view=board",
+                    "Open T1 Rev U",
+                  ),
+                  a(escape=true, href="/?source=t2&view=board", "Open T2"),
+                  button(on_click=emit(SetT1("view", "board")), "Inspect Rev B"),
+                ]),
+              ])
+            } else {
+              div([
+                h3("T1 Rev U → T2"),
+                table([
+                  thead([
+                    tr([th("Measure"), th("Rev U"), th("T2"), th("Change")]),
+                  ]),
+                  tbody([
+                    metric("CAN control · mm", x.can_mm, y.can_mm),
+                    metric("All tracks · mm", x.mm, y.mm),
+                    metric("Vias", x.vias.to_double(), y.vias.to_double()),
+                    metric(
+                      "Segments",
+                      x.segments.to_double(),
+                      y.segments.to_double(),
+                    ),
+                    metric(
+                      "Fitted + hold",
+                      x.fitted.to_double(),
+                      y.fitted.to_double(),
+                    ),
+                    metric("Rail tracks · mm", x.supply_mm, y.supply_mm),
+                    metric(
+                      "TBD part numbers",
+                      x.tbd.to_double(),
+                      y.tbd.to_double(),
+                    ),
+                  ]),
+                ]),
+                p(
+                  "Fixed board outline and stack. \{b.pruned_ground.length()} ground stitches removed. \{y.hold} placements still on hold.",
+                ),
+              ])
+            },
             div([
               h3("Inspect the compiled routes"),
               p(
@@ -361,7 +507,76 @@ fn t2_report(emit : @rabbita.Emit[T1Msg], m : T1Desk, d : T1Layout) -> Html {
               ),
             ]),
           ]),
+          ..if b.global is Some(f) {
+            [
+              h3("Placement changes from T2"),
+              p(
+                "Green marks moved or rotated parts. Dashed outlines show previous locations. Select a part to locate it in 3D. Both faces use the same board coordinates.",
+              ),
+              div(class="t2-grid", [
+                t2_floor_map(d, f, false),
+                t2_floor_map(d, f, true),
+              ]),
+              p(
+                "All eight CAN connectors turned 180°. Left to right on the front is now G · H · L. Pin 1 is still CAN_L.",
+              ),
+              table([
+                thead([
+                  tr([
+                    th(attrs=attrs([("style", "min-width:110px")]), "Group"),
+                    th(
+                      attrs=attrs([
+                        ("style", "min-width:78px;white-space:nowrap"),
+                      ]),
+                      "ΔX mm",
+                    ),
+                    th(
+                      attrs=attrs([
+                        ("style", "min-width:78px;white-space:nowrap"),
+                      ]),
+                      "ΔY mm",
+                    ),
+                    th(attrs=attrs([("style", "min-width:68px")]), "Turn"),
+                    th(
+                      attrs=attrs([("style", "text-align:left;min-width:186px")]),
+                      "Components",
+                    ),
+                  ]),
+                ]),
+                tbody(
+                  f.cells
+                  .filter(c => c.1 != 0 || c.2 != 0 || c.3 != 0)
+                  .map(c => {
+                    tr([
+                      td(c.0),
+                      td(comparison_number(c.1.to_double() / 1000)),
+                      td(comparison_number(c.2.to_double() / 1000)),
+                      td("\{c.3*90}°"),
+                      td([
+                        div(
+                          class="t2-signals",
+                          c.4.map(id => button(on_click=emit(PickT1(id)), id)),
+                        ),
+                      ]),
+                    ])
+                  }),
+                ),
+              ]),
+            ]
+          } else {
+            []
+          },
           h3("Open review items"),
+          ..if m.synthesis {
+            [
+              review_rows("Return", "Risk", "Control via return gaps"),
+              review_rows(
+                "Trade-off", "Review", "Nets with more copper length or vias",
+              ),
+            ]
+          } else {
+            []
+          },
           review_rows("Pins", "Unknown", "Unlabelled SOM contacts"),
           review_rows("Rails", "Risk", "Power routing"),
           review_rows("Pairs", "Risk", "Differential pair geometry"),
@@ -375,7 +590,7 @@ fn t2_report(emit : @rabbita.Emit[T1Msg], m : T1Desk, d : T1Layout) -> Html {
                 ("drill", "Fewer vias"),
               ].map(k => t1_switch(emit, "rank", k.0, k.1, m.criterion == k.0)),
               if rails is Some(_) {
-                t2_save_profile(spec)
+                save(spec)
               } else {
                 button(
                   on_click=emit(SetT1("view", "power")),
@@ -385,10 +600,19 @@ fn t2_report(emit : @rabbita.Emit[T1Msg], m : T1Desk, d : T1Layout) -> Html {
             ],
           ),
           p(
-            "Published candidate · \{b.winner}. Current ranking · \{best}. Only the published candidate has independent checks. Recompile the saved profile to generate new copper.",
+            "Published candidate · \{b.winner}. Current ranking · \{best}. Only the published candidate has independent checks. Recompile the saved profile to generate new copper." +
+            (if m.synthesis {
+              " The score includes the profile’s area weight. The solver keeps the SOM, controllers and matched high-speed tracks fixed."
+            } else {
+              ""
+            }),
           ),
           p(
-            "36 CAN assignments screened. Published MCU slots → PHY " +
+            (if m.synthesis {
+              "Candidate IDs show height in µm / via penalty. Retained MCU slots → PHY "
+            } else {
+              "36 CAN assignments screened. Published MCU slots → PHY "
+            }) +
             b.slots.map(i => i.to_string()).join(", ") +
             ". Alternate assignments require matching firmware.",
           ),
@@ -413,11 +637,15 @@ fn t2_report(emit : @rabbita.Emit[T1Msg], m : T1Desk, d : T1Layout) -> Html {
                     td(t.passes.unwrap_or(0).to_string()),
                     td(comparison_number(z.mm)),
                     td(z.vias.to_string()),
-                    td(comparison_number(@compiler.score(z, w))),
+                    td(comparison_number(t.score(z, w, b.spec.weights))),
                     td(
                       if t.name == best {
                         "Preferred"
-                      } else if @compiler.improve(x, z, w) {
+                      } else if (if m.synthesis {
+                          t.eligible == Some(true)
+                        } else {
+                          @compiler.improve(x, z, w)
+                        }) {
                         "Eligible"
                       } else {
                         "Outside budget"
@@ -459,7 +687,13 @@ fn t2_report(emit : @rabbita.Emit[T1Msg], m : T1Desk, d : T1Layout) -> Html {
             )
           }),
           h3("Rebuild locally"),
-          code("moon run scripts/compile-t2.mbtx -- designs/t2.json"),
+          code(
+            if m.synthesis {
+              "moon run scripts/compile-t2.mbtx -- --global designs/t2-b.json"
+            } else {
+              "moon run scripts/compile-t2.mbtx -- designs/t2.json"
+            },
+          ),
           p(
             "The native compiler generates and checks the board. Review alternatives independently before use.",
           ),

@@ -8,30 +8,41 @@ fn u_header(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
     details(class="u-revision", [
       summary([
         strong(if m.t2 { "T2 Compute" } else { "T1 Compute" }),
-        span(if m.t2 { "Compiled" } else { "Rev U" }),
+        span(
+          if m.synthesis {
+            "Rev B"
+          } else if m.t2 {
+            "Compiled"
+          } else {
+            "Rev U"
+          },
+        ),
         desk_icon("down"),
       ]),
       div(
         [
-          "T2", "U", "T", "S", "R", "Q", "P", "O", "N", "M", "L", "K", "J", "I",
-          "H", "G", "F", "E", "D", "C", "B",
+          "T2-B", "T2", "U", "T", "S", "R", "Q", "P", "O", "N", "M", "L", "K", "J",
+          "I", "H", "G", "F", "E", "D", "C", "B",
         ].map(rev => {
           a(
             escape=true,
-            href=if rev == "U" || rev == "T2" {
+            href=if rev == "U" || rev.has_prefix("T2") {
               u_share_url({
                 ..m,
-                t2: rev == "T2",
+                t2: rev.has_prefix("T2"),
+                synthesis: rev == "T2-B",
                 studio: { ..m.studio, via: -1, },
               })
             } else {
-              t1_plot_url({ ..m, rev, t2: false, }) +
+              t1_plot_url({ ..m, rev, t2: false, synthesis: false, }) +
               "&ref=" +
               pcb_encode(m.selection) +
               "&net=" +
               pcb_encode(m.net)
             },
-            if rev == "T2" {
+            if rev == "T2-B" {
+              "T2 Rev B"
+            } else if rev == "T2" {
               rev
             } else {
               "Rev " + rev
@@ -209,13 +220,21 @@ fn u_viewport(emit : @rabbita.Emit[T1Msg], d : T1Layout, m : T1Desk) -> Html {
           (
             "aria-label",
             if board {
-              if m.t2 {
+              if m.synthesis {
+                "T2 Rev B 3D assembly"
+              } else if m.t2 {
                 "T2 3D assembly"
               } else {
                 "T1 Rev U 3D assembly"
               }
             } else {
-              (if m.t2 { "T2 " } else { "T1 Rev U " }) +
+              (if m.synthesis {
+                "T2 Rev B "
+              } else if m.t2 {
+                "T2 "
+              } else {
+                "T1 Rev U "
+              }) +
               @studio.foils[m.u_face()] +
               " copper"
             },
@@ -497,7 +516,9 @@ fn u_desk(
           summary("Geometry & evidence"),
           p(t1_context(piece)),
           p(
-            (if m.t2 {
+            (if m.synthesis {
+              "T2 Rev B compiled design · "
+            } else if m.t2 {
               "T2 compiled design · "
             } else {
               "Rev U routed design · "
@@ -527,7 +548,13 @@ fn u_desk(
             } else {
               ("stubs.csv", "Stubs")
             },
-          ].map(k => t1_download(k.0, k.1, rev=if m.t2 { "T2" } else { "U" })),
+          ].map(k => {
+            t1_download(
+              k.0,
+              k.1,
+              rev=if m.synthesis { "T2-B" } else if m.t2 { "T2" } else { "U" },
+            )
+          }),
         ],
       ),
     ]),

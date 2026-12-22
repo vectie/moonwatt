@@ -24,6 +24,7 @@ pub fn show(Scene?, (String, String) -> Unit, String) -> Unit
 
 // Types and methods
 pub(all) struct Scene {
+  board_h : Int32
   legend : String
   parts : Array[@t1.Part]
   tracks : Array[@t1.Track]

@@ -4,7 +4,10 @@ fn t1_download(name : String, label : String, rev~ : String = "B") -> Html {
     escape=true,
     href=t1_path(rev) + name,
     attrs=attrs([
-      ("download", (if rev == "T2" { rev } else { "T1-" + rev }) + "." + name),
+      (
+        "download",
+        (if rev.has_prefix("T2") { rev } else { "T1-" + rev }) + "." + name,
+      ),
     ]),
     [desk_icon("export"), span(label)],
   )

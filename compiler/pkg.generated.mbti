@@ -11,6 +11,8 @@ pub fn assign(Array[@t1.Part], Array[Int32]) -> Array[@t1.Part] raise
 
 pub fn equivalent(Design, Design, Netlist, Array[Int32]) -> Unit raise
 
+pub fn floorplan(Array[Array[Double]], Int32, (Int32, Int32, Int32, Int32) -> Double?) -> Array[FloorPlan]
+
 pub fn improve(Metrics, Metrics, Weights) -> Bool
 
 pub fn index(Array[@t1.Part], Array[@t1.Track], Array[@t1.Zone]) -> Design raise
@@ -37,6 +39,11 @@ pub(all) struct Design {
   nets : Map[String, Array[String]]
   traces : Array[@t1.Track]
   planes : Array[@t1.Zone]
+}
+
+pub(all) struct FloorPlan {
+  picks : Array[Int32]
+  cost : Double
 }
 
 #derive(Eq, @json.FromJson, @json.ToJson)

@@ -84,7 +84,8 @@ fn T1Desk::u_change(m : T1Desk, msg : T1Msg) -> T1Desk {
         studio: { ..picked.studio, highlight: true, },
       }
     }
-    PickT1(id) if m.t2 && m.view == "bom" => {
+    PickT1(id) if m.t2 &&
+      (m.view == "bom" || (m.synthesis && m.view == "compare")) => {
       let picked = m.base_change(PickT1(id))
       { ..picked, view: "board", studio: { ..picked.studio, via: -1, }, }
     }
@@ -202,7 +203,10 @@ fn T1Desk::u_scene(m : T1Desk) -> @studio.Scene? {
   let a = m.studio
   let assembly = m.view == "board"
   Some({
-    legend: if m.t2 {
+    board_h: d.height(),
+    legend: if m.synthesis {
+      "T2 / B"
+    } else if m.t2 {
       "T2"
     } else {
       "T1 / U"

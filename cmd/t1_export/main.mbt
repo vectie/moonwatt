@@ -25,6 +25,10 @@ fn onboard(rev : String) -> Bool {
 ///|
 fn main {
   let args = @env.args()
+  if args is [_, "--global", design, dir] {
+    compile_global(design, dir)
+    return
+  }
   if args is [_, "--check-t2", review, dir] {
     t2_review(review, dir)
     return

@@ -412,7 +412,9 @@ fn t1_plot_drawing(
         .stroke_dasharray(if m.plot.pad == "" { "470 280" } else { "none" }),
     ),
   )
-  let caption = (if m.t2 {
+  let caption = (if m.synthesis {
+      "T2 Compute / Rev B"
+    } else if m.t2 {
       "T2 Compute"
     } else {
       "T1 Compute  /  Rev " + m.rev
@@ -483,7 +485,7 @@ fn t1_plot_drawing(
       .font_family("ui-monospace,monospace")
       .data_set(
         "t1-file",
-        (if m.t2 { "T2" } else { "T1-" + m.rev }) +
+        (if m.synthesis { "T2-B" } else if m.t2 { "T2" } else { "T1-" + m.rev }) +
         "-" +
         m.view +
         "-" +

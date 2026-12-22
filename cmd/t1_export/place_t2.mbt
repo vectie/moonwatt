@@ -91,11 +91,21 @@ fn t2_place(
 }
 
 ///|
-fn t2_jobs(grid : RGrid, names : Array[String]) -> Array[SNet] raise {
+fn t2_jobs(
+  grid : RGrid,
+  names : Array[String],
+  taps~ : Map[String, RPin] = Map([]),
+) -> Array[SNet] raise {
   let jobs = []
   for n in names {
     let pins = []
+    if taps.get(n) is Some(anchor) {
+      pins.push(anchor)
+    }
     for p in grid.r.parts {
+      if taps.contains(n) && p.id != "J40" {
+        continue
+      }
       for a in p.pads {
         if a.net == n {
           pins.push(RPin::{
@@ -144,9 +154,18 @@ fn t2_route(
   names : Array[String],
   radius : Int32,
   via : Int32,
+  taps~ : Map[String, RPin] = Map([]),
 ) -> Int32 raise {
   let grid = RGrid::new(r)
-  let jobs = t2_jobs(grid, names)
+  if r.height < 113000 {
+    for k in ((r.height - 500) / RS * RX)..<RC {
+      grid.drill[k] = true
+      for z in 0..<4 {
+        grid.block(k + z * RC, -1)
+      }
+    }
+  }
+  let jobs = t2_jobs(grid, names, taps~)
   let mask = FixedArray::make(RC, false)
   for t in r.traces {
     if t.net == "GND" && t.layer == "via" {

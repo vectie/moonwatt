@@ -258,29 +258,43 @@ fn compile_t2(design : String, dir : String) -> Unit raise {
 }
 
 ///|
-fn t2_export(dir : String, g : Geometry) -> Unit raise {
+fn t2_export(dir : String, g : Geometry, global~ : Bool = false) -> Unit raise {
   let ps = g.parts
   let rev = "U"
   let width = 122000
-  let height = 113000
+  let height = g.planes[0].polygon[2].1 + 500
   fn write(ext : String, data : String) -> Unit raise {
     @fs.write_string_to_file(
       dir + "/T2." + ext,
       data
       .replace_all(old="T1-U", new="T2")
-      .replace_all(old="T1 / U", new="T2")
+      .replace_all(old="T1 / U", new=if global { "T2 / B" } else { "T2" })
       .replace_all(old="T1 Compute", new="T2 Compute")
-      .replace_all(old="(rev \"U\")", new="(rev \"T2\")"),
+      .replace_all(
+        old="(rev \"U\")",
+        new=if global { "(rev \"B\")" } else { "(rev \"T2\")" },
+      ),
     )
   }
   write("kicad_pro", dense_rules(rev))
-  write("bom.csv", bom(ps, rev~, width~, height~))
+  let assembly = bom(ps, rev~, width~, height~)
+  write(
+    "bom.csv",
+    if global {
+      assembly.replace_all(old="T1-U", new="T2-B")
+    } else {
+      assembly
+    },
+  )
   write("pins.csv", pinmap(ps))
   write("placement.csv", positions(ps))
   write("contacts.csv", k_contacts(ps, usb_x=37000))
   write("kicad_sch", schematic(ps, rev~))
   libraries(dir, ps, rev~)
-  write("kicad_pcb", board(ps, g.traces, rev~, width~, height~))
+  write(
+    "kicad_pcb",
+    board(ps, g.traces, rev~, width~, height~, planes=g.planes),
+  )
   let packet : Json = {
     "parts": ps,
     "traces": g.traces,

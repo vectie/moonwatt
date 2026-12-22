@@ -213,7 +213,7 @@ fn Brush::foil(b : Brush, i : Int32) -> Unit {
   let masked = outer && s.mask && !s.exploded()
   let ink = if masked { "#39985a" } else { palette[i] }
   let base = if masked { "#146940" } else { "#0d1522" }
-  b.box(61000, 56500, 122000, 113000, base)
+  b.box(61000, s.board_h / 2, 122000, s.board_h, base)
   for (l, _, d) in s.fills {
     if layer == l {
       put(b.ctx, "fillStyle", ink)
@@ -285,7 +285,7 @@ fn Brush::foil(b : Brush, i : Int32) -> Unit {
   }
   put(b.ctx, "strokeStyle", if masked { "#84c695" } else { "#627991" })
   put(b.ctx, "lineWidth", 125)
-  run(b.ctx, "strokeRect", [v(0), v(0), v(122000), v(113000)])
+  run(b.ctx, "strokeRect", [v(0), v(0), v(122000), v(s.board_h)])
 }
 
 ///|

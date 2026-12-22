@@ -131,7 +131,15 @@ fn u_circuit(
       } else {
         div(class="u-root", [
           span(net),
-          code(if m.t2 { "T2" } else { "T1 / U" }),
+          code(
+            if m.synthesis {
+              "T2 / B"
+            } else if m.t2 {
+              "T2"
+            } else {
+              "T1 / U"
+            },
+          ),
         ])
       },
       div(class=if net != "" { "u-bus" } else { "u-nc" }, rows),

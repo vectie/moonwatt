@@ -195,7 +195,7 @@ fn Viewport::bind(self : Viewport, send : (String, String) -> Unit) -> Unit {
         put(
           readout,
           "textContent",
-          if a >= 0 && b >= 0 && a <= 122000 && b <= 113000 {
+          if a >= 0 && b >= 0 && a <= 122000 && b <= scene.board_h.to_double() {
             ((a / 10).round() / 100).to_string() +
             " , " +
             ((b / 10).round() / 100).to_string() +

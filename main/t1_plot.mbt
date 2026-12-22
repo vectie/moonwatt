@@ -286,7 +286,17 @@ fn t1_plot_panel(
   aside(class="t1-side t1-plot-panel", [
     div(class="t1-plot-head", [
       span(if map { "Copper by net" } else { "PCB layout" }),
-      code(if map { layers[0] } else if m.t2 { "T2" } else { "Rev " + m.rev }),
+      code(
+        if map {
+          layers[0]
+        } else if m.synthesis {
+          "T2-B"
+        } else if m.t2 {
+          "T2"
+        } else {
+          "Rev " + m.rev
+        },
+      ),
     ]),
     div(
       class="t1-plot-selection",

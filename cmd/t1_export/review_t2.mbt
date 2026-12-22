@@ -66,6 +66,10 @@ fn t2_review(review : String, dir : String) -> Unit raise {
   let before = t_reference(old, "public/t1-u/T1-U.copper.json")
   let after = t_reference(g, copper)
   let r = RAudit::new(g.parts, Set([]), aliases~, removed=ids)
+  let synthesis = build is { "board": "T2-B", .. }
+  if synthesis {
+    review_floor(g, r, build, spec)
+  }
   for name, pads in model.nets {
     r.add(
       "Copper",
@@ -81,10 +85,15 @@ fn t2_review(review : String, dir : String) -> Unit raise {
   r.pairs(g, reasons=true)
   r.rails(g)
   r.rgmii(g)
+  let sites : Array[RSite] = @json.from_json(
+    @json.parse(@fs.read_file_to_string("public/t1-u/T1-U.sites.json")),
+  )
   r.mechanics(
-    @json.from_json(
-      @json.parse(@fs.read_file_to_string("public/t1-u/T1-U.sites.json")),
-    ),
+    if synthesis {
+      sites.map(s => { ..s, tested: 0, sites: 0, })
+    } else {
+      sites
+    },
   )
   for row in r.rows {
     guard !(row is { "state": "Missing", .. } ||

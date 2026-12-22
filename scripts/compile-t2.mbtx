@@ -24,14 +24,16 @@ async fn main {
   @fs.create_dir(base)
   @fs.create_dir(dir)
   let args = @env.args()
-  let profile = match args.filter(x => x != "--local") {
+  let global = args.contains("--global")
+  let profile = match args.filter(x => x != "--local" && x != "--global") {
     [_, path, ..] => path
-    _ => "designs/t2.json"
+    _ => if global { "designs/t2-b.json" } else { "designs/t2.json" }
   }
   let command = [
     "run", "cmd/t1_export", "--target", "native", "--release", "--",
   ]
-  @shell.Cmd("moon", command + ["--compile", profile, dir]).run()
+  let action = if global { "--global" } else { "--compile" }
+  @shell.Cmd("moon", command + [action, profile, dir]).run()
   @shell.Cmd("cp", ["-R", dir, review]).run()
   async fn verify(cmd : Array[String]) {
     if args.contains("--local") {

@@ -1,5 +1,13 @@
 # MoonWatt handoff
 
+## T2 Rev B floorplanning
+
+- Run `moon run scripts/compile-t2.mbtx -- --global designs/t2-b.json` in a fresh directory created by the script. The source still uses T2 filenames. Publish only the reviewed output under `public/t2-b/`. Reusing a previous source folder can leave obsolete footprint variants in the archive.
+- Preserve the parent T2 profile for elaboration. Read the actual outline from the exported ground boundary or the global result. Frame the six foils, cached sheet and hit test with the same height. The bank turn changes the physical left-to-right order, while pad 1 remains CAN_L.
+- A greedy left-to-right connector pass can lose every legal rightmost mounting clearance. Propagate site constraints before beam pruning. Separate local copper islands on common planes. J40 branches must reconnect at their actual layer and trunk point. Keep the shared CAN3 ground escape with U21.
+- J1 moves with the lower outline. A reused SOM12 dogleg can hit the ground pin inside the same footprint. Check internal contacts too. Feed C209 through the SOM12 plane and verify the new barrel after refill. Keep the fixed legacy legend coordinates on earlier T1 revisions.
+- Run one KiCad refill at a time on the small Docker VM. Two concurrent checks exhausted its memory. Keep the board, ERC and DRC reports, copper hash and build record together. See [T2 Rev B](../T2_REV_B.md).
+
 ## T2 incremental PCB compilation
 
 - Run `moon run scripts/compile-t2.mbtx -- designs/t2.json` from this repository.

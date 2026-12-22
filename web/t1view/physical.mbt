@@ -1,6 +1,7 @@
 ///|
 /// Scene coordinates use micrometres with the same top datum as the PCB.
 pub(all) struct Scene {
+  board_h : Int32
   legend : String
   parts : Array[@t1.Part]
   tracks : Array[@t1.Track]
@@ -79,14 +80,20 @@ fn silks(
   parts : Array[@t1.Part],
   legend~ : String = "T1 / U",
 ) -> Array[(Int32, Int32, String)] {
-  let print = [
-    (18600, 7800, legend),
-    (16000, 103600, "+ SOM12 -"),
-    (96500, 91600, "+ IN12 -"),
-  ]
+  let print = [(18600, 7800, legend), (96500, 91600, "+ IN12 -")]
   for part in parts {
+    if part.id == "J1" {
+      print.push((part.x + 1700, part.y - 4000, "+ SOM12 -"))
+    }
     if part.id.has_prefix("J") && part.group.has_prefix("CAN") {
-      print.push((part.x, 102900, part.group + " L H G"))
+      print.push(
+        (
+          part.x,
+          part.y - 4700,
+          part.group +
+          (if part.pads[0].x > part.x { " G H L" } else { " L H G" }),
+        ),
+      )
     }
   }
   print
@@ -298,15 +305,20 @@ fn Scene::project(
   } else {
     s.surface(planes[0]) - 1600
   }
-  let width = 122000.0 * u.abs() + 113000.0 * t.abs()
-  let height = (113000.0 * u.abs() + 122000.0 * t.abs()) * k + (hi - lo) * z
+  let width = 122000.0 * u.abs() + s.board_h.to_double() * t.abs()
+  let height = (s.board_h.to_double() * u.abs() + 122000.0 * t.abs()) * k +
+    (hi - lo) * z
   let scale = (w / width).min(h / height) * 0.91 * cam.zoom
   let a = scale * u * mirror
   let b = scale * t * k * mirror
   let c = -scale * t
   let d = scale * u * k
   let rise = z * scale
-  let e = w / 2 + cam.pan_x - 61000.0 * a - 56500.0 * c
-  let f = h / 2 + cam.pan_y - 61000.0 * b - 56500.0 * d + rise * (lo + hi) / 2
+  let e = w / 2 + cam.pan_x - 61000.0 * a - s.board_h.to_double() / 2 * c
+  let f = h / 2 +
+    cam.pan_y -
+    61000.0 * b -
+    s.board_h.to_double() / 2 * d +
+    rise * (lo + hi) / 2
   { a, b, c, d, e, f, rise, scale, }
 }

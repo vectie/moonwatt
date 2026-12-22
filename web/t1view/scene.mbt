@@ -212,7 +212,16 @@ fn Brush::sheet(b : Brush, i : Int32, cache : Map[Int32, V]) -> Unit {
   } else {
     depth(thickness.length())
   }
-  b.solid(61000, 56500, 122000, 113000, z - thin, z, "#0d1522", "#775938")
+  b.solid(
+    61000,
+    b.scene.board_h / 2,
+    122000,
+    b.scene.board_h,
+    z - thin,
+    z,
+    "#0d1522",
+    "#775938",
+  )
   if b.lens.scale > 0.022 {
     b.foil(i)
   } else {
@@ -223,7 +232,7 @@ fn Brush::sheet(b : Brush, i : Int32, cache : Map[Int32, V]) -> Unit {
       let surface = c(g("document"), "createElement", [v("canvas")])
       let scale = if b.scene.exploded() { 12 } else { 20 }
       put(surface, "width", 122 * scale)
-      put(surface, "height", 113 * scale)
+      put(surface, "height", (b.scene.board_h * scale + 999) / 1000)
       let k = scale.to_double() / 1000
       let screen = Brush::{
         ..b,
@@ -235,7 +244,7 @@ fn Brush::sheet(b : Brush, i : Int32, cache : Map[Int32, V]) -> Unit {
       screen.foil(i)
       surface
     })
-    run(b.ctx, "drawImage", [source, v(0), v(0), v(122000), v(113000)])
+    run(b.ctx, "drawImage", [source, v(0), v(0), v(122000), v(b.scene.board_h)])
   }
   b.highlight(i)
   if b.scene.exploded() {
@@ -323,7 +332,7 @@ fn Scene::hit(s : Scene, q : Projection, x : Double, y : Double) -> Target {
   sheets.rev_in_place()
   for i in sheets {
     let (u, w) = q.unproject(x, y, s.surface(i))
-    if u < 0 || u > 122000 || w < 0 || w > 113000 {
+    if u < 0 || u > 122000 || w < 0 || w > s.board_h.to_double() {
       continue
     }
     let reach = (3.0 / q.scale).min(390)

@@ -12,6 +12,7 @@ fn sample() -> Scene raise {
   )
   {
     legend: "T1 / U",
+    board_h: 113000,
     parts: d.parts,
     tracks: d.traces,
     fills: [],

@@ -92,7 +92,7 @@ fn bom(
         "RFQ",
         "1",
         "PCB",
-        "\{width/1000} x \{height/1000} x 1.6 mm",
+        "\{mm(width)} x \{mm(height)} x 1.6 mm",
         "T1-" + rev,
         if s_layout(rev) {
           "HOLD 6-layer 1.6 mm ENIG - 0.40/0.20 and 0.45/0.20 vias + 0.60/0.30 thermal - confirm stack, fill, cap and impedance coupons"
@@ -151,7 +151,19 @@ fn bom(
         "MATE", "4", "J1 J2", "VH terminal", "SVH-21T-P1.1", "Verify conductor and crimp",
         "Harness",
       ],
-      ["MATE", "8", "J10-J15 J22 J25", "CAN", "XHP-3", "L H GND", "Harness"],
+      [
+        "MATE",
+        "8",
+        "J10-J15 J22 J25",
+        "CAN",
+        "XHP-3",
+        if ps.any(p => p.id == "J10" && p.pads[0].x > p.x) {
+          "Pins 1=L 2=H 3=GND. Front drawing left to right GND H L"
+        } else {
+          "L H GND"
+        },
+        "Harness",
+      ],
       ["MATE", "1", "J4", "Debug", "XHP-4", "TX RX empty GND", "Harness"],
       ["MATE", "1", "J5", "IMU", "XHP-6", "3.3 V only", "Harness"],
       [

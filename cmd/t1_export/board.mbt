@@ -15,6 +15,12 @@ fn uid(i : Int32) -> String {
 
 ///|
 fn land_name(p : @t1.Part) -> String {
+  if (p.id == "R7" || p.id == "R11") && p.pads[0].x > p.x {
+    return p.footprint + "_R180"
+  }
+  if p.footprint == "XH" && p.pads[0].x > p.x {
+    return "XH_R180"
+  }
   if @opt.rear(p) {
     // D names rear passives with pin 1 on the right or above by axis.
     // Reversed passives and rotated controller ICs need distinct modules.
@@ -94,6 +100,7 @@ fn net_ids(parts : Array[@t1.Part]) -> Map[String, Int32] {
 fn board(
   parts : Array[@t1.Part],
   traces : Array[@t1.Track],
+  planes? : Array[@t1.Zone],
   rev~ : String = "B",
   width~ : Int32 = @t1.WIDTH,
   height~ : Int32 = @t1.HEIGHT,
@@ -152,7 +159,7 @@ fn board(
       )
     }
   }
-  finish_board(out, nets, parts, rev, width, height)
+  finish_board(out, nets, parts, rev, width, height, planes)
 }
 
 ///|
@@ -274,12 +281,15 @@ fn finish_board(
   rev : String,
   width : Int32,
   height : Int32,
+  planes : Array[@t1.Zone]?,
 ) -> String {
   fn push(s : String) -> Unit {
     out.write_string(s + "\n")
   }
   for
-    z in (if onboard(rev) {
+    z in (if planes is Some(zones) {
+      zones
+    } else if onboard(rev) {
       dense_planes(rev)
     } else {
       @opt.zones(width, height)
@@ -296,11 +306,27 @@ fn finish_board(
   }
   silk(18600, 7800, "T1 / " + rev)
   if onboard(rev) {
-    silk(16000, 103600, "+ SOM12 -")
+    if planes is None {
+      silk(16000, 103600, "+ SOM12 -")
+    } else {
+      for p in parts {
+        if p.id == "J1" {
+          silk(p.x + 1700, p.y - 4000, "+ SOM12 -")
+        }
+      }
+    }
     silk(96500, 91600, "+ IN12 -")
     for p in parts {
       if p.id.has_prefix("J") && p.group.has_prefix("CAN") {
-        silk(p.x, 102900, p.group + " L H G")
+        silk(
+          p.x,
+          if planes is None {
+            102900
+          } else {
+            p.y - 4700
+          },
+          p.group + (if p.pads[0].x > p.x { " G H L" } else { " L H G" }),
+        )
       }
     }
   } else {
