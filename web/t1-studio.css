@@ -118,3 +118,34 @@
 
 .t1.mw-desk .u-runs button:not(.button) {display:flex;width:100%;justify-content:flex-start}
 .u-runs code {margin-left:auto}
+
+/* The native compiler publishes the trials. Ranking runs in the browser. */
+.t1 .t2-report {width:100%;max-width:1190px;max-height:none;margin:0 auto;padding:30px 32px 64px;line-height:1.5;font-variant-numeric:tabular-nums}
+.t2-title,.t2-files,.t2-signals {display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.t2-title {justify-content:space-between;border-bottom:1px solid var(--border);padding-bottom:16px}
+.mw-desk .t2-title code,.mw-desk .t2-report p {color:var(--hint);font-size:13px}
+.mw-desk .t2-report p {max-width:86ch;margin:9px 0 14px}
+.mw-desk .t2-report h2 {margin:3px 0 0;font-size:24px;letter-spacing:-.035em}
+.mw-desk .t2-report h3 {font-size:16px;margin:20px 0 10px}
+.mw-desk .t2-report .t2-error {color:var(--text);border-left:3px solid var(--wire);padding:10px 14px;background:var(--plane)}
+.mw-desk .t2-grid .t2-signals {margin-top:12px}
+.t2-grid {display:grid;grid-template-columns:1.12fr 1fr;gap:32px;border-bottom:1px solid var(--border);padding-bottom:12px}
+.t2-report .t1-scroll {overflow:visible;padding:0;max-height:none}
+.t2-report table th {position:static}
+.t2-report td:not(:first-child),.t2-report th:not(:first-child) {text-align:right}
+.t2-report .t1-scroll td,.t2-report .t1-scroll th {text-align:left}
+.t2-files a,.t2-report>a {display:inline-flex;align-items:center;gap:4px;text-decoration:none;color:var(--action);font-size:13px}
+.t2-files svg,.t2-report>a svg {width:16px;height:16px}
+.t1.mw-desk .t2-report :is(.t2-files,.t2-signals) button:not(.button) {border:1px solid var(--border);border-radius:6px;font-size:13px;color:var(--action);padding:5px 9px;cursor:pointer}
+.t1.mw-desk .t2-report :is(.t2-files,.t2-signals) button:not(.button):is(:hover,[aria-pressed=true]) {background:var(--hover);border-color:var(--action)}
+.t2-signals {gap:6px;font-family:ui-monospace,monospace}
+.t2-report details {padding:8px 0;border-bottom:1px solid var(--border)}
+.t2-report details summary {color:var(--action);font-size:14px;cursor:pointer}
+.t2-report details td:nth-child(2) {text-align:left;color:var(--hint);width:78%}
+@media (max-width:840px) {
+  .t1 .t2-report {padding:18px 14px 48px}
+  .t2-grid {grid-template-columns:1fr;gap:0}
+  .t2-report table {display:block;overflow-x:auto;table-layout:auto}
+  .t2-report table :is(th,td) {min-width:68px}
+  .t2-report code {overflow-wrap:anywhere}
+}

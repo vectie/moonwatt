@@ -1,0 +1,72 @@
+----
+import {
+  "moonbitlang/async/shell",
+  "moonbitlang/core/env",
+  "moonbitlang/x/fs",
+}
+----
+
+///|
+/// Use a new directory on every run. Only the copy gets refilled.
+/// The compiler and copper reader run locally. KiCad is a separate check.
+async fn main {
+  let cwd = @env.current_dir().unwrap()
+  if !@fs.path_exists("_build") {
+    @fs.create_dir("_build")
+  }
+  let mut i = 1
+  while @fs.path_exists("_build/t2-build-\{i}") {
+    i += 1
+  }
+  let base = "_build/t2-build-\{i}"
+  let dir = base + "/source"
+  let review = base + "/refill"
+  @fs.create_dir(base)
+  @fs.create_dir(dir)
+  let args = @env.args()
+  let profile = match args.filter(x => x != "--local") {
+    [_, path, ..] => path
+    _ => "designs/t2.json"
+  }
+  let command = [
+    "run", "cmd/t1_export", "--target", "native", "--release", "--",
+  ]
+  @shell.Cmd("moon", command + ["--compile", profile, dir]).run()
+  @shell.Cmd("cp", ["-R", dir, review]).run()
+  async fn verify(cmd : Array[String]) {
+    if args.contains("--local") {
+      @shell.Cmd("kicad-cli", cmd, cwd=review).run()
+    } else {
+      @shell.Cmd(
+        "docker",
+        [
+          "run",
+          "--rm",
+          "--network=none",
+          "--platform",
+          "linux/amd64",
+          "-v",
+          cwd + "/" + review + ":/work",
+          "-w",
+          "/work",
+          "kicad/kicad:10.0",
+          "kicad-cli",
+        ] +
+        cmd,
+      ).run()
+    }
+  }
+  verify([
+    "sch", "erc", "--exit-code-violations", "--format", "json", "-o", "erc.json",
+    "T2.kicad_sch",
+  ])
+  verify([
+    "pcb", "drc", "--exit-code-violations", "--schematic-parity", "--refill-zones",
+    "--save-board", "--format", "json", "-o", "drc.json", "T2.kicad_pcb",
+  ])
+  @shell.Cmd("moon", command + ["--check-t2", review, dir]).run()
+  @shell.Cmd("cp", [review + "/erc.json", review + "/drc.json", dir]).run()
+  @shell.Cmd("zip", ["-qr", "../T2.review.zip", "."], cwd=dir).run()
+  @shell.Cmd("cp", [base + "/T2.review.zip", dir]).run()
+  println("Engineering review only · " + dir)
+}

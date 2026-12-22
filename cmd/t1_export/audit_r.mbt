@@ -18,6 +18,8 @@ struct RSite {
 
 ///|
 struct RAudit {
+  aliases : Map[String, String]
+  removed : Array[String]
   screens : Map[String, TScreen]
   rows : Array[Json]
   parts : Map[String, @t1.Part]
@@ -28,8 +30,15 @@ struct RAudit {
 }
 
 ///|
-fn RAudit::new(parts : Array[@t1.Part], opens : Set[String]) -> RAudit {
+fn RAudit::new(
+  parts : Array[@t1.Part],
+  opens : Set[String],
+  aliases~ : Map[String, String] = Map([]),
+  removed~ : Array[String] = [],
+) -> RAudit {
   let r : RAudit = {
+    aliases,
+    removed,
     screens: Map([]),
     parts: Map([]),
     pins: Map([]),
@@ -179,7 +188,11 @@ fn RAudit::function_check(
   let nets : Set[String] = Set([])
   let port = at.split(":").collect()[0].to_owned()
   let contract = r_contract(port)
-  for contact, expected in contract {
+  for contact, original in contract {
+    if r.removed.contains(contact.split(":").collect()[0].to_owned()) {
+      continue
+    }
+    let expected = r.aliases.get(original).unwrap_or(original)
     if r.pins.get(contact) != Some(expected) {
       missing.push(contact + " needs " + expected)
     }

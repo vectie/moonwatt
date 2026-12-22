@@ -255,7 +255,7 @@ fn Brush::foil(b : Brush, i : Int32) -> Unit {
     }
   }
   if i == 0 && s.silk && !s.exploded() {
-    for (x, y, text) in silks(s.parts) {
+    for (x, y, text) in silks(s.parts, legend=s.legend) {
       b.word(x, y, 1150, text, "#fffceb", 13000)
     }
   }

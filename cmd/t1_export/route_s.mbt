@@ -12,6 +12,7 @@ struct SRoute {
   barrels : Array[Int32]
   rings : Array[Int32]
   mut fee : Int32
+  mut extra_via : Int32
   returns : FixedArray[Bool]
 }
 
@@ -44,6 +45,7 @@ fn SRoute::new(
     barrels: s_disk(365),
     rings: s_disk(503),
     fee: 0,
+    extra_via: 0,
   }
 }
 
@@ -254,7 +256,8 @@ fn SRoute::search(
         if !valid {
           continue
         }
-        price += s.penalty(4 * RC + xy) * 4 +
+        price += s.extra_via +
+          s.penalty(4 * RC + xy) * 4 +
           (if trim {
             if s.fee == -2 {
               160

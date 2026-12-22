@@ -1,6 +1,7 @@
 ///|
 /// Scene coordinates use micrometres with the same top datum as the PCB.
 pub(all) struct Scene {
+  legend : String
   parts : Array[@t1.Part]
   tracks : Array[@t1.Track]
   fills : Array[(String, String, String)]
@@ -74,9 +75,12 @@ fn drill(p : @t1.Part, a : @t1.Pad) -> (Int32, Int32) {
 }
 
 ///|
-fn silks(parts : Array[@t1.Part]) -> Array[(Int32, Int32, String)] {
+fn silks(
+  parts : Array[@t1.Part],
+  legend~ : String = "T1 / U",
+) -> Array[(Int32, Int32, String)] {
   let print = [
-    (18600, 7800, "T1 / U"),
+    (18600, 7800, legend),
     (16000, 103600, "+ SOM12 -"),
     (96500, 91600, "+ IN12 -"),
   ]

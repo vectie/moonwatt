@@ -140,7 +140,10 @@ fn t_measure(
 ///|
 /// Join two sections only where the positive and negative legs each share a
 /// real series component. Refuse to estimate package or connector delay.
-fn t_channels(g : Geometry) -> Map[String, Array[TLeg]] raise {
+fn t_channels(
+  g : Geometry,
+  direct~ : Set[String] = Set([]),
+) -> Map[String, Array[TLeg]] raise {
   let bridges = {
     "RX": "SSRX",
     "TX": "SSTX",
@@ -172,7 +175,7 @@ fn t_channels(g : Geometry) -> Map[String, Array[TLeg]] raise {
       let legs = []
       for suffix in ["_P", "_N"] {
         let a = t_leg(g, root + suffix, side)
-        if bridges.get(root) is Some(mate) {
+        if bridges.get(root) is Some(mate) && !direct.contains(mate + suffix) {
           let b = t_leg(g, mate + suffix, side)
           fn refdes(s : String) -> String {
             s.split(":").collect()[0].to_owned()

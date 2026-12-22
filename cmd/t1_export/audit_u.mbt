@@ -107,9 +107,9 @@ fn RAudit::u_results(
 ///|
 /// Export only the selected graph edges. Leave the gap between series pads
 /// visible. Barrel depth is represented once, even when a via spans L3/L4.
-fn u_witnesses(g : Geometry) -> Json raise {
+fn u_witnesses(g : Geometry, direct~ : Set[String] = Set([])) -> Json raise {
   let out : Map[String, Json] = Map([])
-  for key, legs in t_channels(g) {
+  for key, legs in t_channels(g, direct~) {
     let words = key.split(" · ").collect()
     let side = if words.length() > 1 { words[1].to_owned() } else { "" }
     let pair : Array[Json] = []
@@ -120,6 +120,9 @@ fn u_witnesses(g : Geometry) -> Json raise {
       let mut vertical = 0
       for root in words[0].split(" + ") {
         let name = root.to_owned() + (if i == 0 { "_P" } else { "_N" })
+        if direct.contains(name) {
+          continue
+        }
         nets.push(name)
         let (a, b) = t_terminals(g, name, side)
         let path = []

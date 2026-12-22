@@ -3,7 +3,9 @@ fn t1_download(name : String, label : String, rev~ : String = "B") -> Html {
   a(
     escape=true,
     href=t1_path(rev) + name,
-    attrs=attrs([("download", "T1-" + rev + "." + name)]),
+    attrs=attrs([
+      ("download", (if rev == "T2" { rev } else { "T1-" + rev }) + "." + name),
+    ]),
     [desk_icon("export"), span(label)],
   )
 }
@@ -112,7 +114,9 @@ fn t1_workspace(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
       }
       let choices = nets.to_array()
       choices.sort()
-      if m.rev == "U" && ["board", "copper", "circuit"].contains(m.view) {
+      if m.t2 && ["compare", "power", "bom"].contains(m.view) {
+        t2_report(emit, m, d)
+      } else if m.rev == "U" && ["board", "copper", "circuit"].contains(m.view) {
         u_desk(emit, d, m, current, choices)
       } else {
         let plot = m.view == "nets" || m.view == "layout"
@@ -308,7 +312,7 @@ fn t1_workspace(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
         if m.error {
           a(escape=true, href=t1_plot_url(m), "Carrier file unavailable. Retry")
         } else {
-          p("Loading T1 design…")
+          p(if m.t2 { "Loading T2 design…" } else { "Loading T1 design…" })
         },
       ])
     },

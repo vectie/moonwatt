@@ -11,6 +11,7 @@ fn sample() -> Scene raise {
     @json.parse(@fs.read_file_to_string("public/t1-u/T1-U.json")),
   )
   {
+    legend: "T1 / U",
     parts: d.parts,
     tracks: d.traces,
     fills: [],

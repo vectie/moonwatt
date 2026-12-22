@@ -2,6 +2,7 @@ import {
   "moonbitlang/core/json",
   "moonbitlang/core/string",
   "vectie/moonwatt/t1",
+  "vectie/moonwatt/compiler",
   "vectie/moonwatt/power",
   "moonbitlang/core/math",
   "vectie/moonwatt/t1/opt",

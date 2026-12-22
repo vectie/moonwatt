@@ -17,6 +17,8 @@ struct RRow {
 ///|
 #derive(Eq, FromJson)
 struct RPanel {
+  build : T2Build?
+  review : T2Review?
   channels : Map[String, Array[ULeg]]?
   rows : Array[RRow]
   gaps : Int32

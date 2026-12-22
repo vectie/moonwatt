@@ -41,6 +41,8 @@ struct BenchReport {
 ///|
 #derive(Eq)
 struct T1Desk {
+  t2 : Bool
+  ambient : Int32?
   studio : UStudio
   io : RPanel?
   io_tab : String
@@ -74,7 +76,7 @@ struct T1Desk {
 
 ///|
 fn t1_requested() -> Bool {
-  route_param("source") == "t1" &&
+  ["t1", "t2"].contains(route_param("source")) &&
   !pcb_inspector_requested() &&
   !lab_requested() &&
   !console_r2_requested()
@@ -119,8 +121,11 @@ fn t1_initial(
   view : String,
   layer~ : String = "All",
   rev~ : String = "B",
+  t2~ : Bool = false,
 ) -> T1Desk {
   {
+    t2,
+    ambient: None,
     studio: u_defaults(),
     instrument: None,
     io: None,
@@ -237,7 +242,9 @@ fn t1_initial(
 
 ///|
 fn t1_path(rev : String) -> String {
-  if rev == "U" {
+  if rev == "T2" {
+    "/t2/T2."
+  } else if rev == "U" {
     "/t1-u/T1-U."
   } else if rev == "T" {
     "/t1-t/T1-T."
@@ -349,7 +356,8 @@ fn T1Desk::base_change(m : T1Desk, msg : T1Msg) -> T1Desk {
     Compared(comparison) =>
       { ..m, comparison, comparing: false, compare_failed: comparison is None, }
     SetT1("rank", criterion) => { ..m, criterion, }
-    SetT1("retry", _) => { ..m, compare_failed: false, }
+    SetT1("retry", _) =>
+      { ..m, compare_failed: false, io: if m.t2 { None } else { m.io }, }
     OpenT1(design) =>
       {
         ..m,
@@ -544,9 +552,13 @@ fn T1Desk::base_change(m : T1Desk, msg : T1Msg) -> T1Desk {
 
 ///|
 fn t1_plot_url(m : T1Desk) -> String {
-  let url = "/?source=t1&view=" +
+  let url = if m.t2 {
+    "/?source=t2&view=" + m.view
+  } else {
+    "/?source=t1&view=" +
     m.view +
     (if m.rev == "B" { "" } else { "&rev=" + m.rev })
+  }
   if m.rev == "U" && m.view == "copper" {
     url + "&layer=" + @studio.foils[m.u_face()]
   } else if m.view == "nets" {
@@ -558,7 +570,13 @@ fn t1_plot_url(m : T1Desk) -> String {
 
 ///|
 fn mount_t1() -> Unit {
-  let rev = t1_initial("board", rev=route_param("rev")).rev
+  let t2 = route_param("source") == "t2"
+  let rev = if t2 {
+    "U"
+  } else {
+    t1_initial("board", rev=route_param("rev")).rev
+  }
+  let asset = if t2 { "T2" } else { rev }
   let entry_net = route_param("net")
   let entry_ref = route_param("ref")
   let entry_pad = route_param("pad")
@@ -569,7 +587,7 @@ fn mount_t1() -> Unit {
     let (model, emit) = @rabbita.create_state_with_init(
       init=fn(emit) {
         (
-          t1_initial(desk_route(), layer=route_param("layer"), rev~),
+          t1_initial(desk_route(), layer=route_param("layer"), rev~, t2~),
           @commands.batch([
             @commands.perform(emit.0, async fn() noraise {
               if t1_onboard(rev) {
@@ -580,7 +598,7 @@ fn mount_t1() -> Unit {
               }
             }),
             @commands.perform(emit.0, async fn() noraise {
-              OpenT1(Some(@json.from_json(t1_fetch("json", rev~)))) catch {
+              OpenT1(Some(@json.from_json(t1_fetch("json", rev=asset)))) catch {
                 _ => OpenT1(None)
               }
             }),
@@ -645,7 +663,10 @@ fn mount_t1() -> Unit {
               put(
                 g("document"),
                 "title",
-                "T1 Compute · " + next.view + " · MoonWatt",
+                (if t2 { "T2 Compute" } else { "T1 Compute" }) +
+                " · " +
+                next.view +
+                " · MoonWatt",
               )
               run(g("history"), "replaceState", [
                 g("undefined"),
@@ -727,7 +748,7 @@ fn mount_t1() -> Unit {
               cmd,
               @commands.perform(emit.0, async fn() noraise {
                 IOReport(
-                  Some(@json.from_json(t1_fetch("compare.json", rev=next.rev))),
+                  Some(@json.from_json(t1_fetch("compare.json", rev=asset))),
                 ) catch {
                   _ => IOReport(None)
                 }
@@ -781,7 +802,7 @@ fn mount_t1() -> Unit {
                 T1Fills(
                   Some(
                     @json.from_json(
-                      pg(t1_fetch("copper.json", rev~), "contours"),
+                      pg(t1_fetch("copper.json", rev=asset), "contours"),
                     ),
                   ),
                 ) catch {

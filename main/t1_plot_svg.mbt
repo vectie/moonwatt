@@ -412,8 +412,11 @@ fn t1_plot_drawing(
         .stroke_dasharray(if m.plot.pad == "" { "470 280" } else { "none" }),
     ),
   )
-  let caption = "T1 Compute  /  Rev " +
-    m.rev +
+  let caption = (if m.t2 {
+      "T2 Compute"
+    } else {
+      "T1 Compute  /  Rev " + m.rev
+    }) +
     "    ·    " +
     layers.map(t1_layer_title).join(" + ") +
     (if isolate { "    ·    " + m.net } else { "" })
@@ -480,7 +483,11 @@ fn t1_plot_drawing(
       .font_family("ui-monospace,monospace")
       .data_set(
         "t1-file",
-        "T1-" + m.rev + "-" + m.view + "-" + layers.join("-"),
+        (if m.t2 { "T2" } else { "T1-" + m.rev }) +
+        "-" +
+        m.view +
+        "-" +
+        layers.join("-"),
       )
       .data_set(
         "t1-print",

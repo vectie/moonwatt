@@ -1,5 +1,21 @@
 # MoonWatt handoff
 
+## T2 incremental PCB compilation
+
+- Run `moon run scripts/compile-t2.mbtx -- designs/t2.json` from this repository.
+  Keep the original KiCad source separate from the independently refilled copy.
+  Only the source directory with a complete T2.compare.json and passing
+  KiCad reports can replace public/t2. Leave public/t1-u unchanged.
+- Keep T2 asset URLs and silks independent from the shared Rev U viewer.
+  Via indices refer to a single export. Drop them across revisions.
+- Direct bridges can overlap an incoming track, creating a shorter electrical
+  path. Rewalk the endpoints. REFCLK showed 0.281 mm skew when bridged.
+  STB has a third terminal on a pull resistor. Keep the full tree.
+- Zero violations and an equivalent pin partition still leave the engineering
+  limits listed in [the compiler report](../PCB_COMPILER.md). The app can
+  explore the stored trials and export inputs. Only the native command routes
+  a new board and validates its actual fill.
+
 ## MoonRend viewport
 
 - Keep the local `web/moonrend-v1.mjs` release and the browser's

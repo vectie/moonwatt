@@ -1,0 +1,107 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "vectie/moonwatt/compiler"
+
+import {
+  "moonbitlang/core/json",
+  "vectie/moonwatt/t1",
+}
+
+// Values
+pub fn assign(Array[@t1.Part], Array[Int32]) -> Array[@t1.Part] raise
+
+pub fn equivalent(Design, Design, Netlist, Array[Int32]) -> Unit raise
+
+pub fn improve(Metrics, Metrics, Weights) -> Bool
+
+pub fn index(Array[@t1.Part], Array[@t1.Track], Array[@t1.Zone]) -> Design raise
+
+pub fn measure(Design, Spec) -> Metrics
+
+pub fn pin_maps() -> Array[Array[Int32]]
+
+pub fn power(Spec, Design) -> Array[Rail] raise
+
+pub fn score(Metrics, Weights) -> Double
+
+pub fn select_parts(Spec, Design) -> Array[@t1.Part] raise
+
+pub fn synthesize(Spec, Design, Bool) -> Netlist raise
+
+// Errors
+
+// Types and methods
+pub(all) struct Design {
+  parts : Array[@t1.Part]
+  by_ref : Map[String, @t1.Part]
+  pins : Map[String, @t1.Pad]
+  nets : Map[String, Array[String]]
+  traces : Array[@t1.Track]
+  planes : Array[@t1.Zone]
+}
+
+#derive(Eq, @json.FromJson, @json.ToJson)
+pub(all) struct Metrics {
+  parts : Int32
+  fitted : Int32
+  nets : Int32
+  pads : Int32
+  mm : Double
+  vias : Int32
+  segments : Int32
+  can_mm : Double
+  supply_mm : Double
+  return_risks : Int32
+  hold : Int32
+  tbd : Int32
+}
+
+pub(all) struct Netlist {
+  parts : Array[@t1.Part]
+  aliases : Map[String, String]
+  removed : Array[String]
+  bridges : Array[@t1.Track]
+}
+
+#derive(Eq, @json.FromJson, @json.ToJson)
+pub(all) struct Rail {
+  net : String
+  driver : String
+  parent : String
+  ma : Double
+  loss_w : Double
+  estimate_c : Double
+}
+
+#derive(Eq, @json.FromJson, @json.ToJson)
+pub(all) struct Spec {
+  board : String
+  core : String
+  width : Int32
+  height : Int32
+  layers : Int32
+  control_hz : Int32
+  features : Map[String, Array[String]]
+  substitutes : Map[String, Array[String]]
+  links : Array[Array[String]]
+  movable : Array[String]
+  max_move : Int32
+  signals : Array[String]
+  max_skew_mm : Double
+  ambient_c : Int32
+  limit_c : Int32
+  rails : Array[(String, String, String, Int32, Int32, Int32, Int32)]
+  weights : Weights
+}
+pub fn Spec::validate(Self, Design) -> Unit raise
+
+#derive(Eq, @json.FromJson, @json.ToJson)
+pub(all) struct Weights {
+  mm : Double
+  via : Double
+  part : Double
+  corner : Double
+}
+
+// Type aliases
+
+// Traits

@@ -1,0 +1,1762 @@
+{
+  "board": "T2",
+  "baseline": {
+    "parts": 609,
+    "fitted": 558,
+    "nets": 424,
+    "pads": 2650,
+    "mm": 11977.108335373696,
+    "vias": 1834,
+    "segments": 8374,
+    "can_mm": 434.13219169393835,
+    "supply_mm": 1276.8177771291914,
+    "return_risks": 3,
+    "hold": 379,
+    "tbd": 90
+  },
+  "compiled": {
+    "parts": 607,
+    "fitted": 556,
+    "nets": 422,
+    "pads": 2646,
+    "mm": 11942.030330990476,
+    "vias": 1824,
+    "segments": 8436,
+    "can_mm": 397.6141873107307,
+    "supply_mm": 1276.8177771291914,
+    "return_risks": 3,
+    "hold": 382,
+    "tbd": 85
+  },
+  "winner": "fixed",
+  "trials": [
+    {
+      "name": "reuse",
+      "metrics": {
+        "parts": 607,
+        "fitted": 556,
+        "nets": 422,
+        "pads": 2646,
+        "mm": 11978.548335373694,
+        "vias": 1834,
+        "segments": 8376,
+        "can_mm": 434.13219169393835,
+        "supply_mm": 1276.8177771291914,
+        "return_risks": 3,
+        "hold": 382,
+        "tbd": 85
+      },
+      "cost": 25154.628335373694,
+      "eligible": false,
+      "skew": 0.15764399999999945,
+      "passes": 0,
+      "sites": 0,
+      "moves": [],
+      "slots": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "via_penalty": 0,
+      "radius_um": 0,
+      "pruned": 0,
+      "signals": []
+    },
+    {
+      "name": "control",
+      "metrics": {
+        "parts": 607,
+        "fitted": 556,
+        "nets": 422,
+        "pads": 2646,
+        "mm": 11889.870318759882,
+        "vias": 1839,
+        "segments": 8547,
+        "can_mm": 355.63366788984257,
+        "supply_mm": 1276.8177771291914,
+        "return_risks": 0,
+        "hold": 382,
+        "tbd": 85
+      },
+      "cost": 25104.63031875988,
+      "eligible": false,
+      "skew": 0.15764399999999945,
+      "passes": 24,
+      "sites": 0,
+      "moves": [],
+      "slots": [
+        1,
+        2,
+        0,
+        4,
+        5,
+        3
+      ],
+      "via_penalty": 0,
+      "radius_um": 1500,
+      "pruned": 11,
+      "signals": [
+        "MON_TX",
+        "RADIO_RX",
+        "OBS_B",
+        "B_EVENT",
+        "OBS_CS",
+        "AB",
+        "BA",
+        "A_SWCLK",
+        "A_SWDIO",
+        "B_SWCLK",
+        "B_SWDIO",
+        "A_TX",
+        "A_RX",
+        "ESP_TX",
+        "ESP_RX",
+        "DEBUG_TX",
+        "DEBUG_RX",
+        "TDO",
+        "RX0",
+        "TX0",
+        "STB0",
+        "RX1",
+        "TX1",
+        "STB1",
+        "RX2",
+        "TX2",
+        "STB2",
+        "RX3",
+        "TX3",
+        "STB3",
+        "RX4",
+        "TX4",
+        "STB4",
+        "RX5",
+        "TX5",
+        "STB5"
+      ]
+    },
+    {
+      "name": "compact",
+      "metrics": {
+        "parts": 607,
+        "fitted": 556,
+        "nets": 422,
+        "pads": 2646,
+        "mm": 11987.92924814033,
+        "vias": 1830,
+        "segments": 8426,
+        "can_mm": 434.13219169393835,
+        "supply_mm": 1276.8177771291914,
+        "return_risks": 3,
+        "hold": 382,
+        "tbd": 85
+      },
+      "cost": 25148.009248140334,
+      "eligible": false,
+      "skew": 0.15764399999999945,
+      "passes": 1,
+      "sites": 5464,
+      "moves": [
+        [
+          "R7",
+          80000,
+          40100
+        ],
+        [
+          "R11",
+          82400,
+          40500
+        ]
+      ],
+      "slots": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "via_penalty": 500,
+      "radius_um": 1500,
+      "pruned": 12,
+      "signals": [
+        "MON_TX",
+        "RADIO_RX",
+        "OBS_B",
+        "B_EVENT"
+      ]
+    },
+    {
+      "name": "balanced",
+      "reason": "congestion",
+      "sites": 5464
+    },
+    {
+      "name": "local",
+      "metrics": {
+        "parts": 607,
+        "fitted": 556,
+        "nets": 422,
+        "pads": 2646,
+        "mm": 11938.406805146373,
+        "vias": 1836,
+        "segments": 8496,
+        "can_mm": 382.752692425137,
+        "supply_mm": 1276.8177771291914,
+        "return_risks": 3,
+        "hold": 382,
+        "tbd": 85
+      },
+      "cost": 25134.086805146373,
+      "eligible": false,
+      "skew": 0.15764399999999945,
+      "passes": 12,
+      "sites": 5464,
+      "moves": [
+        [
+          "R7",
+          80000,
+          40100
+        ],
+        [
+          "R11",
+          82400,
+          40500
+        ]
+      ],
+      "slots": [
+        1,
+        2,
+        0,
+        4,
+        5,
+        3
+      ],
+      "via_penalty": 800,
+      "radius_um": 1500,
+      "pruned": 12,
+      "signals": [
+        "MON_TX",
+        "RADIO_RX",
+        "OBS_B",
+        "B_EVENT",
+        "RX0",
+        "TX0",
+        "STB0",
+        "RX1",
+        "TX1",
+        "STB1",
+        "RX2",
+        "TX2",
+        "STB2",
+        "RX3",
+        "TX3",
+        "STB3",
+        "RX4",
+        "TX4",
+        "STB4",
+        "RX5",
+        "TX5",
+        "STB5"
+      ]
+    },
+    {
+      "name": "return",
+      "reason": "congestion",
+      "sites": 5464
+    },
+    {
+      "name": "bus",
+      "metrics": {
+        "parts": 607,
+        "fitted": 556,
+        "nets": 422,
+        "pads": 2646,
+        "mm": 11927.908651410558,
+        "vias": 1828,
+        "segments": 8439,
+        "can_mm": 383.49250773081724,
+        "supply_mm": 1276.8177771291914,
+        "return_risks": 3,
+        "hold": 382,
+        "tbd": 85
+      },
+      "cost": 25079.028651410557,
+      "eligible": true,
+      "skew": 0.15764399999999945,
+      "passes": 12,
+      "sites": 0,
+      "moves": [],
+      "slots": [
+        1,
+        2,
+        0,
+        4,
+        5,
+        3
+      ],
+      "via_penalty": 850,
+      "radius_um": 1500,
+      "pruned": 12,
+      "signals": [
+        "RX0",
+        "TX0",
+        "STB0",
+        "RX1",
+        "TX1",
+        "STB1",
+        "RX2",
+        "TX2",
+        "STB2",
+        "RX3",
+        "TX3",
+        "STB3",
+        "RX4",
+        "TX4",
+        "STB4",
+        "RX5",
+        "TX5",
+        "STB5"
+      ]
+    },
+    {
+      "name": "fixed",
+      "metrics": {
+        "parts": 607,
+        "fitted": 556,
+        "nets": 422,
+        "pads": 2646,
+        "mm": 11942.030330990476,
+        "vias": 1824,
+        "segments": 8436,
+        "can_mm": 397.6141873107307,
+        "supply_mm": 1276.8177771291914,
+        "return_risks": 3,
+        "hold": 382,
+        "tbd": 85
+      },
+      "cost": 25072.91033099048,
+      "eligible": true,
+      "skew": 0.15764399999999945,
+      "passes": 16,
+      "sites": 0,
+      "moves": [],
+      "slots": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "via_penalty": 850,
+      "radius_um": 1500,
+      "pruned": 12,
+      "signals": [
+        "RX0",
+        "TX0",
+        "STB0",
+        "RX1",
+        "TX1",
+        "STB1",
+        "RX2",
+        "TX2",
+        "STB2",
+        "RX3",
+        "TX3",
+        "STB3",
+        "RX4",
+        "TX4",
+        "STB4",
+        "RX5",
+        "TX5",
+        "STB5"
+      ]
+    }
+  ],
+  "spec": {
+    "board": "T2",
+    "core": "FET3588-C",
+    "width": 122000,
+    "height": 113000,
+    "layers": 6,
+    "control_hz": 400,
+    "features": {
+      "compute": [
+        "P1",
+        "P2",
+        "P3",
+        "P4"
+      ],
+      "realtime": [
+        "U20",
+        "U21"
+      ],
+      "can": [
+        "U10",
+        "U11",
+        "U12",
+        "U13",
+        "U14",
+        "U15",
+        "J10",
+        "J11",
+        "J12",
+        "J13",
+        "J14",
+        "J15",
+        "J22",
+        "J25"
+      ],
+      "fpga": [
+        "U22"
+      ],
+      "wireless": [
+        "U23",
+        "J6"
+      ],
+      "imu": [
+        "J5"
+      ],
+      "ethernet": [
+        "J30",
+        "J31",
+        "U207",
+        "U407"
+      ],
+      "usb_a": [
+        "J3",
+        "J32"
+      ],
+      "usb_c": [
+        "J33",
+        "J34"
+      ],
+      "hdmi": [
+        "J35"
+      ],
+      "display": [
+        "J36"
+      ],
+      "csi": [
+        "J37",
+        "J38"
+      ],
+      "nvme": [
+        "J39"
+      ],
+      "audio": [
+        "J40",
+        "J41",
+        "U217"
+      ]
+    },
+    "substitutes": {
+      "LP1": [
+        "LP0"
+      ],
+      "LP2": [
+        "LP0"
+      ],
+      "LP3": [
+        "LP0"
+      ],
+      "CA6": [
+        "CFB0"
+      ],
+      "CB6": [
+        "CFB0"
+      ]
+    },
+    "links": [
+      [
+        "R353",
+        "R354"
+      ],
+      [
+        "R359",
+        "R360"
+      ],
+      [
+        "R310",
+        "R309"
+      ],
+      [
+        "R312",
+        "R311"
+      ]
+    ],
+    "movable": [
+      "R7",
+      "R11"
+    ],
+    "max_move": 32000,
+    "signals": [
+      "MON_TX",
+      "RADIO_RX",
+      "OBS_B",
+      "B_EVENT",
+      "OBS_CS",
+      "AB",
+      "BA",
+      "A_SWCLK",
+      "A_SWDIO",
+      "B_SWCLK",
+      "B_SWDIO",
+      "A_TX",
+      "A_RX",
+      "ESP_TX",
+      "ESP_RX",
+      "DEBUG_TX",
+      "DEBUG_RX",
+      "TDO"
+    ],
+    "max_skew_mm": 0.25,
+    "ambient_c": 40,
+    "limit_c": 100,
+    "rails": [
+      [
+        "SOM12",
+        "J1",
+        "",
+        12000,
+        2500,
+        100,
+        0
+      ],
+      [
+        "CTRL_IN",
+        "J2",
+        "",
+        12000,
+        0,
+        100,
+        0
+      ],
+      [
+        "CTRL12",
+        "U6",
+        "CTRL_IN",
+        12000,
+        0,
+        99,
+        40
+      ],
+      [
+        "AUX5",
+        "U1",
+        "CTRL12",
+        5000,
+        100,
+        90,
+        45
+      ],
+      [
+        "RT5",
+        "U2",
+        "CTRL12",
+        5000,
+        600,
+        90,
+        45
+      ],
+      [
+        "FP10",
+        "U30",
+        "AUX5",
+        1010,
+        1400,
+        85,
+        55
+      ],
+      [
+        "FP18",
+        "U31",
+        "AUX5",
+        1800,
+        250,
+        85,
+        55
+      ],
+      [
+        "FP33",
+        "U32",
+        "AUX5",
+        3300,
+        300,
+        88,
+        55
+      ],
+      [
+        "LOGIC33",
+        "U33",
+        "RT5",
+        3300,
+        800,
+        88,
+        55
+      ],
+      [
+        "HOST33",
+        "U5",
+        "RT5",
+        3300,
+        50,
+        66,
+        65
+      ],
+      [
+        "IO5",
+        "U203",
+        "SOM12",
+        5000,
+        900,
+        93,
+        30
+      ],
+      [
+        "IO33",
+        "U204",
+        "IO5",
+        3300,
+        1600,
+        92,
+        35
+      ],
+      [
+        "IO18",
+        "U201",
+        "IO33",
+        1800,
+        150,
+        54,
+        65
+      ],
+      [
+        "VCC1V2_CAM",
+        "U210",
+        "IO33",
+        1200,
+        100,
+        36,
+        65
+      ],
+      [
+        "VCC2V8_CAM",
+        "U211",
+        "IO33",
+        2800,
+        100,
+        84,
+        65
+      ],
+      [
+        "VCC1V8_CAM",
+        "U212",
+        "IO33",
+        1800,
+        100,
+        54,
+        65
+      ],
+      [
+        "VCC_1V8_CODEC",
+        "U218",
+        "IO33",
+        1800,
+        50,
+        54,
+        65
+      ],
+      [
+        "VCC_3V3_CODEC",
+        "U219",
+        "IO5",
+        3300,
+        50,
+        66,
+        65
+      ]
+    ],
+    "weights": {
+      "mm": 1,
+      "via": 5,
+      "part": 6,
+      "corner": 0.08
+    }
+  },
+  "rails": [
+    {
+      "net": "SOM12",
+      "driver": "J1",
+      "parent": "",
+      "ma": 3602.2154693262687,
+      "loss_w": 7.105427357601002e-15,
+      "estimate_c": 40
+    },
+    {
+      "net": "CTRL_IN",
+      "driver": "J2",
+      "parent": "",
+      "ma": 941.6331066657864,
+      "loss_w": 0,
+      "estimate_c": 40
+    },
+    {
+      "net": "CTRL12",
+      "driver": "U6",
+      "parent": "CTRL_IN",
+      "ma": 932.2167755991286,
+      "loss_w": 0.1129959727998937,
+      "estimate_c": 44.51983891199575
+    },
+    {
+      "net": "AUX5",
+      "driver": "U1",
+      "parent": "CTRL12",
+      "ma": 763.5882352941176,
+      "loss_w": 0.4242156862745099,
+      "estimate_c": 59.089705882352945
+    },
+    {
+      "net": "RT5",
+      "driver": "U2",
+      "parent": "CTRL12",
+      "ma": 1250,
+      "loss_w": 0.6944444444444446,
+      "estimate_c": 71.25
+    },
+    {
+      "net": "FP10",
+      "driver": "U30",
+      "parent": "AUX5",
+      "ma": 1400,
+      "loss_w": 0.249529411764706,
+      "estimate_c": 53.72411764705883
+    },
+    {
+      "net": "FP18",
+      "driver": "U31",
+      "parent": "AUX5",
+      "ma": 250,
+      "loss_w": 0.07941176470588235,
+      "estimate_c": 44.36764705882353
+    },
+    {
+      "net": "FP33",
+      "driver": "U32",
+      "parent": "AUX5",
+      "ma": 300,
+      "loss_w": 0.135,
+      "estimate_c": 47.425
+    },
+    {
+      "net": "LOGIC33",
+      "driver": "U33",
+      "parent": "RT5",
+      "ma": 800,
+      "loss_w": 0.3599999999999999,
+      "estimate_c": 59.8
+    },
+    {
+      "net": "HOST33",
+      "driver": "U5",
+      "parent": "RT5",
+      "ma": 50,
+      "loss_w": 0.08499999999999999,
+      "estimate_c": 45.525
+    },
+    {
+      "net": "IO5",
+      "driver": "U203",
+      "parent": "SOM12",
+      "ma": 2460.144927536232,
+      "loss_w": 0.9258609942340659,
+      "estimate_c": 67.77582982702198
+    },
+    {
+      "net": "IO33",
+      "driver": "U204",
+      "parent": "IO5",
+      "ma": 2105.050505050505,
+      "loss_w": 0.6040579710144929,
+      "estimate_c": 61.14202898550725
+    },
+    {
+      "net": "IO18",
+      "driver": "U201",
+      "parent": "IO33",
+      "ma": 150,
+      "loss_w": 0.22999999999999998,
+      "estimate_c": 54.95
+    },
+    {
+      "net": "VCC1V2_CAM",
+      "driver": "U210",
+      "parent": "IO33",
+      "ma": 100,
+      "loss_w": 0.21333333333333332,
+      "estimate_c": 53.86666666666667
+    },
+    {
+      "net": "VCC2V8_CAM",
+      "driver": "U211",
+      "parent": "IO33",
+      "ma": 100,
+      "loss_w": 0.053333333333333344,
+      "estimate_c": 43.46666666666667
+    },
+    {
+      "net": "VCC1V8_CAM",
+      "driver": "U212",
+      "parent": "IO33",
+      "ma": 100,
+      "loss_w": 0.15333333333333332,
+      "estimate_c": 49.96666666666667
+    },
+    {
+      "net": "VCC_1V8_CODEC",
+      "driver": "U218",
+      "parent": "IO33",
+      "ma": 50,
+      "loss_w": 0.07666666666666666,
+      "estimate_c": 44.983333333333334
+    },
+    {
+      "net": "VCC_3V3_CODEC",
+      "driver": "U219",
+      "parent": "IO5",
+      "ma": 50,
+      "loss_w": 0.08499999999999999,
+      "estimate_c": 45.525
+    }
+  ],
+  "can": [
+    [
+      [
+        1,
+        2,
+        0,
+        4,
+        5,
+        3
+      ],
+      313798
+    ],
+    [
+      [
+        1,
+        2,
+        0,
+        3,
+        5,
+        4
+      ],
+      314143
+    ],
+    [
+      [
+        1,
+        2,
+        0,
+        5,
+        4,
+        3
+      ],
+      314944
+    ],
+    [
+      [
+        1,
+        2,
+        0,
+        3,
+        4,
+        5
+      ],
+      315875
+    ],
+    [
+      [
+        0,
+        2,
+        1,
+        4,
+        5,
+        3
+      ],
+      321979
+    ],
+    [
+      [
+        0,
+        2,
+        1,
+        3,
+        5,
+        4
+      ],
+      322324
+    ],
+    [
+      [
+        0,
+        2,
+        1,
+        5,
+        4,
+        3
+      ],
+      323125
+    ],
+    [
+      [
+        2,
+        1,
+        0,
+        4,
+        5,
+        3
+      ],
+      323521
+    ],
+    [
+      [
+        2,
+        1,
+        0,
+        3,
+        5,
+        4
+      ],
+      323866
+    ],
+    [
+      [
+        0,
+        2,
+        1,
+        3,
+        4,
+        5
+      ],
+      324056
+    ],
+    [
+      [
+        2,
+        1,
+        0,
+        5,
+        4,
+        3
+      ],
+      324667
+    ],
+    [
+      [
+        2,
+        1,
+        0,
+        3,
+        4,
+        5
+      ],
+      325598
+    ],
+    [
+      [
+        1,
+        2,
+        0,
+        5,
+        3,
+        4
+      ],
+      330194
+    ],
+    [
+      [
+        1,
+        2,
+        0,
+        4,
+        3,
+        5
+      ],
+      330780
+    ],
+    [
+      [
+        2,
+        0,
+        1,
+        4,
+        5,
+        3
+      ],
+      336826
+    ],
+    [
+      [
+        2,
+        0,
+        1,
+        3,
+        5,
+        4
+      ],
+      337171
+    ],
+    [
+      [
+        0,
+        1,
+        2,
+        4,
+        5,
+        3
+      ],
+      337701
+    ],
+    [
+      [
+        2,
+        0,
+        1,
+        5,
+        4,
+        3
+      ],
+      337972
+    ],
+    [
+      [
+        0,
+        1,
+        2,
+        3,
+        5,
+        4
+      ],
+      338046
+    ],
+    [
+      [
+        0,
+        2,
+        1,
+        5,
+        3,
+        4
+      ],
+      338375
+    ],
+    [
+      [
+        0,
+        1,
+        2,
+        5,
+        4,
+        3
+      ],
+      338847
+    ],
+    [
+      [
+        2,
+        0,
+        1,
+        3,
+        4,
+        5
+      ],
+      338903
+    ],
+    [
+      [
+        0,
+        2,
+        1,
+        4,
+        3,
+        5
+      ],
+      338961
+    ],
+    [
+      [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      339778
+    ],
+    [
+      [
+        2,
+        1,
+        0,
+        5,
+        3,
+        4
+      ],
+      339917
+    ],
+    [
+      [
+        2,
+        1,
+        0,
+        4,
+        3,
+        5
+      ],
+      340503
+    ],
+    [
+      [
+        1,
+        0,
+        2,
+        4,
+        5,
+        3
+      ],
+      342825
+    ],
+    [
+      [
+        1,
+        0,
+        2,
+        3,
+        5,
+        4
+      ],
+      343170
+    ],
+    [
+      [
+        1,
+        0,
+        2,
+        5,
+        4,
+        3
+      ],
+      343971
+    ],
+    [
+      [
+        1,
+        0,
+        2,
+        3,
+        4,
+        5
+      ],
+      344902
+    ],
+    [
+      [
+        2,
+        0,
+        1,
+        5,
+        3,
+        4
+      ],
+      353222
+    ],
+    [
+      [
+        2,
+        0,
+        1,
+        4,
+        3,
+        5
+      ],
+      353808
+    ],
+    [
+      [
+        0,
+        1,
+        2,
+        5,
+        3,
+        4
+      ],
+      354097
+    ],
+    [
+      [
+        0,
+        1,
+        2,
+        4,
+        3,
+        5
+      ],
+      354683
+    ],
+    [
+      [
+        1,
+        0,
+        2,
+        5,
+        3,
+        4
+      ],
+      359221
+    ],
+    [
+      [
+        1,
+        0,
+        2,
+        4,
+        3,
+        5
+      ],
+      359807
+    ]
+  ],
+  "slots": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "links": [
+    {
+      "pair": [
+        "R353",
+        "R354"
+      ],
+      "worst_mm": 0.2811779999999988,
+      "no_backtrack": false,
+      "direct": false
+    },
+    {
+      "pair": [
+        "R359",
+        "R360"
+      ],
+      "worst_mm": 0.15764399999999945,
+      "no_backtrack": false,
+      "direct": false
+    },
+    {
+      "pair": [
+        "R310",
+        "R309"
+      ],
+      "worst_mm": 0.15764399999999945,
+      "no_backtrack": false,
+      "direct": false
+    },
+    {
+      "pair": [
+        "R312",
+        "R311"
+      ],
+      "worst_mm": 0.15764399999999945,
+      "no_backtrack": true,
+      "direct": true
+    }
+  ],
+  "aliases": {
+    "TYPEC0_RX2_P": "USB3_OTG0_SSRX2_P",
+    "TYPEC0_RX2_N": "USB3_OTG0_SSRX2_N"
+  },
+  "removed": [
+    "R312",
+    "R311"
+  ],
+  "rerouted": [
+    "RX0",
+    "TX0",
+    "STB0",
+    "RX1",
+    "TX1",
+    "STB1",
+    "RX2",
+    "TX2",
+    "STB2",
+    "RX3",
+    "TX3",
+    "STB3",
+    "RX4",
+    "TX4",
+    "STB4",
+    "RX5",
+    "TX5",
+    "STB5"
+  ],
+  "reused": [
+    "HDMI_TX_SBD_N",
+    "HDMI_TX_SBD_P",
+    "HDMI_TX_D3_N",
+    "HDMI_TX_D3_P",
+    "SARADC_VIN0_BOOT",
+    "HDMI_TX_D0_N",
+    "SARADC_VIN1_RECOVERY",
+    "HDMI_TX_D0_P",
+    "SARADC_VIN3_HP_HOOK",
+    "HDMI_TX_D1_N",
+    "HDMI_TX_D1_P",
+    "HDMI_TX_D2_N",
+    "HDMI_TX_D2_P",
+    "HDMI_ON",
+    "GPIO2_A7--GPIO4_B0--PUPDCTL2",
+    "CAM2_GPIO",
+    "HDMI_CEC",
+    "HDMI_SDA",
+    "SSD_PERST_L",
+    "HDMI_SCL",
+    "I2C5_SCL",
+    "I2C5_SDA",
+    "SSD_WAKE_L",
+    "CAM2_EN",
+    "SSD_CLKREQ_L",
+    "GPIO2_A6--GPIO4_A0--PUPDCTL1",
+    "HOST0_P",
+    "HOST0_N",
+    "D_P",
+    "D_N",
+    "USB2_OTG1_VBUSDET",
+    "I2C2_SDA",
+    "DEBUG_TX",
+    "DEBUG_RX",
+    "I2C2_SCL",
+    "PWM5",
+    "GMAC1_INT",
+    "GMAC1_RESET",
+    "HP_DET_L",
+    "I2C3_SCL",
+    "I2C3_SDA",
+    "I2S0_SDO0",
+    "CAM1_RST_L",
+    "I2S0_LRCK",
+    "I2S0_SCLK",
+    "I2S0_SDI0",
+    "CAM1_PWDN",
+    "PCIE20_1_REFCLK_N",
+    "I2S0_MCLK",
+    "PCIE20_1_REFCLK_P",
+    "PCIE20_1_RX_N",
+    "HDMI_HPD_18",
+    "PCIE20_1_RX_P",
+    "TYPEC0_INT",
+    "PCIE20_1_TX_N",
+    "PCIE20_1_TX_P",
+    "TX_P",
+    "TX_N",
+    "RX_P",
+    "RX_N",
+    "RESET_L",
+    "USB3_OTG0_SSRX1_N",
+    "SERVICE_N",
+    "USB3_OTG0_SSRX1_P",
+    "SERVICE_P",
+    "USB3_OTG0_SSTX1_P",
+    "USB3_OTG0_SSTX1_N",
+    "USB2_OTG0_VBUSDET",
+    "USB2_OTG0_D_N",
+    "USB2_OTG0_D_P",
+    "USB3_OTG0_SSTX2_P",
+    "DP_TX_AUX_P",
+    "USB3_OTG0_SSTX2_N",
+    "DP_TX_AUX_N",
+    "MIPI_DPHY_DSI_TX_D0_N",
+    "MIPI_DPHY_CSI0_RX_D0_P",
+    "MIPI_DPHY_DSI_TX_D0_P",
+    "MIPI_DPHY_CSI0_RX_D0_N",
+    "MIPI_DPHY_DSI_TX_D1_N",
+    "MIPI_DPHY_CSI0_RX_D1_P",
+    "MIPI_DPHY_DSI_TX_D1_P",
+    "MIPI_DPHY_CSI0_RX_D1_N",
+    "MIPI_DPHY_DSI_TX_CLK_N",
+    "MIPI_DPHY_CSI0_RX_CLK_P",
+    "MIPI_DPHY_DSI_TX_CLK_P",
+    "MIPI_DPHY_CSI0_RX_CLK_N",
+    "MIPI_DPHY_DSI_TX_D2_N",
+    "MIPI_DPHY_CSI0_RX_D2_P",
+    "MIPI_DPHY_DSI_TX_D2_P",
+    "MIPI_DPHY_CSI0_RX_D2_N",
+    "MIPI_DPHY_DSI_TX_D3_N",
+    "MIPI_DPHY_CSI0_RX_D3_P",
+    "MIPI_DPHY_DSI_TX_D3_P",
+    "MIPI_DPHY_CSI0_RX_D3_N",
+    "CARRIER_EN",
+    "SOM12",
+    "GMAC0_RESET",
+    "GMAC0_INT",
+    "DSI_INT",
+    "TYPEC0_PWREN",
+    "GMAC1_MDIO",
+    "GMAC1_MDC",
+    "DSI_RESET",
+    "GMAC0_TXD3_M0",
+    "GMAC0_TXD2_M0",
+    "GMAC0_TXD1_M0",
+    "GMAC0_TXD0_M0",
+    "GMAC0_TXCTL_M0",
+    "GMAC0_TXCLK_M0",
+    "RK_TX",
+    "RK_RX",
+    "GMAC0_RXD3_M0",
+    "GMAC0_RXD2_M0",
+    "GMAC0_RXD1_M0",
+    "GMAC0_RXD0_M0",
+    "GMAC0_RXCTL_M0",
+    "GMAC0_RXCLK_M0",
+    "GMAC1_TXD3",
+    "DSI_EN",
+    "GMAC1_TXD2",
+    "GMAC1_TXD1",
+    "GMAC1_TXD0",
+    "GMAC1_TXCTL",
+    "GMAC0_MDIO_M0",
+    "GMAC1_TXCLK",
+    "GMAC0_MDC_M0",
+    "GMAC1_RXD3",
+    "GMAC1_RXD2",
+    "GMAC1_RXD1",
+    "GMAC1_RXD0",
+    "GMAC1_RXCTL",
+    "GMAC1_RXCLK",
+    "MIPI_DPHY_CSI2_RX_D0_N",
+    "MIPI_DPHY_CSI2_RX_D0_P",
+    "MIPI_DPHY_CSI2_RX_D1_N",
+    "MIPI_DPHY_CSI2_RX_D1_P",
+    "MIPI_DPHY_CSI2_RX_CLK_N",
+    "MIPI_DPHY_CSI2_RX_CLK_P",
+    "CTRL_IN",
+    "SLEW",
+    "CTRL12",
+    "AUX5",
+    "RT5",
+    "VBUS",
+    "SSRX_N",
+    "SSRX_P",
+    "SSTX_N",
+    "SSTX_P",
+    "VIO",
+    "A_RX",
+    "LOGIC33",
+    "A_TX",
+    "IO_EN",
+    "HOST33",
+    "IMU_SCK",
+    "IMU_MISO",
+    "IMU_MOSI",
+    "IMU_CS",
+    "RADIO_RX",
+    "MON_TX",
+    "OBS_TICK",
+    "TICK",
+    "OBS_A",
+    "A_EVENT",
+    "OBS_B",
+    "B_EVENT",
+    "OBS_CS",
+    "CAN0_L",
+    "CAN0_H",
+    "CAN1_L",
+    "CAN1_H",
+    "CAN2_L",
+    "CAN2_H",
+    "CAN3_L",
+    "CAN3_H",
+    "CAN4_L",
+    "CAN4_H",
+    "CAN5_L",
+    "CAN5_H",
+    "A_HSE",
+    "A_RST",
+    "AB",
+    "BA",
+    "A_SWDIO",
+    "A_SWCLK",
+    "A_BOOT",
+    "B_HSE",
+    "B_RST",
+    "B_SWDIO",
+    "B_SWCLK",
+    "B_BOOT",
+    "FP33",
+    "FP10",
+    "FP18",
+    "DONE",
+    "INIT_B",
+    "TCK",
+    "PROGRAM_B",
+    "TMS",
+    "TDI",
+    "TDO",
+    "FP_CLK",
+    "DAMP0",
+    "RF_IN",
+    "RF33",
+    "ESP_EN",
+    "ESP_BOOT",
+    "VDD_SPI",
+    "ESP_TX",
+    "ESP_RX",
+    "STRAP45",
+    "STRAP46",
+    "XN",
+    "XP",
+    "RF_OUT",
+    "FB0",
+    "PG0",
+    "SW0",
+    "SW1",
+    "PG1",
+    "FB1",
+    "SW2",
+    "PG2",
+    "FB2",
+    "SW3",
+    "PG3",
+    "FB3",
+    "ETH0_TRX2_P",
+    "ETH0_TRX2_N",
+    "ETH0_TRX3_P",
+    "ETH0_TRX3_N",
+    "ETH0_TRX0_P",
+    "ETH0_TRX0_N",
+    "ETH0_TRX1_P",
+    "ETH0_TRX1_N",
+    "IO33",
+    "NetP13_12",
+    "NetP13_14",
+    "ETH1_TRX2_P",
+    "ETH1_TRX2_N",
+    "ETH1_TRX3_P",
+    "ETH1_TRX3_N",
+    "ETH1_TRX0_P",
+    "ETH1_TRX0_N",
+    "ETH1_TRX1_P",
+    "ETH1_TRX1_N",
+    "B_NetP13_12",
+    "B_NetP13_14",
+    "VBUS_A2",
+    "LMIC_P",
+    "HP_R",
+    "HP_L",
+    "NetDT24_2",
+    "TYPEC0_TX1_P",
+    "TYPEC0_TX1_N",
+    "VBUS_TYPEC0",
+    "TYPEC0_CC1",
+    "TYPEC0_OTG_P",
+    "TYPEC0_OTG_N",
+    "TYPEC0_AUX_P",
+    "TYPEC0_TX2_P",
+    "TYPEC0_TX2_N",
+    "TYPEC0_CC2",
+    "TYPEC0_AUX_N",
+    "TYPEC0_RX1_N",
+    "TYPEC0_RX1_P",
+    "VBUS_SERVICE",
+    "NetP10_A5",
+    "NetP10_B5",
+    "HDMI_TX2_P",
+    "HDMI_TX2_N",
+    "HDMI_TX1_P",
+    "HDMI_TX1_N",
+    "HDMI_TX0_P",
+    "HDMI_TX0_N",
+    "HDMI_TX3_P",
+    "HDMI_TX3_N",
+    "HDMI_TX_CEC_PORT",
+    "HDMI_eARC+",
+    "HDMI_TX_SCL_PORT",
+    "HDMI_TX_SDA_PORT",
+    "VCC5V_HDMI_TX0",
+    "HDMI_eARC-",
+    "S_PCIE_RX_N",
+    "S_PCIE_RX_P",
+    "S_PCIE_TX_N",
+    "S_PCIE_TX_P",
+    "S_PCIE_CLK_N",
+    "S_PCIE_CLK_P",
+    "IO5",
+    "CAM1_MCLK",
+    "VCC1V8_CAM",
+    "NetC60_2",
+    "VCC2V8_CAM",
+    "NetFB4_2",
+    "NetFB5_2",
+    "NetC122_2",
+    "NetC111_2",
+    "RMIC_P",
+    "NetC38_2",
+    "ETH0_AVDDL",
+    "ETH0_RESET_B",
+    "NetR49_2",
+    "NetR50_2",
+    "NetR51_2",
+    "NetR53_2",
+    "NetR55_2",
+    "NetR57_2",
+    "ETH0_DVDDL",
+    "NetR58_2",
+    "NetR59_2",
+    "NetR60_2",
+    "NetR61_2",
+    "NetR63_2",
+    "NetR64_2",
+    "ETH0_VDDIO_1.8V",
+    "NetL3_1",
+    "ETH0_INT_B",
+    "ETH0_PHYADDR0",
+    "ETH0_LED1_CFG_LDO0",
+    "ETH0_LED2_CFG_LDO1",
+    "PHY0_XTALIN",
+    "PHY0_XTALOUT",
+    "NetR73_2",
+    "IO18",
+    "B_NetC38_2",
+    "ETH1_AVDDL",
+    "ETH1_RESET_B",
+    "B_NetR49_2",
+    "B_NetR50_2",
+    "B_NetR51_2",
+    "B_NetR53_2",
+    "B_NetR55_2",
+    "B_NetR57_2",
+    "ETH1_DVDDL",
+    "B_NetR58_2",
+    "B_NetR59_2",
+    "B_NetR60_2",
+    "B_NetR61_2",
+    "B_NetR63_2",
+    "B_NetR64_2",
+    "B_NetL3_1",
+    "ETH1_INT_B",
+    "ETH1_PHYADDR0",
+    "ETH1_LED1_CFG_LDO0",
+    "ETH1_LED2_CFG_LDO1",
+    "PHY1_XTALIN",
+    "PHY1_XTALOUT",
+    "B_NetR73_2",
+    "NetR26_1",
+    "NetC8_1",
+    "NetC8_2",
+    "NetC19_2",
+    "NetC16_1",
+    "NetQ1_3",
+    "NetL2_1",
+    "NetR29_2",
+    "NetR30_2",
+    "NetR31_2",
+    "NetR15_2",
+    "NetQ1_1",
+    "NetQ2_1",
+    "NetQ2_3",
+    "NetD5_2",
+    "NetC71_2",
+    "NetQ10_3",
+    "NetQ11_3",
+    "NetQ12_3",
+    "NetQ13_3",
+    "NetQ15_1",
+    "NetQ16_1",
+    "NetR102_1",
+    "NetR101_2",
+    "TYPEC0_CC_INT",
+    "NetR78_2",
+    "VCC1V2_CAM",
+    "NetR79_2",
+    "NetR80_2",
+    "NetC106_2",
+    "NetC105_2",
+    "NetC109_2",
+    "NetC108_2",
+    "NetR118_2",
+    "NetR117_2",
+    "NetR120_2",
+    "NetR119_2",
+    "NetR116_2",
+    "VCC_1V8_CODEC",
+    "NetR121_2",
+    "RSPKOUT",
+    "LSPKOUT",
+    "NetC112_2",
+    "NetC107_1",
+    "NetC104_1",
+    "VCC_3V3_CODEC",
+    "MICBIAS",
+    "NetR125_2",
+    "LHP",
+    "RHP",
+    "NetC119_2",
+    "NetC120_2"
+  ],
+  "pruned_ground": [
+    [
+      8640,
+      34320
+    ],
+    [
+      100720,
+      57120
+    ],
+    [
+      15840,
+      39520
+    ],
+    [
+      34880,
+      54000
+    ],
+    [
+      35520,
+      21040
+    ],
+    [
+      37280,
+      28000
+    ],
+    [
+      55600,
+      54240
+    ],
+    [
+      29760,
+      26640
+    ],
+    [
+      43520,
+      70480
+    ],
+    [
+      65360,
+      74640
+    ],
+    [
+      23120,
+      81600
+    ],
+    [
+      17360,
+      68960
+    ]
+  ],
+  "skew": 0.15764399999999945
+}

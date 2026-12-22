@@ -1,0 +1,200 @@
+///|
+/// Independent KiCad copy with refilled zones. Never accept a report
+/// about a different design or infer connectivity from the route count.
+fn t2_review(review : String, dir : String) -> Unit raise {
+  let prefix = dir + "/T2."
+  let file = review + "/T2."
+  guard @json.parse(@fs.read_file_to_string(review + "/erc.json"))
+    is { "source": "T2.kicad_sch", "sheets": [{ "violations": [], .. }], .. } &&
+    @json.parse(@fs.read_file_to_string(review + "/drc.json"))
+    is {
+      "source": "T2.kicad_pcb",
+      "violations": [],
+      "schematic_parity": [],
+      "unconnected_items": [],
+      ..
+    } else {
+    fail("Resolve ERC, DRC and parity first")
+  }
+  for ext in ["json", "compile.json", "kicad_sch"] {
+    guard @fs.read_file(prefix + ext) == @fs.read_file(file + ext) else {
+      fail("Stale review " + ext)
+    }
+  }
+  let build = @json.parse(@fs.read_file_to_string(prefix + "compile.json"))
+  guard build
+    is {
+      "aliases": raw,
+      "removed": removed,
+      "spec": source,
+      "slots": slots,
+      "compiled": stats,
+      ..
+    } else {
+    fail("Missing build record")
+  }
+  let aliases : Map[String, String] = @json.from_json(raw)
+  let spec : @compiler.Spec = @json.from_json(source)
+  let g = i_baseline(prefix)
+  let model = @compiler.index(g.parts, g.traces, g.planes)
+  let base = elaborate_t2(spec)
+  let ids : Array[String] = @json.from_json(removed)
+  let list = @compiler.synthesize(
+    { ..spec, links: spec.links.filter(pair => ids.contains(pair[0])), },
+    base,
+    true,
+  )
+  guard aliases == list.aliases &&
+    ids == list.removed &&
+    @compiler.measure(model, spec) == @json.from_json(stats) else {
+    fail("Stale circuit transformation")
+  }
+  @compiler.equivalent(base, model, list, @json.from_json(slots))
+  let copper = prefix + "copper.json"
+  readback(file + "kicad_pcb", copper, "U")
+  guard @json.parse(@fs.read_file_to_string(copper))
+    is {
+      "connections": Number(paths, ..),
+      "attempted": Number(attempted, ..),
+      "refilled_sha256": String(sha),
+      ..
+    } &&
+    paths == attempted else {
+    fail("Unproved endpoints")
+  }
+  let old = i_baseline("public/t1-u/T1-U.")
+  let before = t_reference(old, "public/t1-u/T1-U.copper.json")
+  let after = t_reference(g, copper)
+  let r = RAudit::new(g.parts, Set([]), aliases~, removed=ids)
+  for name, pads in model.nets {
+    r.add(
+      "Copper",
+      name,
+      "\{pads.length()} pads · refilled copper checked",
+      "Connected",
+      pads[0],
+      name,
+    )
+  }
+  r.resources(i_baseline("public/t1-q/T1-Q.").parts)
+  r.interfaces()
+  r.pairs(g, reasons=true)
+  r.rails(g)
+  r.rgmii(g)
+  r.mechanics(
+    @json.from_json(
+      @json.parse(@fs.read_file_to_string("public/t1-u/T1-U.sites.json")),
+    ),
+  )
+  for row in r.rows {
+    guard !(row is { "state": "Missing", .. } ||
+      row is { "section": "Fit", "state": "Risk", .. }) else {
+      fail(row.stringify())
+    }
+  }
+  let direct = Set::from_iter(aliases.keys())
+  let channels = t_channels(g, direct~)
+  let previous = t_channels(old)
+  for name, legs in channels {
+    for i, l in legs {
+      let a = previous[name][i]
+      guard (l.first == a.first && l.last == a.last) ||
+        (l.first == a.last && l.last == a.first) else {
+        fail("Endpoint swap " + name)
+      }
+    }
+    let skew = (legs[0].length - legs[1].length).abs()
+    guard skew <= spec.max_skew_mm else { fail("Skew " + name) }
+    r.add(
+      "Channels",
+      name,
+      "Δ " + r_fmt(skew) + " mm",
+      "Review",
+      legs[0].first,
+      r.pins[legs[0].first],
+    )
+  }
+  let mut worst = 0.0
+  let mut transitions = 0
+  for t in g.traces {
+    if t.layer == "via" && s_monitored(t.net) {
+      worst = worst.max(
+        @opt.reference_gap(t, g.parts, g.traces).unwrap_or(999.0),
+      )
+      transitions += 1
+    }
+  }
+  guard worst <= 1.5 &&
+    r.faults.is_empty() &&
+    after.uncovered_mm <= before.uncovered_mm + 0.001 else {
+    fail(
+      "Reference or terminal regression \{worst} · \{before.uncovered_mm} → \{after.uncovered_mm}",
+    )
+  }
+  let mut stubs = 0
+  for n in t_pairs(g.parts) {
+    stubs += t_pair(g, n).stubs
+  }
+  let (old_margin, prior) = t2_pi("public/t1-u/T1-U.")
+  let (margin, pi) = t2_pi(prefix)
+  guard margin >= 0 && margin + 0.001 >= old_margin else {
+    fail("FP10 regression")
+  }
+  let packet : Json = {
+    "rows": r.rows,
+    "channels": u_witnesses(g, direct~),
+    "gaps": 0,
+    "unwired": 0,
+    "violations": 0,
+    "parity": 0,
+    "faults": r.faults.length(),
+    "nets": 0,
+    "isolated": 0,
+    "total": model.nets.length(),
+    "connected": paths,
+    "attempted": attempted,
+    "refilled_sha256": sha,
+    "build": build,
+    "review": {
+      "before_mm": before.uncovered_mm,
+      "after_mm": after.uncovered_mm,
+      "pi": pi,
+      "prior": prior,
+      "worst_gap": worst,
+      "transitions": transitions,
+      "stubs": stubs,
+      "impedance": r.screens.values().filter(v => v.outside()).count(),
+    },
+  }
+  @fs.write_string_to_file(prefix + "compare.json", packet.stringify())
+  println(
+    "T2 reviewed · \{channels.length()} channels · \{transitions} returns · \{stubs} stubs",
+  )
+}
+
+///|
+/// Re-extract the FPGA sheet on both refilled boards. Require equivalent
+/// or better voltage headroom and a single stable crossing in this model.
+fn t2_pi(prefix : String) -> (Double, Json) raise {
+  let r = k_router(i_baseline(prefix))
+  let model = q_model(r, l_sheet(r, prefix, 100))
+  let mut margin = 1000.0
+  let mut phase = 180.0
+  let mut low = 2.0
+  let mut high = 0.0
+  for mask in 0..<16 {
+    let drive = q_mixed(mask)
+    let band = model.band(drive, cff_pf=680, regulator=Some(q_limit(0)))
+    guard band.crossings == 1 && band.margin_deg >= 45 else {
+      fail("FP10 loop corner \{mask}")
+    }
+    phase = phase.min(band.margin_deg)
+    let a = o_envelope(model, drive, 680, Some(q_limit(-1)), 4)
+    let b = o_envelope(model, drive, 680, Some(q_limit(1)), 4)
+    low = low.min(a.minimum_v).min(b.minimum_v)
+    high = high.max(a.maximum_v).max(b.maximum_v)
+    margin = margin.min(p_margin(a, b))
+  }
+  println("FP10 \{prefix} \{low} … \{high} V, minimum phase \{phase}°")
+  (margin, { "low": low, "high": high, "phase": phase, "margin_mv": margin })
+}

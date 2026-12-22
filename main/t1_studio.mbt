@@ -56,6 +56,38 @@ fn T1Desk::u_face(m : T1Desk) -> Int32 {
 fn T1Desk::u_change(m : T1Desk, msg : T1Msg) -> T1Desk {
   let a = m.studio
   match msg {
+    SetT1("ambient", key) if m.t2 => {
+      for value in [25, 40, 55, 70] {
+        if key == value.to_string() {
+          return { ..m, ambient: Some(value), }
+        }
+      }
+      m
+    }
+    SetT1("pin-t2", address) if m.t2 => {
+      let picked = m.u_change(SetT1("pad", address))
+      { ..picked, view: "board", }
+    }
+    SetT1("trace-t2", net) if m.t2 => {
+      let picked = m.u_change(SetT1("net", net))
+      if picked.net != net {
+        return m
+      }
+      {
+        ..picked,
+        view: "copper",
+        layer: if picked.rear {
+          "B.Cu"
+        } else {
+          "F.Cu"
+        },
+        studio: { ..picked.studio, highlight: true, },
+      }
+    }
+    PickT1(id) if m.t2 && m.view == "bom" => {
+      let picked = m.base_change(PickT1(id))
+      { ..picked, view: "board", studio: { ..picked.studio, via: -1, }, }
+    }
     SetT1("unpin", _) => { ..m, plot: { ..m.plot, pad: "", }, }
     SetT1("see-foil", layer) if @studio.foils.contains(layer) =>
       { ..m, view: "copper", layer, }
@@ -170,6 +202,11 @@ fn T1Desk::u_scene(m : T1Desk) -> @studio.Scene? {
   let a = m.studio
   let assembly = m.view == "board"
   Some({
+    legend: if m.t2 {
+      "T2"
+    } else {
+      "T1 / U"
+    },
     parts: d.parts,
     tracks: d.traces,
     fills: m.fills.unwrap_or([]).map(z => (z.layer, z.net, z.d)),

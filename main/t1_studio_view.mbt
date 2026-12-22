@@ -6,24 +6,36 @@ fn u_header(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
       span("MoonWatt"),
     ]),
     details(class="u-revision", [
-      summary([strong("T1 Compute"), span("Rev U"), desk_icon("down")]),
+      summary([
+        strong(if m.t2 { "T2 Compute" } else { "T1 Compute" }),
+        span(if m.t2 { "Compiled" } else { "Rev U" }),
+        desk_icon("down"),
+      ]),
       div(
         [
-          "U", "T", "S", "R", "Q", "P", "O", "N", "M", "L", "K", "J", "I", "H", "G",
-          "F", "E", "D", "C", "B",
+          "T2", "U", "T", "S", "R", "Q", "P", "O", "N", "M", "L", "K", "J", "I",
+          "H", "G", "F", "E", "D", "C", "B",
         ].map(rev => {
           a(
             escape=true,
-            href=if rev == "U" {
-              u_share_url(m)
+            href=if rev == "U" || rev == "T2" {
+              u_share_url({
+                ..m,
+                t2: rev == "T2",
+                studio: { ..m.studio, via: -1, },
+              })
             } else {
-              t1_plot_url({ ..m, rev, }) +
+              t1_plot_url({ ..m, rev, t2: false, }) +
               "&ref=" +
               pcb_encode(m.selection) +
               "&net=" +
               pcb_encode(m.net)
             },
-            "Rev " + rev,
+            if rev == "T2" {
+              rev
+            } else {
+              "Rev " + rev
+            },
           )
         }),
       ),
@@ -47,9 +59,11 @@ fn u_header(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
     div(
       class="u-review",
       [
-        ..[("compare", "Compare"), ("power", "Power"), ("bom", "BOM")].map(k => {
-          t1_switch(emit, "view", k.0, k.1, m.view == k.0)
-        }),
+        ..[
+          ("compare", if m.t2 { "Compiler" } else { "Compare" }),
+          ("power", "Power"),
+          ("bom", "BOM"),
+        ].map(k => t1_switch(emit, "view", k.0, k.1, m.view == k.0)),
         span(title="Engineering review only. Do not fabricate.", "HOLD"),
       ],
     ),
@@ -195,9 +209,15 @@ fn u_viewport(emit : @rabbita.Emit[T1Msg], d : T1Layout, m : T1Desk) -> Html {
           (
             "aria-label",
             if board {
-              "T1 Rev U 3D assembly"
+              if m.t2 {
+                "T2 3D assembly"
+              } else {
+                "T1 Rev U 3D assembly"
+              }
             } else {
-              "T1 Rev U " + @studio.foils[m.u_face()] + " copper"
+              (if m.t2 { "T2 " } else { "T1 Rev U " }) +
+              @studio.foils[m.u_face()] +
+              " copper"
             },
           ),
         ]),
@@ -425,35 +445,47 @@ fn u_desk(
       } else {
         span("")
       },
-      section(class="u-summary", [
-        h3(if piece.mpn != "" { piece.mpn } else { piece.value }),
-        p(
-          side +
-          " · " +
-          @studio.family(piece) +
-          " · " +
-          piece.footprint +
-          " · " +
-          piece.fit,
-        ),
-        code(u_xy(piece.x, piece.y)),
-        if pin is Some(a) {
-          div(class="u-pin", [
-            strong(a.id + "  " + a.name),
-            code(u_xy(a.x, a.y)),
-            p(
-              u_mm(a.w) +
-              " × " +
-              u_mm(a.h) +
-              " mm" +
-              (if a.drill > 0 { " · Ø " + u_mm(a.drill) } else { " · SMD" }),
-            ),
-          ])
-        } else {
-          p(piece.pads.length().to_string() + " pads · " + piece.group)
-        },
-        p(r_net_state(m)),
-      ]),
+      section(
+        class="u-summary",
+        [
+          h3(if piece.mpn != "" { piece.mpn } else { piece.value }),
+          p(
+            side +
+            " · " +
+            @studio.family(piece) +
+            " · " +
+            piece.footprint +
+            " · " +
+            piece.fit,
+          ),
+          code(u_xy(piece.x, piece.y)),
+          if pin is Some(a) {
+            div(class="u-pin", [
+              strong(a.id + "  " + a.name),
+              code(u_xy(a.x, a.y)),
+              p(
+                u_mm(a.w) +
+                " × " +
+                u_mm(a.h) +
+                " mm" +
+                (if a.drill > 0 {
+                  " · Ø " + u_mm(a.drill)
+                } else {
+                  " · SMD"
+                }),
+              ),
+            ])
+          } else {
+            p(piece.pads.length().to_string() + " pads · " + piece.group)
+          },
+          p(r_net_state(m)),
+          ..if m.t2 && m.io is Some({ build: Some(b), .. }) {
+            [p(b.source(m.net))]
+          } else {
+            []
+          },
+        ],
+      ),
       if m.net != "" {
         u_runs(emit, m, d)
       } else {
@@ -465,7 +497,11 @@ fn u_desk(
           summary("Geometry & evidence"),
           p(t1_context(piece)),
           p(
-            "Rev U routed design · " +
+            (if m.t2 {
+              "T2 compiled design · "
+            } else {
+              "Rev U routed design · "
+            }) +
             d.parts.length().to_string() +
             " footprints · " +
             nets.length().to_string() +
@@ -486,8 +522,12 @@ fn u_desk(
             ("bom.csv", "BOM"),
             ("pins.csv", "Pins"),
             ("placement.csv", "Placement"),
-            ("stubs.csv", "Stubs"),
-          ].map(k => t1_download(k.0, k.1, rev="U")),
+            if m.t2 {
+              ("compile.json", "Build record")
+            } else {
+              ("stubs.csv", "Stubs")
+            },
+          ].map(k => t1_download(k.0, k.1, rev=if m.t2 { "T2" } else { "U" })),
         ],
       ),
     ]),

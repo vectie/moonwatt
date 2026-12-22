@@ -205,6 +205,21 @@ type T1Window
 type T1WindowStats
 
 #derive(Eq, @json.FromJson)
+type T2Build
+
+#derive(Eq, @json.FromJson)
+type T2Link
+
+#derive(Eq, @json.FromJson)
+type T2Pi
+
+#derive(Eq, @json.FromJson)
+type T2Review
+
+#derive(Eq, @json.FromJson)
+type T2Trial
+
+#derive(Eq, @json.FromJson)
 type ULeg
 
 #derive(Eq)

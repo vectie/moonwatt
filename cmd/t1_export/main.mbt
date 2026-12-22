@@ -25,6 +25,14 @@ fn onboard(rev : String) -> Bool {
 ///|
 fn main {
   let args = @env.args()
+  if args is [_, "--check-t2", review, dir] {
+    t2_review(review, dir)
+    return
+  }
+  if args is [_, "--compile", design, dir] {
+    compile_t2(design, dir)
+    return
+  }
   let revisions = args.filter(s => {
     [
       "--rev-c", "--rev-d", "--rev-e", "--rev-f", "--rev-g", "--rev-h", "--rev-i",

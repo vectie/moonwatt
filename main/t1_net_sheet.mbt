@@ -129,7 +129,10 @@ fn u_circuit(
           "No electrical net is assigned. Choose a connected pin to follow its circuit.",
         )
       } else {
-        div(class="u-root", [span(net), code("T1 / U")])
+        div(class="u-root", [
+          span(net),
+          code(if m.t2 { "T2" } else { "T1 / U" }),
+        ])
       },
       div(class=if net != "" { "u-bus" } else { "u-nc" }, rows),
     ]),
