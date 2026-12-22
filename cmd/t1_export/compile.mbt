@@ -263,6 +263,7 @@ fn t2_export(
   g : Geometry,
   global~ : Bool = false,
   tree~ : Bool = false,
+  robust~ : Bool = false,
 ) -> Unit raise {
   let ps = g.parts
   let rev = "U"
@@ -275,12 +276,22 @@ fn t2_export(
       .replace_all(old="T1-U", new="T2")
       .replace_all(
         old="T1 / U",
-        new=if tree { "T2 / C" } else if global { "T2 / B" } else { "T2" },
+        new=if robust {
+          "T2 / D"
+        } else if tree {
+          "T2 / C"
+        } else if global {
+          "T2 / B"
+        } else {
+          "T2"
+        },
       )
       .replace_all(old="T1 Compute", new="T2 Compute")
       .replace_all(
         old="(rev \"U\")",
-        new=if tree {
+        new=if robust {
+          "(rev \"D\")"
+        } else if tree {
           "(rev \"C\")"
         } else if global {
           "(rev \"B\")"
@@ -295,7 +306,10 @@ fn t2_export(
   write(
     "bom.csv",
     if global {
-      assembly.replace_all(old="T1-U", new=if tree { "T2-C" } else { "T2-B" })
+      assembly.replace_all(
+        old="T1-U",
+        new=if robust { "T2-D" } else if tree { "T2-C" } else { "T2-B" },
+      )
     } else {
       assembly
     },

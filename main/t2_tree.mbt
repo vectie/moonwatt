@@ -1,6 +1,8 @@
 ///|
 fn T1Desk::t2_letter(m : T1Desk) -> String {
-  if m.tree {
+  if m.robust {
+    "D"
+  } else if m.tree {
     "C"
   } else {
     "B"

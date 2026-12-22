@@ -21,6 +21,7 @@ struct T2Link {
 ///|
 #derive(Eq, FromJson)
 struct T2Build {
+  robust : Json?
   tree : T2Tree?
   global : T2Floor?
   spec : @compiler.Spec
@@ -118,7 +119,9 @@ fn T2Build::source(b : T2Build, net : String) -> String {
   } else if b.aliases.values().any(x => x == net) {
     "Direct copper · link removed"
   } else if b.reused.contains(net) {
-    if b.tree is Some(_) {
+    if b.robust is Some(_) {
+      "Retained from T2 Rev C"
+    } else if b.tree is Some(_) {
       "Retained from T2 Rev B"
     } else if b.global is Some(_) {
       "Retained from T2"
@@ -184,6 +187,60 @@ fn t2_report(emit : @rabbita.Emit[T1Msg], m : T1Desk, d : T1Layout) -> Html {
   let x = b.baseline
   let y = b.compiled
   let rev = if m.synthesis { "T2-" + m.t2_letter() } else { "T2" }
+  if m.robust && m.view != "power" && m.view != "bom" {
+    return section(class="t1-scroll t2-report", [
+      div(class="t2-title", [
+        div([
+          code("T2-D  /  " + d.size() + "  ·  HOLD"),
+          h2("Multi-objective review"),
+        ]),
+        div(class="t2-files", [
+          a(escape=true, href="/review.html", "Review all boards"),
+          t1_download("review.zip", "KiCad project", rev~),
+          t1_download("compile.json", "Build record", rev~),
+        ]),
+      ]),
+      h3("FP10 · " + b.winner),
+      p(
+        "50% effective capacitance scenario · " +
+        pi_round3(v.pi.margin_mv) +
+        " mV headroom · " +
+        pi_round3(v.pi.phase) +
+        "° minimum phase margin. Model only.",
+      ),
+      p(
+        "CFB0, CF05 and CF06 remain on hold. Check effective capacitance, inrush, startup and load transients before qualification.",
+      ),
+      h3("Layout and verification"),
+      p(
+        "C211 and C222 moved closer to the regulators. Modified copper on " +
+        b.rerouted.join(", ") +
+        ".",
+      ),
+      p(
+        panel.connected.to_string() +
+        " refilled paths · " +
+        v.impedance.to_string() +
+        " impedance flags · " +
+        v.stubs.to_string() +
+        " stubs. Unverified interfaces and assembly decisions remain open.",
+      ),
+      div(class="t2-files", [
+        a(escape=true, href="/review.html#diff", "Compare C and D"),
+        a(escape=true, href="/review.html#bank", "Compare capacitor options"),
+        a(
+          escape=true,
+          href="/?source=t2-d&view=copper&layer=B.Cu&ref=C211&net=SOM12",
+          "Locate C211",
+        ),
+        a(
+          escape=true,
+          href="/?source=t2-d&view=copper&layer=B.Cu&ref=C222&net=IO5",
+          "Locate C222",
+        ),
+      ]),
+    ])
+  }
   let parent = if b.global is Some(f) { f.parent } else { x }
   let parent_area = comparison_number(
     b.spec.width.to_double() * b.spec.height.to_double() / 1.0e6,

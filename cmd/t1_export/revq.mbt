@@ -174,8 +174,22 @@ fn q_source(p : @power.Pdn) -> @power.Pdn {
 }
 
 ///|
-fn q_model(r : Router, sheet : @opt.Sheet) -> @power.Pdn raise {
+fn q_model(
+  r : Router,
+  sheet : @opt.Sheet,
+  dense_bank~ : Bool = false,
+) -> @power.Pdn raise {
   let u = l_cap(r, "U30")
+  if dense_bank {
+    for id in ["CFB0", "CF05", "CF06"] {
+      let part = l_cap(r, id)
+      guard part.fit == "HOLD" &&
+        part.mpn ==
+        (if id == "CFB0" { "GRM21BR60J476ME15L" } else { "CL05A106MP5NUNC" }) else {
+        fail("D bank identity")
+      }
+    }
+  }
   guard u.mpn == "TPS628503DRLR" &&
     u.footprint == "DRL8" &&
     u.pads.map(a => a.net) ==
@@ -183,14 +197,48 @@ fn q_model(r : Router, sheet : @opt.Sheet) -> @power.Pdn raise {
     ["CP00", "CP01", "CFB0", "RP00", "RP01", "CFF0", "RDM0", "LP0"].map(id => {
       l_cap(r, id).value
     }) ==
-    ["22u", "47u", "10u", "3300R", "4700R", "680p", "0.033R", "1uH"] &&
+    [
+      "22u",
+      "47u",
+      if dense_bank {
+        "47u"
+      } else {
+        "10u"
+      },
+      "3300R",
+      "4700R",
+      "680p",
+      "0.033R",
+      "1uH",
+    ] &&
     ["CF00", "CF01", "CF02", "CF03", "CF04", "CF05", "CF06"].map(id => {
       l_cap(r, id).value
     }) ==
-    ["10u", "10u", "10u", "10u", "10u", "4.7u", "2.2u"] else {
+    [
+      "10u",
+      "10u",
+      "10u",
+      "10u",
+      "10u",
+      if dense_bank {
+        "10u"
+      } else {
+        "4.7u"
+      },
+      if dense_bank {
+        "10u"
+      } else {
+        "2.2u"
+      },
+    ] else {
     fail("Check Q source and bank")
   }
-  q_source(p_bank(n_model(r, sheet), 4))
+  let model = q_source(p_bank(n_model(r, sheet), 4))
+  if dense_bank {
+    bank_option(model, 47, true)
+  } else {
+    model
+  }
 }
 
 ///|

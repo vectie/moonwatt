@@ -1,5 +1,17 @@
 # MoonWatt handoff
 
+## 多目标评审与 T2 Rev D
+
+- 见[多目标复跑说明](../MULTI_OBJECTIVE.md)。先验证原板和历史版本，再从 C 编译 D。必须以 D 版回填铜面重跑三个 FP10 情景。D 沿用 C 的引脚和版图基线，三处 BOM 变更需要按明细比较。历史 tree 和 global 数据属于上游，D 的直接父版采用 robust.parent。
+- R30 的 CAN0_L 焊盘在底面。C222 的 IO5 过孔向左会与焊盘重叠。保留移动焊盘与新增铜面的双向碰撞检查，斜线边界使用线段至焊盘四角的距离。走线加宽可能增加开关节点面积，必须与分段阻值、窄线长度分项报告。
+- CA6 和 CB6 继承了父版 CFB0 的 10 µF 料号。回放时先用父版物料库解析替代料，再按 D 版名单核对三处电容变更。提前改写 CFB0 会使父版料库选择失败。
+- 评审页由 MoonBit 生成，按需加载。只保留课程时间和摘要。布局候选先做几何筛选，最终方案另跑 KiCad。不要把候选通过、证据完整与生产放行混为一谈。
+
+## MoonCast 电源复核
+
+- [复跑方法和边界](../POWER_REVIEW.md)。电源筛查的网络清单没有覆盖全部相机和音频电源。用独立补查保留原路由评分的可比性。比对开关电源时应保留重复焊盘，并用相同来源的输入电容。U203 的 XY 最近跨电源与地电容 C2 在另一面，不能代替 C211 做原位号对照。
+- FP10 的 retain 以模型有效电容为基准。失效组合数不代表量产失效率。区分装配 HOLD、供电顺序的静态连线和实际时序。ELF 原载板与自动布线试验的报告不能混用。
+
 ## T2 Rev C and the ELF experiment
 
 - See [the controls and results](../T2_REV_C.md). Run the ELF trial against the local carrier review file. Its digest differs from the original import. Check pad anchors and saved copper on that exact file. Only publish aggregates. The ELF router reserves In1 for ground and must never fall through to the T2 keepouts or In3 raster.

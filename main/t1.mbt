@@ -44,6 +44,7 @@ struct T1Desk {
   t2 : Bool
   synthesis : Bool
   tree : Bool
+  robust : Bool
   ambient : Int32?
   studio : UStudio
   io : RPanel?
@@ -78,7 +79,7 @@ struct T1Desk {
 
 ///|
 fn t1_requested() -> Bool {
-  ["t1", "t2", "t2-b", "t2-c"].contains(route_param("source")) &&
+  ["t1", "t2", "t2-b", "t2-c", "t2-d"].contains(route_param("source")) &&
   !pcb_inspector_requested() &&
   !lab_requested() &&
   !console_r2_requested()
@@ -126,11 +127,13 @@ fn t1_initial(
   t2~ : Bool = false,
   synthesis~ : Bool = false,
   tree~ : Bool = false,
+  robust~ : Bool = false,
 ) -> T1Desk {
   {
     t2,
     synthesis,
     tree,
+    robust,
     ambient: None,
     studio: u_defaults(),
     instrument: None,
@@ -248,7 +251,9 @@ fn t1_initial(
 
 ///|
 fn t1_path(rev : String) -> String {
-  if rev == "T2-C" {
+  if rev == "T2-D" {
+    "/t2-d/T2."
+  } else if rev == "T2-C" {
     "/t2-c/T2."
   } else if rev == "T2-B" {
     "/t2-b/T2."
@@ -562,7 +567,9 @@ fn T1Desk::base_change(m : T1Desk, msg : T1Msg) -> T1Desk {
 
 ///|
 fn t1_plot_url(m : T1Desk) -> String {
-  let url = if m.tree {
+  let url = if m.robust {
+    "/?source=t2-d&view=" + m.view
+  } else if m.tree {
     "/?source=t2-c&view=" + m.view
   } else if m.synthesis {
     "/?source=t2-b&view=" + m.view
@@ -585,14 +592,17 @@ fn t1_plot_url(m : T1Desk) -> String {
 ///|
 fn mount_t1() -> Unit {
   let tree = route_param("source") == "t2-c"
-  let synthesis = tree || route_param("source") == "t2-b"
+  let robust = route_param("source") == "t2-d"
+  let synthesis = robust || tree || route_param("source") == "t2-b"
   let t2 = synthesis || route_param("source") == "t2"
   let rev = if t2 {
     "U"
   } else {
     t1_initial("board", rev=route_param("rev")).rev
   }
-  let asset = if tree {
+  let asset = if robust {
+    "T2-D"
+  } else if tree {
     "T2-C"
   } else if synthesis {
     "T2-B"
@@ -618,6 +628,7 @@ fn mount_t1() -> Unit {
             t2~,
             synthesis~,
             tree~,
+            robust~,
           ),
           @commands.batch([
             @commands.perform(emit.0, async fn() noraise {
@@ -694,7 +705,9 @@ fn mount_t1() -> Unit {
               put(
                 g("document"),
                 "title",
-                (if tree {
+                (if robust {
+                  "T2 Rev D"
+                } else if tree {
                   "T2 Rev C"
                 } else if synthesis {
                   "T2 Rev B"

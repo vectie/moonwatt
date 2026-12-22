@@ -26,11 +26,16 @@ async fn main {
   let args = @env.args()
   let global = args.contains("--global")
   let tree = args.contains("--rev-c")
+  let robust = args.contains("--rev-d")
   let profile = match
-    args.filter(x => x != "--local" && x != "--global" && x != "--rev-c") {
+    args.filter(x => {
+      x != "--local" && x != "--global" && x != "--rev-c" && x != "--rev-d"
+    }) {
     [_, path, ..] => path
     _ =>
-      if tree {
+      if robust {
+        "designs/t2-d.json"
+      } else if tree {
         "designs/t2-c.json"
       } else if global {
         "designs/t2-b.json"
@@ -41,7 +46,9 @@ async fn main {
   let command = [
     "run", "cmd/t1_export", "--target", "native", "--release", "--",
   ]
-  let action = if tree {
+  let action = if robust {
+    "--robust"
+  } else if tree {
     "--tree"
   } else if global {
     "--global"

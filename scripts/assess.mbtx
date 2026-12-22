@@ -1,0 +1,48 @@
+----
+import {
+  "moonbitlang/core/env",
+  "moonbitlang/x/fs",
+  "moonbitlang/async/shell",
+}
+----
+
+///|
+/// Never put the private library or the ELF source on the static site.
+async fn main {
+  guard @env.args() is [_, library, source, out] else {
+    fail(
+      "Expected MoonCast library, verified T2-D directory and a fresh output directory",
+    )
+  }
+  guard !@fs.path_exists(out) else { fail("Use a fresh output directory") }
+  let elf = "_build/elf-replica/elf-carrier-review.kicad_pcb"
+  @fs.create_dir(out)
+  let generated = out + "/elf-power.json"
+  let flags = ["--target", "native", "--release", "--"]
+  @shell.Cmd(
+    "moon",
+    ["run", "cmd/elf_power"] +
+    flags +
+    [elf, "_build/elf-replica/assembly-ledger.json", generated],
+  ).run()
+  guard @fs.read_file(generated) == @fs.read_file("public/elf-power.json") else {
+    fail("Refresh ELF review first")
+  }
+  let report = out + "/assessment.json"
+  @shell.Cmd(
+    "moon",
+    ["run", "cmd/t1_export"] +
+    flags +
+    [
+      "--assess", library, elf, "_build/elf-replica/drc-jlc-review.json", report,
+      source,
+    ],
+  ).run()
+  @shell.Cmd(
+    "moon",
+    ["run", "web/review"] +
+    flags +
+    [report, source + "/T2.compile.json", out + "/review.html"],
+  ).run()
+  println("Review assessment.json and review.html in " + out)
+}

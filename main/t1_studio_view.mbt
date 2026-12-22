@@ -21,8 +21,8 @@ fn u_header(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
       ]),
       div(
         [
-          "T2-C", "T2-B", "T2", "U", "T", "S", "R", "Q", "P", "O", "N", "M", "L",
-          "K", "J", "I", "H", "G", "F", "E", "D", "C", "B",
+          "T2-D", "T2-C", "T2-B", "T2", "U", "T", "S", "R", "Q", "P", "O", "N", "M",
+          "L", "K", "J", "I", "H", "G", "F", "E", "D", "C", "B",
         ].map(rev => {
           a(
             escape=true,
@@ -30,7 +30,8 @@ fn u_header(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
               u_share_url({
                 ..m,
                 t2: rev.has_prefix("T2"),
-                synthesis: rev == "T2-B" || rev == "T2-C",
+                synthesis: rev == "T2-B" || rev == "T2-C" || rev == "T2-D",
+                robust: rev == "T2-D",
                 tree: rev == "T2-C",
                 studio: { ..m.studio, via: -1, },
               })
@@ -41,13 +42,16 @@ fn u_header(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
                 t2: false,
                 synthesis: false,
                 tree: false,
+                robust: false,
               }) +
               "&ref=" +
               pcb_encode(m.selection) +
               "&net=" +
               pcb_encode(m.net)
             },
-            if rev == "T2-C" {
+            if rev == "T2-D" {
+              "T2 Rev D"
+            } else if rev == "T2-C" {
               "T2 Rev C"
             } else if rev == "T2-B" {
               "T2 Rev B"

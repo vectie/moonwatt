@@ -1,0 +1,9 @@
+{
+  "parent": "T2-C",
+  "floor_mv": 0.5,
+  "floor_deg": 45,
+  "widths_um": [200, 250, 320, 400],
+  "supplies": ["NetC8_1","NetL2_1","VBUS_A2","NetFB4_2","VCC1V2_CAM","VCC_1V8_CODEC","VCC_3V3_CODEC"],
+  "clearance_um": 110,
+  "assembly": "HOLD"
+}

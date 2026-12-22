@@ -37,11 +37,39 @@ fn t2_review(review : String, dir : String) -> Unit raise {
   let spec : @compiler.Spec = @json.from_json(source)
   let g = i_baseline(prefix)
   let model = @compiler.index(g.parts, g.traces, g.planes)
-  let base = elaborate_t2(spec)
+  let parent = elaborate_t2(spec)
+  let robust = build is { "board": "T2-D", .. }
+  let base = if robust {
+    guard build
+      is {
+        "robust": { "profile": raw_profile, "search": search, .. },
+        "winner": String(name),
+        ..
+      } &&
+      search
+      is { "source": String(digest), "copper": String(copper_digest), .. } &&
+      digest == review_hash("public/t2-c/T2.json") &&
+      copper_digest == review_hash("public/t2-c/T2.copper.json") else {
+      fail("No D evidence")
+    }
+    let cfg : RobustSpec = @json.from_json(raw_profile)
+    let (expected, _) = width_tradeoff(i_baseline("public/t2-c/T2."), cfg)
+    guard robust_bank(search, cfg) == name &&
+      expected.parts == g.parts &&
+      expected.traces == g.traces &&
+      expected.planes == g.planes else {
+      fail("D replay differs")
+    }
+    @compiler.index(robust_parts(parent.parts), parent.traces, parent.planes)
+  } else {
+    parent
+  }
   let ids : Array[String] = @json.from_json(removed)
+  // Replay the original library decisions before applying D's population
+  // change. CA6 borrows the parent's 10 uF CFB0, not D's 47 uF part.
   let list = @compiler.synthesize(
     { ..spec, links: spec.links.filter(pair => ids.contains(pair[0])), },
-    base,
+    parent,
     true,
   )
   guard aliases == list.aliases &&
@@ -92,7 +120,7 @@ fn t2_review(review : String, dir : String) -> Unit raise {
     @json.parse(@fs.read_file_to_string("public/t1-u/T1-U.sites.json")),
   )
   r.mechanics(
-    if synthesis {
+    if synthesis || robust {
       sites.map(s => { ..s, tested: 0, sites: 0, })
     } else {
       sites
@@ -148,7 +176,34 @@ fn t2_review(review : String, dir : String) -> Unit raise {
     stubs += t_pair(g, n).stubs
   }
   let (old_margin, prior) = t2_pi("public/t1-u/T1-U.")
-  let (margin, pi) = t2_pi(prefix)
+  let (margin, pi) = t2_pi(prefix, dense_bank=robust)
+  if robust {
+    guard build is { "robust": { "profile": profile, .. }, .. } else {
+      fail("Missing D limits")
+    }
+    let cfg : RobustSpec = @json.from_json(profile)
+    let router = k_router(g)
+    let model = q_model(router, l_sheet(router, prefix, 100), dense_bank=true)
+    for retain in [0.5, 0.4, 0.35] {
+      guard power_corner(model, retain)
+        is {
+          "margin_mv": Number(v, ..),
+          "phase_deg": Number(pm, ..),
+          "voltage_masks_outside": 0,
+          "loop_masks_outside": 0,
+          ..
+        } &&
+        v >= cfg.floor_mv &&
+        pm >= cfg.floor_deg else {
+        fail("D stress regression")
+      }
+    }
+    guard r.screens.values().filter(v => v.outside()).count() <= 15 &&
+      stubs <= 63 &&
+      transitions <= 378 else {
+      fail("Signal regression vs C")
+    }
+  }
   guard margin >= 0 && margin + 0.001 >= old_margin else {
     fail("FP10 regression")
   }
@@ -187,9 +242,9 @@ fn t2_review(review : String, dir : String) -> Unit raise {
 ///|
 /// Re-extract the FPGA sheet on both refilled boards. Require equivalent
 /// or better voltage headroom and a single stable crossing in this model.
-fn t2_pi(prefix : String) -> (Double, Json) raise {
+fn t2_pi(prefix : String, dense_bank~ : Bool = false) -> (Double, Json) raise {
   let r = k_router(i_baseline(prefix))
-  let model = q_model(r, l_sheet(r, prefix, 100))
+  let model = q_model(r, l_sheet(r, prefix, 100), dense_bank~)
   let mut margin = 1000.0
   let mut phase = 180.0
   let mut low = 2.0

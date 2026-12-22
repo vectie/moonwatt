@@ -25,6 +25,25 @@ fn onboard(rev : String) -> Bool {
 ///|
 fn main {
   let args = @env.args()
+  if args is [_, "--robust", profile, dir] {
+    compile_robust(profile, dir)
+    return
+  }
+  if args is [_, "--assess", library, elf, drc, out, .. rest] {
+    guard rest.length() <= 1 else {
+      fail("Only one optional D source directory")
+    }
+    assessment(library, elf, drc, out, rest.get(0))
+    return
+  }
+  if args is [_, "--bank-search", prefix, out] {
+    @fs.write_string_to_file(out, bank_search(prefix).stringify(indent=2))
+    return
+  }
+  if args is [_, "--power-review", library, elf] {
+    println(power_review(library, elf).stringify(indent=2))
+    return
+  }
   if args is [_, "--tree", design, dir] {
     compile_tree(design, dir)
     return
