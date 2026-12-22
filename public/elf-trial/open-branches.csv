@@ -1,0 +1,7 @@
+run,open_branches,GND,VCC_3V3,VCC_5V,VCC_1V8,other
+control,104,30,5,3,3,63
+reroute,55,26,5,0,1,23
+initial,468,118,68,15,13,254
+refined,280,76,28,10,16,150
+negotiated,208,56,31,8,10,103
+optimized,179,62,26,9,8,74

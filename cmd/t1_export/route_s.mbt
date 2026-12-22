@@ -3,6 +3,7 @@
 /// raster after the four track rasters accounts for *all* via barrels.
 /// Fixed copper never participates in congestion trading.
 struct SRoute {
+  carrier : Bool
   q : SFrontier
   g : RGrid
   use_count : FixedArray[Int32]
@@ -32,10 +33,12 @@ fn s_disk(radius : Int32) -> Array[Int32] {
 ///|
 fn SRoute::new(
   g : RGrid,
+  carrier~ : Bool = false,
   returns~ : FixedArray[Bool] = FixedArray::make(0, false),
 ) -> SRoute {
   {
     g,
+    carrier,
     returns,
     q: SFrontier::new(),
     use_count: FixedArray::make(5 * RC, 0),
@@ -140,7 +143,7 @@ fn SRoute::search(
     (n.name.has_suffix("_P") || (s.fee < 0 && n.name.has_suffix("_N")))
   g.run += 1
   let epoch = g.run
-  for z in 0..<4 {
+  for z in 0..<(if s.carrier { 3 } else { 4 }) {
     if !source.hole && z != source.cell / RC {
       continue
     }
@@ -190,6 +193,8 @@ fn SRoute::search(
     if count >
       (if ground {
         11000
+      } else if s.carrier && s.fee >= 0 {
+        65000
       } else if s.fee < 0 {
         45000
       } else if reverse {
@@ -215,7 +220,8 @@ fn SRoute::search(
       if g.epoch[j] == -epoch || (g.epoch[j] == epoch && g.cost[j] <= here + 10) {
         continue
       }
-      if (g.mask[j] != 0 && g.mask[j] != n.id) || !s_usable(j) {
+      if (g.mask[j] != 0 && g.mask[j] != n.id) ||
+        !(if s.carrier { elf_cell(j) } else { s_usable(j) }) {
         continue
       }
       if s.fee < 0 && s.use_count[j] > 0 {

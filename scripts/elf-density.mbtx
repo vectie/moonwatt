@@ -1,0 +1,175 @@
+----
+import {
+  "moonbitlang/x/fs",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+}
+----
+
+///|
+/// Only aggregate counts leave the private scratch directory.
+#derive(FromJson)
+struct Terminal {
+  id : String
+  x : Int32
+  y : Int32
+  net : String
+}
+
+///|
+#derive(FromJson)
+struct Package {
+  id : String
+  value : String
+  pads : Array[Terminal]
+}
+
+///|
+#derive(FromJson)
+struct Failed {
+  from : String
+  net : String
+}
+
+///|
+#derive(FromJson)
+struct Trial {
+  parts : Array[Package]
+  gaps : Array[Failed]
+}
+
+///|
+fn main {
+  guard @env.args() is [_, dir, out] else {
+    fail("Pass trial directory and SVG output directory")
+  }
+  let report = @fs.read_file_to_string(dir + "/ELF.experiment.json")
+  guard report == @fs.read_file_to_string("designs/elf-experiment.json") &&
+    @json.parse(report) is Object(r) else {
+    fail("Trial and published metrics differ")
+  }
+  let runs = [
+    "control", "reroute", "initial", "refined", "negotiated", "optimized",
+  ]
+  let ports : Array[Package] = []
+  let failures : Map[String, Array[String]] = Map([])
+  let totals = StringBuilder()
+  totals.write_string("run,open_branches,GND,VCC_3V3,VCC_5V,VCC_1V8,other\n")
+  let shared = ["GND", "VCC_3V3", "VCC_5V", "VCC_1V8"]
+  for name in runs {
+    let packet : Trial = @json.from_json(
+      @json.parse(@fs.read_file_to_string(dir + "/" + name + ".json")),
+    )
+    if name == "control" {
+      ports.append(packet.parts.filter(p => p.id.has_prefix("P")))
+    }
+    failures[name] = packet.gaps.map(g => g.net)
+    let rails = shared.map(n => failures[name].filter(k => k == n).length())
+    let total = packet.gaps.length()
+    let other = total - rails.fold(init=0, fn(a, b) { a + b })
+    guard r[name]
+      is { "open": Number(expected, ..), "gnd_open": Number(gnd, ..), .. } &&
+      total == expected.to_int() &&
+      gnd.to_int() == rails[0] else {
+      fail("Unexpected rail count")
+    }
+    totals.write_string(
+      "\{name},\{total}," +
+      rails.map(v => v.to_string()).join(",") +
+      ",\{other}\n",
+    )
+  }
+  let csv = StringBuilder()
+  csv.write_string(
+    "ref,source_value,pads,assigned_pads,distinct_nets_except_four_shared_rails," +
+    runs.map(n => n + "_affected_nets").join(",") +
+    "\n",
+  )
+  for p in ports {
+    let assigned = p.pads.filter(a => a.net != "")
+    let names : Array[String] = []
+    for a in assigned {
+      if !shared.contains(a.net) && !names.contains(a.net) {
+        names.push(a.net)
+      }
+    }
+    let counts = runs.map(n => {
+      names.filter(k => failures[n].contains(k)).length().to_string()
+    })
+    csv.write_string(
+      "\{p.id},\"" +
+      p.value.replace_all(old="\"", new="\"\"") +
+      "\",\{p.pads.length()},\{assigned.length()},\{names.length()}," +
+      counts.join(",") +
+      "\n",
+    )
+  }
+  @fs.write_string_to_file(out + "/ports.csv", csv.to_string())
+  @fs.write_string_to_file(out + "/open-branches.csv", totals.to_string())
+  for
+    (name, label) in [
+      ("control", "ELF · first pass"),
+      ("reroute", "ELF · negotiated"),
+      ("initial", "Blind · first pass"),
+      ("optimized", "Blind · wider spacing"),
+    ] {
+    let packet : Trial = @json.from_json(
+      @json.parse(@fs.read_file_to_string(dir + "/" + name + ".json")),
+    )
+    let cells = Array::make(24 * 15, 0)
+    let failed = Array::make(24 * 15, 0)
+    let index : Map[String, (Int32, String)] = Map([])
+    for p in packet.parts {
+      for a in p.pads {
+        if a.net == "" {
+          continue
+        }
+        let bin = a.x / 5000 + 24 * (a.y / 5000)
+        cells[bin] += 1
+        index[p.id + ":" + a.id] = (bin, a.net)
+      }
+    }
+    for g in packet.gaps {
+      let (bin, net) = index[g.from]
+      guard net == g.net else { fail("Opening does not match source pad") }
+      failed[bin] += 1
+    }
+    let n = packet.gaps.length()
+    guard r[name] is { "open": Number(total, ..), .. } &&
+      total.to_int() == n &&
+      index.length() == 1826 else {
+      fail("Unexpected pad or open count")
+    }
+    let svg = StringBuilder()
+    svg.write_string(
+      "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 384 240\" role=\"img\"><title>\{label} · \{n} open branches</title><rect width=\"384\" height=\"240\" fill=\"#0b2125\"/>",
+    )
+    for i, count in cells {
+      let x = i % 24 * 16
+      let y = i / 24 * 16
+      let misses = failed[i]
+      if count > 0 {
+        let fill = if count < 4 {
+          "#19383b"
+        } else if count < 10 {
+          "#24575b"
+        } else if count < 20 {
+          "#358789"
+        } else {
+          "#70c5bc"
+        }
+        svg.write_string(
+          "<rect x=\"\{x}\" y=\"\{y}\" width=\"15\" height=\"15\" fill=\"\{fill}\"><title>\{count} terminals · \{misses} open</title></rect>",
+        )
+      }
+      if misses > 0 {
+        let radius = if misses == 1 { 2 } else if misses < 4 { 4 } else { 6 }
+        svg.write_string(
+          "<circle cx=\"\{x+7}\" cy=\"\{y+7}\" r=\"\{radius}\" fill=\"#ffb550\" stroke=\"#522707\" stroke-width=\"0.9\"/>",
+        )
+      }
+    }
+    svg.write_string("</svg>")
+    @fs.write_string_to_file(out + "/elf-" + name + ".svg", svg.to_string())
+  }
+}

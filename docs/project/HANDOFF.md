@@ -1,5 +1,11 @@
 # MoonWatt handoff
 
+## T2 Rev C and the ELF experiment
+
+- See [the controls and results](../T2_REV_C.md). Run the ELF trial against the local carrier review file. Its digest differs from the original import. Check pad anchors and saved copper on that exact file. Only publish aggregates. The ELF router reserves In1 for ground and must never fall through to the T2 keepouts or In3 raster.
+- Keep partial route lengths out of the score. Compare shared completed nets and explicit open branches. Larger spacing helped total opens but worsened GND and P26. The port CSV excludes four shared rails and can count one net at multiple connectors.
+- Use `--rev-c` for the T2 compiler. Rev C inherits Rev B placement. The global moves still describe the original T2 to B transform. Use the tree parent and per-net rows for the B to C comparison. The ESP_TX escape just meets both limits with a 0.40 mm land and 0.20 mm drill. Preserve the nine thermal sites and the stencil windows.
+
 ## T2 Rev B floorplanning
 
 - Run `moon run scripts/compile-t2.mbtx -- --global designs/t2-b.json` in a fresh directory created by the script. The source still uses T2 filenames. Publish only the reviewed output under `public/t2-b/`. Reusing a previous source folder can leave obsolete footprint variants in the archive.

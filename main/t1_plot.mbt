@@ -290,7 +290,7 @@ fn t1_plot_panel(
         if map {
           layers[0]
         } else if m.synthesis {
-          "T2-B"
+          "T2-" + m.t2_letter()
         } else if m.t2 {
           "T2"
         } else {

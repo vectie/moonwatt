@@ -205,7 +205,7 @@ fn T1Desk::u_scene(m : T1Desk) -> @studio.Scene? {
   Some({
     board_h: d.height(),
     legend: if m.synthesis {
-      "T2 / B"
+      "T2 / " + m.t2_letter()
     } else if m.t2 {
       "T2"
     } else {

@@ -2,7 +2,7 @@
 /// A contraction is legal only for a degree-two join. Do not touch a
 /// length-tuned path, switch node or RF match. Reject chords crossing any
 /// pad, third branch or unrelated copper. A collinear merge adds no copper.
-fn global_trim(r : Router) -> Unit {
+fn global_trim(r : Router, reach~ : Int32 = 4200, only~ : String = "") -> Unit {
   for _ in 0..<6 {
     let ends : Map[(String, Int32, Int32), Array[Int32]] = Map([])
     let nets : Map[String, Array[Int32]] = Map([])
@@ -12,6 +12,7 @@ fn global_trim(r : Router) -> Unit {
       }
       nets[t.net].push(i)
       if t.layer == "via" ||
+        (only != "" && t.net != only) ||
         s_monitored(t.net) ||
         t.net.has_prefix("FP") ||
         t.net.has_prefix("RF") ||
@@ -53,7 +54,7 @@ fn global_trim(r : Router) -> Unit {
         let line = { ..a, x: u, y: v, u: cx, v: cy, }
         let straight = to_segment(line, x, y) < 0.00001
         if !straight {
-          if (u - cx).abs().max((v - cy).abs()) > 4200 ||
+          if (u - cx).abs().max((v - cy).abs()) > reach ||
             @opt.length(line) + 0.02 >= @opt.length(a) + @opt.length(b) ||
             nets[a.net].any(k => {
               k != i &&

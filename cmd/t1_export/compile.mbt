@@ -258,7 +258,12 @@ fn compile_t2(design : String, dir : String) -> Unit raise {
 }
 
 ///|
-fn t2_export(dir : String, g : Geometry, global~ : Bool = false) -> Unit raise {
+fn t2_export(
+  dir : String,
+  g : Geometry,
+  global~ : Bool = false,
+  tree~ : Bool = false,
+) -> Unit raise {
   let ps = g.parts
   let rev = "U"
   let width = 122000
@@ -268,11 +273,20 @@ fn t2_export(dir : String, g : Geometry, global~ : Bool = false) -> Unit raise {
       dir + "/T2." + ext,
       data
       .replace_all(old="T1-U", new="T2")
-      .replace_all(old="T1 / U", new=if global { "T2 / B" } else { "T2" })
+      .replace_all(
+        old="T1 / U",
+        new=if tree { "T2 / C" } else if global { "T2 / B" } else { "T2" },
+      )
       .replace_all(old="T1 Compute", new="T2 Compute")
       .replace_all(
         old="(rev \"U\")",
-        new=if global { "(rev \"B\")" } else { "(rev \"T2\")" },
+        new=if tree {
+          "(rev \"C\")"
+        } else if global {
+          "(rev \"B\")"
+        } else {
+          "(rev \"T2\")"
+        },
       ),
     )
   }
@@ -281,7 +295,7 @@ fn t2_export(dir : String, g : Geometry, global~ : Bool = false) -> Unit raise {
   write(
     "bom.csv",
     if global {
-      assembly.replace_all(old="T1-U", new="T2-B")
+      assembly.replace_all(old="T1-U", new=if tree { "T2-C" } else { "T2-B" })
     } else {
       assembly
     },

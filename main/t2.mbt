@@ -21,6 +21,7 @@ struct T2Link {
 ///|
 #derive(Eq, FromJson)
 struct T2Build {
+  tree : T2Tree?
   global : T2Floor?
   spec : @compiler.Spec
   baseline : @compiler.Metrics
@@ -117,7 +118,9 @@ fn T2Build::source(b : T2Build, net : String) -> String {
   } else if b.aliases.values().any(x => x == net) {
     "Direct copper · link removed"
   } else if b.reused.contains(net) {
-    if b.global is Some(_) {
+    if b.tree is Some(_) {
+      "Retained from T2 Rev B"
+    } else if b.global is Some(_) {
       "Retained from T2"
     } else {
       "Retained from T1 Rev U"
@@ -180,13 +183,21 @@ fn t2_report(emit : @rabbita.Emit[T1Msg], m : T1Desk, d : T1Layout) -> Html {
   }
   let x = b.baseline
   let y = b.compiled
-  let rev = if m.synthesis { "T2-B" } else { "T2" }
+  let rev = if m.synthesis { "T2-" + m.t2_letter() } else { "T2" }
   let parent = if b.global is Some(f) { f.parent } else { x }
   let parent_area = comparison_number(
     b.spec.width.to_double() * b.spec.height.to_double() / 1.0e6,
   )
   fn save(spec : @compiler.Spec) {
-    if b.global is Some(f) {
+    if b.tree is Some(t) {
+      a(
+        escape=true,
+        href="data:application/json;charset=utf-8," +
+          pcb_encode(t.profile.stringify(indent=2)),
+        attrs=attrs([("download", "t2-c.json")]),
+        "Save routing inputs",
+      )
+    } else if b.global is Some(f) {
       a(
         escape=true,
         href="data:application/json;charset=utf-8," +
@@ -260,6 +271,8 @@ fn t2_report(emit : @rabbita.Emit[T1Msg], m : T1Desk, d : T1Layout) -> Html {
             "Power budget"
           } else if m.view == "bom" {
             "Parts & placement"
+          } else if m.tree {
+            "Routing comparison"
           } else if m.synthesis {
             "Global layout"
           } else {
@@ -379,7 +392,9 @@ fn t2_report(emit : @rabbita.Emit[T1Msg], m : T1Desk, d : T1Layout) -> Html {
       div(
         [
           div(class="t2-grid", [
-            if b.global is Some(f) {
+            if b.global is Some(f) && b.tree is Some(t) {
+              tree_comparison(emit, b, f, t)
+            } else if b.global is Some(f) {
               div([
                 h3("Six-layer comparison"),
                 table([
@@ -489,27 +504,50 @@ fn t2_report(emit : @rabbita.Emit[T1Msg], m : T1Desk, d : T1Layout) -> Html {
                 ),
               ])
             },
-            div([
-              h3("Inspect the compiled routes"),
-              p(
-                "\{b.rerouted.length()} rerouted signals · \{b.reused.length()} retained nets. Select a name to follow the route across the board.",
-              ),
-              div(class="t2-signals", b.rerouted.map(signal)),
-              h3("Independent checks"),
-              p(
-                "\{panel.total} nets · \{panel.connected} copper paths · ERC, DRC and schematic parity clear.",
-              ),
-              p(
-                "Worst channel skew \{pi_round3(b.skew)} mm. \{v.transitions} monitored transitions, nearest ground within \{pi_round3(v.worst_gap)} mm. Uncovered reference length \{pi_round3(v.before_mm)} → \{pi_round3(v.after_mm)} mm.",
-              ),
-              p(
-                "\{v.impedance} impedance flags · \{v.stubs} unused barrel ends. Geometry only. No hardware qualification.",
-              ),
-            ]),
+            div(
+              [
+                h3("Inspect the compiled routes"),
+                p(
+                  "\{b.rerouted.length()} rerouted signals · \{b.reused.length()} retained nets. Select a name to follow the route across the board.",
+                ),
+                div(class="t2-signals", b.rerouted.map(signal)),
+                ..if b.tree is Some(t) {
+                  [
+                    p(
+                      "\{t.accepted} accepted routing changes and \{t.via_moves} via moves across \{b.trials.length()} passes. Unsuccessful changes keep the previous copper.",
+                    ),
+                    review_rows("Refinement", "Compared", "Rev B → C by net"),
+                  ]
+                } else {
+                  []
+                },
+                h3("Independent checks"),
+                p(
+                  "\{panel.total} nets · \{panel.connected} copper paths · ERC, DRC and schematic parity clear.",
+                ),
+                p(
+                  "Worst channel skew \{pi_round3(b.skew)} mm. \{v.transitions} monitored transitions, nearest ground within \{pi_round3(v.worst_gap)} mm. Uncovered reference length \{pi_round3(v.before_mm)} → \{pi_round3(v.after_mm)} mm.",
+                ),
+                p(
+                  "\{v.impedance} impedance flags · \{v.stubs} unused barrel ends. Geometry only. No hardware qualification.",
+                ),
+              ],
+            ),
           ]),
+          ..if b.tree is Some(t) {
+            [tree_experiment(t)]
+          } else {
+            []
+          },
           ..if b.global is Some(f) {
             [
-              h3("Placement changes from T2"),
+              h3(
+                if m.tree {
+                  "Placement inherited from Rev B · changes from T2"
+                } else {
+                  "Placement changes from T2"
+                },
+              ),
               p(
                 "Green marks moved or rotated parts. Dashed outlines show previous locations. Select a part to locate it in 3D. Both faces use the same board coordinates.",
               ),
@@ -571,7 +609,7 @@ fn t2_report(emit : @rabbita.Emit[T1Msg], m : T1Desk, d : T1Layout) -> Html {
             [
               review_rows("Return", "Risk", "Control via return gaps"),
               review_rows(
-                "Trade-off", "Review", "Nets with more copper length or vias",
+                "Trade-off", "Review", "Longer routes or more vias since the first T2",
               ),
             ]
           } else {
@@ -601,14 +639,18 @@ fn t2_report(emit : @rabbita.Emit[T1Msg], m : T1Desk, d : T1Layout) -> Html {
           ),
           p(
             "Published candidate · \{b.winner}. Current ranking · \{best}. Only the published candidate has independent checks. Recompile the saved profile to generate new copper." +
-            (if m.synthesis {
+            (if m.tree {
+              " Each pass refines the preceding result. The routing profile retains the parent power assumptions."
+            } else if m.synthesis {
               " The score includes the profile’s area weight. The solver keeps the SOM, controllers and matched high-speed tracks fixed."
             } else {
               ""
             }),
           ),
           p(
-            (if m.synthesis {
+            (if m.tree {
+              "Pass names show the additional via cost. MCU slots → PHY "
+            } else if m.synthesis {
               "Candidate IDs show height in µm / via penalty. Retained MCU slots → PHY "
             } else {
               "36 CAN assignments screened. Published MCU slots → PHY "
@@ -620,7 +662,7 @@ fn t2_report(emit : @rabbita.Emit[T1Msg], m : T1Desk, d : T1Layout) -> Html {
             thead([
               tr([
                 th("Candidate"),
-                th("Placements tried"),
+                th(if m.tree { "Nets tried" } else { "Placements tried" }),
                 th("Passes"),
                 th("Length mm"),
                 th("Vias"),
@@ -688,7 +730,9 @@ fn t2_report(emit : @rabbita.Emit[T1Msg], m : T1Desk, d : T1Layout) -> Html {
           }),
           h3("Rebuild locally"),
           code(
-            if m.synthesis {
+            if m.tree {
+              "moon run scripts/compile-t2.mbtx -- --rev-c designs/t2-c.json"
+            } else if m.synthesis {
               "moon run scripts/compile-t2.mbtx -- --global designs/t2-b.json"
             } else {
               "moon run scripts/compile-t2.mbtx -- designs/t2.json"

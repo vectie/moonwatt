@@ -149,3 +149,9 @@
   .t2-report table :is(th,td) {min-width:68px}
   .t2-report code {overflow-wrap:anywhere}
 }
+
+.elf-density {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:16px;margin:20px 0 12px}
+.t1.mw-desk .elf-density a {display:grid;grid-template-columns:minmax(0,1fr);gap:7px;color:inherit;text-decoration:none;font-size:13px}
+.elf-density svg {display:block;width:100%;height:auto;border-radius:4px}
+.elf-density a:is(:hover,:focus-visible) strong {text-decoration:underline}
+.elf-density span {color:var(--hint)}

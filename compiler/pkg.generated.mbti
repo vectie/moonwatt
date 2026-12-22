@@ -9,6 +9,8 @@ import {
 // Values
 pub fn assign(Array[@t1.Part], Array[Int32]) -> Array[@t1.Part] raise
 
+pub fn blind(Array[@t1.Part], Array[String]) -> Array[@t1.Part]
+
 pub fn equivalent(Design, Design, Netlist, Array[Int32]) -> Unit raise
 
 pub fn floorplan(Array[Array[Double]], Int32, (Int32, Int32, Int32, Int32) -> Double?) -> Array[FloorPlan]
@@ -19,6 +21,8 @@ pub fn index(Array[@t1.Part], Array[@t1.Track], Array[@t1.Zone]) -> Design raise
 
 pub fn measure(Design, Spec) -> Metrics
 
+pub fn netplace(Array[@t1.Part], Array[String], Int32, Int32, passes? : Int32, space? : Int32) -> Array[@t1.Part] raise
+
 pub fn pin_maps() -> Array[Array[Int32]]
 
 pub fn power(Spec, Design) -> Array[Rail] raise
@@ -26,6 +30,8 @@ pub fn power(Spec, Design) -> Array[Rail] raise
 pub fn score(Metrics, Weights) -> Double
 
 pub fn select_parts(Spec, Design) -> Array[@t1.Part] raise
+
+pub fn spans(Array[@t1.Part]) -> Map[String, Double]
 
 pub fn synthesize(Spec, Design, Bool) -> Netlist raise
 

@@ -95,6 +95,7 @@ fn t2_jobs(
   grid : RGrid,
   names : Array[String],
   taps~ : Map[String, RPin] = Map([]),
+  carrier~ : Bool = false,
 ) -> Array[SNet] raise {
   let jobs = []
   for n in names {
@@ -116,7 +117,8 @@ fn t2_jobs(
         }
       }
     }
-    guard !s_monitored(n) && @opt.is_signal(n) && pins.length() >= 2 else {
+    guard (carrier || (!s_monitored(n) && @opt.is_signal(n))) &&
+      pins.length() >= 2 else {
       fail("Cannot rebuild " + n)
     }
     let tree = []

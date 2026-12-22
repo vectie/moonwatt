@@ -57,9 +57,14 @@ fn foreign_touch(a : @t1.Track, b : @t1.Track) -> Bool {
 }
 
 ///|
-fn copper_on_body(p : @t1.Part, t : @t1.Track) -> Bool {
+fn copper_on_body(
+  p : @t1.Part,
+  t : @t1.Track,
+  clearance~ : Int32 = 110,
+  rounded~ : Bool = false,
+) -> Bool {
   let layer = if @opt.rear(p) { "B.Cu" } else { "F.Cu" }
-  let reach = t.width / 2 + 110
+  let reach = t.width / 2 + clearance
   if t.x.max(t.u) + reach + 2500 < p.x - p.w / 2 ||
     t.x.min(t.u) - reach - 2500 > p.x + p.w / 2 ||
     t.y.max(t.v) + reach + 2500 < p.y - p.h / 2 ||
@@ -86,6 +91,21 @@ fn copper_on_body(p : @t1.Part, t : @t1.Track) -> Bool {
     } else if side_of(t, a.x, a.y).abs() <
       (t.v - t.y).abs().to_double() * w.to_double() +
       (t.u - t.x).abs().to_double() * h.to_double() {
+      if rounded &&
+        p.footprint != "FTG256" &&
+        i_land_gap(p, a, t.x, t.y) >= reach.to_double() &&
+        i_land_gap(p, a, t.u, t.v) >= reach.to_double() &&
+        side_of(t, a.x, a.y).abs() >
+        (t.v - t.y).abs().to_double() * (a.w / 2).to_double() +
+        (t.u - t.x).abs().to_double() * (a.h / 2).to_double() &&
+        [-1, 1].all(i => {
+          [-1, 1].all(j => {
+            to_segment(t, a.x + i * a.w / 2, a.y + j * a.h / 2) >=
+            reach.to_double()
+          })
+        }) {
+        continue
+      }
       return true
     }
   }

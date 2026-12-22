@@ -1,0 +1,85 @@
+{
+  "source_sha256": "88d1d355e00f98e0229e377a48d6b95bfea8fbecf3a297ea4e008cce1b5ca65d",
+  "refined": {
+    "hpwl": 11102.926000000012,
+    "segments": 4935,
+    "length": 8546.847076659278,
+    "common_mm": 2734.025343220759,
+    "vias": 1082,
+    "attempted": 1317,
+    "open": 280,
+    "failed_nets": 112,
+    "gnd_open": 76
+  },
+  "reroute": {
+    "hpwl": 11155.288000000004,
+    "segments": 5201,
+    "length": 9523.09395044811,
+    "common_mm": 2348.6211412974467,
+    "vias": 1018,
+    "attempted": 1317,
+    "open": 55,
+    "failed_nets": 25,
+    "gnd_open": 26
+  },
+  "negotiated": {
+    "hpwl": 11102.926000000012,
+    "segments": 6218,
+    "length": 9344.783647665106,
+    "common_mm": 2785.9671094558475,
+    "vias": 1152,
+    "attempted": 1317,
+    "open": 208,
+    "failed_nets": 83,
+    "gnd_open": 56
+  },
+  "parts": 468,
+  "fixed": 45,
+  "pads": 2121,
+  "nets": 412,
+  "common": 182,
+  "reference": {
+    "hpwl": 11155.288000000004,
+    "segments": 7028,
+    "length": 11984.052433688103,
+    "common_mm": 2736.3990840431234,
+    "vias": 1491,
+    "attempted": 0,
+    "open": 0,
+    "failed_nets": 0,
+    "gnd_open": 0
+  },
+  "control": {
+    "hpwl": 11155.288000000004,
+    "segments": 4401,
+    "length": 8483.404958366591,
+    "common_mm": 2318.6115540136725,
+    "vias": 984,
+    "attempted": 1317,
+    "open": 104,
+    "failed_nets": 61,
+    "gnd_open": 30
+  },
+  "initial": {
+    "hpwl": 14042.69399999999,
+    "segments": 4135,
+    "length": 7252.696768949649,
+    "common_mm": 4042.76980408924,
+    "vias": 845,
+    "attempted": 1317,
+    "open": 468,
+    "failed_nets": 186,
+    "gnd_open": 118
+  },
+  "optimized": {
+    "hpwl": 11625.757000000005,
+    "segments": 6321,
+    "length": 9617.743370368511,
+    "common_mm": 2852.6259780118207,
+    "vias": 1248,
+    "attempted": 1317,
+    "open": 179,
+    "failed_nets": 64,
+    "gnd_open": 62
+  }
+}

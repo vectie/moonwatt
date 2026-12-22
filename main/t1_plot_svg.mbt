@@ -413,7 +413,7 @@ fn t1_plot_drawing(
     ),
   )
   let caption = (if m.synthesis {
-      "T2 Compute / Rev B"
+      "T2 Compute / Rev " + m.t2_letter()
     } else if m.t2 {
       "T2 Compute"
     } else {
@@ -485,7 +485,13 @@ fn t1_plot_drawing(
       .font_family("ui-monospace,monospace")
       .data_set(
         "t1-file",
-        (if m.synthesis { "T2-B" } else if m.t2 { "T2" } else { "T1-" + m.rev }) +
+        (if m.synthesis {
+          "T2-" + m.t2_letter()
+        } else if m.t2 {
+          "T2"
+        } else {
+          "T1-" + m.rev
+        }) +
         "-" +
         m.view +
         "-" +

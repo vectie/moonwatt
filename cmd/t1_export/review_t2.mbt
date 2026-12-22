@@ -66,9 +66,12 @@ fn t2_review(review : String, dir : String) -> Unit raise {
   let before = t_reference(old, "public/t1-u/T1-U.copper.json")
   let after = t_reference(g, copper)
   let r = RAudit::new(g.parts, Set([]), aliases~, removed=ids)
-  let synthesis = build is { "board": "T2-B", .. }
+  let synthesis = build is { "board": "T2-B" | "T2-C", .. }
   if synthesis {
     review_floor(g, r, build, spec)
+  }
+  if build is { "board": "T2-C", .. } {
+    review_tree(g, r, build, spec)
   }
   for name, pads in model.nets {
     r.add(

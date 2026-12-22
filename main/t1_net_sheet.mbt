@@ -133,7 +133,7 @@ fn u_circuit(
           span(net),
           code(
             if m.synthesis {
-              "T2 / B"
+              "T2 / " + m.t2_letter()
             } else if m.t2 {
               "T2"
             } else {

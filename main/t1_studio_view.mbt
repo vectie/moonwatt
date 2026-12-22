@@ -10,7 +10,7 @@ fn u_header(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
         strong(if m.t2 { "T2 Compute" } else { "T1 Compute" }),
         span(
           if m.synthesis {
-            "Rev B"
+            "Rev " + m.t2_letter()
           } else if m.t2 {
             "Compiled"
           } else {
@@ -21,8 +21,8 @@ fn u_header(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
       ]),
       div(
         [
-          "T2-B", "T2", "U", "T", "S", "R", "Q", "P", "O", "N", "M", "L", "K", "J",
-          "I", "H", "G", "F", "E", "D", "C", "B",
+          "T2-C", "T2-B", "T2", "U", "T", "S", "R", "Q", "P", "O", "N", "M", "L",
+          "K", "J", "I", "H", "G", "F", "E", "D", "C", "B",
         ].map(rev => {
           a(
             escape=true,
@@ -30,17 +30,26 @@ fn u_header(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
               u_share_url({
                 ..m,
                 t2: rev.has_prefix("T2"),
-                synthesis: rev == "T2-B",
+                synthesis: rev == "T2-B" || rev == "T2-C",
+                tree: rev == "T2-C",
                 studio: { ..m.studio, via: -1, },
               })
             } else {
-              t1_plot_url({ ..m, rev, t2: false, synthesis: false, }) +
+              t1_plot_url({
+                ..m,
+                rev,
+                t2: false,
+                synthesis: false,
+                tree: false,
+              }) +
               "&ref=" +
               pcb_encode(m.selection) +
               "&net=" +
               pcb_encode(m.net)
             },
-            if rev == "T2-B" {
+            if rev == "T2-C" {
+              "T2 Rev C"
+            } else if rev == "T2-B" {
               "T2 Rev B"
             } else if rev == "T2" {
               rev
@@ -221,7 +230,7 @@ fn u_viewport(emit : @rabbita.Emit[T1Msg], d : T1Layout, m : T1Desk) -> Html {
             "aria-label",
             if board {
               if m.synthesis {
-                "T2 Rev B 3D assembly"
+                "T2 Rev " + m.t2_letter() + " 3D assembly"
               } else if m.t2 {
                 "T2 3D assembly"
               } else {
@@ -229,7 +238,7 @@ fn u_viewport(emit : @rabbita.Emit[T1Msg], d : T1Layout, m : T1Desk) -> Html {
               }
             } else {
               (if m.synthesis {
-                "T2 Rev B "
+                "T2 Rev " + m.t2_letter() + " "
               } else if m.t2 {
                 "T2 "
               } else {
@@ -517,7 +526,7 @@ fn u_desk(
           p(t1_context(piece)),
           p(
             (if m.synthesis {
-              "T2 Rev B compiled design · "
+              "T2 Rev " + m.t2_letter() + " compiled design · "
             } else if m.t2 {
               "T2 compiled design · "
             } else {
@@ -552,7 +561,13 @@ fn u_desk(
             t1_download(
               k.0,
               k.1,
-              rev=if m.synthesis { "T2-B" } else if m.t2 { "T2" } else { "U" },
+              rev=if m.synthesis {
+                "T2-" + m.t2_letter()
+              } else if m.t2 {
+                "T2"
+              } else {
+                "U"
+              },
             )
           }),
         ],

@@ -25,14 +25,29 @@ async fn main {
   @fs.create_dir(dir)
   let args = @env.args()
   let global = args.contains("--global")
-  let profile = match args.filter(x => x != "--local" && x != "--global") {
+  let tree = args.contains("--rev-c")
+  let profile = match
+    args.filter(x => x != "--local" && x != "--global" && x != "--rev-c") {
     [_, path, ..] => path
-    _ => if global { "designs/t2-b.json" } else { "designs/t2.json" }
+    _ =>
+      if tree {
+        "designs/t2-c.json"
+      } else if global {
+        "designs/t2-b.json"
+      } else {
+        "designs/t2.json"
+      }
   }
   let command = [
     "run", "cmd/t1_export", "--target", "native", "--release", "--",
   ]
-  let action = if global { "--global" } else { "--compile" }
+  let action = if tree {
+    "--tree"
+  } else if global {
+    "--global"
+  } else {
+    "--compile"
+  }
   @shell.Cmd("moon", command + [action, profile, dir]).run()
   @shell.Cmd("cp", ["-R", dir, review]).run()
   async fn verify(cmd : Array[String]) {

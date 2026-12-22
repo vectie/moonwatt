@@ -25,6 +25,14 @@ fn onboard(rev : String) -> Bool {
 ///|
 fn main {
   let args = @env.args()
+  if args is [_, "--tree", design, dir] {
+    compile_tree(design, dir)
+    return
+  }
+  if args is [_, "--elf-trial", source, dir] {
+    elf_trial(source, dir)
+    return
+  }
   if args is [_, "--global", design, dir] {
     compile_global(design, dir)
     return

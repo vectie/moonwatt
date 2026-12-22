@@ -1,0 +1,11 @@
+{
+  "parent": "T2-B",
+  "layers": 6,
+  "return_um": 1500,
+  "via_costs": [180, 0],
+  "reach_um": 18000,
+  "families": [
+    "I2C", "ETH0_", "ETH1_", "HDMI_", "SSD_", "TYPEC0_", "CAM", "DSI_", "GPIO",
+    "CARRIER_EN", "RESET_L", "USB2_", "ESP_", "A_BOOT", "B_BOOT", "DEBUG_", "STB", "TX", "RX", "PWM"
+  ]
+}

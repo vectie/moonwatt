@@ -1,0 +1,26 @@
+ref,source_value,pads,assigned_pads,distinct_nets_except_four_shared_rails,control_affected_nets,reroute_affected_nets,initial_affected_nets,refined_affected_nets,negotiated_affected_nets,optimized_affected_nets
+P1,"3576_RIGHT_DOWN",104,65,39,7,3,13,8,5,5
+P2,"3576_LEFT_DOWN",104,68,46,20,12,23,22,19,13
+P3,"3576_RIGHT_UP",104,88,52,5,1,19,11,8,3
+P4,"3576_LEFT_UP",104,71,49,10,3,29,13,10,16
+P5,"TYPE-C",18,14,5,0,0,1,0,1,0
+P7,"",4,2,1,0,0,0,0,0,0
+P8,"USB 3.0",11,11,7,0,0,2,0,0,0
+P9,"M.2_E-Key",71,42,27,4,0,9,7,1,1
+P10,"TYPE-C",18,14,5,1,0,1,0,1,0
+P11,"TFCARD",15,13,8,3,0,1,0,1,2
+P12,"M2",1,1,0,0,0,0,0,0,0
+P13,"FC-H021LNL",18,13,10,2,0,6,7,5,1
+P14,"FPC26_OV13850",28,28,19,4,4,6,3,3,4
+P15,"FPC30_MIPI_DSI",32,32,16,2,2,4,3,2,2
+P16,"FPC15",17,17,11,0,0,4,2,2,0
+P17,"HDMI",23,23,14,1,0,7,7,4,0
+P18,"USB_TYPEC",32,30,15,1,0,6,3,5,2
+P19,"PH2.0-2PS",2,2,2,0,0,0,0,0,0
+P20,"6050-P 52DB",2,2,1,0,0,0,1,1,0
+P21,"PJ-3536X",10,5,4,0,0,1,1,1,0
+P22,"USB_A_H_Double",12,12,6,0,0,2,0,0,0
+P24,"M.2_M-Key",71,32,9,0,0,2,0,0,0
+P25,"M2",1,1,0,0,0,0,0,0,0
+P26,"Header 20X2_2.54SPZ",40,40,28,5,3,27,11,5,10
+P28,"Header 10X2_2.54SPZ",20,20,10,1,4,1,0,0,2

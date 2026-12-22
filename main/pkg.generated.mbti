@@ -23,6 +23,12 @@ type CircuitStudy
 #derive(Eq)
 type Dial
 
+#derive(Eq, @json.FromJson)
+type ElfExperiment
+
+#derive(Eq, @json.FromJson)
+type ElfRun
+
 type FaceFragment
 
 type FaceMark
@@ -218,6 +224,9 @@ type T2Pi
 
 #derive(Eq, @json.FromJson)
 type T2Review
+
+#derive(Eq, @json.FromJson)
+type T2Tree
 
 #derive(Eq, @json.FromJson)
 type T2Trial
