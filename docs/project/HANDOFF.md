@@ -855,3 +855,10 @@ The 3D view and the original desk selection use separate focus state.
 - Shared taps can retrace a trunk in reverse and leave three dangling tracks in a board with zero opens. Emit each undirected edge once and split at true branches before sizing the widths. Use the original PCB for reproducibility and a refilled copy for copper readback.
 - Keep whole-segment midpoint screens separate from grid sampling with real projected overlap. Missing estimates must remain visible. Fewer groups outside the impedance target can coincide with less coverage and more out-of-range length. Check both metrics. The generated drawing follows the shortest grid walk and leaves a gap at each series component.
 - Run `moon run scripts/review-t1.mbtx -- --rev-u` with KiCad 10 available. It compares the generated sources and libraries, checks ERC and DRC with parity, then reads the filled copper and recomputes the channels. The numeric screens and passive ERC symbols provide no hardware qualification.
+
+### T1 Rev U · linked assembly, copper and circuit
+
+- Keep the exact `ref:pad` address when navigating. J33 A6 and B6 share a net. A net alone loses the USB-C contact. Board Back mirrors the camera only. Copper, section labels and saved coordinates remain in the top datum.
+- The 11 front legends in `cmd/t1_export/board.mbt` are the printed text. Fabrication labels belong to the optional Refs overlay. Keep U23:57 window geometry separate from its continuous copper land. Draw drill openings after selected traces so a highlighted thermal pad cannot conceal them.
+- Use the refilled contour index for via contacts. The pre-fill zone boundary includes antipads. Missing contours must remain unknown. A through barrel and its connected span have different depths. The section tests compare contact layers against all 63 Rev U stub rows.
+- Run `moon test --target js web/t1view main/t1_studio_wbtest.mbt` and inspect the built app using the [Rev U walkthrough](../T1_REV_U.md). The camera, part shapes, picking and canvas lifecycle are in `web/t1view`. The browser only draws the design and sends selections back to the T1 desk.

@@ -179,6 +179,12 @@ pub(all) struct EPlacement {
   b_turns : Int32
 }
 
+pub struct FillIndex {
+  // private fields
+}
+pub fn FillIndex::contains(Self, Int32, Int32) -> Bool
+pub fn FillIndex::new(String) -> Self raise
+
 #derive(Eq, @json.FromJson, @json.ToJson)
 pub(all) struct LocalReturn {
   net : String

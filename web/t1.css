@@ -1,3 +1,4 @@
+@import "./t1-studio.css";
 .mw-desk .t1-entry {
   display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--text);
   padding:16px 18px;margin:-10px 0 28px;border:1px solid var(--border);border-radius:10px

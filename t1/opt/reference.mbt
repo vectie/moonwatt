@@ -56,6 +56,22 @@ fn covered(rows : Map[Int32, Array[Edge]], x : Double, y : Double) -> Bool {
 }
 
 ///|
+/// Index a closed KiCad refill once for physical point queries.
+pub struct FillIndex {
+  priv edges : Map[Int32, Array[Edge]]
+}
+
+///|
+pub fn FillIndex::new(d : String) -> FillIndex raise {
+  { edges: contours(d), }
+}
+
+///|
+pub fn FillIndex::contains(self : FillIndex, x : Int32, y : Int32) -> Bool {
+  covered(self.edges, x.to_double(), y.to_double())
+}
+
+///|
 #derive(Eq, ToJson, FromJson)
 pub(all) struct Coverage {
   signal_mm : Double

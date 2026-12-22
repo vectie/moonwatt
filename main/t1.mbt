@@ -41,6 +41,7 @@ struct BenchReport {
 ///|
 #derive(Eq)
 struct T1Desk {
+  studio : UStudio
   io : RPanel?
   io_tab : String
   io_filter : String
@@ -120,6 +121,7 @@ fn t1_initial(
   rev~ : String = "B",
 ) -> T1Desk {
   {
+    studio: u_defaults(),
     instrument: None,
     io: None,
     io_tab: if rev == "U" {
@@ -167,7 +169,10 @@ fn t1_initial(
     } else {
       "board"
     },
-    selection: if t1_io_rev(rev) {
+    selection: if rev == "U" &&
+      ["board", "copper", "circuit", ""].contains(view) {
+      "U22"
+    } else if t1_io_rev(rev) {
       "J39"
     } else if ["H", "I", "J", "K", "L", "M", "N", "O", "P", "Q"].contains(rev) {
       "U22"
@@ -180,7 +185,9 @@ fn t1_initial(
     } else {
       "P3"
     },
-    net: if t1_io_rev(rev) {
+    net: if rev == "U" && ["board", "copper", "circuit", ""].contains(view) {
+      "FP10"
+    } else if t1_io_rev(rev) {
       "S_PCIE_TX_P"
     } else if ["I", "J", "K", "L", "M", "N", "O", "P", "Q"].contains(rev) {
       "FP10"
@@ -195,7 +202,7 @@ fn t1_initial(
     } else {
       "SOM12"
     },
-    layer: if view == "nets" && t1_layers(rev).contains(layer) {
+    layer: if (view == "nets" || rev == "U") && t1_layers(rev).contains(layer) {
       layer
     } else {
       "All"
@@ -300,6 +307,15 @@ enum T1Msg {
 
 ///|
 fn T1Desk::change(m : T1Desk, msg : T1Msg) -> T1Desk {
+  if m.rev == "U" {
+    m.u_change(msg)
+  } else {
+    m.base_change(msg)
+  }
+}
+
+///|
+fn T1Desk::base_change(m : T1Desk, msg : T1Msg) -> T1Desk {
   match msg {
     IOReport(io) => { ..m, io, comparing: false, compare_failed: io is None, }
     SetT1("io-tab", io_tab) => { ..m, io_tab, io_filter: "", }
@@ -531,7 +547,9 @@ fn t1_plot_url(m : T1Desk) -> String {
   let url = "/?source=t1&view=" +
     m.view +
     (if m.rev == "B" { "" } else { "&rev=" + m.rev })
-  if m.view == "nets" {
+  if m.rev == "U" && m.view == "copper" {
+    url + "&layer=" + @studio.foils[m.u_face()]
+  } else if m.view == "nets" {
     url + "&layer=" + t1_plot_layers(m)[0]
   } else {
     url
@@ -543,6 +561,10 @@ fn mount_t1() -> Unit {
   let rev = t1_initial("board", rev=route_param("rev")).rev
   let entry_net = route_param("net")
   let entry_ref = route_param("ref")
+  let entry_pad = route_param("pad")
+  let entry_via = route_param("via")
+  let side = route_param("side")
+  let spread = route_param("spread")
   @rabbita.new(() => {
     let (model, emit) = @rabbita.create_state_with_init(
       init=fn(emit) {
@@ -571,7 +593,35 @@ fn mount_t1() -> Unit {
           let picked = loaded
             .change(PickT1(entry_ref))
             .change(SetT1("net", entry_net))
-          { ..picked, view: m.view, }
+          if rev == "U" {
+            let restored = picked
+              .change(SetT1("pad", entry_ref + ":" + entry_pad))
+              .change(SetT1("via", entry_via))
+            let oriented = if m.view == "board" &&
+              (side == "back" || side == "front") {
+              restored.change(SetT1("side", side))
+            } else {
+              restored
+            }
+            let peeled = if m.view == "board" && spread != "" {
+              oriented
+              .change(SetT1("spread", spread))
+              .change(SetT1("foil", m.layer))
+            } else {
+              oriented
+            }
+            {
+              ..peeled,
+              view: m.view,
+              layer: if m.layer == "All" {
+                peeled.layer
+              } else {
+                m.layer
+              },
+            }
+          } else {
+            { ..picked, view: m.view, }
+          }
         } else {
           m.change(msg)
         }
@@ -585,7 +635,8 @@ fn mount_t1() -> Unit {
             next.plot.pad == ball &&
             ball != ""
           )
-        let cmd = if focus_ball ||
+        let cmd = if next.rev == "U" ||
+          focus_ball ||
           m.view != next.view ||
           m.layer != next.layer ||
           m.design is None {
@@ -599,8 +650,26 @@ fn mount_t1() -> Unit {
               run(g("history"), "replaceState", [
                 g("undefined"),
                 v(""),
-                v(t1_plot_url(next)),
+                v(u_share_url(next)),
               ])
+              if next.rev == "U" {
+                @studio.show(
+                  next.u_scene(),
+                  u_pick,
+                  if msg is SetT1("camera", action) {
+                    action
+                  } else {
+                    ""
+                  },
+                )
+                if next.view == "circuit" &&
+                  (next.net != m.net || next.selection != m.selection) {
+                  let sheet = query(g("document"), ".u-schematic")
+                  if present(sheet) {
+                    put(sheet, "scrollTop", 0)
+                  }
+                }
+              }
               if focus_ball &&
                 next.view == "layout" &&
                 present(by_id("t1-plot-svg")) {
@@ -685,15 +754,23 @@ fn mount_t1() -> Unit {
           )
         }
         if (
-            msg is SetT1("layer" | "plane", _) ||
             (
-              msg is IOReport(_) &&
-              (next.view == "nets" || next.view == "copper")
+              next.rev == "U" &&
+              (msg is IOReport(_) || msg is SetT1("reload-fill", _))
             ) ||
-            msg is OpenT1(Some(_)) ||
-            msg is SetT1("view", "nets" | "copper")
+            (
+              (
+                msg is SetT1("layer" | "plane", _) ||
+                (
+                  msg is IOReport(_) &&
+                  (next.view == "nets" || next.view == "copper")
+                ) ||
+                msg is OpenT1(Some(_)) ||
+                msg is SetT1("view", "nets" | "copper")
+              ) &&
+              next.layer.has_prefix("In")
+            )
           ) &&
-          next.layer.has_prefix("In") &&
           !m.pending &&
           m.fills is None {
           return (

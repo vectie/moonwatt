@@ -4,6 +4,7 @@ import {
   "vectie/moonwatt/power",
   "vectie/moonwatt/reference/pp002111" @pp,
   "vectie/moonwatt/web/host",
+  "vectie/moonwatt/web/t1view" @studio,
   "moonbit-community/rabbita/js",
   "vectie/moonwatt" @lab,
   "vectie/moonwatt/pcb" @investigation,

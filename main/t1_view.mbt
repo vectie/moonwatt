@@ -26,70 +26,77 @@ fn t1_switch(
 ///|
 fn t1_workspace(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
   div(class="mw-desk t1", [
-    header(class="mw-header", [
-      a(escape=true, class="mw-logo", href="/", [
-        desk_icon("mark"),
-        span("MoonWatt"),
-      ]),
-      strong("T1 Compute"),
-      div(
-        class="t1-revs",
-        [
-          "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P",
-          "Q", "R", "S", "T", "U",
-        ].map(rev => {
-          a(
-            escape=true,
-            href=t1_plot_url({ ..m, rev, }) +
-              "&ref=" +
-              m.selection +
-              "&net=" +
-              m.net,
-            attrs=attrs([
-              ("aria-current", if m.rev == rev { "page" } else { "false" }),
-            ]),
-            "Rev " + rev,
-          )
-        }),
-      ),
-      nav(
-        attrs=attrs([("aria-label", "Carrier design")]),
-        [
-          ..[
-            ("board", "3D Board"),
-            ("copper", "Copper"),
-            ("nets", "Net map"),
-            ("layout", "PCB layout"),
-            ("compare", "Compare"),
-            ("circuit", "Circuit"),
-            ("power", "Power"),
-            ..if ["L", "M", "N", "O", "P", "Q"].contains(m.rev) {
-              [("scope", "Scope")]
+    if m.rev == "U" {
+      u_header(emit, m)
+    } else {
+      header(class="mw-header", [
+        a(escape=true, class="mw-logo", href="/", [
+          desk_icon("mark"),
+          span("MoonWatt"),
+        ]),
+        strong("T1 Compute"),
+        div(
+          class="t1-revs",
+          [
+            "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O",
+            "P", "Q", "R", "S", "T", "U",
+          ].map(rev => {
+            a(
+              escape=true,
+              href=t1_plot_url({ ..m, rev, }) +
+                "&ref=" +
+                m.selection +
+                "&net=" +
+                m.net,
+              attrs=attrs([
+                ("aria-current", if m.rev == rev { "page" } else { "false" }),
+              ]),
+              "Rev " + rev,
+            )
+          }),
+        ),
+        nav(
+          attrs=attrs([("aria-label", "Carrier design")]),
+          [
+            ..[
+              ("board", "3D Board"),
+              ("copper", "Copper"),
+              ("nets", "Net map"),
+              ("layout", "PCB layout"),
+              ("compare", "Compare"),
+              ("circuit", "Circuit"),
+              ("power", "Power"),
+              ..if ["L", "M", "N", "O", "P", "Q"].contains(m.rev) {
+                [("scope", "Scope")]
+              } else {
+                []
+              },
+              ("bom", "BOM"),
+              ("pilot", "Pilot"),
+            ]
+            .filter(k => !t1_onboard(m.rev) || k.0 != "pilot")
+            .map(k => t1_switch(emit, "view", k.0, k.1, k.0 == m.view)),
+          ],
+        ),
+        span(
+          class="t1-state",
+          if t1_onboard(m.rev) {
+            if m.rev == "S" || m.rev == "T" || m.rev == "U" {
+              "Routing review · HOLD"
+            } else if m.rev == "R" {
+              "Partial routing · HOLD"
             } else {
-              []
-            },
-            ("bom", "BOM"),
-            ("pilot", "Pilot"),
-          ]
-          .filter(k => !t1_onboard(m.rev) || k.0 != "pilot")
-          .map(k => t1_switch(emit, "view", k.0, k.1, k.0 == m.view)),
-        ],
-      ),
-      span(
-        class="t1-state",
-        if t1_onboard(m.rev) {
-          if m.rev == "S" || m.rev == "T" || m.rev == "U" {
-            "Routing review · HOLD"
-          } else if m.rev == "R" {
-            "Partial routing · HOLD"
+              "Engineering review"
+            }
           } else {
-            "Engineering review"
-          }
-        } else {
-          "Awaiting bench tests"
-        },
-      ),
-    ]),
+            "Awaiting bench tests"
+          },
+        ),
+      ])
+    },
+    input(hidden=true, id="u-via", on_input=s => emit(SetT1("via", s))),
+    input(hidden=true, id="u-foil", on_input=s => emit(SetT1("foil", s))),
+    input(hidden=true, id="u-som", on_input=s => emit(SetT1("studio", s))),
     input(hidden=true, id="t1-pick", on_input=s => emit(PickT1(s))),
     input(hidden=true, id="t1-net", on_input=s => emit(SetT1("net", s))),
     input(hidden=true, id="t1-pad", on_input=s => emit(SetT1("pad", s))),
@@ -105,76 +112,104 @@ fn t1_workspace(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
       }
       let choices = nets.to_array()
       choices.sort()
-      let plot = m.view == "nets" || m.view == "layout"
-      let layers = t1_plot_layers(m)
-      let colors = t1_net_colors(choices)
-      let visible = if plot { t1_plot_nets(d, layers, m.fills) } else { [] }
-      div(class="t1-body", [
-        div(class="t1-work", [
-          div(class="t1-tools", [
-            select(
-              attrs=attrs([("aria-label", "Component")]),
-              on_change=emit.map(id => PickT1(id)),
-              d.parts.map(p => {
-                option(
-                  value=p.id,
-                  selected=p.id == m.selection,
-                  p.id + " · " + p.value,
-                )
-              }),
-            ),
-            select(
-              attrs=attrs([("aria-label", "Electrical net")]),
-              on_change=emit.map(n => SetT1("net", n)),
+      if m.rev == "U" && ["board", "copper", "circuit"].contains(m.view) {
+        u_desk(emit, d, m, current, choices)
+      } else {
+        let plot = m.view == "nets" || m.view == "layout"
+        let layers = t1_plot_layers(m)
+        let colors = t1_net_colors(choices)
+        let visible = if plot { t1_plot_nets(d, layers, m.fills) } else { [] }
+        div(class="t1-body", [
+          div(class="t1-work", [
+            div(
+              class="t1-tools",
               [
-                if m.net == "" {
-                  option(value="", selected=true, "No net")
+                ..if m.rev == "U" && plot {
+                  [t1_switch(emit, "view", "copper", "Single layer", false)]
                 } else {
-                  option(value="", disabled=true, "Net")
+                  []
                 },
-                ..choices.map(n => option(value=n, selected=n == m.net, n)),
-              ],
-            ),
-            if m.view == "nets" {
-              select(
-                attrs=attrs([("aria-label", "Copper layer")]),
-                on_change=emit.map(n => SetT1("layer", n)),
-                t1_layers(m.rev).map(n => {
-                  option(value=n, selected=n == layers[0], t1_layer_title(n))
-                }),
-              )
-            } else if m.view == "copper" {
-              select(
-                attrs=attrs([("aria-label", "Copper layer")]),
-                on_change=emit.map(n => SetT1("layer", n)),
-                ["All", ..t1_layers(m.rev)].map(n => {
-                  option(
-                    value=n,
-                    selected=n == m.layer,
-                    if n == "All" {
-                      "Both sides"
-                    } else {
-                      n
-                    },
-                  )
-                }),
-              )
-            } else if m.view == "board" && t1_onboard(m.rev) {
-              div(class="t1-quick", [
-                t1_switch(
-                  emit,
-                  "mode",
-                  "rear",
-                  if m.rear {
-                    "Show front"
-                  } else {
-                    "Show back"
-                  },
-                  m.rear,
+                select(
+                  attrs=attrs([("aria-label", "Component")]),
+                  on_change=emit.map(id => PickT1(id)),
+                  d.parts.map(p => {
+                    option(
+                      value=p.id,
+                      selected=p.id == m.selection,
+                      p.id + " · " + p.value,
+                    )
+                  }),
                 ),
-                if m.rear {
-                  span("")
-                } else {
+                select(
+                  attrs=attrs([("aria-label", "Electrical net")]),
+                  on_change=emit.map(n => SetT1("net", n)),
+                  [
+                    if m.net == "" {
+                      option(value="", selected=true, "No net")
+                    } else {
+                      option(value="", disabled=true, "Net")
+                    },
+                    ..choices.map(n => option(value=n, selected=n == m.net, n)),
+                  ],
+                ),
+                if m.view == "nets" {
+                  select(
+                    attrs=attrs([("aria-label", "Copper layer")]),
+                    on_change=emit.map(n => SetT1("layer", n)),
+                    t1_layers(m.rev).map(n => {
+                      option(
+                        value=n,
+                        selected=n == layers[0],
+                        t1_layer_title(n),
+                      )
+                    }),
+                  )
+                } else if m.view == "copper" {
+                  select(
+                    attrs=attrs([("aria-label", "Copper layer")]),
+                    on_change=emit.map(n => SetT1("layer", n)),
+                    ["All", ..t1_layers(m.rev)].map(n => {
+                      option(
+                        value=n,
+                        selected=n == m.layer,
+                        if n == "All" {
+                          "Both sides"
+                        } else {
+                          n
+                        },
+                      )
+                    }),
+                  )
+                } else if m.view == "board" && t1_onboard(m.rev) {
+                  div(class="t1-quick", [
+                    t1_switch(
+                      emit,
+                      "mode",
+                      "rear",
+                      if m.rear {
+                        "Show front"
+                      } else {
+                        "Show back"
+                      },
+                      m.rear,
+                    ),
+                    if m.rear {
+                      span("")
+                    } else {
+                      t1_switch(
+                        emit,
+                        "mode",
+                        "lift",
+                        if m.lifted {
+                          "Fit SOM"
+                        } else {
+                          "Lift SOM"
+                        },
+                        m.lifted,
+                      )
+                    },
+                  ])
+                } else if m.view == "board" {
                   t1_switch(
                     emit,
                     "mode",
@@ -186,100 +221,88 @@ fn t1_workspace(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
                     },
                     m.lifted,
                   )
-                },
-              ])
-            } else if m.view == "board" {
-              t1_switch(
-                emit,
-                "mode",
-                "lift",
-                if m.lifted {
-                  "Fit SOM"
                 } else {
-                  "Lift SOM"
+                  span("")
                 },
-                m.lifted,
-              )
-            } else {
-              span("")
-            },
-            if plot {
-              t1_plot_tools(emit, m)
-            } else if m.view == "board" || m.view == "copper" {
-              t1_switch(
-                emit,
-                "mode",
-                "zoom",
-                if m.zoomed {
-                  "Fit board"
+                if plot {
+                  t1_plot_tools(emit, m)
+                } else if m.view == "board" || m.view == "copper" {
+                  t1_switch(
+                    emit,
+                    "mode",
+                    "zoom",
+                    if m.zoomed {
+                      "Fit board"
+                    } else {
+                      "Focus"
+                    },
+                    m.zoomed,
+                  )
                 } else {
-                  "Focus"
+                  span("")
                 },
-                m.zoomed,
-              )
-            } else {
-              span("")
+              ],
+            ),
+            match m.view {
+              "compare" =>
+                if t1_io_rev(m.rev) {
+                  t1_r_view(emit, m, d)
+                } else {
+                  t1_compare_view(emit, m, d)
+                }
+              "scope" => t1_scope(emit, m)
+              "nets" | "layout" =>
+                t1_plot_view(d, m, current, layers, visible, colors)
+              "pilot" => t1_pilot(emit, m)
+              "bom" => t1_table(emit, d)
+              "power" =>
+                if t1_onboard(m.rev) {
+                  t1_power_d(emit, m)
+                } else {
+                  t1_power(emit, m)
+                }
+              "circuit" => t1_circuit(emit, d, m)
+              _ =>
+                div(class="t1-stage", [
+                  if m.view == "board" {
+                    t1_assembly(d, m, current)
+                  } else {
+                    t1_copper(d, m, current)
+                  },
+                  span(
+                    if m.view == "board" {
+                      d.size() +
+                      "   /   " +
+                      t1_layers(m.rev).length().to_string() +
+                      " layers   /   " +
+                      (if m.rear { "Rear · mirrored" } else { "Front" }) +
+                      " · estimated heights"
+                    } else if m.layer.has_prefix("In") {
+                      if m.pending {
+                        "Loading copper fills…"
+                      } else if m.fills is None {
+                        "Fill data unavailable. Change layer to retry."
+                      } else {
+                        "Refilled design · " +
+                        d.planes
+                        .filter(z => z.layer == m.layer)
+                        .map(z => z.net)
+                        .join(" / ")
+                      }
+                    } else {
+                      "Front in teal · back in blue · selected net in gold"
+                    },
+                  ),
+                ])
             },
           ]),
-          match m.view {
-            "compare" =>
-              if t1_io_rev(m.rev) {
-                t1_r_view(emit, m, d)
-              } else {
-                t1_compare_view(emit, m, d)
-              }
-            "scope" => t1_scope(emit, m)
-            "nets" | "layout" =>
-              t1_plot_view(d, m, current, layers, visible, colors)
-            "pilot" => t1_pilot(emit, m)
-            "bom" => t1_table(emit, d)
-            "power" =>
-              if t1_onboard(m.rev) {
-                t1_power_d(emit, m)
-              } else {
-                t1_power(emit, m)
-              }
-            "circuit" => t1_circuit(emit, d, m)
-            _ =>
-              div(class="t1-stage", [
-                if m.view == "board" {
-                  t1_assembly(d, m, current)
-                } else {
-                  t1_copper(d, m, current)
-                },
-                span(
-                  if m.view == "board" {
-                    d.size() +
-                    "   /   " +
-                    t1_layers(m.rev).length().to_string() +
-                    " layers   /   " +
-                    (if m.rear { "Rear · mirrored" } else { "Front" }) +
-                    " · estimated heights"
-                  } else if m.layer.has_prefix("In") {
-                    if m.pending {
-                      "Loading copper fills…"
-                    } else if m.fills is None {
-                      "Fill data unavailable. Change layer to retry."
-                    } else {
-                      "Refilled design · " +
-                      d.planes
-                      .filter(z => z.layer == m.layer)
-                      .map(z => z.net)
-                      .join(" / ")
-                    }
-                  } else {
-                    "Front in teal · back in blue · selected net in gold"
-                  },
-                ),
-              ])
+          if plot {
+            t1_plot_panel(emit, m, current, layers, visible, colors)
+          } else {
+            t1_sidebar(emit, d, m, current)
           },
-        ]),
-        if plot {
-          t1_plot_panel(emit, m, current, layers, visible, colors)
-        } else {
-          t1_sidebar(emit, d, m, current)
-        },
-      ])
+        ])
+      }
     } else {
       section(class="t1-body", [
         if m.error {

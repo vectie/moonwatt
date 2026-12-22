@@ -1,0 +1,14 @@
+import {
+  "vectie/moonwatt/t1",
+  "vectie/moonwatt/t1/opt",
+  "vectie/moonwatt/web/host",
+  "moonbitlang/core/math",
+}
+
+supported_targets = "js"
+
+import {
+  "moonbitlang/x/fs",
+  "moonbitlang/core/string",
+  "moonbitlang/core/json",
+} for "wbtest"

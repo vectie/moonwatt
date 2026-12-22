@@ -1,0 +1,48 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "vectie/moonwatt/web/t1view"
+
+import {
+  "vectie/moonwatt/t1",
+}
+
+// Values
+pub fn contacts(Array[@t1.Part], Array[@t1.Track], @t1.Track, (String, Int32, Int32) -> Bool) -> Array[String]
+
+pub fn depth(Int32) -> Double
+
+pub fn family(@t1.Part) -> String
+
+pub fn foil_z(Int32) -> Double
+
+pub let foils : Array[String]
+
+pub let palette : Array[String]
+
+pub fn show(Scene?, (String, String) -> Unit, String) -> Unit
+
+// Errors
+
+// Types and methods
+pub(all) struct Scene {
+  parts : Array[@t1.Part]
+  tracks : Array[@t1.Track]
+  fills : Array[(String, String, String)]
+  face : Int32
+  rear : Bool
+  assembly : Bool
+  spread : Int32
+  mask : Bool
+  silk : Bool
+  paste : Bool
+  bodies : Bool
+  labels : Bool
+  som : Bool
+  selection : String
+  pin : String
+  net : String
+  via : Int32
+}
+
+// Type aliases
+
+// Traits
