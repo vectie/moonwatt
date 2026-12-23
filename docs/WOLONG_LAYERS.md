@@ -70,19 +70,23 @@
 
 ## t2-g/T2
 
-42 组通道中，4 组过孔数不同，孔数差绝对值之和为 9。另有 9 组过孔数相同但铜层顺序不同。合计 13 组应先复核换层。
+42 组通道中，0 组过孔数不同，孔数差绝对值之和为 0。另有 13 组过孔数相同但铜层顺序不同。合计 13 组应先复核换层。
 
 | 同孔数但层序不同 | 孔数 A/B | A 腿铜层 | B 腿铜层 |
 |---|---:|---|---|
 | HOST0 | 5/5 | F.Cu → B.Cu → In3.Cu → B.Cu → F.Cu → B.Cu | F.Cu → In2.Cu → F.Cu → B.Cu → F.Cu → B.Cu |
 | DP_TX_AUX + TYPEC0_AUX | 4/4 | F.Cu → In2.Cu → F.Cu → B.Cu → F.Cu → B.Cu | F.Cu → B.Cu → F.Cu → In2.Cu → F.Cu → B.Cu |
+| ETH1_TRX2 | 5/5 | F.Cu → B.Cu → F.Cu → B.Cu → F.Cu → B.Cu | F.Cu → B.Cu → F.Cu → B.Cu → In3.Cu → B.Cu |
 | HDMI_TX_D0 + HDMI_TX0 | 3/3 | F.Cu → B.Cu → F.Cu → B.Cu | F.Cu → B.Cu → In3.Cu → B.Cu |
-| HDMI_TX_D1 + HDMI_TX1 | 5/5 | F.Cu → B.Cu → F.Cu → In2.Cu → F.Cu → B.Cu | F.Cu → B.Cu → F.Cu → B.Cu → In2.Cu → B.Cu |
+| HDMI_TX_D1 + HDMI_TX1 | 5/5 | F.Cu → B.Cu → F.Cu → In2.Cu → F.Cu → B.Cu | F.Cu → B.Cu → F.Cu → B.Cu → In3.Cu → B.Cu |
 | HDMI_TX_D2 + HDMI_TX2 | 3/3 | F.Cu → B.Cu → F.Cu → B.Cu | F.Cu → B.Cu → In3.Cu → B.Cu |
-| HDMI_TX_D3 + HDMI_TX3 | 4/4 | F.Cu → In3.Cu → B.Cu → In2.Cu → B.Cu | F.Cu → In3.Cu → B.Cu → In3.Cu → B.Cu |
+| HDMI_TX_D3 + HDMI_TX3 | 5/5 | F.Cu → B.Cu → In3.Cu → B.Cu → In3.Cu → B.Cu | F.Cu → In2.Cu → F.Cu → B.Cu → In3.Cu → B.Cu |
+| USB2_OTG0_D + TYPEC0_OTG · A | 6/6 | F.Cu → B.Cu → F.Cu → In2.Cu → F.Cu → B.Cu → F.Cu → B.Cu | F.Cu → B.Cu → F.Cu → B.Cu → In3.Cu → B.Cu → F.Cu → B.Cu |
+| USB2_OTG0_D + TYPEC0_OTG · B | 6/6 | F.Cu → B.Cu → F.Cu → In2.Cu → F.Cu → B.Cu → F.Cu → B.Cu | F.Cu → B.Cu → F.Cu → B.Cu → In3.Cu → B.Cu → F.Cu → B.Cu |
 | USB3_OTG0_SSTX1 + TYPEC0_TX1 | 4/4 | F.Cu → In2.Cu → F.Cu → B.Cu → F.Cu → B.Cu | F.Cu → B.Cu → F.Cu → B.Cu → F.Cu → B.Cu |
 | USB3_OTG0_SSTX2 + TYPEC0_TX2 | 4/4 | F.Cu → B.Cu → F.Cu → B.Cu → F.Cu → B.Cu | F.Cu → B.Cu → In3.Cu → B.Cu → F.Cu → B.Cu |
 | MIPI_DPHY_CSI2_RX_D1 | 3/3 | F.Cu → B.Cu → F.Cu → B.Cu | F.Cu → B.Cu → In3.Cu → B.Cu |
+| MIPI_DPHY_CSI2_RX_CLK | 3/3 | F.Cu → B.Cu → In3.Cu → B.Cu | F.Cu → B.Cu → F.Cu → B.Cu |
 
 - X202 1 脚没有分配网络，4 脚与 C256 的供电脚中心相距 1.6 mm。
 - X202 焊盘外包框内有 0 个 MIPI 过孔，0 个时钟过孔。

@@ -316,7 +316,7 @@ fn t2_report(emit : @rabbita.Emit[T1Msg], m : T1Desk, d : T1Layout) -> Html {
         ]),
         t2_rf_notice(emit, @compiler.assembly_review(d.parts).rf),
         ..if b.joint is Some(j) {
-          [joint_panel(j, v, d)]
+          [joint_panel(j, v, d, panel.channels)]
         } else {
           []
         },

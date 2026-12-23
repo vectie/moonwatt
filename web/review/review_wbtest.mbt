@@ -220,7 +220,7 @@ test "G retains the measured F baseline and labels the prototype HOLD" {
         } &&
         key == label &&
         x == n.to_double() &&
-        y < x
+        y == 0.0
       }),
     )
   }

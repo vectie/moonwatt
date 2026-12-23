@@ -19,9 +19,9 @@
     "fitted": 557,
     "nets": 422,
     "pads": 2646,
-    "mm": 11891.960279962446,
-    "vias": 1814,
-    "segments": 7605,
+    "mm": 11889.901018074876,
+    "vias": 1808,
+    "segments": 7612,
     "can_mm": 386.418839461345,
     "supply_mm": 1272.2294553565137,
     "return_risks": 0,
@@ -943,6 +943,8 @@
     "GND",
     "HDMI_TX_SBD_N",
     "HDMI_TX_SBD_P",
+    "HDMI_TX_D3_N",
+    "HDMI_TX_D3_P",
     "SARADC_VIN0_BOOT",
     "SARADC_VIN1_RECOVERY",
     "HDMI_TX_D1_N",
@@ -954,6 +956,7 @@
     "HDMI_SDA",
     "HDMI_SCL",
     "I2C5_SCL",
+    "I2C5_SDA",
     "CAM2_EN",
     "HOST0_P",
     "HOST0_N",
@@ -970,10 +973,16 @@
     "PCIE20_1_TX_P",
     "TX_P",
     "TX_N",
+    "USB3_OTG0_SSRX1_N",
     "SERVICE_N",
+    "USB3_OTG0_SSRX1_P",
     "SERVICE_P",
     "USB3_OTG0_SSTX1_P",
     "USB3_OTG0_SSTX1_N",
+    "USB3_OTG0_SSRX2_N",
+    "USB3_OTG0_SSRX2_P",
+    "USB2_OTG0_D_N",
+    "USB2_OTG0_D_P",
     "USB3_OTG0_SSTX2_P",
     "DP_TX_AUX_P",
     "USB3_OTG0_SSTX2_N",
@@ -988,12 +997,20 @@
     "MIPI_DPHY_CSI0_RX_D2_N",
     "MIPI_DPHY_CSI0_RX_D3_P",
     "MIPI_DPHY_CSI0_RX_D3_N",
+    "GMAC0_RESET",
     "GMAC0_INT",
     "DSI_INT",
     "TYPEC0_PWREN",
+    "GMAC1_MDIO",
+    "GMAC1_MDC",
     "DSI_EN",
     "GMAC1_TXD0",
     "GMAC1_TXCTL",
+    "GMAC0_MDIO_M0",
+    "GMAC0_MDC_M0",
+    "GMAC1_RXD3",
+    "GMAC1_RXD2",
+    "GMAC1_RXCTL",
     "MIPI_DPHY_CSI2_RX_D0_N",
     "MIPI_DPHY_CSI2_RX_D0_P",
     "MIPI_DPHY_CSI2_RX_D1_N",
@@ -1011,6 +1028,8 @@
     "ETH0_TRX0_N",
     "ETH0_TRX1_P",
     "ETH0_TRX1_N",
+    "ETH1_TRX2_P",
+    "ETH1_TRX2_N",
     "ETH1_TRX3_P",
     "ETH1_TRX3_N",
     "ETH1_TRX0_P",
@@ -1020,31 +1039,35 @@
     "B_NetP13_12",
     "TYPEC0_TX1_P",
     "TYPEC0_TX1_N",
+    "TYPEC0_OTG_P",
+    "TYPEC0_OTG_N",
     "TYPEC0_AUX_P",
     "TYPEC0_TX2_P",
     "TYPEC0_TX2_N",
     "TYPEC0_AUX_N",
+    "TYPEC0_RX1_N",
+    "TYPEC0_RX1_P",
     "HDMI_TX2_P",
     "HDMI_TX2_N",
     "HDMI_TX1_P",
     "HDMI_TX1_N",
+    "HDMI_TX3_P",
+    "HDMI_TX3_N",
     "S_PCIE_RX_N",
     "S_PCIE_RX_P",
     "S_PCIE_TX_N",
     "S_PCIE_TX_P",
+    "NetR55_2",
     "NetQ10_3",
     "NetQ13_3"
   ],
   "reused": [
-    "HDMI_TX_D3_N",
-    "HDMI_TX_D3_P",
     "HDMI_TX_D0_N",
     "HDMI_TX_D0_P",
     "SARADC_VIN3_HP_HOOK",
     "HDMI_ON",
     "HDMI_CEC",
     "SSD_PERST_L",
-    "I2C5_SDA",
     "SSD_WAKE_L",
     "SSD_CLKREQ_L",
     "GPIO2_A6--GPIO4_A0--PUPDCTL1",
@@ -1068,13 +1091,7 @@
     "RX_P",
     "RX_N",
     "RESET_L",
-    "USB3_OTG0_SSRX1_N",
-    "USB3_OTG0_SSRX1_P",
-    "USB3_OTG0_SSRX2_N",
     "USB2_OTG0_VBUSDET",
-    "USB3_OTG0_SSRX2_P",
-    "USB2_OTG0_D_N",
-    "USB2_OTG0_D_P",
     "MIPI_DPHY_DSI_TX_D0_N",
     "MIPI_DPHY_DSI_TX_D0_P",
     "MIPI_DPHY_DSI_TX_D1_N",
@@ -1087,9 +1104,6 @@
     "MIPI_DPHY_DSI_TX_D3_P",
     "CARRIER_EN",
     "SOM12",
-    "GMAC0_RESET",
-    "GMAC1_MDIO",
-    "GMAC1_MDC",
     "DSI_RESET",
     "GMAC0_TXD3_M0",
     "GMAC0_TXD2_M0",
@@ -1108,14 +1122,9 @@
     "GMAC1_TXD3",
     "GMAC1_TXD2",
     "GMAC1_TXD1",
-    "GMAC0_MDIO_M0",
     "GMAC1_TXCLK",
-    "GMAC0_MDC_M0",
-    "GMAC1_RXD3",
-    "GMAC1_RXD2",
     "GMAC1_RXD1",
     "GMAC1_RXD0",
-    "GMAC1_RXCTL",
     "GMAC1_RXCLK",
     "CTRL_IN",
     "SLEW",
@@ -1224,8 +1233,6 @@
     "IO33",
     "NetP13_12",
     "NetP13_14",
-    "ETH1_TRX2_P",
-    "ETH1_TRX2_N",
     "B_NetP13_14",
     "VBUS_A2",
     "LMIC_P",
@@ -1234,18 +1241,12 @@
     "NetDT24_2",
     "VBUS_TYPEC0",
     "TYPEC0_CC1",
-    "TYPEC0_OTG_P",
-    "TYPEC0_OTG_N",
     "TYPEC0_CC2",
-    "TYPEC0_RX1_N",
-    "TYPEC0_RX1_P",
     "VBUS_SERVICE",
     "NetP10_A5",
     "NetP10_B5",
     "HDMI_TX0_P",
     "HDMI_TX0_N",
-    "HDMI_TX3_P",
-    "HDMI_TX3_N",
     "HDMI_TX_CEC_PORT",
     "HDMI_eARC+",
     "HDMI_TX_SCL_PORT",
@@ -1271,7 +1272,6 @@
     "NetR50_2",
     "NetR51_2",
     "NetR53_2",
-    "NetR55_2",
     "NetR57_2",
     "ETH0_DVDDL",
     "NetR58_2",
@@ -1366,7 +1366,7 @@
     "NetC120_2"
   ],
   "pruned_ground": [],
-  "skew": 0.19782299999999964,
+  "skew": 0.23334199999999328,
   "global": {
     "width": 122000,
     "height": 111500,
@@ -2841,7 +2841,7 @@
       "max_return_mm": 1.5,
       "max_switch_area_mm2": 8.111,
       "max_delay_growth_ps": 1,
-      "max_stubs": 14,
+      "max_stubs": 0,
       "regions": [
         {
           "laminate": true,
@@ -3129,6 +3129,276 @@
       "prune": true,
       "finish": [
         "TYPEC0_TX1"
+      ],
+      "retire": true,
+      "late": [
+        {
+          "roots": [
+            "USB3_OTG0_SSRX2"
+          ],
+          "only": [
+            "USB3_OTG0_SSRX2_P",
+            "USB3_OTG0_SSRX2_N"
+          ],
+          "release": [],
+          "sites": [],
+          "laminate": true,
+          "trial_count": 1,
+          "passes": 28,
+          "seed": 2,
+          "depth": true,
+          "stitch": true,
+          "tune": [
+            "USB3_OTG0_SSRX2"
+          ],
+          "window": true
+        },
+        {
+          "roots": [
+            "TYPEC0_AUX"
+          ],
+          "only": [
+            "TYPEC0_AUX_P"
+          ],
+          "release": [],
+          "sites": [],
+          "laminate": true,
+          "trial_count": 1,
+          "passes": 28,
+          "seed": 2,
+          "depth": true,
+          "stitch": false
+        },
+        {
+          "roots": [
+            "HDMI_TX3"
+          ],
+          "only": [
+            "HDMI_TX3_P"
+          ],
+          "release": [],
+          "sites": [],
+          "laminate": true,
+          "trial_count": 1,
+          "passes": 28,
+          "seed": 0,
+          "depth": true,
+          "stitch": false
+        },
+        {
+          "roots": [
+            "ETH1_TRX2"
+          ],
+          "only": [
+            "ETH1_TRX2_N"
+          ],
+          "release": [],
+          "sites": [],
+          "laminate": true,
+          "trial_count": 1,
+          "passes": 28,
+          "seed": 0,
+          "depth": true,
+          "stitch": false,
+          "taps": "3",
+          "guide": [
+            35040,
+            56800,
+            3
+          ],
+          "follow": 5
+        },
+        {
+          "roots": [
+            "TYPEC0_OTG"
+          ],
+          "only": [
+            "TYPEC0_OTG_N"
+          ],
+          "release": [],
+          "sites": [],
+          "laminate": true,
+          "trial_count": 1,
+          "passes": 28,
+          "seed": 0,
+          "depth": true,
+          "stitch": false,
+          "taps": "stub",
+          "window": true
+        },
+        {
+          "roots": [
+            "TYPEC0_OTG"
+          ],
+          "only": [
+            "TYPEC0_OTG_P"
+          ],
+          "release": [],
+          "sites": [],
+          "laminate": true,
+          "trial_count": 1,
+          "passes": 28,
+          "seed": 0,
+          "depth": true,
+          "stitch": true,
+          "taps": "0",
+          "guide": [
+            8880,
+            67360,
+            2
+          ]
+        },
+        {
+          "roots": [
+            "TYPEC0_OTG"
+          ],
+          "only": [
+            "TYPEC0_OTG_N"
+          ],
+          "release": [],
+          "sites": [],
+          "laminate": true,
+          "trial_count": 1,
+          "passes": 28,
+          "seed": 0,
+          "depth": true,
+          "stitch": true,
+          "taps": "1",
+          "guide": [
+            7440,
+            69440,
+            1
+          ]
+        },
+        {
+          "roots": [],
+          "only": [],
+          "release": [
+            "I2C5_SDA"
+          ],
+          "sites": [],
+          "laminate": true,
+          "trial_count": 1,
+          "passes": 28,
+          "seed": 0,
+          "depth": true,
+          "stitch": false
+        }
+      ],
+      "recover": [
+        {
+          "roots": [
+            "USB3_OTG0_SSRX1"
+          ],
+          "only": [
+            "USB3_OTG0_SSRX1_P",
+            "USB3_OTG0_SSRX1_N"
+          ],
+          "release": [],
+          "sites": [],
+          "laminate": true,
+          "trial_count": 1,
+          "passes": 28,
+          "seed": 2,
+          "depth": true,
+          "stitch": false,
+          "window": true,
+          "tune": [
+            "USB3_OTG0_SSRX1"
+          ]
+        },
+        {
+          "roots": [
+            "HDMI_TX_D3"
+          ],
+          "only": [
+            "HDMI_TX_D3_P",
+            "HDMI_TX_D3_N"
+          ],
+          "release": [],
+          "sites": [],
+          "laminate": true,
+          "trial_count": 1,
+          "passes": 28,
+          "seed": 0,
+          "depth": true,
+          "stitch": true,
+          "clear": [
+            20320,
+            42720,
+            2300
+          ],
+          "window": true,
+          "phase": true
+        },
+        {
+          "roots": [
+            "MIPI_DPHY_CSI2_RX_CLK"
+          ],
+          "only": [],
+          "release": [],
+          "sites": [],
+          "laminate": true,
+          "trial_count": 1,
+          "passes": 28,
+          "seed": 4,
+          "depth": true,
+          "stitch": false,
+          "window": true,
+          "tune": [
+            "MIPI_DPHY_CSI2_RX_CLK"
+          ]
+        },
+        {
+          "roots": [
+            "HDMI_TX1",
+            "HDMI_TX3"
+          ],
+          "only": [
+            "HDMI_TX1_N",
+            "HDMI_TX3_N"
+          ],
+          "release": [],
+          "sites": [],
+          "laminate": true,
+          "trial_count": 1,
+          "passes": 28,
+          "seed": 0,
+          "depth": true,
+          "stitch": true,
+          "taps": "2,4",
+          "window": true,
+          "phase": true,
+          "tune": [
+            "HDMI_TX1",
+            "HDMI_TX3"
+          ]
+        }
+      ],
+      "auxiliary": [
+        "GMAC0_RESET",
+        "GMAC1_TXD0",
+        "GMAC1_RXD3",
+        "GMAC1_RXD2",
+        "GMAC1_TXCTL",
+        "GMAC0_MDC_M0",
+        "GMAC1_INT",
+        "GMAC0_MDIO_M0",
+        "NetR55_2",
+        "GMAC0_INT",
+        "GMAC1_RXCTL",
+        "GMAC1_MDIO",
+        "GMAC1_MDC",
+        "CAM2_GPIO",
+        "I2C5_SCL",
+        "GMAC1_RXD3",
+        "GMAC1_TXD0"
+      ],
+      "phase": [
+        "HDMI_TX_D3",
+        "HDMI_TX_D2",
+        "HDMI_TX_SBD",
+        "DP_TX_AUX"
       ]
     },
     "source": "2914c341878c8f3554e34594d943ef6c74aba43b92a52c010977efad57977581",
@@ -4183,7 +4453,7 @@
         1.6
       ],
       "switch_mm2": 5.922147042099492,
-      "spacing_mm": 348.9397400344668,
+      "spacing_mm": 377.63699833466984,
       "risk_records": 47,
       "clock_hits": 0,
       "channels": [
@@ -4311,14 +4581,14 @@
           "name": "ETH1_TRX2",
           "legs": [
             {
-              "mm": 71.03877,
+              "mm": 74.702688,
               "vias": 5,
-              "ps": 427.23384058445345
+              "ps": 448.9248777953376
             },
             {
-              "mm": 71.215825,
-              "vias": 3,
-              "ps": 425.61329244362366
+              "mm": 74.634647,
+              "vias": 5,
+              "ps": 448.3318808809261
             }
           ]
         },
@@ -4371,9 +4641,9 @@
           "name": "HDMI_TX_SBD",
           "legs": [
             {
-              "mm": 24.655851,
+              "mm": 24.429577,
               "vias": 3,
-              "ps": 158.5682600806282
+              "ps": 157.03996969968009
             },
             {
               "mm": 24.65959,
@@ -4596,14 +4866,14 @@
           "name": "HDMI_TX_D1 + HDMI_TX1",
           "legs": [
             {
-              "mm": 34.119974,
+              "mm": 34.68233,
               "vias": 5,
-              "ps": 214.09256837217978
+              "ps": 217.89080973207294
             },
             {
-              "mm": 34.123098,
+              "mm": 34.681920000000005,
               "vias": 5,
-              "ps": 212.99598219589032
+              "ps": 217.63376669295803
             }
           ]
         },
@@ -4626,14 +4896,14 @@
           "name": "HDMI_TX_D3 + HDMI_TX3",
           "legs": [
             {
-              "mm": 34.332317,
-              "vias": 4,
-              "ps": 216.81927971195879
+              "mm": 47.905249,
+              "vias": 5,
+              "ps": 302.4760744780488
             },
             {
-              "mm": 34.227016,
-              "vias": 4,
-              "ps": 223.2639523390875
+              "mm": 47.678974999999994,
+              "vias": 5,
+              "ps": 308.50398805088884
             }
           ]
         },
@@ -4656,14 +4926,14 @@
           "name": "MIPI_DPHY_CSI2_RX_CLK",
           "legs": [
             {
-              "mm": 35.469577,
+              "mm": 25.499385,
               "vias": 3,
-              "ps": 214.84365555903014
+              "ps": 156.51793322559965
             },
             {
-              "mm": 35.526837,
+              "mm": 25.521946,
               "vias": 3,
-              "ps": 215.63348670263696
+              "ps": 155.09751406139966
             }
           ]
         },
@@ -4671,9 +4941,9 @@
           "name": "DP_TX_AUX + TYPEC0_AUX",
           "legs": [
             {
-              "mm": 40.102509,
+              "mm": 39.856824,
               "vias": 4,
-              "ps": 248.10913389023833
+              "ps": 247.0158643829923
             },
             {
               "mm": 40.090165999999996,
@@ -4731,14 +5001,14 @@
           "name": "USB2_OTG0_D + TYPEC0_OTG · A",
           "legs": [
             {
-              "mm": 41.940947,
-              "vias": 4,
-              "ps": 253.63525227081323
+              "mm": 43.549577,
+              "vias": 6,
+              "ps": 265.0710607230761
             },
             {
-              "mm": 41.743892,
+              "mm": 43.707221000000004,
               "vias": 6,
-              "ps": 257.697884067245
+              "ps": 268.4528116245104
             }
           ]
         },
@@ -4746,14 +5016,14 @@
           "name": "USB2_OTG0_D + TYPEC0_OTG · B",
           "legs": [
             {
-              "mm": 43.320358,
-              "vias": 4,
-              "ps": 261.80160733937726
+              "mm": 44.928988000000004,
+              "vias": 6,
+              "ps": 273.23741579164016
             },
             {
-              "mm": 43.275262,
+              "mm": 44.766632,
               "vias": 6,
-              "ps": 266.7638630694038
+              "ps": 274.72471056510346
             }
           ]
         },
@@ -4761,14 +5031,14 @@
           "name": "USB3_OTG0_SSRX1 + TYPEC0_RX1",
           "legs": [
             {
-              "mm": 29.920563,
-              "vias": 5,
-              "ps": 190.00300374734854
+              "mm": 46.769960999999995,
+              "vias": 6,
+              "ps": 296.40744179608146
             },
             {
-              "mm": 30.058796,
-              "vias": 5,
-              "ps": 187.30817499277984
+              "mm": 46.764276,
+              "vias": 6,
+              "ps": 297.85778367601387
             }
           ]
         },
@@ -4776,14 +5046,14 @@
           "name": "USB3_OTG0_SSRX2 + TYPEC0_RX2",
           "legs": [
             {
-              "mm": 46.796414,
-              "vias": 3,
-              "ps": 292.26199989301887
+              "mm": 12.434699,
+              "vias": 2,
+              "ps": 78.0566373249457
             },
             {
-              "mm": 46.598591,
-              "vias": 6,
-              "ps": 292.47740022776253
+              "mm": 12.509987,
+              "vias": 2,
+              "ps": 78.93782041673914
             }
           ]
         },
@@ -4818,11 +5088,11 @@
           ]
         }
       ],
-      "unequal": 4,
-      "via_delta": 9,
-      "sum_ps": 64.0062489113762,
-      "worst_ps": 7.710176385125067,
-      "stubs": 13,
+      "unequal": 0,
+      "via_delta": 0,
+      "sum_ps": 54.99687765674646,
+      "worst_ps": 6.354062890715511,
+      "stubs": 0,
       "impedance": 0,
       "samples": [
         {
@@ -4865,21 +5135,21 @@
           "target": 90,
           "coupled": 24.791959594928933,
           "error": 3.6168129229245096,
-          "spacing": 21.014095218659886
+          "spacing": 21.81978064360912
         },
         {
           "root": "SERVICE",
           "target": 90,
           "coupled": 37.55898987322334,
           "error": 8.190695550405565,
-          "spacing": 15.668225099390856
+          "spacing": 9.558822509939086
         },
         {
           "root": "HDMI_TX0",
           "target": 100,
           "coupled": 3.4400000000000004,
           "error": 3.723036110915743,
-          "spacing": 3.4958787847867994
+          "spacing": 3.857056274847714
         },
         {
           "root": "HDMI_TX1",
@@ -4893,21 +5163,21 @@
           "target": 100,
           "coupled": 6.53254833995939,
           "error": 2.8813969054208854,
-          "spacing": 6.1529350596345145
+          "spacing": 5.3609754647055805
         },
         {
           "root": "HDMI_TX3",
           "target": 100,
-          "coupled": 5.031959594928933,
-          "error": 4.779708657187413,
-          "spacing": 1.5507821048680188
+          "coupled": 9.501564209736037,
+          "error": 9.989925951830614,
+          "spacing": 3.6033304448274093
         },
         {
           "root": "DP_TX_AUX",
           "target": 100,
           "coupled": 7.120000000000001,
           "error": 8.483663833464732,
-          "spacing": 7.63078210486802
+          "spacing": 16.067249634685275
         },
         {
           "root": "ETH0_TRX0",
@@ -4949,21 +5219,21 @@
           "target": 100,
           "coupled": 76.7013275223096,
           "error": 8.304809719474562,
-          "spacing": 13.910580079512687
+          "spacing": 15.830580079512687
         },
         {
           "root": "ETH1_TRX2",
           "target": 100,
-          "coupled": 101.46640687119287,
-          "error": 8.50590596629445,
-          "spacing": 52.08682825293907
+          "coupled": 90.90819043731972,
+          "error": 7.173433632091246,
+          "spacing": 47.17978064360913
         },
         {
           "root": "ETH1_TRX3",
           "target": 100,
           "coupled": 102.41503602129437,
           "error": 7.716305959959072,
-          "spacing": 39.58782104868018
+          "spacing": 42.755659428395916
         },
         {
           "root": "S_PCIE_RX",
@@ -4984,7 +5254,7 @@
           "target": 100,
           "coupled": 6.392935059634515,
           "error": 7.882959085299248,
-          "spacing": 5.84333044482741
+          "spacing": 8.40666088965482
         },
         {
           "root": "HDMI_TX_D1",
@@ -5003,9 +5273,9 @@
         {
           "root": "HDMI_TX_D3",
           "target": 100,
-          "coupled": 4.350782104868019,
-          "error": 9.694527327647961,
-          "spacing": 4.114112549695428
+          "coupled": 0.7862741699796952,
+          "error": 0.3298926334981047,
+          "spacing": 8.658031739553294
         },
         {
           "root": "S_PCIE_CLK",
@@ -5018,36 +5288,36 @@
           "root": "TYPEC0_AUX",
           "target": 90,
           "coupled": 3.699411254969543,
-          "error": 2.2267421452615963,
-          "spacing": 6.50842712474619
+          "error": 2.1944490606840503,
+          "spacing": 7.209015869776647
         },
         {
           "root": "TYPEC0_OTG",
           "target": 90,
-          "coupled": 4.5600000000000005,
-          "error": 2.2267421452615963,
-          "spacing": 8.986072144624364
+          "coupled": 2.64,
+          "error": 1.2598609485404353,
+          "spacing": 10.531168824543144
         },
         {
           "root": "TYPEC0_RX1",
           "target": 90,
-          "coupled": 3.6,
+          "coupled": 3.8400000000000003,
           "error": 1.0701774281783116,
-          "spacing": 2.337056274847714
+          "spacing": 3.1758787847868
         },
         {
           "root": "TYPEC0_TX1",
           "target": 90,
           "coupled": 10.820386719675124,
           "error": 2.3733537768183908,
-          "spacing": 4.594112549695429
+          "spacing": 6.274112549695428
         },
         {
           "root": "TYPEC0_TX2",
           "target": 90,
           "coupled": 4.16333044482741,
           "error": 5.2956951356541,
-          "spacing": 4.602152954766495
+          "spacing": 5.242152954766494
         },
         {
           "root": "HDMI_TX_SBD",
@@ -5075,7 +5345,7 @@
           "target": 90,
           "coupled": 0,
           "error": 0,
-          "spacing": 18.14587011926903
+          "spacing": 27.809789309126895
         },
         {
           "root": "PCIE20_1_REFCLK",
@@ -5087,23 +5357,23 @@
         {
           "root": "USB3_OTG0_SSRX1",
           "target": 90,
-          "coupled": 1.4788225099390857,
-          "error": 0.7440629773272462,
-          "spacing": 2.510782104868019
+          "coupled": 0.4525483399593904,
+          "error": 0.3761429585917426,
+          "spacing": 0.5131370849898477
         },
         {
           "root": "USB3_OTG0_SSRX2",
           "target": 90,
-          "coupled": 4.038822509939086,
-          "error": 5.618966263105733,
-          "spacing": 11.395088014401008
+          "coupled": 15.620386719675125,
+          "error": 8.323840453040305,
+          "spacing": 4.450193359837562
         },
         {
           "root": "USB3_OTG0_SSTX1",
           "target": 90,
           "coupled": 2,
           "error": 0.6733244075307283,
-          "spacing": 4.303919189857867
+          "spacing": 6.720975464705582
         },
         {
           "root": "USB3_OTG0_SSTX2",
@@ -5180,7 +5450,7 @@
           "target": 100,
           "coupled": 7.386072144624361,
           "error": 7.173433632091246,
-          "spacing": 0
+          "spacing": 4.455878784786799
         },
         {
           "root": "MIPI_DPHY_DSI_TX_CLK",
@@ -5199,9 +5469,9 @@
         {
           "root": "MIPI_DPHY_CSI2_RX_CLK",
           "target": 100,
-          "coupled": 0.64,
-          "error": 0.3298926334981047,
-          "spacing": 0.4
+          "coupled": 3.0788225099390854,
+          "error": 9.989925951830614,
+          "spacing": 4.0558787847868
         }
       ]
     },

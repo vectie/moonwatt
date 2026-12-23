@@ -28,6 +28,10 @@ fn g_run(
   only~ : Array[String] = [],
   split~ : Bool = false,
   stitch~ : Bool = false,
+  depth~ : Bool = false,
+  taps~ : String = "",
+  follow~ : Int32 = 0,
+  guide~ : Array[Int32] = [],
 ) -> Geometry raise {
   let full = Set::from_iter(groups.map(b => b.nets).flatten().iter())
   guard only.all(n => full.contains(n)) else { fail("Unknown leg") }
@@ -45,10 +49,16 @@ fn g_run(
     removed.to_array().all(n => high.contains(n) || g_control(n)) else {
     fail("Reserved net or empty region")
   }
+  let subtrees = Map([])
+  if taps != "" {
+    for n in high {
+      subtrees[n] = g_forks(g, n, taps, locked)
+    }
+  }
   let (placed, drops) = g_place(g, config.sites, locked)
   let fixed = placed.traces
   let r = { ..k_router(placed), traces: fixed, width: 122000, }
-  let grid = RGrid::new(r, split~)
+  let grid = RGrid::new(r, split~, bores=if depth { g_bores(g) } else { [] })
   let mask = FixedArray::make(RC, stitch)
   for t in fixed {
     if t.net == "GND" && t.layer == "via" {
@@ -113,6 +123,56 @@ fn g_run(
       removed.contains(n.name)
     },
   )
+  for n in nets {
+    if subtrees.get(n.name) is Some(tree) {
+      n.tree.clear()
+      n.tree.append(tree)
+      if !guide.is_empty() {
+        guard guide is [x, y, z] &&
+          x > 800 &&
+          x < 121200 &&
+          y > 800 &&
+          y < 110700 &&
+          z >= 0 &&
+          z < 4 &&
+          tree is [leg] &&
+          leg.to is Some(end) else {
+          fail("Guide requires a single branch")
+        }
+        let center = r_cell(x, y, z)
+        let mut best = 99999
+        let mut at = center
+        for dx in -12..<=12 {
+          for dy in -12..<=12 {
+            let k = center + dx + dy * RX
+            let d = dx * dx + dy * dy
+            if d < best &&
+              grid.mask[k] == 0 &&
+              s_usable(k) &&
+              [-1, 1, RX, -RX].filter(j => grid.mask[k + j] == 0).length() >= 2 {
+              at = k
+              best = d
+            }
+          }
+        }
+        guard best < 99999 else { fail("No guide access") }
+        let pin : RPin = { address: n.name, cell: at, hole: false, }
+        println(
+          "pass " +
+          n.name +
+          " at " +
+          r_xy(at).0.to_string() +
+          "," +
+          r_xy(at).1.to_string() +
+          " " +
+          r_layer(z),
+        )
+        n.tree.clear()
+        n.tree.push(u_branch(leg.pin, pin))
+        n.tree.push(u_branch(pin, end))
+      }
+    }
+  }
   for name in removed {
     if !nets.any(n => n.name == name) {
       fail("missing " + name)
@@ -140,6 +200,26 @@ fn g_run(
       }
       s.history.fill(0)
       grid.mates.fill(0)
+    }
+    if follow > 0 {
+      s.follow = follow
+      for t in fixed {
+        if t.layer == "via" || !full.contains(t.net) || high.contains(t.net) {
+          continue
+        }
+        let mate = t.net[:t.net.length() - 1].to_owned() +
+          (if t.net.has_suffix("_P") { "N" } else { "P" })
+        let id = grid.owners[mate]
+        for k in u_cells(t) {
+          for dx in -6..<=6 {
+            for dy in -6..<=6 {
+              if dx * dx + dy * dy <= 36 {
+                grid.mates[k + dx + dy * RX] = id
+              }
+            }
+          }
+        }
+      }
     }
     let ok = g_negotiate(s, work, high, trial, config.passes, config.laminate)
     if !ok {
@@ -456,9 +536,39 @@ fn g_compile(
   if profile is { "prune": true, .. } {
     h = g_prune(h)
   }
+  if profile is { "late": Array(plan), .. } {
+    for step in plan {
+      h = g_late(h, step, all, direct)
+    }
+  }
   let grounded = { ..k_router(h), width: 122000, }
   global_returns(grounded, spec, additional=high_repairs(h))
   h = { ..h, traces: grounded.traces, }
+  if profile is { "retire": true, .. } {
+    h = g_retire(h, base)
+  }
+  if profile is { "recover": Array(changes), .. } {
+    for step in changes {
+      h = g_late(h, step, all, direct)
+    }
+    h = g_stitch(g_slide(h))
+    let rebuild = { ..k_router(h), width: 122000, }
+    global_returns(rebuild, spec, additional=high_repairs(h))
+    h = g_retire({ ..h, traces: rebuild.traces, }, base)
+  }
+  if profile is { "phase": Array(roots), .. } {
+    for root in roots {
+      guard root is String(n) &&
+        all.iter().find_first(b => b.roots.contains(n)) is Some(b) &&
+        b.keys.length() == 1 else {
+        fail("Ambiguous phase adjustment")
+      }
+      h = g_window(h, b, direct, phase=true)
+    }
+  }
+  if profile is { "auxiliary": nets, .. } {
+    h = g_mac(h, @json.from_json(nets))
+  }
   let bores = g_bores(h)
   println("blind " + bores.length().to_string())
   let after = e_summary(h, keys, mapping, bores~)
@@ -558,15 +668,7 @@ fn g_trial(config : String, out : String) -> Unit raise {
       let config : GRegion = @json.from_json(step)
       let only : Array[String] = @json.from_json(selection)
       println("TEST " + config.roots.join("/") + " " + only.join("/"))
-      let h = g_run(
-        g,
-        g_group_pick(all, config),
-        config,
-        direct,
-        only~,
-        split=true,
-        stitch=step is { "stitch": true, .. },
-      ) catch {
+      let h = g_late(g, step, all, direct, experiment=true) catch {
         e => {
           println(e)
           continue
@@ -617,4 +719,95 @@ fn g_access(b : SBranch, high : Bool, seed : Int32) -> SBranch {
     }
   }
   { ..b, pin: access(b.pin), to: b.to.map(access), }
+}
+
+///|
+fn g_late(
+  g : Geometry,
+  step : Json,
+  all : Array[FGroup],
+  direct : Set[String],
+  experiment~ : Bool = false,
+) -> Geometry raise {
+  guard step is { "only": selection, .. } else {
+    fail("Missing late leg selection")
+  }
+  let config : GRegion = @json.from_json(step)
+  let only : Array[String] = @json.from_json(selection)
+  let groups = g_group_pick(all, config)
+  guard (
+      !groups.is_empty() ||
+      (config.roots.is_empty() && !config.release.is_empty())
+    ) &&
+    (experiment || config.sites.is_empty()) else {
+    fail("Invalid late repair group")
+  }
+  let open = if step is { "clear": window, .. } {
+    let dims : Array[Int32] = @json.from_json(window)
+    guard dims is [x, y, radius] && radius > 0 && radius <= 12000 else {
+      fail("Invalid return search radius")
+    }
+    let tracks = g.traces.filter(t => {
+      if t.net != "GND" ||
+        t.layer != "via" ||
+        t.width != 400 ||
+        (t.x - x).abs() > radius ||
+        (t.y - y).abs() > radius {
+        return true
+      }
+      g.traces.any(q => {
+        q.net == "GND" &&
+        q.layer != "via" &&
+        to_segment(q, t.x, t.y) < (q.width / 2 + 240).to_double()
+      }) ||
+      g.parts.any(p => {
+        p.pads.any(a => a.net == "GND" && i_land_gap(p, a, t.x, t.y) < 240)
+      })
+    })
+    println("released \{g.traces.length()-tracks.length()} ground stitches")
+    { ..g, traces: tracks, }
+  } else {
+    g
+  }
+  let follow = if step is { "follow": Number(v, ..), .. } {
+    v.to_int()
+  } else {
+    0
+  }
+  let mut h = g_run(
+    open,
+    groups,
+    config,
+    direct,
+    only~,
+    follow~,
+    guide=if step is { "guide": raw, .. } { @json.from_json(raw) } else { [] },
+    split=true,
+    stitch=step is { "stitch": true, .. },
+    depth=step is { "depth": true, .. },
+    taps=if step is { "taps": String(policy), .. } { policy } else { "" },
+  )
+  if step is { "guide": _, .. } {
+    h = g_trim_guide(h, only)
+  }
+  if step is { "window": true, .. } {
+    for b in groups {
+      h = g_window(h, b, direct)
+    }
+  }
+  if step is { "phase": true, .. } {
+    for b in groups {
+      h = g_window(h, b, direct, phase=true)
+    }
+  }
+  if step is { "tune": Array(roots), .. } {
+    for root in roots {
+      guard root is String(n) &&
+        groups.iter().find_first(b => b.roots.contains(n)) is Some(b) else {
+        fail("Unknown tuning section")
+      }
+      h = g_match(h, n, b, direct)
+    }
+  }
+  h
 }

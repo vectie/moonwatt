@@ -62,10 +62,7 @@ test "G replays the F revision and never loses an endpoint or a rail" {
   assert_true(e_summary(g, keys, mapping, bores~) == after)
   for k in keys {
     let p = e_pair(g, k, direct)
-    assert_true(
-      p.skew() <= 0.25 && p.gap() <= e_pair(parent, k, direct).gap(),
-      msg=k,
-    )
+    assert_true(p.skew() <= 0.25 && p.gap() == 0, msg=k)
   }
 }
 
@@ -88,6 +85,7 @@ test "G only credits copper in actual disjoint drill spans" {
   let keys = t_pairs(g.parts)
   let normal = keys.fold(init=0, (a, n) => a + t_pair(g, n).stubs)
   let actual = keys.fold(init=0, (a, n) => a + t_pair(g, n, bores~).stubs)
+  assert_eq(actual, 0)
   assert_eq(normal - actual, bores.length())
   let raw = @json.parse(@fs.read_file_to_string(prefix + "compare.json"))
   guard raw
@@ -391,4 +389,159 @@ test "G a nearby remote trace cannot force a split via through the other half" {
   assert_true(
     g_drill_plan({ ..g, traces: [h, top, inner, through], }, Set(["S"])).is_empty(),
   )
+}
+
+///|
+test "G routes beyond a blind pad while retaining drill clearance" {
+  let g = i_baseline("public/t2-g/T2.")
+  let via = g.traces.filter(t => t.layer == "via" && t.net == "ETH1_TRX2_N")[0]
+  let isolated = { ..via, x: 800, y: 800, u: 800, v: 800, }
+  let engine = { ..k_router(g), traces: [], }
+  let grid = RGrid::new(engine, split=true)
+  let k = r_cell(800, 800, 0)
+  let old = [0, 1, 2, 3].map(z => grid.mask[k + z * RC])
+  grid.paint(isolated, faces=1)
+  assert_true(grid.drill[k] && grid.halves[k] == 3)
+  for z in [0, 2] {
+    assert_true(grid.mask[k + z * RC] != 0)
+  }
+  for z in [1, 3] {
+    assert_eq(grid.mask[k + z * RC], old[z])
+  }
+  grid.paint(isolated, faces=2)
+  for z in [1, 3] {
+    assert_true(grid.mask[k + z * RC] != 0)
+  }
+}
+
+///|
+test "G waypoint paths preserve widths and reject right angle reversals" {
+  let t = e_track("A", 0, 0, 800, 0, 125, layer="In2.Cu")
+  let a = g_octant(t, (0, 0), (800, 320), true)
+  let b = g_octant(t, (0, 0), (800, 320), false)
+  assert_eq(a.length(), 2)
+  assert_true(a != b && g_smooth(a[0], a[1]) && g_smooth(b[0], b[1]))
+  assert_true(
+    (a + b).all(q => q.layer == "In2.Cu" && q.width == 125 && q.net == "A"),
+  )
+  assert_true((k_sum(a) - k_sum(b)).abs() < 0.000001)
+  assert_eq(g_octant(t, (0, 0), (0, 0), false).length(), 0)
+  assert_false(g_smooth(t, { ..t, x: 800, v: 800, }))
+  assert_false(g_smooth(t, { ..t, x: 800, u: 0, }))
+}
+
+///|
+test "G trims a merged inner waypoint only up to its first branch" {
+  let base = i_baseline("public/t2-g/T2.")
+  let entry = e_track("A", 34880, 55920, 35040, 56080, 120, layer="In3.Cu")
+  let trace = e_track("A", 35040, 56080, 35040, 57120, 120, layer="In3.Cu")
+  let tap = e_track("A", 35040, 56800, 34480, 56240, 120, layer="In3.Cu")
+  let land = e_track("A", 35040, 57120, 35040, 57120, 400)
+  let open = { ..base, traces: [entry, trace, tap], }
+  let clipped = g_trim_guide(open, ["A"])
+  assert_eq(clipped.traces[1].v, 56800)
+  assert_true(g_trim_guide(clipped, ["A"]).traces == clipped.traces)
+  let drill = { ..open, traces: open.traces + [land], }
+  assert_true(g_trim_guide(drill, ["A"]).traces == drill.traces)
+  let other = { ..open, traces: [entry, trace, { ..tap, layer: "In2.Cu", }], }
+  assert_true(g_trim_guide(other, ["A"]).traces == other.traces)
+}
+
+///|
+test "G drill closure retains sampled sections and actual ground returns" {
+  let prefix = "public/t2-g/T2."
+  let g = i_baseline(prefix)
+  let a = RAudit::new(g.parts, Set([]))
+  let roots = t_pairs(g.parts)
+  a.pairs(g, sections=roots)
+  let mut sampled = 0
+  for root in roots {
+    let z = a.screens[root]
+    if z.coupled > 0 {
+      sampled += 1
+      assert_false(z.outside(), msg=root)
+    }
+  }
+  assert_eq(roots.length(), 54)
+  assert_eq(sampled, 51)
+  for n in ["SSRX", "SSTX", "USB2_OTG0_D"] {
+    assert_true(a.screens[n].coupled == 0)
+  }
+  let vias = g.traces.filter(t => t.layer == "via")
+  for t in vias {
+    if roots.any(k => t.net == k + "_P" || t.net == k + "_N") {
+      assert_true(
+        @opt.reference_gap(t, g.parts, vias).unwrap_or(999.0) <= 1.5,
+        msg=t.net,
+      )
+    }
+  }
+  for n in ["ETH1_TRX2_N", "TYPEC0_OTG_N", "TYPEC0_OTG_P"] {
+    let ts = g.traces.filter(t => t.net == n)
+    for line in ts {
+      if !["In2.Cu", "In3.Cu"].contains(line.layer) {
+        continue
+      }
+      for (x, y) in [(line.x, line.y), (line.u, line.v)] {
+        assert_true(
+          ts.any(t => {
+            t != line &&
+            (t.layer == line.layer || t.layer == "via") &&
+            to_segment(t, x, y) < 0.001
+          }),
+          msg=n,
+        )
+      }
+    }
+  }
+}
+
+///|
+test "G reopens Ethernet branches without moving clocks or exceeding the F transfer count" {
+  let f = i_baseline("public/t2-f/T2.")
+  let g = i_baseline("public/t2-g/T2.")
+  fn monitored(h : Geometry) -> Int32 {
+    h.traces.filter(t => t.layer == "via" && s_monitored(t.net)).length()
+  }
+  assert_eq(monitored(f), 374)
+  assert_true(monitored(g) <= monitored(f))
+  for
+    n in [
+      "GMAC1_TXCLK", "GMAC1_RXCLK", "B_NetR57_2", "B_NetR64_2", "GMAC0_RXCLK_M0",
+      "GMAC0_TXCLK_M0", "FP10", "CTRL_IN",
+    ] {
+    assert_false(g_auxiliary(n))
+    assert_true(
+      g.traces.filter(t => t.net == n) == f.traces.filter(t => t.net == n),
+      msg=n,
+    )
+  }
+  fn parallel_skew(h : Geometry) -> Double {
+    (k_sum(
+      h.traces.filter(t => t.net == "GMAC1_TXCLK" || t.net == "B_NetR57_2"),
+    ) -
+    k_sum(h.traces.filter(t => t.net == "GMAC1_TXCTL" || t.net == "B_NetR55_2"))).abs()
+  }
+  assert_true(parallel_skew(g) <= parallel_skew(f))
+  for
+    n in ["GMAC1_RXD3", "GMAC1_INT", "GMAC0_RESET", "GMAC0_MDC_M0", "NetR55_2"] {
+    let original = f.traces.filter(t => t.net == n && t.layer == "via")
+    let now = g.traces.filter(t => t.net == n && t.layer == "via")
+    assert_true(now.length() < original.length(), msg=n)
+    assert_false(g_runs(g, n).is_empty(), msg=n)
+  }
+}
+
+///|
+test "G auxiliary routing rejects differential lines and supply nets" {
+  let f = i_baseline("public/t2-f/T2.")
+  for n in ["GND", "FP10", "GMAC1_RXCLK", "TYPEC0_RX2_P", "ETH1_TRX2_N"] {
+    let denied = try {
+      ignore(g_mac(f, [n]))
+      false
+    } catch {
+      _ => true
+    }
+    assert_true(denied, msg=n)
+  }
 }

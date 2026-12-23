@@ -11,7 +11,7 @@
   "max_return_mm": 1.5,
   "max_switch_area_mm2": 8.111,
   "max_delay_growth_ps": 1,
-  "max_stubs": 14,
+  "max_stubs": 0,
   "regions": [
     {
       "laminate": true,
@@ -299,5 +299,275 @@
   "prune": true,
   "finish": [
     "TYPEC0_TX1"
+  ],
+  "retire": true,
+  "late": [
+    {
+      "roots": [
+        "USB3_OTG0_SSRX2"
+      ],
+      "only": [
+        "USB3_OTG0_SSRX2_P",
+        "USB3_OTG0_SSRX2_N"
+      ],
+      "release": [],
+      "sites": [],
+      "laminate": true,
+      "trial_count": 1,
+      "passes": 28,
+      "seed": 2,
+      "depth": true,
+      "stitch": true,
+      "tune": [
+        "USB3_OTG0_SSRX2"
+      ],
+      "window": true
+    },
+    {
+      "roots": [
+        "TYPEC0_AUX"
+      ],
+      "only": [
+        "TYPEC0_AUX_P"
+      ],
+      "release": [],
+      "sites": [],
+      "laminate": true,
+      "trial_count": 1,
+      "passes": 28,
+      "seed": 2,
+      "depth": true,
+      "stitch": false
+    },
+    {
+      "roots": [
+        "HDMI_TX3"
+      ],
+      "only": [
+        "HDMI_TX3_P"
+      ],
+      "release": [],
+      "sites": [],
+      "laminate": true,
+      "trial_count": 1,
+      "passes": 28,
+      "seed": 0,
+      "depth": true,
+      "stitch": false
+    },
+    {
+      "roots": [
+        "ETH1_TRX2"
+      ],
+      "only": [
+        "ETH1_TRX2_N"
+      ],
+      "release": [],
+      "sites": [],
+      "laminate": true,
+      "trial_count": 1,
+      "passes": 28,
+      "seed": 0,
+      "depth": true,
+      "stitch": false,
+      "taps": "3",
+      "guide": [
+        35040,
+        56800,
+        3
+      ],
+      "follow": 5
+    },
+    {
+      "roots": [
+        "TYPEC0_OTG"
+      ],
+      "only": [
+        "TYPEC0_OTG_N"
+      ],
+      "release": [],
+      "sites": [],
+      "laminate": true,
+      "trial_count": 1,
+      "passes": 28,
+      "seed": 0,
+      "depth": true,
+      "stitch": false,
+      "taps": "stub",
+      "window": true
+    },
+    {
+      "roots": [
+        "TYPEC0_OTG"
+      ],
+      "only": [
+        "TYPEC0_OTG_P"
+      ],
+      "release": [],
+      "sites": [],
+      "laminate": true,
+      "trial_count": 1,
+      "passes": 28,
+      "seed": 0,
+      "depth": true,
+      "stitch": true,
+      "taps": "0",
+      "guide": [
+        8880,
+        67360,
+        2
+      ]
+    },
+    {
+      "roots": [
+        "TYPEC0_OTG"
+      ],
+      "only": [
+        "TYPEC0_OTG_N"
+      ],
+      "release": [],
+      "sites": [],
+      "laminate": true,
+      "trial_count": 1,
+      "passes": 28,
+      "seed": 0,
+      "depth": true,
+      "stitch": true,
+      "taps": "1",
+      "guide": [
+        7440,
+        69440,
+        1
+      ]
+    },
+    {
+      "roots": [],
+      "only": [],
+      "release": [
+        "I2C5_SDA"
+      ],
+      "sites": [],
+      "laminate": true,
+      "trial_count": 1,
+      "passes": 28,
+      "seed": 0,
+      "depth": true,
+      "stitch": false
+    }
+  ],
+  "recover": [
+    {
+      "roots": [
+        "USB3_OTG0_SSRX1"
+      ],
+      "only": [
+        "USB3_OTG0_SSRX1_P",
+        "USB3_OTG0_SSRX1_N"
+      ],
+      "release": [],
+      "sites": [],
+      "laminate": true,
+      "trial_count": 1,
+      "passes": 28,
+      "seed": 2,
+      "depth": true,
+      "stitch": false,
+      "window": true,
+      "tune": [
+        "USB3_OTG0_SSRX1"
+      ]
+    },
+    {
+      "roots": [
+        "HDMI_TX_D3"
+      ],
+      "only": [
+        "HDMI_TX_D3_P",
+        "HDMI_TX_D3_N"
+      ],
+      "release": [],
+      "sites": [],
+      "laminate": true,
+      "trial_count": 1,
+      "passes": 28,
+      "seed": 0,
+      "depth": true,
+      "stitch": true,
+      "clear": [
+        20320,
+        42720,
+        2300
+      ],
+      "window": true,
+      "phase": true
+    },
+    {
+      "roots": [
+        "MIPI_DPHY_CSI2_RX_CLK"
+      ],
+      "only": [],
+      "release": [],
+      "sites": [],
+      "laminate": true,
+      "trial_count": 1,
+      "passes": 28,
+      "seed": 4,
+      "depth": true,
+      "stitch": false,
+      "window": true,
+      "tune": [
+        "MIPI_DPHY_CSI2_RX_CLK"
+      ]
+    },
+    {
+      "roots": [
+        "HDMI_TX1",
+        "HDMI_TX3"
+      ],
+      "only": [
+        "HDMI_TX1_N",
+        "HDMI_TX3_N"
+      ],
+      "release": [],
+      "sites": [],
+      "laminate": true,
+      "trial_count": 1,
+      "passes": 28,
+      "seed": 0,
+      "depth": true,
+      "stitch": true,
+      "taps": "2,4",
+      "window": true,
+      "phase": true,
+      "tune": [
+        "HDMI_TX1",
+        "HDMI_TX3"
+      ]
+    }
+  ],
+  "auxiliary": [
+    "GMAC0_RESET",
+    "GMAC1_TXD0",
+    "GMAC1_RXD3",
+    "GMAC1_RXD2",
+    "GMAC1_TXCTL",
+    "GMAC0_MDC_M0",
+    "GMAC1_INT",
+    "GMAC0_MDIO_M0",
+    "NetR55_2",
+    "GMAC0_INT",
+    "GMAC1_RXCTL",
+    "GMAC1_MDIO",
+    "GMAC1_MDC",
+    "CAM2_GPIO",
+    "I2C5_SCL",
+    "GMAC1_RXD3",
+    "GMAC1_TXD0"
+  ],
+  "phase": [
+    "HDMI_TX_D3",
+    "HDMI_TX_D2",
+    "HDMI_TX_SBD",
+    "DP_TX_AUX"
   ]
 }

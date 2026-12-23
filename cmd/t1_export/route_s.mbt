@@ -15,6 +15,7 @@ struct SRoute {
   mut bundle : Bool
   mut fee : Int32
   mut extra_via : Int32
+  mut follow : Int32
   returns : FixedArray[Bool]
 }
 
@@ -51,6 +52,7 @@ fn SRoute::new(
     bundle: false,
     fee: 0,
     extra_via: 0,
+    follow: 0,
   }
 }
 
@@ -132,6 +134,7 @@ fn SRoute::search(
   market? : SRoute,
   external~ : Bool = false,
   transfer~ : Int32 = 0,
+  limit~ : Int32 = 0,
   laminate~ : Bool = false,
 ) -> Array[Int32] {
   let g = s.g
@@ -151,7 +154,8 @@ fn SRoute::search(
   g.run += 1
   let epoch = g.run
   for z in 0..<(if s.carrier { 3 } else { 4 }) {
-    if (external && z > 1) || (!source.hole && z != source.cell / RC) {
+    if (external && z > 1 && (source.hole || !laminate)) ||
+      (!source.hole && z != source.cell / RC) {
       continue
     }
     let cell = source.cell % RC + z * RC
@@ -205,6 +209,8 @@ fn SRoute::search(
         11000
       } else if s.carrier && s.fee >= 0 {
         65000
+      } else if limit > 0 {
+        limit
       } else if s.bundle {
         if single_layer {
           8500
@@ -312,6 +318,9 @@ fn SRoute::search(
         }
         if g.escape[j] != 0 && g.escape[j] != n.id {
           price += 47
+        }
+        if external && s.follow > 0 && g.mates[j] != n.id {
+          price += s.follow
         }
         if plus && g.mates[j] != n.id {
           price += if pair { 7 } else if s.fee < 0 { 5 } else { 3 }

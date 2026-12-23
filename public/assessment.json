@@ -28100,7 +28100,7 @@
     },
     {
       "board": "T2-G",
-      "source": "23bfed353f67d96a42b76faf751949a129d16a0363eac55b1c184dc3f65ad3a1",
+      "source": "aa3a8c88aa777c564d50048771235dd8b4d015d4ff86d2cc56230f0d90c6a1c9",
       "checks": [
         {
           "domain": "时序",
@@ -28182,7 +28182,7 @@
           "level": 3,
           "rule": "min",
           "lesson": "",
-          "value": 7605,
+          "value": 7612,
           "state": "objective"
         },
         {
@@ -28192,7 +28192,7 @@
           "level": 3,
           "rule": "inventory",
           "lesson": "",
-          "value": 11891.960279962446,
+          "value": 11889.901018074876,
           "state": "info"
         },
         {
@@ -28202,7 +28202,7 @@
           "level": 3,
           "rule": "inventory",
           "lesson": "",
-          "value": 19,
+          "value": 20,
           "state": "info"
         },
         {
@@ -28212,7 +28212,7 @@
           "level": 3,
           "rule": "inventory",
           "lesson": "",
-          "value": 43.778014408517755,
+          "value": 43.27056274847715,
           "state": "info"
         },
         {
@@ -28222,7 +28222,7 @@
           "level": 3,
           "rule": "min",
           "lesson": "",
-          "value": 11848.182265553936,
+          "value": 11846.630455326418,
           "state": "objective"
         },
         {
@@ -28530,7 +28530,7 @@
           "level": 3,
           "rule": "min",
           "lesson": "reference",
-          "value": 299.9410142495361,
+          "value": 301.7011127666588,
           "state": "objective"
         },
         {
@@ -28551,9 +28551,9 @@
           "level": 3,
           "rule": "screen",
           "lesson": "reference",
-          "value": 13,
+          "value": 0,
           "limit": 0,
-          "state": "review"
+          "state": "pass"
         },
         {
           "domain": "电磁兼容",
@@ -28593,7 +28593,7 @@
           "level": 4,
           "rule": "floor",
           "lesson": "fp10",
-          "value": 1.2701466882552026,
+          "value": 1.2701244061750216,
           "limit": 0,
           "state": "pass"
         },
@@ -28604,7 +28604,7 @@
           "level": 4,
           "rule": "floor",
           "lesson": "loop",
-          "value": 57.48705161182025,
+          "value": 57.48703298927525,
           "limit": 45,
           "state": "pass"
         },
@@ -28637,7 +28637,7 @@
           "level": 4,
           "rule": "floor",
           "lesson": "fp10",
-          "value": 1.2903722845567511,
+          "value": 1.2903501638072967,
           "limit": 0,
           "state": "pass"
         },
@@ -28648,7 +28648,7 @@
           "level": 4,
           "rule": "floor",
           "lesson": "loop",
-          "value": 53.31269655442523,
+          "value": 53.31267881951031,
           "limit": 45,
           "state": "pass"
         },
@@ -28681,7 +28681,7 @@
           "level": 4,
           "rule": "floor",
           "lesson": "fp10",
-          "value": 0.9025661865846857,
+          "value": 0.902598098404761,
           "limit": 0,
           "state": "pass"
         },
@@ -28692,7 +28692,7 @@
           "level": 4,
           "rule": "floor",
           "lesson": "loop",
-          "value": 50.82153934205263,
+          "value": 50.82152218401117,
           "limit": 45,
           "state": "pass"
         },
@@ -28791,7 +28791,7 @@
           "level": 3,
           "rule": "gate",
           "lesson": "reference",
-          "value": 0.012343000000001325,
+          "value": 0.23334199999999328,
           "limit": 0.25,
           "state": "pass"
         },
@@ -28868,7 +28868,7 @@
           "level": 3,
           "rule": "gate",
           "lesson": "reference",
-          "value": 0.17705499999999574,
+          "value": 0.0680409999999938,
           "limit": 0.25,
           "state": "pass"
         },
@@ -28901,7 +28901,7 @@
           "level": 3,
           "rule": "gate",
           "lesson": "reference",
-          "value": 0.0031239999999996826,
+          "value": 0.0004099999999951365,
           "limit": 0.25,
           "state": "pass"
         },
@@ -28923,7 +28923,7 @@
           "level": 3,
           "rule": "gate",
           "lesson": "reference",
-          "value": 0.10530100000000431,
+          "value": 0.22627400000000364,
           "limit": 0.25,
           "state": "pass"
         },
@@ -28934,7 +28934,7 @@
           "level": 3,
           "rule": "gate",
           "lesson": "reference",
-          "value": 0.0037390000000030454,
+          "value": 0.23001300000000313,
           "limit": 0.25,
           "state": "pass"
         },
@@ -28967,7 +28967,7 @@
           "level": 3,
           "rule": "gate",
           "lesson": "reference",
-          "value": 0.19705499999999887,
+          "value": 0.15764400000000478,
           "limit": 0.25,
           "state": "pass"
         },
@@ -28978,7 +28978,7 @@
           "level": 3,
           "rule": "gate",
           "lesson": "reference",
-          "value": 0.04509600000000091,
+          "value": 0.1623560000000026,
           "limit": 0.25,
           "state": "pass"
         },
@@ -29000,7 +29000,7 @@
           "level": 3,
           "rule": "gate",
           "lesson": "reference",
-          "value": 0.1382329999999996,
+          "value": 0.005684999999992613,
           "limit": 0.25,
           "state": "pass"
         },
@@ -29011,7 +29011,7 @@
           "level": 3,
           "rule": "gate",
           "lesson": "reference",
-          "value": 0.19782299999999964,
+          "value": 0.07528800000000047,
           "limit": 0.25,
           "state": "pass"
         },
@@ -29176,7 +29176,7 @@
           "level": 3,
           "rule": "gate",
           "lesson": "reference",
-          "value": 0.05725999999999942,
+          "value": 0.02256099999999961,
           "limit": 0.25,
           "state": "pass"
         },
@@ -29617,7 +29617,7 @@
           "level": 3,
           "rule": "inventory",
           "lesson": "",
-          "value": 728,
+          "value": 722,
           "state": "info"
         },
         {
@@ -31066,7 +31066,7 @@
           "level": 3,
           "rule": "min",
           "lesson": "",
-          "value": 4,
+          "value": 0,
           "state": "objective"
         },
         {
@@ -31076,7 +31076,7 @@
           "level": 3,
           "rule": "min",
           "lesson": "",
-          "value": 9,
+          "value": 0,
           "state": "objective"
         },
         {
@@ -31086,7 +31086,7 @@
           "level": 4,
           "rule": "min",
           "lesson": "",
-          "value": 7.710176385125067,
+          "value": 6.354062890715511,
           "state": "objective"
         },
         {
@@ -31096,7 +31096,7 @@
           "level": 4,
           "rule": "min",
           "lesson": "",
-          "value": 64.0062489113762,
+          "value": 54.99687765674646,
           "state": "objective"
         },
         {
@@ -31127,7 +31127,7 @@
           "level": 3,
           "rule": "min",
           "lesson": "",
-          "value": 1814,
+          "value": 1808,
           "state": "objective"
         },
         {
@@ -31694,7 +31694,7 @@
       ],
       "unknown": 20,
       "blocked": 3,
-      "review": 5,
+      "review": 4,
       "decision": "HOLD"
     }
   ],
@@ -35718,7 +35718,7 @@
         {
           "key": "制造/走线分段",
           "before": 8082,
-          "after": 7605,
+          "after": 7612,
           "before_unit": "段",
           "unit": "段",
           "before_rule": "min",
@@ -35734,7 +35734,7 @@
         {
           "key": "制造/走线记录总长",
           "before": 11897.802063420806,
-          "after": 11891.960279962446,
+          "after": 11889.901018074876,
           "before_unit": "mm",
           "unit": "mm",
           "before_rule": "inventory",
@@ -35750,7 +35750,7 @@
         {
           "key": "制造/同层同网完全重复记录",
           "before": 21,
-          "after": 19,
+          "after": 20,
           "before_unit": "段",
           "unit": "段",
           "before_rule": "inventory",
@@ -35766,7 +35766,7 @@
         {
           "key": "制造/重叠中心线多计长度",
           "before": 43.26252234340606,
-          "after": 43.778014408517755,
+          "after": 43.27056274847715,
           "before_unit": "mm",
           "unit": "mm",
           "before_rule": "inventory",
@@ -35782,7 +35782,7 @@
         {
           "key": "制造/走线中心线净长",
           "before": 11854.539541077427,
-          "after": 11848.182265553936,
+          "after": 11846.630455326418,
           "before_unit": "mm",
           "unit": "mm",
           "before_rule": "min",
@@ -35798,7 +35798,7 @@
         {
           "key": "回流/受检高速走线投影空缺",
           "before": 303.6281272787331,
-          "after": 299.9410142495361,
+          "after": 301.7011127666588,
           "before_unit": "mm",
           "unit": "mm",
           "before_rule": "min",
@@ -35830,7 +35830,7 @@
         {
           "key": "信号/差分过孔残桩",
           "before": 59,
-          "after": 13,
+          "after": 0,
           "before_unit": "个",
           "unit": "个",
           "before_rule": "screen",
@@ -35838,7 +35838,7 @@
           "before_limit": 0,
           "limit": 0,
           "before_state": "review",
-          "state": "review",
+          "state": "pass",
           "before_level": 3,
           "level": 3,
           "result": "better"
@@ -35846,7 +35846,7 @@
         {
           "key": "电源/FP10 50% · 余量",
           "before": 1.2693977715676485,
-          "after": 1.2701466882552026,
+          "after": 1.2701244061750216,
           "before_unit": "mV",
           "unit": "mV",
           "before_rule": "floor",
@@ -35862,7 +35862,7 @@
         {
           "key": "可靠性/FP10 50% · 相位裕度",
           "before": 57.48646603367071,
-          "after": 57.48705161182025,
+          "after": 57.48703298927525,
           "before_unit": "°",
           "unit": "°",
           "before_rule": "floor",
@@ -35878,7 +35878,7 @@
         {
           "key": "电源/FP10 40% · 余量",
           "before": 1.289630309097456,
-          "after": 1.2903722845567511,
+          "after": 1.2903501638072967,
           "before_unit": "mV",
           "unit": "mV",
           "before_rule": "floor",
@@ -35894,7 +35894,7 @@
         {
           "key": "可靠性/FP10 40% · 相位裕度",
           "before": 53.31214185749299,
-          "after": 53.31269655442523,
+          "after": 53.31267881951031,
           "before_unit": "°",
           "unit": "°",
           "before_rule": "floor",
@@ -35910,7 +35910,7 @@
         {
           "key": "电源/FP10 35% · 余量",
           "before": 0.9036310896018973,
-          "after": 0.9025661865846857,
+          "after": 0.902598098404761,
           "before_unit": "mV",
           "unit": "mV",
           "before_rule": "floor",
@@ -35926,7 +35926,7 @@
         {
           "key": "可靠性/FP10 35% · 相位裕度",
           "before": 50.82100430758413,
-          "after": 50.82153934205263,
+          "after": 50.82152218401117,
           "before_unit": "°",
           "unit": "°",
           "before_rule": "floor",
@@ -36022,7 +36022,7 @@
         {
           "key": "信号/DP_TX_AUX + TYPEC0_AUX · 端到端差",
           "before": 0.045301000000002034,
-          "after": 0.012343000000001325,
+          "after": 0.23334199999999328,
           "before_unit": "mm",
           "unit": "mm",
           "before_rule": "gate",
@@ -36033,7 +36033,7 @@
           "state": "pass",
           "before_level": 3,
           "level": 3,
-          "result": "better"
+          "result": "worse"
         },
         {
           "key": "信号/ETH0_TRX0 · 端到端差",
@@ -36132,6 +36132,22 @@
           "result": "better"
         },
         {
+          "key": "信号/ETH1_TRX2 · 端到端差",
+          "before": 0.17705499999999574,
+          "after": 0.0680409999999938,
+          "before_unit": "mm",
+          "unit": "mm",
+          "before_rule": "gate",
+          "rule": "gate",
+          "before_limit": 0.25,
+          "limit": 0.25,
+          "before_state": "pass",
+          "state": "pass",
+          "before_level": 3,
+          "level": 3,
+          "result": "better"
+        },
+        {
           "key": "信号/ETH1_TRX3 · 端到端差",
           "before": 0.24804100000000062,
           "after": 0.06058900000000733,
@@ -36150,7 +36166,7 @@
         {
           "key": "信号/HDMI_TX_D1 + HDMI_TX1 · 端到端差",
           "before": 0.11549300000000073,
-          "after": 0.0031239999999996826,
+          "after": 0.0004099999999951365,
           "before_unit": "mm",
           "unit": "mm",
           "before_rule": "gate",
@@ -36180,9 +36196,9 @@
           "result": "better"
         },
         {
-          "key": "信号/HDMI_TX_SBD · 端到端差",
-          "before": 0.14960299999999904,
-          "after": 0.0037390000000030454,
+          "key": "信号/HDMI_TX_D3 + HDMI_TX3 · 端到端差",
+          "before": 0.10530100000000431,
+          "after": 0.22627400000000364,
           "before_unit": "mm",
           "unit": "mm",
           "before_rule": "gate",
@@ -36193,7 +36209,23 @@
           "state": "pass",
           "before_level": 3,
           "level": 3,
-          "result": "better"
+          "result": "worse"
+        },
+        {
+          "key": "信号/HDMI_TX_SBD · 端到端差",
+          "before": 0.14960299999999904,
+          "after": 0.23001300000000313,
+          "before_unit": "mm",
+          "unit": "mm",
+          "before_rule": "gate",
+          "rule": "gate",
+          "before_limit": 0.25,
+          "limit": 0.25,
+          "before_state": "pass",
+          "state": "pass",
+          "before_level": 3,
+          "level": 3,
+          "result": "worse"
         },
         {
           "key": "信号/PCIE20_1_RX + S_PCIE_RX · 端到端差",
@@ -36215,6 +36247,70 @@
           "key": "信号/PCIE20_1_TX + S_PCIE_TX · 端到端差",
           "before": 0.060589000000000226,
           "after": 0.04783600000000021,
+          "before_unit": "mm",
+          "unit": "mm",
+          "before_rule": "gate",
+          "rule": "gate",
+          "before_limit": 0.25,
+          "limit": 0.25,
+          "before_state": "pass",
+          "state": "pass",
+          "before_level": 3,
+          "level": 3,
+          "result": "better"
+        },
+        {
+          "key": "信号/USB2_OTG0_D + TYPEC0_OTG · A · 端到端差",
+          "before": 0.19705499999999887,
+          "after": 0.15764400000000478,
+          "before_unit": "mm",
+          "unit": "mm",
+          "before_rule": "gate",
+          "rule": "gate",
+          "before_limit": 0.25,
+          "limit": 0.25,
+          "before_state": "pass",
+          "state": "pass",
+          "before_level": 3,
+          "level": 3,
+          "result": "better"
+        },
+        {
+          "key": "信号/USB2_OTG0_D + TYPEC0_OTG · B · 端到端差",
+          "before": 0.04509600000000091,
+          "after": 0.1623560000000026,
+          "before_unit": "mm",
+          "unit": "mm",
+          "before_rule": "gate",
+          "rule": "gate",
+          "before_limit": 0.25,
+          "limit": 0.25,
+          "before_state": "pass",
+          "state": "pass",
+          "before_level": 3,
+          "level": 3,
+          "result": "worse"
+        },
+        {
+          "key": "信号/USB3_OTG0_SSRX1 + TYPEC0_RX1 · 端到端差",
+          "before": 0.1382329999999996,
+          "after": 0.005684999999992613,
+          "before_unit": "mm",
+          "unit": "mm",
+          "before_rule": "gate",
+          "rule": "gate",
+          "before_limit": 0.25,
+          "limit": 0.25,
+          "before_state": "pass",
+          "state": "pass",
+          "before_level": 3,
+          "level": 3,
+          "result": "better"
+        },
+        {
+          "key": "信号/USB3_OTG0_SSRX2 + TYPEC0_RX2 · 端到端差",
+          "before": 0.19782299999999964,
+          "after": 0.07528800000000047,
           "before_unit": "mm",
           "unit": "mm",
           "before_rule": "gate",
@@ -36374,7 +36470,7 @@
         {
           "key": "信号/MIPI_DPHY_CSI2_RX_CLK · 端到端差",
           "before": 0.1349039999999988,
-          "after": 0.05725999999999942,
+          "after": 0.02256099999999961,
           "before_unit": "mm",
           "unit": "mm",
           "before_rule": "gate",
@@ -36438,7 +36534,7 @@
         {
           "key": "回流/GND · 过孔",
           "before": 726,
-          "after": 728,
+          "after": 722,
           "before_unit": "个",
           "unit": "个",
           "before_rule": "inventory",
@@ -36454,7 +36550,7 @@
         {
           "key": "信号/两腿过孔数不同的通道",
           "before": 18,
-          "after": 4,
+          "after": 0,
           "before_unit": "组",
           "unit": "组",
           "before_rule": "min",
@@ -36470,7 +36566,7 @@
         {
           "key": "信号/两腿过孔差绝对值之和",
           "before": 39,
-          "after": 9,
+          "after": 0,
           "before_unit": "个",
           "unit": "个",
           "before_rule": "min",
@@ -36486,7 +36582,7 @@
         {
           "key": "信号/最大估算传播延迟差",
           "before": 8.240494207686766,
-          "after": 7.710176385125067,
+          "after": 6.354062890715511,
           "before_unit": "ps",
           "unit": "ps",
           "before_rule": "min",
@@ -36502,7 +36598,7 @@
         {
           "key": "信号/估算传播延迟差绝对值之和",
           "before": 75.82223167115121,
-          "after": 64.0062489113762,
+          "after": 54.99687765674646,
           "before_unit": "ps",
           "unit": "ps",
           "before_rule": "min",
@@ -36518,7 +36614,7 @@
         {
           "key": "制造/过孔数",
           "before": 1816,
-          "after": 1814,
+          "after": 1808,
           "before_unit": "个",
           "unit": "个",
           "before_rule": "min",

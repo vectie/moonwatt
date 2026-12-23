@@ -14,6 +14,7 @@ fn g_changes(
   d : T1Layout,
   url : String,
   review : JointReview,
+  paths : Map[String, Array[ULeg]]?,
 ) -> Array[Html] {
   let snapshot = review.after
   let budget = match review.profile {
@@ -45,7 +46,21 @@ fn g_changes(
   let holes = d.bores.unwrap_or([])
   let unknown = snapshot.samples.filter(z => z.coupled == 0)
   let uneven = snapshot.channels.filter(c => c.legs[0].vias != c.legs[1].vias)
-  let flags = snapshot.samples.filter(z => z.error > z.target.to_double() * 0.10)
+  let flags = snapshot.samples.filter(z => {
+    z.coupled > 0 && z.error > z.target.to_double() * 0.10
+  })
+  let close = snapshot.samples.filter(z => {
+    let target = z.target.to_double()
+    z.coupled > 0 && z.error > target * 0.095 && z.error <= target * 0.10
+  })
+  let aux : Array[String] = []
+  if review.profile is { "auxiliary": Array(nets), .. } {
+    for net in nets {
+      if net is String(n) && !aux.contains(n) {
+        aux.push(n)
+      }
+    }
+  }
   [
     h3("Rev G · inspect the changes"),
     p(
@@ -69,61 +84,69 @@ fn g_changes(
         ]),
       ]
     },
-    ..if uneven.is_empty() {
-      []
-    } else {
-      [
-        details([
-          summary(
-            uneven.length().to_string() +
-            " paths with unequal via counts · inspect both legs",
-          ),
-          p(
-            "A and B share the Type-C trunk. Open either polarity to inspect its copper. Via counts include the series sections together.",
-          ),
-          table([
-            thead([
-              tr([
-                th("Path"),
-                th("Vias P / N"),
-                th("Δps"),
-                th("Copper sections"),
-              ]),
-            ]),
-            tbody(
-              uneven.map(c => {
-                let p = c.legs[0]
-                let n = c.legs[1]
-                let links = []
-                for
-                  name in c.name.split(" · ").collect()[0]
-                  .to_owned()
-                  .split(" + ") {
-                  for leg in ["_P", "_N"] {
-                    let id = name.to_owned() + leg
-                    if d.traces.any(t => t.net == id) {
-                      links.push(
-                        a(
-                          escape=true,
-                          href=url + "copper&net=" + pcb_encode(id),
-                          id,
-                        ),
-                      )
-                    }
-                  }
-                }
-                tr([
-                  td(c.name),
-                  td(p.vias.to_string() + " / " + n.vias.to_string()),
-                  td(pi_round3((p.ps - n.ps).abs())),
-                  td([div(class="t2-files", links)]),
-                ])
-              }),
-            ),
+    g_layer_order(snapshot, paths, url),
+    details([
+      summary(
+        uneven.length().to_string() +
+        " paths with unequal via counts · inspect all " +
+        snapshot.channels.length().to_string(),
+      ),
+      p(
+        "A and B share the Type-C trunk. Open either polarity to inspect its copper. Via counts include the series sections together.",
+      ),
+      table([
+        thead([
+          tr([
+            th("Path"),
+            th("F · P / N"),
+            th("G · P / N"),
+            th("Δps"),
+            th("Copper sections"),
           ]),
         ]),
-      ]
-    },
+        tbody(
+          (uneven +
+          snapshot.channels.filter(c => c.legs[0].vias == c.legs[1].vias)).map(c => {
+            let p = c.legs[0]
+            let n = c.legs[1]
+            let links = []
+            for
+              name in c.name.split(" · ").collect()[0].to_owned().split(" + ") {
+              for leg in ["_P", "_N"] {
+                let id = name.to_owned() + leg
+                if d.traces.any(t => t.net == id) {
+                  links.push(
+                    a(
+                      escape=true,
+                      href=url + "copper&net=" + pcb_encode(id),
+                      id,
+                    ),
+                  )
+                }
+              }
+            }
+            tr([
+              td(c.name),
+              td(
+                match
+                  review.before.channels
+                  .iter()
+                  .find_first(b => b.name == c.name) {
+                  Some(q) =>
+                    q.legs[0].vias.to_string() +
+                    " / " +
+                    q.legs[1].vias.to_string()
+                  None => "—"
+                },
+              ),
+              td(p.vias.to_string() + " / " + n.vias.to_string()),
+              td(pi_round3((p.ps - n.ps).abs())),
+              td([div(class="t2-files", links)]),
+            ])
+          }),
+        ),
+      ]),
+    ]),
     p(
       (snapshot.samples.length() - unknown.length()).to_string() +
       " of " +
@@ -152,6 +175,73 @@ fn g_changes(
         unknown.map(z => z.root).join(", ")
       },
     ),
+    ..if close.is_empty() {
+      []
+    } else {
+      [
+        p("Within half a percentage point of the 10% estimate limit"),
+        div(
+          class="t2-files",
+          close.map(z => {
+            a(
+              escape=true,
+              href=url + "copper&net=" + pcb_encode(z.root + "_P"),
+              z.root +
+              " · " +
+              pi_round3(z.error * 100.0 / z.target.to_double()) +
+              "%",
+            )
+          }),
+        ),
+      ]
+    },
+    ..if aux.is_empty() {
+      []
+    } else {
+      [
+        details([
+          summary(
+            aux.length().to_string() + " auxiliary nets · compare copper",
+          ),
+          p(
+            "Open the same net on Rev F or Rev G. Lengths sum all routed segments, including branches.",
+          ),
+          table([
+            thead([
+              tr([th("Net"), th("G · mm"), th("G · vias"), th("Open copper")]),
+            ]),
+            tbody(
+              aux.map(n => {
+                let routes = d.traces.filter(t => t.net == n)
+                let length = routes.fold(init=0.0, (l, t) => {
+                  if t.layer == "via" {
+                    l
+                  } else {
+                    l + @opt.length(t)
+                  }
+                })
+                let query = "copper&net=" + pcb_encode(n)
+                tr([
+                  td(n),
+                  td(pi_round3(length)),
+                  td(routes.filter(t => t.layer == "via").length().to_string()),
+                  td([
+                    div(class="t2-files", [
+                      a(
+                        escape=true,
+                        href="/?source=t2-f&view=" + query,
+                        "F · " + n,
+                      ),
+                      a(escape=true, href=url + query, "G · " + n),
+                    ]),
+                  ]),
+                ])
+              }),
+            ),
+          ]),
+        ]),
+      ]
+    },
     details([
       summary(
         changes.length().to_string() +
@@ -210,4 +300,65 @@ fn g_changes(
       ]),
     ]),
   ]
+}
+
+///|
+/// Compare ordered foil runs along the two actual endpoints. A series
+/// component can separate runs, so a change alone cannot count a via.
+fn g_layer_order(
+  snapshot : JointSnapshot,
+  paths : Map[String, Array[ULeg]]?,
+  url : String,
+) -> Html {
+  guard paths is Some(legs) else {
+    return p(
+      "Layer order unavailable. Reopen the board to reload the endpoint paths.",
+    )
+  }
+  let rows = []
+  fn order(leg : ULeg) -> String {
+    let names = []
+    for (layer, _, _, _, _) in leg.lines {
+      if layer != "via" && names.last() != Some(layer) {
+        names.push(layer)
+      }
+    }
+    names.join(" → ")
+  }
+  for channel in snapshot.channels {
+    guard legs.get(channel.name) is Some([pos, neg]) &&
+      !pos.lines.is_empty() &&
+      !neg.lines.is_empty() else {
+      return p(
+        "Layer order unavailable for " +
+        channel.name +
+        ". Reopen the board to reload the endpoint paths.",
+      )
+    }
+    let first = order(pos)
+    let second = order(neg)
+    if first != second && channel.legs[0].vias == channel.legs[1].vias {
+      fn cell(l : ULeg, label : String) {
+        if l.nets is [net, ..] {
+          td([a(escape=true, href=url + "copper&net=" + pcb_encode(net), label)])
+        } else {
+          td(label)
+        }
+      }
+      rows.push(tr([td(channel.name), cell(pos, first), cell(neg, second)]))
+    }
+  }
+  details([
+    summary(
+      rows.length().to_string() +
+      " paths with equal via counts but different layer order",
+    ),
+    p(
+      "Consecutive segments on the same layer are grouped. The order spans series parts. Select either leg to inspect the first net.",
+    ),
+    table([
+      thead([tr([th("Path"), th("P · copper"), th("N · copper")])]),
+      tbody(rows),
+    ]),
+  ])
 }

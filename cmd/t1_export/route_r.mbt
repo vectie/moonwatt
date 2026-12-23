@@ -54,7 +54,7 @@ fn RGrid::block(g : RGrid, k : Int32, n : Int32) -> Unit {
 }
 
 ///|
-fn RGrid::paint(g : RGrid, t : @t1.Track) -> Unit {
+fn RGrid::paint(g : RGrid, t : @t1.Track, faces~ : Int32 = 3) -> Unit {
   let n = g.owners[t.net]
   let via = t.layer == "via"
   let layer = match t.layer {
@@ -87,7 +87,9 @@ fn RGrid::paint(g : RGrid, t : @t1.Track) -> Unit {
         if gap < 168 {
           if via {
             for z in 0..<4 {
-              g.block(k + RC * z, n)
+              if (faces & (1 << (z % 2))) != 0 {
+                g.block(k + RC * z, n)
+              }
             }
           } else if layer >= 0 {
             g.block(k + RC * layer, n)
@@ -99,7 +101,11 @@ fn RGrid::paint(g : RGrid, t : @t1.Track) -> Unit {
 }
 
 ///|
-fn RGrid::new(r : Router, split~ : Bool = false) -> RGrid {
+fn RGrid::new(
+  r : Router,
+  split~ : Bool = false,
+  bores~ : Array[GBore] = [],
+) -> RGrid {
   let g : RGrid = {
     r,
     mask: FixedArray::make(RC * 4, 0),
@@ -147,8 +153,21 @@ fn RGrid::new(r : Router, split~ : Bool = false) -> RGrid {
       }
     }
   }
+  // Drill spacing remains reserved through both subassemblies. Only
+  // the actual pad faces obstruct foil on the far side of a blind bore.
+  let faces = Map([])
+  for b in bores {
+    faces[(b.x, b.y)] = if b.first == 1 { 1 } else { 2 }
+  }
   for t in r.traces {
-    g.paint(t)
+    g.paint(
+      t,
+      faces=if t.layer == "via" {
+        faces.get((t.x, t.y)).unwrap_or(3)
+      } else {
+        3
+      },
+    )
   }
   for p in r.parts {
     if p.pads.length() < 10 {

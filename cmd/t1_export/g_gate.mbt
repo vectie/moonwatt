@@ -51,10 +51,25 @@ fn g_gate(
     f_groups(keys, direct).map(b => b.nets).flatten().iter(),
   )
   fn locked(t : @t1.Track) -> Bool {
-    t.net != "GND" && !high.contains(t.net) && !g_control(t.net)
+    t.net != "GND" &&
+    !high.contains(t.net) &&
+    !g_control(t.net) &&
+    !g_auxiliary(t.net)
   }
   guard parent.traces.filter(locked) == g.traces.filter(locked) else {
     fail("Unexpected copper modification")
+  }
+  let moves = g.traces.filter(t => t.layer == "via" && s_monitored(t.net))
+  guard moves.length() <=
+    parent.traces.filter(t => t.layer == "via" && s_monitored(t.net)).length() &&
+    moves.all(t => {
+      @opt.reference_gap(t, g.parts, g.traces).unwrap_or(999.0) <=
+      cfg.max_return_mm
+    }) else {
+    fail(
+      "Rev G monitored transfers or ground proximity regressed: " +
+      moves.length().to_string(),
+    )
   }
   for key in keys {
     let a = e_pair(parent, key, direct)
@@ -70,7 +85,7 @@ fn g_gate(
         " ps",
       )
     }
-    guard b.skew() <= cfg.max_skew_mm && b.gap() <= a.gap() else {
+    guard b.skew() <= cfg.max_skew_mm && b.gap() == 0 else {
       fail("Endpoint regression " + key)
     }
   }
@@ -95,7 +110,8 @@ fn g_gate(
   guard before is Object(old) &&
     after is Object(next) &&
     after is { "stubs": Number(count, ..), "impedance": 0, .. } &&
-    count <= cfg.max_stubs.to_double() else {
+    count == 0 &&
+    cfg.max_stubs == 0 else {
     fail("Incomplete SI comparison")
   }
   for

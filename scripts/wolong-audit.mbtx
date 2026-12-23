@@ -209,6 +209,8 @@ fn board(prefix : String, signals : Array[Json]) -> Unit raise {
   println("")
   println("### 分段阻抗估算偏差超过 10% 的筛查记录")
   println("")
+  let mut flagged = 0
+  let unsampled = []
   for row in rows {
     if row
       is {
@@ -217,10 +219,26 @@ fn board(prefix : String, signals : Array[Json]) -> Unit raise {
         "at": String(pin),
         "info": String(info),
         ..
-      } &&
-      info.contains("ΔZ >10%") {
-      println("- \{n} · \{pin} · \{info}")
+      } {
+      if info.contains("ΔZ >10%") {
+        flagged += 1
+        println("- \{n} · \{pin} · \{info}")
+      }
+      if info.contains("no outer coupling sample") {
+        unsampled.push(n)
+      }
     }
+  }
+  if flagged == 0 {
+    println("没有超限记录。")
+  }
+  if !unsampled.is_empty() {
+    println("")
+    println(
+      "缺少外层平行采样，阻抗仍未知的区段为 " +
+      unsampled.join("、") +
+      "。",
+    )
   }
 }
 

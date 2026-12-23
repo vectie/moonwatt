@@ -100,7 +100,12 @@ struct JointReview {
 }
 
 ///|
-fn joint_panel(j : JointReview, review : T2Review, design : T1Layout) -> Html {
+fn joint_panel(
+  j : JointReview,
+  review : T2Review,
+  design : T1Layout,
+  paths : Map[String, Array[ULeg]]?,
+) -> Html {
   let bundle = j.groups is Some(_)
   let regional = j.moves is Some(_)
   let from = if regional { "F" } else if bundle { "E" } else { "D" }
@@ -201,7 +206,7 @@ fn joint_panel(j : JointReview, review : T2Review, design : T1Layout) -> Html {
         "X202 · 24 MHz, 1.8 V, pin 1 open. Confirm the SiTime configuration and startup. LM1 · 0 Ω bring-up link. Verify J6 lands and match the antenna. C209 · 1.60 mm reserved for a 1.45 mm maximum part. Check enclosure clearance.",
       ),
       ..if j.moves is Some(changes) {
-        g_changes(changes, design, url, j)
+        g_changes(changes, design, url, j, paths)
       } else {
         []
       },
@@ -264,7 +269,14 @@ fn joint_panel(j : JointReview, review : T2Review, design : T1Layout) -> Html {
       } else {
         []
       },
-      ..if review.barrels is Some(entries) {
+      ..if review.barrels is Some([]) {
+        [
+          p(
+            "0 differential via stubs in the routed barrel model. Check manufacturing tolerances before release.",
+          ),
+          t1_download("stubs.csv", "Via stub report", rev="T2-" + to),
+        ]
+      } else if review.barrels is Some(entries) {
         [
           details([
             summary("\{entries.length()} via stubs · open a section"),

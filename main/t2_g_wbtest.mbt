@@ -35,9 +35,13 @@ test "G compare, studio, hard links and downloads preserve the regional board" {
       for
         term in [
           "Rev F → G", "growth budget for P/N delay mismatch", "Open Rev F", "blind vias",
-          "paths with unequal via counts", "copper&amp;net=ETH1_TRX2_N", "sections sampled on outer copper",
-          "relocated parts", "42 endpoint paths", "53 expert checks", "No parallel outer-layer sample",
-          "/t2-g/T2.stubs.csv", "J38", "U209", "TYPEC0_TX1", "HOLD",
+          "0 paths with unequal via counts · inspect all 42", "0 differential via stubs",
+          "51 of 54 sections", "F · P / N", "G · P / N", "copper&amp;net=ETH1_TRX2_N",
+          "sections sampled on outer copper", "relocated parts", "42 endpoint paths",
+          "13 paths with equal via counts but different layer order", "15 auxiliary nets · compare copper",
+          "F · GMAC0_RESET", "G · GMAC1_RXD3", "HDMI_TX3 · 9.99%", "MIPI_DPHY_CSI2_RX_CLK · 9.99%",
+          "53 expert checks", "No parallel outer-layer sample", "/t2-g/T2.stubs.csv",
+          "J38", "U209", "TYPEC0_TX1", "HOLD",
         ] {
         assert_true(html.contains(term), msg=term)
       }
