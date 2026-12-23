@@ -87,7 +87,10 @@ pub fn coverage(
   ts : Array[@t1.Track],
   front : String,
   back : String,
+  pitch_um~ : Int32 = 200,
 ) -> Coverage raise {
+  guard pitch_um > 0 else { fail("Nonpositive reference pitch") }
+  let scale = 1000.0 / pitch_um.to_double()
   let upper = contours(front)
   let lower = contours(back)
   let mut signal_mm = 0.0
@@ -103,7 +106,7 @@ pub fn coverage(
       _ => fail("Missing reference for " + t.layer)
     }
     let l = length(t)
-    let steps = (l * 5).ceil().to_int().max(1)
+    let steps = (l * scale).ceil().to_int().max(1)
     signal_mm += l
     let mut gaps = 0
     for i in 0..<steps {

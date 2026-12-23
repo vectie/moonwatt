@@ -17,8 +17,9 @@ fn g_changes(
   paths : Map[String, Array[ULeg]]?,
 ) -> Array[Html] {
   let ordered = review.sequence is Some(_)
-  let from = if ordered { "G" } else { "F" }
-  let to = if ordered { "H" } else { "G" }
+  let fan = review.profile is { "parent": "T2-H", .. }
+  let from = if fan { "H" } else if ordered { "G" } else { "F" }
+  let to = if fan { "I" } else if ordered { "H" } else { "G" }
   let snapshot = review.after
   let budget = match review.profile {
     { "max_delay_growth_ps": Number(limit, ..), .. } => limit

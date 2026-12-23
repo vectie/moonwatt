@@ -26,6 +26,7 @@ fn g_run(
   config : GRegion,
   direct : Set[String],
   only~ : Array[String] = [],
+  include_straps~ : Bool = false,
   split~ : Bool = false,
   stitch~ : Bool = false,
   depth~ : Bool = false,
@@ -119,10 +120,14 @@ fn g_run(
       }
     }
   }
-  let nets = s_forest(grid, i_baseline("public/t1-q/T1-Q.").parts.length()).filter(n => {
-      removed.contains(n.name)
+  let nets = s_forest(
+    grid,
+    if include_straps {
+      0
+    } else {
+      i_baseline("public/t1-q/T1-Q.").parts.length()
     },
-  )
+  ).filter(n => removed.contains(n.name))
   for n in nets {
     if subtrees.get(n.name) is Some(tree) {
       n.tree.clear()
@@ -783,6 +788,7 @@ fn g_late(
     follow~,
     guide=if step is { "guide": raw, .. } { @json.from_json(raw) } else { [] },
     split=true,
+    include_straps=step is { "straps": true, .. },
     stitch=step is { "stitch": true, .. },
     depth=step is { "depth": true, .. },
     taps=if step is { "taps": String(policy), .. } { policy } else { "" },

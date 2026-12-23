@@ -267,6 +267,7 @@ fn t2_export(
   bundle~ : Bool = false,
   bores? : Array[GBore],
   ordered~ : Bool = false,
+  fan~ : Bool = false,
   joint~ : Bool = false,
 ) -> Unit raise {
   let ps = g.parts
@@ -280,7 +281,9 @@ fn t2_export(
       .replace_all(old="T1-U", new="T2")
       .replace_all(
         old="T1 / U",
-        new=if ordered {
+        new=if fan {
+          "T2 / I"
+        } else if ordered {
           "T2 / H"
         } else if bores is Some(_) {
           "T2 / G"
@@ -301,7 +304,9 @@ fn t2_export(
       .replace_all(old="T1 Compute", new="T2 Compute")
       .replace_all(
         old="(rev \"U\")",
-        new=if ordered {
+        new=if fan {
+          "(rev \"I\")"
+        } else if ordered {
           "(rev \"H\")"
         } else if bores is Some(_) {
           "(rev \"G\")"
@@ -328,7 +333,9 @@ fn t2_export(
     if global {
       assembly.replace_all(
         old="T1-U",
-        new=if ordered {
+        new=if fan {
+          "T2-I"
+        } else if ordered {
           "T2-H"
         } else if bores is Some(_) {
           "T2-G"
@@ -362,6 +369,7 @@ fn t2_export(
       width~,
       height~,
       planes=g.planes,
+      ground_gap=if fan { 110 } else { 0 },
       drill_spans=g_drill_map(bores.unwrap_or([])),
     ),
   )

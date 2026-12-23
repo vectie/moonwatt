@@ -26,7 +26,8 @@ async fn main {
   let args = @env.args()
   let global = args.contains("--global")
   let tree = args.contains("--rev-c")
-  let ordered = args.contains("--rev-h")
+  let fan = args.contains("--rev-i")
+  let ordered = fan || args.contains("--rev-h")
   let regions = ordered || args.contains("--rev-g")
   let bundle = regions || args.contains("--rev-f")
   let joint = args.contains("--rev-e")
@@ -39,11 +40,13 @@ async fn main {
       x != "--rev-d" &&
       x != "--rev-e" &&
       x != "--rev-f" &&
-      x != "--rev-g" && x != "--rev-h"
+      x != "--rev-g" && x != "--rev-h" && x != "--rev-i"
     }) {
     [_, path, ..] => path
     _ =>
-      if ordered {
+      if fan {
+        "designs/t2-i.json"
+      } else if ordered {
         "designs/t2-h.json"
       } else if regions {
         "designs/t2-g.json"
@@ -64,7 +67,9 @@ async fn main {
   let command = [
     "run", "cmd/t1_export", "--target", "native", "--release", "--",
   ]
-  let action = if ordered {
+  let action = if fan {
+    "--fanout"
+  } else if ordered {
     "--ordered"
   } else if regions {
     "--regions"

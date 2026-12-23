@@ -1,0 +1,195 @@
+{
+  "parent": "T2-H",
+  "assembly": "HOLD",
+  "width_um": 122000,
+  "height_um": 111500,
+  "layers": 6,
+  "oscillator_mv": 1800,
+  "clock_keepout_um": 300,
+  "min_reserve_um": 150,
+  "max_skew_mm": 0.25,
+  "max_return_mm": 1.5,
+  "max_switch_area_mm2": 8.111,
+  "max_delay_growth_ps": 1,
+  "max_stubs": 0,
+  "steps": [
+    {
+      "name": "HDMI_TX2",
+      "negotiate": {
+        "roots": [
+          "HDMI_TX2"
+        ],
+        "only": [
+          "HDMI_TX2_P",
+          "HDMI_TX2_N"
+        ],
+        "laminate": false,
+        "depth": true,
+        "sites": [],
+        "release": [
+          "HDMI_TX_SDA",
+          "HDMI_ON",
+          "NetQ11",
+          "NetQ12",
+          "NetQ13",
+          "HDMI_eARC",
+          "HDMI_TX_CEC"
+        ],
+        "clear": [
+          14000,
+          39100,
+          5800
+        ],
+        "stitch": true,
+        "seed": 2,
+        "trial_count": 1,
+        "passes": 28
+      },
+      "polish": true
+    },
+    {
+      "name": "HDMI_TX_SBD",
+      "free": [
+        "HDMI_TX_CEC",
+        "HDMI_TX_SDA",
+        "SARADC_VIN1",
+        "SARADC_VIN0"
+      ],
+      "together": [
+        [
+          "HDMI_TX_SBD_P",
+          0,
+          "01",
+          1,
+          true,
+          true
+        ],
+        [
+          "HDMI_TX_SBD_N",
+          0,
+          "01",
+          1,
+          true,
+          true
+        ]
+      ],
+      "tune": {
+        "grade": true,
+        "phase": true,
+        "surface": true,
+        "match": [
+          "HDMI_TX_SBD"
+        ]
+      }
+    },
+    {
+      "name": "USB3_OTG0_SSTX1",
+      "negotiate": {
+        "roots": [
+          "USB3_OTG0_SSTX1"
+        ],
+        "only": [
+          "USB3_OTG0_SSTX1_P",
+          "USB3_OTG0_SSTX1_N"
+        ],
+        "laminate": false,
+        "depth": true,
+        "sites": [],
+        "release": [
+          "I2C2_",
+          "TYPEC0_CC_INT"
+        ],
+        "clear": [
+          12300,
+          68100,
+          5600
+        ],
+        "stitch": true,
+        "seed": 9,
+        "trial_count": 1,
+        "passes": 28,
+        "taps": "",
+        "follow": 0,
+        "tune": [
+          "USB3_OTG0_SSTX1"
+        ]
+      },
+      "polish": true
+    },
+    {
+      "name": "ETH1_TRX3",
+      "negotiate": {
+        "roots": [
+          "ETH1_TRX3"
+        ],
+        "only": [
+          "ETH1_TRX3_P",
+          "ETH1_TRX3_N"
+        ],
+        "laminate": false,
+        "depth": true,
+        "sites": [],
+        "release": [
+          "I2C2_",
+          "SSD_",
+          "I2C5_",
+          "ETH1_RESET",
+          "GMAC1_INT"
+        ],
+        "clear": [
+          26000,
+          49000,
+          12000
+        ],
+        "stitch": true,
+        "seed": 5,
+        "trial_count": 1,
+        "passes": 28,
+        "taps": "transfers",
+        "follow": 4
+      },
+      "polish": true
+    },
+    {
+      "name": "HOST0",
+      "free": [
+        "HDMI_ON",
+        "SSD_",
+        "HDMI_HPD",
+        "CAM2_EN",
+        "CAM2_GPIO",
+        "I2C5_"
+      ],
+      "together": [
+        [
+          "HOST0_N",
+          0,
+          "010",
+          1,
+          true,
+          true
+        ],
+        [
+          "HOST0_P",
+          1,
+          "01010",
+          1,
+          true,
+          true
+        ]
+      ],
+      "tune": {
+        "grade": true,
+        "phase": true,
+        "surface": true,
+        "match": [
+          "HOST0"
+        ]
+      }
+    }
+  ],
+  "reference_gap_um": 110,
+  "shorten": [
+    "SARADC_VIN0_BOOT"
+  ]
+}

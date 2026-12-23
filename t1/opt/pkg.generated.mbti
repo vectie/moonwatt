@@ -37,7 +37,7 @@ pub fn core_max(Array[CoreReturn]) -> Double
 
 pub fn core_returns(Array[@t1.Part], Array[@t1.Track]) -> Array[CoreReturn] raise
 
-pub fn coverage(Array[@t1.Track], String, String) -> Coverage raise
+pub fn coverage(Array[@t1.Track], String, String, pitch_um? : Int32) -> Coverage raise
 
 pub fn crosses_land(@t1.Track, @t1.Part) -> Bool
 

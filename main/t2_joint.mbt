@@ -111,7 +111,10 @@ fn joint_panel(
   let bundle = j.groups is Some(_)
   let regional = j.moves is Some(_)
   let ordered = j.sequence is Some(_)
-  let from = if ordered {
+  let fan = j.profile is { "parent": "T2-H", .. }
+  let from = if fan {
+    "H"
+  } else if ordered {
     "G"
   } else if regional {
     "F"
@@ -120,7 +123,9 @@ fn joint_panel(
   } else {
     "D"
   }
-  let to = if ordered {
+  let to = if fan {
+    "I"
+  } else if ordered {
     "H"
   } else if regional {
     "G"
@@ -165,7 +170,9 @@ fn joint_panel(
     class="t2-joint",
     [
       h3(
-        if ordered {
+        if fan {
+          "Rev H → I · Connector fanout and ground returns"
+        } else if ordered {
           "Rev G → H · Differential layer order and drill spans"
         } else if regional {
           "Rev F → G · Placement and channel routing"
@@ -243,8 +250,13 @@ fn joint_panel(
       p(
         "X202 · 24 MHz, 1.8 V, pin 1 open. Confirm the SiTime configuration and startup. LM1 · 0 Ω bring-up link. Verify J6 lands and match the antenna. C209 · 1.60 mm reserved for a 1.45 mm maximum part. Check enclosure clearance.",
       ),
+      ..if review.fanout is Some(result) {
+        fan_view(result, url)
+      } else {
+        []
+      },
       ..if review.returns is Some(nets) {
-        [h_returns(nets, url)]
+        [h_returns(nets, url, fan~)]
       } else {
         []
       },

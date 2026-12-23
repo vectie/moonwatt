@@ -38,7 +38,9 @@ fn t2_review(review : String, dir : String) -> Unit raise {
   let g = i_baseline(prefix)
   let model = @compiler.index(g.parts, g.traces, g.planes)
   let parent = elaborate_t2(spec)
-  let ordered = build is { "board": "T2-H", .. }
+  let fan = build is { "board": "T2-I", .. }
+  let prior_file = if fan { "public/t2-h/T2." } else { "public/t2-g/T2." }
+  let ordered = fan || build is { "board": "T2-H", .. }
   let regions = ordered || build is { "board": "T2-G", .. }
   let bores = if regions {
     let b = g_verified_bores(prefix, g)
@@ -56,7 +58,7 @@ fn t2_review(review : String, dir : String) -> Unit raise {
     }
     let (expected, report) = if regions {
       let (h, log, _) = if ordered {
-        h_compile(profile)
+        h_compile(profile, fan~)
       } else {
         g_compile(profile)
       }
@@ -249,15 +251,15 @@ fn t2_review(review : String, dir : String) -> Unit raise {
     let cfg : ESpec = @json.from_json(profile)
     if ordered {
       let prior = t_reference(
-        i_baseline("public/t2-g/T2."),
-        "public/t2-g/T2.copper.json",
+        i_baseline(prior_file),
+        prior_file + "copper.json",
       )
       guard after.uncovered_mm <= prior.uncovered_mm + 0.001 &&
-        transitions <= 374 &&
+        transitions <= (if fan { 370 } else { 374 }) &&
         stubs == 0 &&
         r.screens.values().all(v => v.coupled > 0 && !v.outside()) else {
         fail(
-          "Rev H reference or signal regression \{after.uncovered_mm} mm / \{transitions} transfers / \{stubs} stubs",
+          "Ordered reference or signal regression \{after.uncovered_mm} mm / \{transitions} transfers / \{stubs} stubs",
         )
       }
     } else if regions {
@@ -320,8 +322,13 @@ fn t2_review(review : String, dir : String) -> Unit raise {
   if bundle && packet is { "review": Object(review_fields), .. } {
     review_fields["barrels"] = f_barrels(g, stubs, prefix, bores~)
     if ordered {
-      let old = i_baseline("public/t2-g/T2.")
-      let prior = t_reference(old, "public/t2-g/T2.copper.json")
+      let old = i_baseline(prior_file)
+      let prior = t_reference(old, prior_file + "copper.json")
+      if fan {
+        review_fields["fanout"] = fan_evidence(
+          old, g, prior_file, prefix, bores,
+        )
+      }
       let old_drills = g_bores(old)
       let rows : Array[Json] = []
       let nets = model.nets.keys().collect()

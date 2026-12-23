@@ -33,7 +33,17 @@ fn h_changes(
   review : JointReview,
   url : String,
 ) -> Array[Html] {
-  let changed = paths.filter(s => s.old_p != s.old_n || s.p != s.n)
+  let fan = review.profile is { "parent": "T2-H", .. }
+  let from = if fan { "H" } else { "G" }
+  let to = if fan { "I" } else { "H" }
+  let prior = "/?source=t2-" + from.to_lower() + "&view="
+  let changed = paths.filter(s => {
+    if fan {
+      s.old_p != s.p || s.old_n != s.n
+    } else {
+      s.old_p != s.old_n || s.p != s.n
+    }
+  })
   let rows = []
   for s in paths {
     if !changed.contains(s) && s.name != "HDMI_TX_SBD" {
@@ -61,14 +71,14 @@ fn h_changes(
         td([
           a(
             escape=true,
-            href="/?source=t2-g&view=copper&net=" + pcb_encode(first + "_P"),
+            href=prior + "copper&net=" + pcb_encode(first + "_P"),
             h_layers(s.old_p),
           ),
         ]),
         td([
           a(
             escape=true,
-            href="/?source=t2-g&view=copper&net=" + pcb_encode(first + "_N"),
+            href=prior + "copper&net=" + pcb_encode(first + "_N"),
             h_layers(s.old_n),
           ),
         ]),
@@ -81,18 +91,24 @@ fn h_changes(
     )
   }
   [
-    p(
-      "C286 moved to the connector side. Both blind drilling spans remain. Hole count alone cannot establish a change in fabrication cost.",
-    ),
-    div(class="t2-files", [
-      a(
-        escape=true,
-        href=url + "board&side=back&ref=C286&net=USB3_OTG0_SSTX1_N",
-        "C286 · back",
-      ),
-      a(escape=true, href=url + "copper&net=HDMI_TX2_P", "HDMI D2"),
-      a(escape=true, href=url + "copper&net=HDMI_TX_SBD_N", "HDMI SBD"),
-    ]),
+    ..if fan {
+      []
+    } else {
+      [
+        p(
+          "C286 moved to the connector side. Both blind drilling spans remain. Hole count alone cannot establish a change in fabrication cost.",
+        ),
+        div(class="t2-files", [
+          a(
+            escape=true,
+            href=url + "board&side=back&ref=C286&net=USB3_OTG0_SSTX1_N",
+            "C286 · back",
+          ),
+          a(escape=true, href=url + "copper&net=HDMI_TX2_P", "HDMI D2"),
+          a(escape=true, href=url + "copper&net=HDMI_TX_SBD_N", "HDMI SBD"),
+        ]),
+      ]
+    },
     details([
       summary(
         "Compare layer sequences and estimated P/N delay · " +
@@ -100,17 +116,21 @@ fn h_changes(
         " paths",
       ),
       p(
-        "Arrows show copper layers across series parts. Each delay is the absolute difference between the two legs. Select a path to open Rev H or a previous sequence to open Rev G.",
+        "Arrows show copper layers across series parts. Each delay is the absolute difference between the two legs. Select a path to open Rev " +
+        to +
+        " or a previous sequence to open Rev " +
+        from +
+        ".",
       ),
       table([
         thead([
           tr([
             th("Channel"),
-            th("G · P"),
-            th("G · N"),
-            th("H · P / N"),
-            th("G · ps"),
-            th("H · ps"),
+            th(from + " · P"),
+            th(from + " · N"),
+            th(to + " · P / N"),
+            th(from + " · ps"),
+            th(to + " · ps"),
           ]),
         ]),
         tbody(rows),
@@ -144,7 +164,9 @@ struct HReturn {
 }
 
 ///|
-fn h_returns(items : Array[HReturn], url : String) -> Html {
+fn h_returns(items : Array[HReturn], url : String, fan~ : Bool = false) -> Html {
+  let from = if fan { "H" } else { "G" }
+  let to = if fan { "I" } else { "H" }
   let rows = items.copy()
   rows.sort_by((a, b) => (b.now_mm - b.prior_mm).compare(a.now_mm - a.prior_mm))
   let loss = rows.filter(x => x.now_mm > x.prior_mm)
@@ -161,10 +183,10 @@ fn h_returns(items : Array[HReturn], url : String) -> Html {
       thead([
         tr([
           th("Net"),
-          th("G · mm"),
-          th("H · mm"),
-          th("G · blind"),
-          th("H · blind"),
+          th(from + " · mm"),
+          th(to + " · mm"),
+          th(from + " · blind"),
+          th(to + " · blind"),
         ]),
       ]),
       tbody(
@@ -175,7 +197,7 @@ fn h_returns(items : Array[HReturn], url : String) -> Html {
             td([
               a(
                 escape=true,
-                href="/?source=t2-g&view=" + q,
+                href="/?source=t2-" + from.to_lower() + "&view=" + q,
                 pi_round3(x.prior_mm),
               ),
             ]),

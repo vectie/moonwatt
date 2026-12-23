@@ -156,3 +156,21 @@ test "signal and power measurements use centreline length rather than Manhattan 
     assert_true(@opt.is_signal(n))
   }
 }
+
+///|
+test "fine reference sampling resolves a slit between the original midpoints" {
+  let slit = "M0 0 380 0 380 500 380 1500 420 1500 420 500 380 500 380 0 1000 0 1000 2000 0 2000Z"
+  let a = trace("DATA", "F.Cu", 0, 1000, 1000, 1000)
+  assert_eq(@opt.coverage([a], slit, slit).uncovered_mm, 0.0)
+  for pitch in [10, 20] {
+    let v = @opt.coverage([a], slit, slit, pitch_um=pitch)
+    assert_eq(v.signal_mm, 1.0)
+    assert_eq(v.uncovered_mm, 0.04)
+  }
+  for pitch in [-1, 0] {
+    let invalid = Some(@opt.coverage([a], slit, slit, pitch_um=pitch)) catch {
+      _ => None
+    }
+    assert_true(invalid is None)
+  }
+}

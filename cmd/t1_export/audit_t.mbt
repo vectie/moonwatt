@@ -92,7 +92,12 @@ fn t_pair(
 ///|
 /// Project L1/L3 to L2 and L4/L6 to L5. L3/L4 may also couple to the
 /// neighboring power fill. This is a geometry screen, not a field solution.
-fn t_reference(g : Geometry, file : String) -> @opt.Coverage raise {
+fn t_reference(
+  g : Geometry,
+  file : String,
+  pitch_um~ : Int32 = 200,
+  focus? : Set[String],
+) -> @opt.Coverage raise {
   guard @json.parse(@fs.read_file_to_string(file))
     is { "contours": Array(fills), .. } else {
     fail("No reference fills")
@@ -107,7 +112,14 @@ fn t_reference(g : Geometry, file : String) -> @opt.Coverage raise {
   guard planes.contains("In1.Cu") && planes.contains("In4.Cu") else {
     fail("Missing ground plane")
   }
-  let watched = g.traces.filter(t => s_monitored(t.net) && t.layer != "via")
+  let watched = g.traces.filter(t => {
+    s_monitored(t.net) &&
+    t.layer != "via" &&
+    (match focus {
+      Some(ns) => ns.contains(t.net)
+      None => true
+    })
+  })
   @opt.coverage(
     watched.map(t => {
       ..t,
@@ -119,6 +131,7 @@ fn t_reference(g : Geometry, file : String) -> @opt.Coverage raise {
     }),
     planes["In1.Cu"],
     planes["In4.Cu"],
+    pitch_um~,
   )
 }
 

@@ -104,6 +104,7 @@ fn board(
   rev~ : String = "B",
   width~ : Int32 = @t1.WIDTH,
   height~ : Int32 = @t1.HEIGHT,
+  ground_gap~ : Int32 = 0,
   drill_spans~ : Map[Int32, (String, String)] = Map([]),
 ) -> String {
   let d = onboard(rev)
@@ -162,7 +163,7 @@ fn board(
       )
     }
   }
-  finish_board(out, nets, parts, rev, width, height, planes)
+  finish_board(out, nets, parts, rev, width, height, planes, ground_gap)
 }
 
 ///|
@@ -285,6 +286,7 @@ fn finish_board(
   width : Int32,
   height : Int32,
   planes : Array[@t1.Zone]?,
+  ground_gap : Int32,
 ) -> String {
   fn push(s : String) -> Unit {
     out.write_string(s + "\n")
@@ -299,7 +301,7 @@ fn finish_board(
     }) {
     let xy = z.polygon.map(p => "(xy \{pos(p.0,p.1)})").join(" ")
     push(
-      "(zone (net \{nets[z.net]})(net_name \"\{z.net}\")(layer \"\{z.layer}\")(hatch edge 0.5)(connect_pads yes(clearance \{if rev == "I" || rev == "J" || uses_k_stack(rev) { "0.135" } else { "0.16" }}))(min_thickness 0.15)(fill yes(thermal_gap 0.3)(thermal_bridge_width 0.3))(polygon (pts \{xy})))",
+      "(zone (net \{nets[z.net]})(net_name \"\{z.net}\")(layer \"\{z.layer}\")(hatch edge 0.5)(connect_pads yes(clearance \{if ground_gap > 0 && z.net=="GND" {mm(ground_gap)}else if rev == "I" || rev == "J" || uses_k_stack(rev) { "0.135" } else { "0.16" }}))(min_thickness 0.15)(fill yes(thermal_gap 0.3)(thermal_bridge_width 0.3))(polygon (pts \{xy})))",
     )
   }
   fn silk(x : Int32, y : Int32, s : String) -> Unit {

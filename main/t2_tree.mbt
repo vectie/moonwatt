@@ -1,6 +1,8 @@
 ///|
 fn T1Desk::t2_letter(m : T1Desk) -> String {
-  if m.ordered {
+  if m.fanout {
+    "I"
+  } else if m.ordered {
     "H"
   } else if m.regional {
     "G"

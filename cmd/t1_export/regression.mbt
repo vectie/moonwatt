@@ -205,6 +205,26 @@ fn assessment(
               fail("Stale Rev H evidence")
             }
             sources.push(("T2-H", hp))
+            let ip = "public/t2-i/T2."
+            if @fs.path_exists(ip + "compile.json") {
+              guard @json.parse(@fs.read_file_to_string(ip + "compile.json"))
+                is {
+                  "board": "T2-I",
+                  "joint": {
+                    "source": String(h_source),
+                    "copper": String(h_copper),
+                    "rules": i_checks,
+                    ..
+                  },
+                  ..
+                } &&
+                h_source == review_hash(hp + "json") &&
+                h_copper == review_hash(hp + "copper.json") &&
+                i_checks == @json.to_json(e_rules()) else {
+                fail("Stale Rev I evidence")
+              }
+              sources.push(("T2-I", ip))
+            }
           }
         }
       }

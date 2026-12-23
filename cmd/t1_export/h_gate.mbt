@@ -1,15 +1,20 @@
 ///|
-/// Rebuild from the archived G copper and drill schedule.
+/// Rebuild H from the archived G board, or I from H, including each drill schedule.
 /// Compare both terminal paths of forks.
-fn h_compile(profile : Json) -> (Geometry, Json, Array[GBore]) raise {
-  let prefix = "public/t2-g/T2."
+fn h_compile(
+  profile : Json,
+  fan~ : Bool = false,
+) -> (Geometry, Json, Array[GBore]) raise {
+  let prefix = if fan { "public/t2-h/T2." } else { "public/t2-g/T2." }
+  let parent = if fan { "T2-H" } else { "T2-G" }
   let base = i_baseline(prefix)
   let original = g_verified_bores(prefix, base)
   let build = @json.parse(@fs.read_file_to_string(prefix + "compile.json"))
   guard build is Object(obj) &&
-    obj["board"] is "T2-G" &&
+    obj["board"] is String(id) &&
+    id == parent &&
     profile is { "steps": Array(steps), .. } else {
-    fail("Expected G and ordered branches")
+    fail("Expected parent and ordered branches")
   }
   let cfg : ESpec = @json.from_json(profile)
   let spec : @compiler.Spec = @json.from_json(obj["spec"])
@@ -20,6 +25,10 @@ fn h_compile(profile : Json) -> (Geometry, Json, Array[GBore]) raise {
   let all = f_groups(keys, direct)
   let mut h = base
   for step in steps {
+    if fan {
+      h = fan_step(h, step, all, direct)
+      continue
+    }
     guard step is { "name": String(root), .. } &&
       all.iter().find_first(b => b.roots.contains(root)) is Some(b) else {
       fail("Unknown channel " + step.stringify())
@@ -27,12 +36,27 @@ fn h_compile(profile : Json) -> (Geometry, Json, Array[GBore]) raise {
     h = h_change(h, step, b, direct)
     println(root + " " + h_show(h, b, direct))
   }
-  h = g_direct(h, "SARADC_VIN0_BOOT", saving=true)
-  h = g_stitch(g_slide(h))
+  if fan {
+    if profile is { "shorten": Array(names), .. } {
+      for id in names {
+        guard id is String(n) && g_control(n) && !s_monitored(n) else {
+          fail("Not an auxiliary line")
+        }
+        h = g_direct(h, n, saving=true)
+      }
+    }
+    h = g_compact(h)
+  } else {
+    h = g_direct(h, "SARADC_VIN0_BOOT", saving=true)
+  }
+  h = if fan { fan_ground(g_slide(h), base) } else { g_stitch(g_slide(h)) }
   h = h_compact(h, all, direct)
   let r = { ..k_router(h), width: 122000, }
   global_returns(r, spec, additional=high_repairs(h))
   h = g_retire({ ..h, traces: r.traces, }, base)
+  if fan {
+    h = fan_reduce(h, base)
+  }
   h = h_drill_clearance(
     h,
     Set::from_iter(all.map(b => b.nets).flatten().iter()),
@@ -40,6 +64,13 @@ fn h_compile(profile : Json) -> (Geometry, Json, Array[GBore]) raise {
   let bores = g_bores(h)
   let before = e_summary(base, keys, mapping, bores=original)
   let after = e_summary(h, keys, mapping, bores~)
+  if fan && after is Object(data) {
+    let summary = data.copy()
+    summary.remove("samples")
+    summary.remove("channels")
+    println(@json.to_json(summary).stringify())
+    println(fan_delta(base, h))
+  }
   let log : Array[Json] = []
   let f = i_baseline("public/t2-f/T2.")
   for key in keys {
@@ -67,7 +98,17 @@ fn h_compile(profile : Json) -> (Geometry, Json, Array[GBore]) raise {
       "n": b,
     })
   }
-  guard cfg.parent == "T2-G" &&
+  if fan {
+    guard h.parts == base.parts &&
+      spec.rails.all(r => {
+        base.traces.filter(t => t.net == r.0) ==
+        h.traces.filter(t => t.net == r.0)
+      }) &&
+      profile is { "reference_gap_um": 110, .. } else {
+      fail("Fanout changed board or pours")
+    }
+  }
+  guard cfg.parent == parent &&
     cfg.max_stubs == 0 &&
     keys.length() == 42 &&
     t_channels(h, direct~).length() == 42 &&
@@ -82,7 +123,7 @@ fn h_compile(profile : Json) -> (Geometry, Json, Array[GBore]) raise {
     if p == q {
       continue
     }
-    guard p.id == "C286" &&
+    guard (!fan && p.id == "C286") &&
       q == @opt.place(p, q.x, q.y, turns=3) &&
       e_fits({ ..h, parts: h.parts.filter(x => x.id != q.id), }, q) else {
       fail("Site regression " + q.id)
@@ -90,16 +131,27 @@ fn h_compile(profile : Json) -> (Geometry, Json, Array[GBore]) raise {
   }
   let active = Set::from_iter(all.map(b => b.nets).flatten().iter())
   fn fixed(t : @t1.Track) {
-    t.net != "GND" && t.net != "SARADC_VIN0_BOOT" && !active.contains(t.net)
+    t.net != "GND" &&
+    !(fan && g_control(t.net)) &&
+    t.net != "SARADC_VIN0_BOOT" &&
+    !active.contains(t.net)
   }
   guard base.traces.filter(fixed) == h.traces.filter(fixed) else {
     fail("Reserved copper changed")
   }
   let transfers = h.traces.filter(t => t.layer == "via" && s_monitored(t.net))
-  guard transfers.length() <= 374 &&
+  if fan {
+    for t in transfers {
+      if @opt.reference_gap(t, h.parts, h.traces).unwrap_or(999) > 1.494524 {
+        println("Distant return \{t.net} \{t.x} \{t.y}")
+      }
+    }
+    println("transitions " + transfers.length().to_string())
+  }
+  guard transfers.length() <= (if fan { 370 } else { 374 }) &&
     transfers.all(t => {
       @opt.reference_gap(t, h.parts, h.traces).unwrap_or(999.0) <=
-      cfg.max_return_mm
+      (if fan { cfg.max_return_mm.min(1.494524) } else { cfg.max_return_mm })
     }) else {
     fail("Reference gap or transition count")
   }
@@ -144,7 +196,7 @@ fn h_compile(profile : Json) -> (Geometry, Json, Array[GBore]) raise {
       })
     }
   }
-  obj["board"] = "T2-H"
+  obj["board"] = if fan { "T2-I" } else { "T2-H" }
   obj["joint"] = {
     "profile": profile,
     "source": review_hash(prefix + "json"),

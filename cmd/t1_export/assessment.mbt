@@ -482,7 +482,7 @@ fn assess_t(
     limit=1.5,
     lesson="return",
   )
-  let bores = if name == "T2-G" || name == "T2-H" {
+  let bores = if name == "T2-G" || name == "T2-H" || name == "T2-I" {
     g_verified_bores(prefix, g)
   } else {
     []

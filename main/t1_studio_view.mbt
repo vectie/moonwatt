@@ -21,9 +21,9 @@ fn u_header(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
       ]),
       div(
         [
-          "T2-H", "T2-G", "T2-F", "T2-E", "T2-D", "T2-C", "T2-B", "T2", "U", "T",
-          "S", "R", "Q", "P", "O", "N", "M", "L", "K", "J", "I", "H", "G", "F", "E",
-          "D", "C", "B",
+          "T2-I", "T2-H", "T2-G", "T2-F", "T2-E", "T2-D", "T2-C", "T2-B", "T2", "U",
+          "T", "S", "R", "Q", "P", "O", "N", "M", "L", "K", "J", "I", "H", "G", "F",
+          "E", "D", "C", "B",
         ].map(rev => {
           a(
             escape=true,
@@ -31,25 +31,15 @@ fn u_header(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
               u_share_url({
                 ..m,
                 t2: rev.has_prefix("T2"),
-                synthesis: rev == "T2-B" ||
-                rev == "T2-C" ||
-                rev == "T2-D" ||
-                rev == "T2-E" ||
-                rev == "T2-F" ||
-                rev == "T2-G" ||
-                rev == "T2-H",
-                ordered: rev == "T2-H",
-                regional: rev == "T2-G" || rev == "T2-H",
-                robust: rev == "T2-D" ||
-                rev == "T2-E" ||
-                rev == "T2-F" ||
-                rev == "T2-G" ||
-                rev == "T2-H",
-                bundle: rev == "T2-F" || rev == "T2-G" || rev == "T2-H",
-                joint: rev == "T2-E" ||
-                rev == "T2-F" ||
-                rev == "T2-G" ||
-                rev == "T2-H",
+                synthesis: rev.has_prefix("T2-"),
+                fanout: rev == "T2-I",
+                ordered: ["T2-H", "T2-I"].contains(rev),
+                regional: ["T2-G", "T2-H", "T2-I"].contains(rev),
+                robust: ["T2-D", "T2-E", "T2-F", "T2-G", "T2-H", "T2-I"].contains(
+                  rev,
+                ),
+                bundle: ["T2-F", "T2-G", "T2-H", "T2-I"].contains(rev),
+                joint: ["T2-E", "T2-F", "T2-G", "T2-H", "T2-I"].contains(rev),
                 tree: rev == "T2-C",
                 studio: { ..m.studio, via: -1, },
               })
@@ -65,13 +55,16 @@ fn u_header(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
                 joint: false,
                 regional: false,
                 ordered: false,
+                fanout: false,
               }) +
               "&ref=" +
               pcb_encode(m.selection) +
               "&net=" +
               pcb_encode(m.net)
             },
-            if rev == "T2-H" {
+            if rev == "T2-I" {
+              "T2 Rev I"
+            } else if rev == "T2-H" {
               "T2 Rev H"
             } else if rev == "T2-G" {
               "T2 Rev G"

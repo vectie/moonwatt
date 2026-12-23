@@ -39,6 +39,15 @@ type FaceFragment
 
 type FaceMark
 
+#derive(Eq, @json.FromJson)
+type FanoutConflict
+
+#derive(Eq, @json.FromJson)
+type FanoutNet
+
+#derive(Eq, @json.FromJson)
+type FanoutReview
+
 type FrameStats
 
 #derive(Eq, @json.FromJson)

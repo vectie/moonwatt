@@ -235,8 +235,8 @@ test "G retains the measured F baseline and labels the prototype HOLD" {
 test "H reports drilling and missing samples separately from impedance failures" {
   guard @json.parse(@fs.read_file_to_string("public/assessment.json"))
     is { "boards": Array(boards), "regression": Array(changes), .. } &&
-    boards.last() is Some({ "board": "T2-H", "decision": "HOLD", .. }) &&
-    changes.last()
+    boards.any(v => v is { "board": "T2-H", "decision": "HOLD", .. }) &&
+    changes.iter().find_first(v => v is { "to": "T2-H", .. })
     is Some({ "from": "T2-G", "to": "T2-H", "changes": Array(rows), .. }) else {
     fail("Missing H comparison")
   }
@@ -260,5 +260,34 @@ test "H reports drilling and missing samples separately from impedance failures"
   assert_true(
     html.contains("t2-h/T2.review.zip") &&
     html.contains("source=t2-h&amp;view=compare"),
+  )
+}
+
+///|
+test "Rev I retains H as the comparison parent and exposes manufacturing changes" {
+  guard @json.parse(@fs.read_file_to_string("public/assessment.json"))
+    is { "boards": Array(boards), "regression": Array(changes), .. } &&
+    boards.last() is Some({ "board": "T2-I", "decision": "HOLD", .. }) &&
+    changes.last()
+    is Some({ "from": "T2-H", "to": "T2-I", "changes": Array(rows), .. }) else {
+    fail("Missing comparison")
+  }
+  assert_true(
+    rows.any(item => {
+      item
+      is {
+        "key": "制造/盲孔数量",
+        "before": 64,
+        "after": Number(m, ..),
+        "result": "better",
+        ..
+      } &&
+      m < 64
+    }),
+  )
+  let html = @fs.read_file_to_string("public/review.html")
+  assert_true(
+    html.contains("t2-i/T2.review.zip") &&
+    html.contains("source=t2-i&amp;view=compare"),
   )
 }
