@@ -1,6 +1,8 @@
 ///|
 fn T1Desk::t2_letter(m : T1Desk) -> String {
-  if m.bundle {
+  if m.regional {
+    "G"
+  } else if m.bundle {
     "F"
   } else if m.joint {
     "E"

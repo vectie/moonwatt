@@ -1,0 +1,303 @@
+{
+  "parent": "T2-F",
+  "assembly": "HOLD",
+  "width_um": 122000,
+  "height_um": 111500,
+  "layers": 6,
+  "oscillator_mv": 1800,
+  "clock_keepout_um": 300,
+  "min_reserve_um": 150,
+  "max_skew_mm": 0.25,
+  "max_return_mm": 1.5,
+  "max_switch_area_mm2": 8.111,
+  "max_delay_growth_ps": 1,
+  "max_stubs": 14,
+  "regions": [
+    {
+      "laminate": true,
+      "roots": [
+        "ETH1_TRX0",
+        "ETH1_TRX1"
+      ],
+      "sites": [
+        {
+          "id": "U409",
+          "x": 18150,
+          "y": 21200,
+          "range": 1800,
+          "rotate": 3
+        }
+      ],
+      "release": [],
+      "trial_count": 1,
+      "passes": 90,
+      "seed": 5
+    },
+    {
+      "laminate": true,
+      "roots": [
+        "HOST0"
+      ],
+      "sites": [],
+      "release": [],
+      "trial_count": 1,
+      "passes": 60,
+      "seed": 8
+    },
+    {
+      "laminate": true,
+      "roots": [
+        "ETH0_TRX0",
+        "ETH0_TRX1"
+      ],
+      "sites": [
+        {
+          "id": "U209",
+          "x": 97400,
+          "y": 52800,
+          "range": 3100,
+          "rotate": 2
+        }
+      ],
+      "release": [],
+      "trial_count": 1,
+      "passes": 55,
+      "seed": 0
+    },
+    {
+      "laminate": true,
+      "roots": [
+        "ETH0_TRX2",
+        "ETH0_TRX3"
+      ],
+      "sites": [
+        {
+          "id": "U208",
+          "x": 97800,
+          "y": 57000,
+          "range": 3500,
+          "rotate": 2
+        }
+      ],
+      "release": [],
+      "trial_count": 1,
+      "passes": 53,
+      "seed": 5
+    },
+    {
+      "laminate": true,
+      "roots": [
+        "HDMI_TX_D2"
+      ],
+      "sites": [],
+      "release": [],
+      "trial_count": 1,
+      "passes": 68,
+      "seed": 0
+    },
+    {
+      "laminate": true,
+      "roots": [
+        "USB3_OTG0_SSTX2"
+      ],
+      "sites": [],
+      "release": [],
+      "trial_count": 1,
+      "passes": 52,
+      "seed": 4
+    },
+    {
+      "laminate": true,
+      "roots": [
+        "PCIE20_1_TX",
+        "PCIE20_1_RX"
+      ],
+      "sites": [
+        {
+          "id": "R356",
+          "x": 62100,
+          "y": 44950,
+          "range": 2000,
+          "rotate": 0
+        },
+        {
+          "id": "R358",
+          "x": 62100,
+          "y": 45850,
+          "range": 2000,
+          "rotate": 0
+        },
+        {
+          "id": "R359",
+          "x": 61800,
+          "y": 47450,
+          "range": 2000,
+          "rotate": 0
+        },
+        {
+          "id": "R360",
+          "x": 61800,
+          "y": 48900,
+          "range": 2000,
+          "rotate": 0
+        }
+      ],
+      "release": [],
+      "trial_count": 1,
+      "passes": 46,
+      "seed": 10
+    },
+    {
+      "laminate": false,
+      "roots": [
+        "MIPI_DPHY_CSI0"
+      ],
+      "sites": [],
+      "release": [],
+      "trial_count": 1,
+      "passes": 88,
+      "seed": 6
+    },
+    {
+      "laminate": true,
+      "roots": [
+        "MIPI_DPHY_CSI2"
+      ],
+      "sites": [
+        {
+          "id": "J38",
+          "x": 62100,
+          "y": 80480,
+          "range": 0,
+          "rotate": 0
+        }
+      ],
+      "release": [
+        "CAM2_GPIO",
+        "I2C5_SCL"
+      ],
+      "trial_count": 1,
+      "passes": 62,
+      "seed": 0
+    },
+    {
+      "laminate": true,
+      "roots": [
+        "TX"
+      ],
+      "sites": [
+        {
+          "id": "C8",
+          "x": 39300,
+          "y": 19000,
+          "range": 3000,
+          "rotate": 0
+        },
+        {
+          "id": "C9",
+          "x": 41100,
+          "y": 19000,
+          "range": 3000,
+          "rotate": 0
+        }
+      ],
+      "release": [],
+      "trial_count": 1,
+      "passes": 40,
+      "seed": 10
+    },
+    {
+      "laminate": true,
+      "roots": [
+        "D"
+      ],
+      "sites": [],
+      "release": [],
+      "trial_count": 1,
+      "passes": 77,
+      "seed": 0
+    },
+    {
+      "roots": [],
+      "only": [],
+      "release": [
+        "I2C3_SDA"
+      ],
+      "sites": [],
+      "laminate": true,
+      "trial_count": 1,
+      "passes": 48,
+      "seed": 0
+    }
+  ],
+  "match": [
+    "TX",
+    "SERVICE",
+    "DP_TX_AUX"
+  ],
+  "refine": [
+    "ETH1_TRX3"
+  ],
+  "repair": [
+    {
+      "roots": [
+        "HDMI_TX1"
+      ],
+      "only": [
+        "HDMI_TX1_P"
+      ],
+      "release": [],
+      "sites": [],
+      "laminate": true,
+      "trial_count": 1,
+      "passes": 48,
+      "seed": 2
+    },
+    {
+      "roots": [
+        "HDMI_TX_SBD"
+      ],
+      "only": [],
+      "release": [],
+      "sites": [],
+      "laminate": true,
+      "trial_count": 1,
+      "passes": 48,
+      "seed": 3
+    },
+    {
+      "roots": [
+        "ETH1_TRX3"
+      ],
+      "only": [],
+      "release": [],
+      "sites": [],
+      "laminate": true,
+      "trial_count": 1,
+      "passes": 48,
+      "seed": 4
+    },
+    {
+      "roots": [
+        "USB3_OTG0_SSTX1"
+      ],
+      "only": [],
+      "release": [],
+      "sites": [],
+      "laminate": true,
+      "trial_count": 1,
+      "passes": 48,
+      "seed": 0
+    }
+  ],
+  "trim": [
+    "GPIO2_A7--GPIO4_B0--PUPDCTL2"
+  ],
+  "splice": [
+    "DP_TX_AUX"
+  ],
+  "prune": true,
+  "finish": [
+    "TYPEC0_TX1"
+  ]
+}

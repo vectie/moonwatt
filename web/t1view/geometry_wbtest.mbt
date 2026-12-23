@@ -15,6 +15,7 @@ fn sample() -> Scene raise {
     board_h: 113000,
     parts: d.parts,
     tracks: d.traces,
+    bores: Map([]),
     fills: [],
     face: 0,
     rear: false,
@@ -274,4 +275,14 @@ test "Hidden BGA pads and thermal holes can be picked through the focused housin
   assert_true(via.hit(q, x, y) is Hole(387))
   assert_true(via.see_through(via.ref_part("U23")))
   assert_false(via.see_through(via.ref_part("U22")))
+}
+
+///|
+test "blind vias render and pick only on foils belonging to their barrels" {
+  let s = { ..sample(), bores: Map([(2, (0, 2)), (3, (3, 5))]), }
+  for i in 0..<6 {
+    assert_eq(s.drilled(2, i), i < 3)
+    assert_eq(s.drilled(3, i), i >= 3)
+    assert_true(s.drilled(4, i))
+  }
 }

@@ -339,7 +339,11 @@ fn e_limit(g : Geometry, t : @t1.Track, root : String) -> Int32 {
 
 ///|
 /// Fit both widths without removing an existing coupling sample.
-fn e_impedance(g : Geometry, sections? : Array[String]) -> Geometry {
+fn e_impedance(
+  g : Geometry,
+  sections? : Array[String],
+  strict~ : Bool = false,
+) -> Geometry {
   let ts = g.traces.copy()
   let h = { ..g, traces: ts, }
   for root in sections.unwrap_or_else(() => t_pairs(g.parts)) {
@@ -401,10 +405,30 @@ fn e_impedance(g : Geometry, sections? : Array[String]) -> Geometry {
             total += error * error
           }
           let cost = peak * peak +
-            (if w > limit && limit >= 120 { 160.0 } else { 0.0 }) +
+            (if w > limit && limit >= 120 {
+              if strict {
+                20.0
+              } else {
+                160.0
+              }
+            } else {
+              0.0
+            }) +
+            (if strict && peak > goal * 0.10 { 1200.0 } else { 0.0 }) +
             0.15 * total +
             0.005 * (w - old.width).abs().to_double()
-          if cost < loss && (w <= old.width || e_clear(h, prop)) {
+          if cost < loss &&
+            (
+              w <= old.width ||
+              (if strict {
+                !h.traces.any(t => foreign_touch(t, prop, clearance=101)) &&
+                !h.parts.any(p => {
+                  copper_on_body(p, prop, rounded=true, clearance=101)
+                })
+              } else {
+                e_clear(h, prop)
+              })
+            ) {
             best = prop
             loss = cost
           }
@@ -482,48 +506,9 @@ fn e_slide(g : Geometry, key : String, direct : Set[String]) -> Geometry raise {
       let t = loc.traces[id]
       let dx = (t.u - t.x).clamp(min=-1, max=1)
       let dy = (t.v - t.y).clamp(min=-1, max=1)
-      fn shift(z : XY, s : Int32) -> (Int32, @t1.Track, XY)? {
-        let adj = []
-        for i, q in loc.traces {
-          if id != i &&
-            q.net == t.net &&
-            (z == (q.x, q.y) || z == (q.u, q.v)) &&
-            (q.layer == t.layer || q.layer == "via") {
-            adj.push(i)
-          }
-        }
-        guard adj is [j] else { return None }
-        let q = loc.traces[j]
-        if q.layer == "via" {
-          return None
-        }
-        for part in loc.parts {
-          if part.pads.any(b => {
-              b.net == t.net && r_cell(b.x, b.y, 0) == r_cell(z.0, z.1, 0)
-            }) {
-            return None
-          }
-        }
-        let rev = z == (q.x, q.y)
-        let (bx, by) = if rev { (q.u, q.v) } else { (q.x, q.y) }
-        let ax = (z.0 - bx).clamp(min=-1, max=1)
-        let ay = (z.1 - by).clamp(min=-1, max=1)
-        let det = dx * ay - dy * ax
-        if det == 0 || s % det != 0 {
-          return None
-        }
-        let u = z.0 + RS * ax * (s / det)
-        let v = z.1 + RS * ay * (s / det)
-        if (u - bx) * ax + (v - by) * ay < RS {
-          return None
-        }
-        Some(
-          (j, if rev { { ..q, x: u, y: v, } } else { { ..q, u, v, } }, (u, v)),
-        )
-      }
       for s in [-2, -1, 1, 2] {
-        guard shift((t.x, t.y), s) is Some((j, b, pt)) &&
-          shift((t.u, t.v), s) is Some((k, c, qt)) else {
+        guard e_bend_shift(loc, id, dx, dy, (t.x, t.y), s) is Some((j, b, pt)) &&
+          e_bend_shift(loc, id, dx, dy, (t.u, t.v), s) is Some((k, c, qt)) else {
           continue
         }
         if (qt.0 - pt.0) * dx + (qt.1 - pt.1) * dy < RS {
@@ -568,4 +553,51 @@ fn e_slide(g : Geometry, key : String, direct : Set[String]) -> Geometry raise {
     }
   }
   result
+}
+
+///|
+fn e_bend_shift(
+  loc : Geometry,
+  id : Int32,
+  dx : Int32,
+  dy : Int32,
+  z : XY,
+  s : Int32,
+) -> (Int32, @t1.Track, XY)? {
+  let t = loc.traces[id]
+  let adj = []
+  for i, q in loc.traces {
+    if id != i &&
+      q.net == t.net &&
+      (z == (q.x, q.y) || z == (q.u, q.v)) &&
+      (q.layer == t.layer || q.layer == "via") {
+      adj.push(i)
+    }
+  }
+  guard adj is [j] else { return None }
+  let q = loc.traces[j]
+  if q.layer == "via" {
+    return None
+  }
+  for part in loc.parts {
+    if part.pads.any(b => {
+        b.net == t.net && r_cell(b.x, b.y, 0) == r_cell(z.0, z.1, 0)
+      }) {
+      return None
+    }
+  }
+  let rev = z == (q.x, q.y)
+  let (bx, by) = if rev { (q.u, q.v) } else { (q.x, q.y) }
+  let ax = (z.0 - bx).clamp(min=-1, max=1)
+  let ay = (z.1 - by).clamp(min=-1, max=1)
+  let det = dx * ay - dy * ax
+  if det == 0 || s % det != 0 {
+    return None
+  }
+  let u = z.0 + RS * ax * (s / det)
+  let v = z.1 + RS * ay * (s / det)
+  if (u - bx) * ax + (v - by) * ay < RS {
+    return None
+  }
+  Some((j, if rev { { ..q, x: u, y: v, } } else { { ..q, u, v, } }, (u, v)))
 }

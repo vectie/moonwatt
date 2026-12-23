@@ -1,6 +1,7 @@
 ///|
 #derive(Eq, FromJson)
 struct T1Layout {
+  bores : Array[GBarrel]?
   parts : Array[@t1.Part]
   traces : Array[@t1.Track]
   planes : Array[@t1.Zone]
@@ -44,6 +45,7 @@ struct T1Desk {
   t2 : Bool
   synthesis : Bool
   tree : Bool
+  regional : Bool
   bundle : Bool
   joint : Bool
   robust : Bool
@@ -83,7 +85,7 @@ struct T1Desk {
 
 ///|
 fn t1_requested() -> Bool {
-  ["t1", "t2", "t2-b", "t2-c", "t2-d", "t2-e", "t2-f"].contains(
+  ["t1", "t2", "t2-b", "t2-c", "t2-d", "t2-e", "t2-f", "t2-g"].contains(
     route_param("source"),
   ) &&
   !pcb_inspector_requested() &&
@@ -133,6 +135,7 @@ fn t1_initial(
   t2~ : Bool = false,
   synthesis~ : Bool = false,
   tree~ : Bool = false,
+  regional~ : Bool = false,
   bundle~ : Bool = false,
   joint~ : Bool = false,
   robust~ : Bool = false,
@@ -142,6 +145,7 @@ fn t1_initial(
     synthesis,
     tree,
     robust,
+    regional,
     bundle,
     joint,
     ambient: None,
@@ -263,7 +267,9 @@ fn t1_initial(
 
 ///|
 fn t1_path(rev : String) -> String {
-  if rev == "T2-F" {
+  if rev == "T2-G" {
+    "/t2-g/T2."
+  } else if rev == "T2-F" {
     "/t2-f/T2."
   } else if rev == "T2-E" {
     "/t2-e/T2."
@@ -586,7 +592,9 @@ fn T1Desk::base_change(m : T1Desk, msg : T1Msg) -> T1Desk {
 
 ///|
 fn t1_plot_url(m : T1Desk) -> String {
-  let url = if m.bundle {
+  let url = if m.regional {
+    "/?source=t2-g&view=" + m.view
+  } else if m.bundle {
     "/?source=t2-f&view=" + m.view
   } else if m.joint {
     "/?source=t2-e&view=" + m.view
@@ -615,7 +623,8 @@ fn t1_plot_url(m : T1Desk) -> String {
 ///|
 fn mount_t1() -> Unit {
   let tree = route_param("source") == "t2-c"
-  let bundle = route_param("source") == "t2-f"
+  let regional = route_param("source") == "t2-g"
+  let bundle = regional || route_param("source") == "t2-f"
   let joint = bundle || route_param("source") == "t2-e"
   let robust = joint || route_param("source") == "t2-d"
   let synthesis = robust || tree || route_param("source") == "t2-b"
@@ -625,7 +634,9 @@ fn mount_t1() -> Unit {
   } else {
     t1_initial("board", rev=route_param("rev")).rev
   }
-  let asset = if bundle {
+  let asset = if regional {
+    "T2-G"
+  } else if bundle {
     "T2-F"
   } else if joint {
     "T2-E"
@@ -658,6 +669,7 @@ fn mount_t1() -> Unit {
             synthesis~,
             tree~,
             robust~,
+            regional~,
             bundle~,
             joint~,
           ),
@@ -736,7 +748,9 @@ fn mount_t1() -> Unit {
               put(
                 g("document"),
                 "title",
-                (if bundle {
+                (if regional {
+                  "T2 Rev G"
+                } else if bundle {
                   "T2 Rev F"
                 } else if joint {
                   "T2 Rev E"

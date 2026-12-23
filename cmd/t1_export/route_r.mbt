@@ -35,6 +35,8 @@ struct RGrid {
   r : Router
   mask : FixedArray[Int32]
   drill : FixedArray[Bool]
+  // For split laminates track fixed copper exclusions independently.
+  halves : FixedArray[Int32]
   cost : FixedArray[Int32]
   parent : FixedArray[Int32]
   epoch : FixedArray[Int32]
@@ -77,6 +79,10 @@ fn RGrid::paint(g : RGrid, t : @t1.Track) -> Unit {
         let k = a + b * RX
         if gap < 328 {
           g.drill[k] = true
+          if g.halves.length() > 0 {
+            g.halves[k] = g.halves[k] |
+              (if via || layer < 0 { 3 } else { 1 << (layer % 2) })
+          }
         }
         if gap < 168 {
           if via {
@@ -93,11 +99,12 @@ fn RGrid::paint(g : RGrid, t : @t1.Track) -> Unit {
 }
 
 ///|
-fn RGrid::new(r : Router) -> RGrid {
+fn RGrid::new(r : Router, split~ : Bool = false) -> RGrid {
   let g : RGrid = {
     r,
     mask: FixedArray::make(RC * 4, 0),
     drill: FixedArray::make(RC, false),
+    halves: FixedArray::make(if split { RC } else { 0 }, 0),
     cost: FixedArray::make(RC * 4, 0),
     parent: FixedArray::make(RC * 4, 0),
     epoch: FixedArray::make(RC * 4, 0),
@@ -122,6 +129,10 @@ fn RGrid::new(r : Router) -> RGrid {
           let d = i_land_gap(p, a, i * RS, j * RS)
           if d < (if a.drill > 0 { 434.0 } else { 338.0 }) {
             g.drill[k] = true
+            if g.halves.length() > 0 {
+              g.halves[k] = g.halves[k] |
+                (if a.drill > 0 { 3 } else { 1 << face })
+            }
           }
           if d < (if a.drill > 0 { 269.0 } else { 168.0 }) {
             if a.drill > 0 {

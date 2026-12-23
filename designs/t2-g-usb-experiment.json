@@ -1,0 +1,50 @@
+{
+  "start": "public/t2-g/T2.",
+  "paths": [
+    {
+      "roots": [
+        "USB3_OTG0_SSRX2"
+      ],
+      "only": [],
+      "release": [
+        "GPIO2_A7"
+      ],
+      "sites": [],
+      "laminate": true,
+      "trial_count": 1,
+      "passes": 28,
+      "seed": 0,
+      "stitch": true
+    },
+    {
+      "roots": [
+        "USB3_OTG0_SSRX2"
+      ],
+      "only": [],
+      "release": [
+        "GPIO2_A7"
+      ],
+      "sites": [],
+      "laminate": true,
+      "trial_count": 1,
+      "passes": 28,
+      "seed": 2,
+      "stitch": true
+    },
+    {
+      "roots": [
+        "USB3_OTG0_SSRX2"
+      ],
+      "only": [],
+      "release": [
+        "GPIO2_A7"
+      ],
+      "sites": [],
+      "laminate": true,
+      "trial_count": 1,
+      "passes": 28,
+      "seed": 5,
+      "stitch": true
+    }
+  ]
+}

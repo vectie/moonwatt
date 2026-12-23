@@ -1,4 +1,27 @@
 ///|
+#derive(Eq, FromJson)
+struct GBarrel {
+  index : Int32
+  net : String
+  x : Int32
+  y : Int32
+  first : Int32
+  last : Int32
+}
+
+///|
+fn T1Layout::span(d : T1Layout, t : @t1.Track) -> (Int32, Int32) {
+  if d.bores is Some(holes) {
+    for h in holes {
+      if h.x == t.x && h.y == t.y && h.net == t.net {
+        return (h.first - 1, h.last - 1)
+      }
+    }
+  }
+  (0, 5)
+}
+
+///|
 /// Keyed by the actual contour so separate islands of the same rail remain distinct.
 let u_refills : Map[String, @opt.FillIndex?] = Map([])
 
@@ -37,7 +60,12 @@ fn u_contacts(d : T1Layout, m : T1Desk, t : @t1.Track) -> Array[String] {
     }
     false
   })
+  let (start, end) = d.span(t)
   for i, layer in @studio.foils {
+    if i < start || i > end {
+      contacts[i] = ""
+      continue
+    }
     if unknown.contains(layer) {
       contacts[i] += (if contacts[i] == "" { "" } else { " + " }) + "Fill?"
     }
@@ -46,7 +74,12 @@ fn u_contacts(d : T1Layout, m : T1Desk, t : @t1.Track) -> Array[String] {
 }
 
 ///|
-fn u_barrel(t : @t1.Track, states : Array[String]) -> Html {
+fn u_barrel(
+  t : @t1.Track,
+  states : Array[String],
+  start~ : Int32 = 0,
+  end~ : Int32 = 5,
+) -> Html {
   let cx = 111
   let half = (t.width.to_double() * 0.06).round().to_int()
   let bore = (@opt.via_drill(t.width).to_double() * 0.06).round().to_int()
@@ -74,13 +107,16 @@ fn u_barrel(t : @t1.Track, states : Array[String]) -> Html {
       let color = @studio.palette[l]
       let center = top + h / 2
       let row = [14, 43, 96, 132, 184, 213][l]
-      let status = states[l]
-      let open = status == "" || status == "Fill?"
+      let present = l >= start && l <= end
+      let status = if present { states[l] } else { "No bore" }
+      let open = !present || status == "" || status == "Fill?"
       block(48, top, 126, h, "#1b2b3d")
       if !open {
         block(48, top, 126, h, color)
       }
-      block(cx - half, top, half * 2, h, color)
+      if present {
+        block(cx - half, top, half * 2, h, color)
+      }
       shapes.push(
         @svg.line(x1=32, y1=row, x2=48, y2=center, stroke=color, stroke_width=1),
       )
@@ -119,8 +155,12 @@ fn u_barrel(t : @t1.Track, states : Array[String]) -> Html {
       )
     }
   }
-  block(cx - bore - 2, y(1), 2 * bore + 4, y(12) - y(1), "#ffc465")
-  block(cx - bore, y(0), 2 * bore, y(13) - y(0), "#0d1826")
+  let a = y(1 + 2 * start)
+  let b = y(2 + 2 * end)
+  block(cx - bore - 2, a, 2 * bore + 4, b - a, "#ffc465")
+  let top = if start == 0 { y(0) } else { a + 2 }
+  let bottom = if end == 5 { y(13) } else { b - 2 }
+  block(cx - bore, top, 2 * bore, bottom - top, "#0d1826")
   @svg.svg(class="u-section-plot", view_box="0 0 290 228", shapes)
 }
 
@@ -147,11 +187,23 @@ fn u_span(states : Array[String]) -> (Int32, Int32)? {
 ///|
 fn u_section(emit : @rabbita.Emit[T1Msg], d : T1Layout, m : T1Desk) -> Html {
   let t = d.traces[m.studio.via]
+  let (start, end) = d.span(t)
   let drill = @opt.via_drill(t.width)
   let states = u_contacts(d, m, t)
   section(class="u-section", [
     div([
-      strong("Through via · " + t.net),
+      strong(
+        if (start, end) == (0, 5) {
+          "Through via · " + t.net
+        } else {
+          "Blind L" +
+          (start + 1).to_string() +
+          "–L" +
+          (end + 1).to_string() +
+          " · " +
+          t.net
+        },
+      ),
       button(
         title="Close section",
         attrs=attrs([("aria-label", "Close section")]),
@@ -159,14 +211,14 @@ fn u_section(emit : @rabbita.Emit[T1Msg], d : T1Layout, m : T1Desk) -> Html {
         desk_icon("close"),
       ),
     ]),
-    u_barrel(t, states),
+    u_barrel(t, states, start~, end~),
     code("Ø " + u_mm(drill) + " drill · Ø " + u_mm(t.width) + " land (mm)"),
     if u_span(states) is Some((first, last)) {
       let front = u_mm(
-        (@studio.foil_z(first) - @studio.foil_z(0)).round().to_int(),
+        (@studio.foil_z(first) - @studio.foil_z(start)).round().to_int(),
       )
       let back = u_mm(
-        (@studio.foil_z(5) - @studio.foil_z(last)).round().to_int(),
+        (@studio.foil_z(end) - @studio.foil_z(last)).round().to_int(),
       )
       p(
         "L" +

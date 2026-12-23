@@ -385,6 +385,7 @@ fn RAudit::pairs(
   g : Geometry,
   sections? : Array[String],
   reasons~ : Bool = false,
+  bores~ : Array[GBore] = [],
 ) -> Unit {
   let names = r.hits.keys().collect()
   names.sort()
@@ -432,7 +433,17 @@ fn RAudit::pairs(
           lo = lo.min(depth)
           hi = hi.max(depth)
         }
-        stub = stub.max(lo.max(1.6 - hi))
+        if !bores.any(q => {
+            q.net == t.net &&
+            q.x == t.x &&
+            q.y == t.y &&
+            (
+              (q.first == 1 && q.last == 3 && lo == 0.0 && hi == 0.73) ||
+              (q.first == 4 && q.last == 6 && lo == 0.87 && hi == 1.6)
+            )
+          }) {
+          stub = stub.max(lo.max(1.6 - hi))
+        }
         continue
       }
       let len = @opt.length(t)

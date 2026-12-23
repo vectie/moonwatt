@@ -26,7 +26,8 @@ async fn main {
   let args = @env.args()
   let global = args.contains("--global")
   let tree = args.contains("--rev-c")
-  let bundle = args.contains("--rev-f")
+  let regions = args.contains("--rev-g")
+  let bundle = regions || args.contains("--rev-f")
   let joint = args.contains("--rev-e")
   let robust = args.contains("--rev-d")
   let profile = match
@@ -36,11 +37,14 @@ async fn main {
       x != "--rev-c" &&
       x != "--rev-d" &&
       x != "--rev-e" &&
-      x != "--rev-f"
+      x != "--rev-f" &&
+      x != "--rev-g"
     }) {
     [_, path, ..] => path
     _ =>
-      if bundle {
+      if regions {
+        "designs/t2-g.json"
+      } else if bundle {
         "designs/t2-f.json"
       } else if joint {
         "designs/t2-e.json"
@@ -57,7 +61,9 @@ async fn main {
   let command = [
     "run", "cmd/t1_export", "--target", "native", "--release", "--",
   ]
-  let action = if bundle {
+  let action = if regions {
+    "--regions"
+  } else if bundle {
     "--bundle"
   } else if joint {
     "--joint"

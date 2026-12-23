@@ -482,9 +482,10 @@ fn assess_t(
     limit=1.5,
     lesson="return",
   )
+  let bores = if name == "T2-G" { g_verified_bores(prefix, g) } else { [] }
   let mut stubs = 0
   for pair in t_pairs(g.parts) {
-    stubs += t_pair(g, pair).stubs
+    stubs += t_pair(g, pair, bores~).stubs
   }
   a.add(
     "信号",

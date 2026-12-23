@@ -104,6 +104,7 @@ fn board(
   rev~ : String = "B",
   width~ : Int32 = @t1.WIDTH,
   height~ : Int32 = @t1.HEIGHT,
+  drill_spans~ : Map[Int32, (String, String)] = Map([]),
 ) -> String {
   let d = onboard(rev)
   let layers = if ["D", "E", "F", "G"].contains(rev) {
@@ -148,10 +149,12 @@ fn board(
   for i, p in parts {
     push(footprint(p, i, nets, false, rev~))
   }
-  for t in traces {
+  for i, t in traces {
     if t.layer == "via" {
+      let (start, end) = drill_spans.get(i).unwrap_or(("F.Cu", "B.Cu"))
+      let kind = if drill_spans.contains(i) { " blind" } else { "" }
       push(
-        "(via (at \{pos(t.x,t.y)}) (size \{mm(t.width)}) (drill \{mm(@opt.via_drill(t.width))}) (layers \"F.Cu\" \"B.Cu\") (net \{nets[t.net]}))",
+        "(via\{kind} (at \{pos(t.x,t.y)}) (size \{mm(t.width)}) (drill \{mm(@opt.via_drill(t.width))}) (layers \"\{start}\" \"\{end}\") (net \{nets[t.net]}))",
       )
     } else {
       push(

@@ -177,8 +177,12 @@ fn Brush::marks(b : Brush) -> Unit {
   }
   if s.via >= 0 && s.via < s.tracks.length() {
     let hole = s.tracks[s.via]
-    let planes = s.planes()
+    let planes = s.planes().filter(i => s.drilled(s.via, i))
+    if planes.is_empty() {
+      return
+    }
     if s.exploded() {
+      let z = s.surface(planes.last().unwrap())
       b.plane(z)
       let (u, v) = b.lens.point(
         hole.x.to_double(),
@@ -339,7 +343,7 @@ fn Scene::hit(s : Scene, q : Projection, x : Double, y : Double) -> Target {
     let mut gap = reach
     let mut best = Empty
     for j, t in s.tracks {
-      if t.layer == "via" {
+      if t.layer == "via" && s.drilled(j, i) {
         let d = dist(t, u, w) - t.width.to_double() / 2
         if d < gap {
           best = Hole(j)

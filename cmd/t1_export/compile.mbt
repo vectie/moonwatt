@@ -265,6 +265,7 @@ fn t2_export(
   tree~ : Bool = false,
   robust~ : Bool = false,
   bundle~ : Bool = false,
+  bores? : Array[GBore],
   joint~ : Bool = false,
 ) -> Unit raise {
   let ps = g.parts
@@ -278,7 +279,9 @@ fn t2_export(
       .replace_all(old="T1-U", new="T2")
       .replace_all(
         old="T1 / U",
-        new=if bundle {
+        new=if bores is Some(_) {
+          "T2 / G"
+        } else if bundle {
           "T2 / F"
         } else if joint {
           "T2 / E"
@@ -295,7 +298,9 @@ fn t2_export(
       .replace_all(old="T1 Compute", new="T2 Compute")
       .replace_all(
         old="(rev \"U\")",
-        new=if bundle {
+        new=if bores is Some(_) {
+          "(rev \"G\")"
+        } else if bundle {
           "(rev \"F\")"
         } else if joint {
           "(rev \"E\")"
@@ -318,7 +323,9 @@ fn t2_export(
     if global {
       assembly.replace_all(
         old="T1-U",
-        new=if bundle {
+        new=if bores is Some(_) {
+          "T2-G"
+        } else if bundle {
           "T2-F"
         } else if joint {
           "T2-E"
@@ -341,13 +348,24 @@ fn t2_export(
   libraries(dir, ps, rev~)
   write(
     "kicad_pcb",
-    board(ps, g.traces, rev~, width~, height~, planes=g.planes),
+    board(
+      ps,
+      g.traces,
+      rev~,
+      width~,
+      height~,
+      planes=g.planes,
+      drill_spans=g_drill_map(bores.unwrap_or([])),
+    ),
   )
   let packet : Json = {
     "parts": ps,
     "traces": g.traces,
     "planes": g.planes,
     "buses": @t1.trunks(),
+  }
+  if bores is Some(entries) && packet is Object(data) {
+    data["bores"] = @json.to_json(entries)
   }
   write("json", packet.stringify())
   @fs.write_string_to_file(

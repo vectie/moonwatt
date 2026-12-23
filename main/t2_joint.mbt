@@ -88,6 +88,7 @@ struct BundleBus {
 ///|
 #derive(Eq, FromJson)
 struct JointReview {
+  moves : Array[GMovement]?
   buses : Array[BundleBus]?
   parent_uncovered_mm : Double?
   groups : Array[BundleTrial]?
@@ -101,8 +102,9 @@ struct JointReview {
 ///|
 fn joint_panel(j : JointReview, review : T2Review, design : T1Layout) -> Html {
   let bundle = j.groups is Some(_)
-  let from = if bundle { "E" } else { "D" }
-  let to = if bundle { "F" } else { "E" }
+  let regional = j.moves is Some(_)
+  let from = if regional { "F" } else if bundle { "E" } else { "D" }
+  let to = if regional { "G" } else if bundle { "F" } else { "E" }
   let url = "/?source=t2-" + to.to_lower() + "&view="
   let d = j.before
   let e = j.after
@@ -139,7 +141,9 @@ fn joint_panel(j : JointReview, review : T2Review, design : T1Layout) -> Html {
     class="t2-joint",
     [
       h3(
-        if bundle {
+        if regional {
+          "Rev F → G · Placement and channel routing"
+        } else if bundle {
           "Rev E → F · Group routing and signal integrity"
         } else {
           "Rev D → E · Clock, switch nodes and differential channels"
@@ -196,6 +200,11 @@ fn joint_panel(j : JointReview, review : T2Review, design : T1Layout) -> Html {
       p(
         "X202 · 24 MHz, 1.8 V, pin 1 open. Confirm the SiTime configuration and startup. LM1 · 0 Ω bring-up link. Verify J6 lands and match the antenna. C209 · 1.60 mm reserved for a 1.45 mm maximum part. Check enclosure clearance.",
       ),
+      ..if j.moves is Some(changes) {
+        g_changes(changes, design, url, j)
+      } else {
+        []
+      },
       ..if j.buses is Some(buses) {
         [
           h3("Bus routing · P3 return paths"),
@@ -262,7 +271,11 @@ fn joint_panel(j : JointReview, review : T2Review, design : T1Layout) -> Html {
             p(
               "Top and bottom lengths use the nominal 1.60 mm channel model. The section view uses foil centres. Ground distance is measured to the nearest GND transfer.",
             ),
-            t1_download("stubs.csv", "Via coordinates and spans", rev="T2-F"),
+            t1_download(
+              "stubs.csv",
+              "Via coordinates and spans",
+              rev="T2-" + to,
+            ),
             table([
               thead([
                 tr([

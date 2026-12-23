@@ -226,11 +226,11 @@ fn Brush::foil(b : Brush, i : Int32) -> Unit {
     }
   }
   put(b.ctx, "lineCap", "round")
-  for t in s.tracks {
+  for index, t in s.tracks {
     if t.layer == layer {
       b.wire(t.x, t.y, t.u, t.v, t.width, ink)
     }
-    if t.layer == "via" {
+    if t.layer == "via" && s.drilled(index, i) {
       b.dot(t.x, t.y, t.width / 2, if masked { "#369367" } else { "#85b3c4" })
     }
   }
@@ -259,7 +259,7 @@ fn Brush::foil(b : Brush, i : Int32) -> Unit {
       b.word(x, y, 1150, text, "#fffceb", 13000)
     }
   }
-  // Drills pass through every foil. A via aperture here represents the
+  // Drill only the physical span. A via aperture here represents the
   // drill, independent of whether a fabricator tents its mask.
   for part in s.parts {
     for a in part.pads {
@@ -269,8 +269,8 @@ fn Brush::foil(b : Brush, i : Int32) -> Unit {
       }
     }
   }
-  for t in s.tracks {
-    if t.layer == "via" {
+  for index, t in s.tracks {
+    if t.layer == "via" && s.drilled(index, i) {
       b.dot(
         t.x,
         t.y,
@@ -337,8 +337,8 @@ fn Brush::highlight(b : Brush, i : Int32) -> Unit {
     }
   }
   // Keep the drill visible even where traces terminate inside the annulus.
-  for t in s.tracks {
-    if t.layer != "via" || t.net != s.net {
+  for index, t in s.tracks {
+    if t.layer != "via" || t.net != s.net || !s.drilled(index, i) {
       continue
     }
     if !s.mask || s.exploded() || (i != 0 && i != 5) {

@@ -5,6 +5,7 @@ pub(all) struct Scene {
   legend : String
   parts : Array[@t1.Part]
   tracks : Array[@t1.Track]
+  bores : Map[Int32, (Int32, Int32)]
   fills : Array[(String, String, String)]
   face : Int32
   rear : Bool
@@ -321,4 +322,14 @@ fn Scene::project(
     s.board_h.to_double() / 2 * d +
     rise * (lo + hi) / 2
   { a, b, c, d, e, f, rise, scale, }
+}
+
+///|
+/// Bore bounds are zero-based, inclusive foil indices. Unlisted holes
+/// retain the through-via convention used by the earlier boards.
+fn Scene::drilled(s : Scene, index : Int32, foil : Int32) -> Bool {
+  match s.bores.get(index) {
+    Some((lo, hi)) => foil >= lo && foil <= hi
+    None => true
+  }
 }

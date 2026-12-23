@@ -38,14 +38,25 @@ fn t2_review(review : String, dir : String) -> Unit raise {
   let g = i_baseline(prefix)
   let model = @compiler.index(g.parts, g.traces, g.planes)
   let parent = elaborate_t2(spec)
-  let bundle = build is { "board": "T2-F", .. }
+  let regions = build is { "board": "T2-G", .. }
+  let bores = if regions {
+    let b = g_verified_bores(prefix, g)
+    g_drill_check(g, b, file + "kicad_pcb")
+    b
+  } else {
+    []
+  }
+  let bundle = regions || build is { "board": "T2-F", .. }
   let joint = bundle || build is { "board": "T2-E", .. }
   let robust = joint || build is { "board": "T2-D", .. }
   let base = if joint {
     guard build is { "joint": { "profile": profile, .. }, .. } else {
       fail("Missing E profile")
     }
-    let (expected, report) = if bundle {
+    let (expected, report) = if regions {
+      let (h, log, _) = g_compile(profile)
+      (h, log)
+    } else if bundle {
       f_compile(profile)
     } else {
       e_compile(profile)
@@ -135,7 +146,7 @@ fn t2_review(review : String, dir : String) -> Unit raise {
   }
   r.resources(i_baseline("public/t1-q/T1-Q.").parts)
   r.interfaces()
-  r.pairs(g, reasons=true)
+  r.pairs(g, reasons=true, bores~)
   r.rails(g)
   r.rgmii(g)
   let sites : Array[RSite] = @json.from_json(
@@ -195,7 +206,7 @@ fn t2_review(review : String, dir : String) -> Unit raise {
   }
   let mut stubs = 0
   for n in t_pairs(g.parts) {
-    stubs += t_pair(g, n).stubs
+    stubs += t_pair(g, n, bores~).stubs
   }
   let (old_margin, prior) = t2_pi("public/t1-u/T1-U.")
   let (margin, pi) = t2_pi(prefix, dense_bank=robust)
@@ -231,7 +242,18 @@ fn t2_review(review : String, dir : String) -> Unit raise {
       fail("Missing E limits")
     }
     let cfg : ESpec = @json.from_json(profile)
-    if bundle {
+    if regions {
+      let parent = i_baseline("public/t2-f/T2.")
+      let prior = t_reference(parent, "public/t2-f/T2.copper.json")
+      guard after.uncovered_mm <= prior.uncovered_mm + 0.001 &&
+        transitions <= 374 &&
+        stubs < 59 &&
+        r.screens.values().filter(v => v.outside()).count() < 10 else {
+        fail(
+          "Rev G reference or signal regression \{after.uncovered_mm} mm / \{transitions} transfers",
+        )
+      }
+    } else if bundle {
       let parent = i_baseline("public/t2-e/T2.")
       let projected = t_reference(parent, "public/t2-e/T2.copper.json")
       guard after.uncovered_mm <= projected.uncovered_mm + 0.001 &&
@@ -278,7 +300,7 @@ fn t2_review(review : String, dir : String) -> Unit raise {
     },
   }
   if bundle && packet is { "review": Object(review_fields), .. } {
-    review_fields["barrels"] = f_barrels(g, stubs, prefix)
+    review_fields["barrels"] = f_barrels(g, stubs, prefix, bores~)
   }
   @fs.write_string_to_file(prefix + "compare.json", packet.stringify())
   @fs.write_string_to_file(prefix + "som.csv", som_csv(model))

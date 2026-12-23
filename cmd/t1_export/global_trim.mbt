@@ -88,10 +88,18 @@ fn global_trim(r : Router, reach~ : Int32 = 4200, only~ : String = "") -> Unit {
 }
 
 ///|
-fn global_returns(r : Router, spec : @compiler.Spec) -> Unit {
+fn global_returns(
+  r : Router,
+  spec : @compiler.Spec,
+  additional~ : Set[String] = Set([]),
+) -> Unit {
   let vias = r.traces.filter(t => {
     t.layer == "via" &&
-    (spec.signals.contains(t.net) || @opt.can_control(t.net))
+    (
+      spec.signals.contains(t.net) ||
+      @opt.can_control(t.net) ||
+      additional.contains(t.net)
+    )
   })
   for t in vias {
     if @opt.reference_gap(t, r.parts, r.traces).unwrap_or(999.0) <= 1.5 {

@@ -329,7 +329,9 @@ fn t2_report(emit : @rabbita.Emit[T1Msg], m : T1Desk, d : T1Layout) -> Html {
                 tr([
                   th("Layout"),
                   th(
-                    if m.bundle {
+                    if m.regional {
+                      "T2-F"
+                    } else if m.bundle {
                       "T2-E"
                     } else if m.joint {
                       "T2-D"
@@ -435,7 +437,16 @@ fn t2_report(emit : @rabbita.Emit[T1Msg], m : T1Desk, d : T1Layout) -> Html {
         href="data:application/json;charset=utf-8," +
           pcb_encode(j.profile.stringify(indent=2)),
         attrs=attrs([
-          ("download", if m.bundle { "t2-f.json" } else { "t2-e.json" }),
+          (
+            "download",
+            if m.regional {
+              "t2-g.json"
+            } else if m.bundle {
+              "t2-f.json"
+            } else {
+              "t2-e.json"
+            },
+          ),
         ]),
         "Save Rev " + m.t2_letter() + " recipe · excludes ambient preview",
       )

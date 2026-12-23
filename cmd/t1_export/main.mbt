@@ -25,6 +25,14 @@ fn onboard(rev : String) -> Bool {
 ///|
 fn main {
   let args = @env.args()
+  if args is [_, "--regions", design, dir] {
+    g_export(design, dir)
+    return
+  }
+  if args is [_, "--replan", config, out] {
+    g_trial(config, out)
+    return
+  }
   if args is [_, "--bundle", profile, dir] {
     compile_bundle(profile, dir)
     return

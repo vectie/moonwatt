@@ -130,6 +130,9 @@ fn SRoute::search(
   style? : UStyle,
   single_layer~ : Bool = false,
   market? : SRoute,
+  external~ : Bool = false,
+  transfer~ : Int32 = 0,
+  laminate~ : Bool = false,
 ) -> Array[Int32] {
   let g = s.g
   let source = if reverse { a.to.unwrap() } else { a.pin }
@@ -148,7 +151,7 @@ fn SRoute::search(
   g.run += 1
   let epoch = g.run
   for z in 0..<(if s.carrier { 3 } else { 4 }) {
-    if !source.hole && z != source.cell / RC {
+    if (external && z > 1) || (!source.hole && z != source.cell / RC) {
       continue
     }
     let cell = source.cell % RC + z * RC
@@ -178,7 +181,10 @@ fn SRoute::search(
     }
     let z = k / RC
     let xy = k % RC
-    let hole = !g.drill[xy] &&
+    let hole = (
+        !g.drill[xy] ||
+        (external && laminate && g.halves.length() > 0 && g.halves[xy] != 3)
+      ) &&
       (!constrained || s.returns[xy]) &&
       s.own_holes[xy] == 0 &&
       (s.fee >= 0 || s.use_count[4 * RC + xy] == 0)
@@ -216,7 +222,11 @@ fn SRoute::search(
     }
     for dir in 0..<(if ground || !hole { 8 } else { 12 }) {
       let via = dir >= 8
-      if via && s.bundle && single_layer {
+      if via &&
+        (
+          (s.bundle && single_layer) ||
+          (external && (single_layer || (!laminate && dir > 9)))
+        ) {
         continue
       }
       let j = match dir {
@@ -229,6 +239,9 @@ fn SRoute::search(
         6 => k - RX + 1
         7 => k - RX - 1
         _ => xy + (dir - 8) * RC
+      }
+      if external && via && laminate && dir - 8 > 1 && z > 1 {
+        continue
       }
       if g.epoch[j] == -epoch || (g.epoch[j] == epoch && g.cost[j] <= here + 10) {
         continue
@@ -341,6 +354,21 @@ fn SRoute::search(
         }
         let pos = if via { 4 * RC + xy } else { j }
         price += m.history[pos] + (if m.use_count[pos] > 0 { m.fee } else { 0 })
+      }
+      if via {
+        if external &&
+          laminate &&
+          g.drill[xy] &&
+          ((z <= 1 && dz <= 1) || (g.halves[xy] & (1 << (z % 2))) != 0) {
+          continue
+        }
+        if laminate && external && (z > 1 || dz > 1) && (z - dz).abs() != 2 {
+          continue
+        }
+        price += transfer
+        if external && laminate && (z > 1 || dz > 1) {
+          price -= 245
+        }
       }
       let cost = here + price
       if g.epoch[j] == epoch && g.cost[j] <= cost {

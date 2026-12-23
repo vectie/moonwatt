@@ -28,6 +28,7 @@ pub(all) struct Scene {
   legend : String
   parts : Array[@t1.Part]
   tracks : Array[@t1.Track]
+  bores : Map[Int32, (Int32, Int32)]
   fills : Array[(String, String, String)]
   face : Int32
   rear : Bool

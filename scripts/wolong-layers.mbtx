@@ -235,18 +235,18 @@ fn main {
   println("# T2 改版附加核对 · HOLD")
   println("")
   println(
-    "[主审查](WOLONG_BOARD_REVIEW.md) · [168 条通道](WOLONG_ROUTES.md) · [复算脚本](../scripts/wolong-layers.mbtx)",
+    "[主审查](WOLONG_BOARD_REVIEW.md) · [210 条通道](WOLONG_ROUTES.md) · [复算脚本](../scripts/wolong-layers.mbtx)",
   )
   println("")
   println(
-    "在 MoonWatt 根目录运行 `moon run scripts/wolong-layers.mbtx`。四版分别使用自己的布局和端点数据。",
+    "在 MoonWatt 根目录运行 `moon run scripts/wolong-layers.mbtx`。五版分别使用自己的布局和端点数据。",
   )
   println("")
   println(
     "按 compare.json 中 42 组端点路径统计，逐个核对过孔坐标是否见于布局。按路径顺序压缩相邻重复的铜层名。层序包含跨串联件的各段，不推断相邻两个层名之间一定存在过孔。孔数差是通道统计，含共享通道，不能当作可删除的物理过孔数。",
   )
   println("")
-  for prefix in ["t1-u/T1-U", "t2-d/T2", "t2-e/T2", "t2-f/T2"] {
+  for prefix in ["t1-u/T1-U", "t2-d/T2", "t2-e/T2", "t2-f/T2", "t2-g/T2"] {
     audit(prefix)
   }
   println("## 下一版的验证顺序")

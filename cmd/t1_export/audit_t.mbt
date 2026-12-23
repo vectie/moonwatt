@@ -59,7 +59,11 @@ fn t_stub_layers(
 }
 
 ///|
-fn t_pair(g : Geometry, root : String) -> TPair raise {
+fn t_pair(
+  g : Geometry,
+  root : String,
+  bores~ : Array[GBore] = [],
+) -> TPair raise {
   let p = root + "_P"
   let n = root + "_N"
   let legs = g.traces.filter(t => t.net == p || t.net == n)
@@ -69,7 +73,7 @@ fn t_pair(g : Geometry, root : String) -> TPair raise {
   for t in legs {
     if t.layer == "via" {
       vias += 1
-      if t_stub_layers(t, legs) != (1, 6) {
+      if !g_landed(t, bores, t_stub_layers(t, legs)) {
         stubs += 1
       }
     } else if t.layer.has_prefix("In") {

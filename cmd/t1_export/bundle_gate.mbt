@@ -79,7 +79,12 @@ fn f_gate(
 /// Use final trace indices for direct links to the studio's via section.
 /// The report counts barrels, independently of how many endpoint paths
 /// traverse them. Unused barrel lengths below use the channel model.
-fn f_barrels(g : Geometry, expected : Int32, prefix : String) -> Json raise {
+fn f_barrels(
+  g : Geometry,
+  expected : Int32,
+  prefix : String,
+  bores~ : Array[GBore] = [],
+) -> Json raise {
   let pairs = t_pairs(g.parts)
   let tracks : Map[String, Array[@t1.Track]] = Map([])
   for root in pairs {
@@ -115,7 +120,7 @@ fn f_barrels(g : Geometry, expected : Int32, prefix : String) -> Json raise {
     guard a < b && @opt.reference_gap(t, g.parts, g.traces) is Some(mm) else {
       fail("Unresolved transfer " + t.net)
     }
-    if (a, b) == (1, 6) {
+    if g_landed(t, bores, (a, b)) {
       continue
     }
     let first = depth(a)

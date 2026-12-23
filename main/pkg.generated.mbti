@@ -42,6 +42,12 @@ type FaceMark
 type FrameStats
 
 #derive(Eq, @json.FromJson)
+type GBarrel
+
+#derive(Eq, @json.FromJson)
+type GMovement
+
+#derive(Eq, @json.FromJson)
 type JointBarrel
 
 #derive(Eq, @json.FromJson)

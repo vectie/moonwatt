@@ -62,6 +62,7 @@ pub fn Board::net_svg(Self, String) -> String raise InvestigationError
 pub fn Board::parse(String, path~ : String) -> Self raise InvestigationError
 pub fn Board::search(Self, String, offset? : Int32, limit? : Int32) -> @json.Json raise InvestigationError
 pub fn Board::summary(Self) -> @json.Json raise InvestigationError
+pub fn Board::via_barrels(Self) -> Array[ViaBarrel] raise InvestigationError
 
 pub struct Copper {
   // private fields
@@ -93,6 +94,17 @@ pub fn NetWorkspace::circuit(Self, Array[String], expanded? : Array[Int32], prob
 pub fn NetWorkspace::diagram(Self, String) -> @json.Json raise InvestigationError
 pub fn NetWorkspace::experiment(Self, String, String, Int32, Int32, Int32) -> @json.Json raise InvestigationError
 pub fn NetWorkspace::select(Self, String, String, start? : Int32, finish? : Int32, retain_report? : Bool, retain_drawing? : Bool, defer_large? : Bool, defer_route? : Bool, defer_board? : Bool) -> @json.Json raise InvestigationError
+
+#derive(Eq, @json.ToJson)
+pub struct ViaBarrel {
+  net : String
+  x_nm : Int64
+  y_nm : Int64
+  pad_nm : Int64
+  drill_nm : Int64
+  first : String
+  last : String
+}
 
 // Type aliases
 

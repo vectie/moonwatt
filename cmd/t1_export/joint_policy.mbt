@@ -160,15 +160,16 @@ fn e_summary(
   g : Geometry,
   keys : Array[String],
   mapping : Map[String, String],
+  bores~ : Array[GBore] = [],
 ) -> Json raise {
   let direct = Set::from_iter(mapping.keys())
   let pairs = keys.map(k => e_pair(g, k, direct))
   let audit = RAudit::new(g.parts, Set([]), aliases=mapping, removed=[])
-  audit.pairs(g, reasons=true)
+  audit.pairs(g, reasons=true, bores~)
   let z = []
   let mut stubs = 0
   for key in t_pairs(g.parts) {
-    stubs += t_pair(g, key).stubs
+    stubs += t_pair(g, key, bores~).stubs
     if audit.screens.get(key) is Some(v) {
       let row : Json = {
         "root": key,

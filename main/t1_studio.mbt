@@ -213,6 +213,12 @@ fn T1Desk::u_scene(m : T1Desk) -> @studio.Scene? {
     },
     parts: d.parts,
     tracks: d.traces,
+    bores: Map::from_iter(
+      d.bores
+      .unwrap_or([])
+      .iter()
+      .map(b => (b.index, (b.first - 1, b.last - 1))),
+    ),
     fills: m.fills.unwrap_or([]).map(z => (z.layer, z.net, z.d)),
     assembly,
     face: m.u_face(),
