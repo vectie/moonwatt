@@ -267,6 +267,7 @@ fn t2_export(
   bundle~ : Bool = false,
   bores? : Array[GBore],
   ordered~ : Bool = false,
+  layout~ : Bool = false,
   fan~ : Bool = false,
   joint~ : Bool = false,
 ) -> Unit raise {
@@ -281,7 +282,9 @@ fn t2_export(
       .replace_all(old="T1-U", new="T2")
       .replace_all(
         old="T1 / U",
-        new=if fan {
+        new=if layout {
+          "T2 / J"
+        } else if fan {
           "T2 / I"
         } else if ordered {
           "T2 / H"
@@ -304,7 +307,9 @@ fn t2_export(
       .replace_all(old="T1 Compute", new="T2 Compute")
       .replace_all(
         old="(rev \"U\")",
-        new=if fan {
+        new=if layout {
+          "(rev \"J\")"
+        } else if fan {
           "(rev \"I\")"
         } else if ordered {
           "(rev \"H\")"
@@ -333,7 +338,9 @@ fn t2_export(
     if global {
       assembly.replace_all(
         old="T1-U",
-        new=if fan {
+        new=if layout {
+          "T2-J"
+        } else if fan {
           "T2-I"
         } else if ordered {
           "T2-H"

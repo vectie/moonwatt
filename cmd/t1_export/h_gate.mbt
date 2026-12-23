@@ -1,12 +1,19 @@
 ///|
-/// Rebuild H from the archived G board, or I from H, including each drill schedule.
+/// Replay H, I or J from its immediate parent, including the drill schedule.
 /// Compare both terminal paths of forks.
 fn h_compile(
   profile : Json,
+  layout~ : Bool = false,
   fan~ : Bool = false,
 ) -> (Geometry, Json, Array[GBore]) raise {
-  let prefix = if fan { "public/t2-h/T2." } else { "public/t2-g/T2." }
-  let parent = if fan { "T2-H" } else { "T2-G" }
+  let prefix = if layout {
+    "public/t2-i/T2."
+  } else if fan {
+    "public/t2-h/T2."
+  } else {
+    "public/t2-g/T2."
+  }
+  let parent = if layout { "T2-I" } else if fan { "T2-H" } else { "T2-G" }
   let base = i_baseline(prefix)
   let original = g_verified_bores(prefix, base)
   let build = @json.parse(@fs.read_file_to_string(prefix + "compile.json"))
@@ -25,6 +32,10 @@ fn h_compile(
   let all = f_groups(keys, direct)
   let mut h = base
   for step in steps {
+    if layout {
+      h = j_action(h, step, all, direct)
+      continue
+    }
     if fan {
       h = fan_step(h, step, all, direct)
       continue
@@ -45,7 +56,7 @@ fn h_compile(
         h = g_direct(h, n, saving=true)
       }
     }
-    h = g_compact(h)
+    h = g_compact(h, matched=layout)
   } else {
     h = g_direct(h, "SARADC_VIN0_BOOT", saving=true)
   }
@@ -61,6 +72,12 @@ fn h_compile(
     h,
     Set::from_iter(all.map(b => b.nets).flatten().iter()),
   )
+  if layout {
+    h = j_spacing(h, all, direct)
+    if profile is { "refine": true, .. } {
+      h = j_spacing(g_prune(h), all, direct, extended=true)
+    }
+  }
   let bores = g_bores(h)
   let before = e_summary(base, keys, mapping, bores=original)
   let after = e_summary(h, keys, mapping, bores~)
@@ -73,6 +90,7 @@ fn h_compile(
   }
   let log : Array[Json] = []
   let f = i_baseline("public/t2-f/T2.")
+  let tx_baseline = if layout { i_baseline("public/t2-h/T2.") } else { base }
   for key in keys {
     let (p, n, side) = e_nets(key, direct)
     let a = h_seq(h, p, side)
@@ -85,6 +103,11 @@ fn h_compile(
       pair.gap() == 0 &&
       pair.skew() <= cfg.max_skew_mm &&
       pair.delay() <= prev.delay() + cfg.max_delay_growth_ps + 0.000001 &&
+      (
+        !layout ||
+        !key.has_prefix("USB3_OTG0_SSTX1") ||
+        pair.delay() <= e_pair(tx_baseline, key, direct).delay()
+      ) &&
       (!hdmi || pair.delay() <= e_pair(f, key, direct).delay()) else {
       fail(
         "Channel \{key} \{a}/\{b} skew \{pair.skew()} delay \{prev.delay()} → \{pair.delay()}",
@@ -99,7 +122,7 @@ fn h_compile(
     })
   }
   if fan {
-    guard h.parts == base.parts &&
+    guard (layout || h.parts == base.parts) &&
       spec.rails.all(r => {
         base.traces.filter(t => t.net == r.0) ==
         h.traces.filter(t => t.net == r.0)
@@ -108,6 +131,9 @@ fn h_compile(
       fail("Fanout changed board or pours")
     }
   }
+  guard !layout || j_clock_error(h) <= j_clock_error(base) + 0.000001 else {
+    fail("TX control timing regression")
+  }
   guard cfg.parent == parent &&
     cfg.max_stubs == 0 &&
     keys.length() == 42 &&
@@ -115,7 +141,7 @@ fn h_compile(
     bores.length() < original.length() &&
     h.planes == base.planes &&
     h.parts.length() == base.parts.length() else {
-    fail("Rev H stack or interface regression")
+    fail("Stack or interface regression")
   }
   e_gate(i_baseline("public/t2-d/T2."), h, { ..cfg, parent: "T2-D", }, spec)
   for i, q in h.parts {
@@ -123,8 +149,13 @@ fn h_compile(
     if p == q {
       continue
     }
-    guard (!fan && p.id == "C286") &&
-      q == @opt.place(p, q.x, q.y, turns=3) &&
+    guard (
+        (
+          layout &&
+          [0, 1, 2, 3].any(turns => q == @opt.place(p, q.x, q.y, turns~))
+        ) ||
+        (!fan && p.id == "C286" && q == @opt.place(p, q.x, q.y, turns=3))
+      ) &&
       e_fits({ ..h, parts: h.parts.filter(x => x.id != q.id), }, q) else {
       fail("Site regression " + q.id)
     }
@@ -140,18 +171,25 @@ fn h_compile(
     fail("Reserved copper changed")
   }
   let transfers = h.traces.filter(t => t.layer == "via" && s_monitored(t.net))
+  let return_limit = if layout {
+    cfg.max_return_mm.min(1.468605)
+  } else if fan {
+    cfg.max_return_mm.min(1.494524)
+  } else {
+    cfg.max_return_mm
+  }
   if fan {
     for t in transfers {
-      if @opt.reference_gap(t, h.parts, h.traces).unwrap_or(999) > 1.494524 {
+      if @opt.reference_gap(t, h.parts, h.traces).unwrap_or(999) > return_limit {
         println("Distant return \{t.net} \{t.x} \{t.y}")
       }
     }
     println("transitions " + transfers.length().to_string())
   }
-  guard transfers.length() <= (if fan { 370 } else { 374 }) &&
+  guard transfers.length() <=
+    (if layout { 360 } else if fan { 370 } else { 374 }) &&
     transfers.all(t => {
-      @opt.reference_gap(t, h.parts, h.traces).unwrap_or(999.0) <=
-      (if fan { cfg.max_return_mm.min(1.494524) } else { cfg.max_return_mm })
+      @opt.reference_gap(t, h.parts, h.traces).unwrap_or(999.0) <= return_limit
     }) else {
     fail("Reference gap or transition count")
   }
@@ -196,7 +234,7 @@ fn h_compile(
       })
     }
   }
-  obj["board"] = if fan { "T2-I" } else { "T2-H" }
+  obj["board"] = if layout { "T2-J" } else if fan { "T2-I" } else { "T2-H" }
   obj["joint"] = {
     "profile": profile,
     "source": review_hash(prefix + "json"),

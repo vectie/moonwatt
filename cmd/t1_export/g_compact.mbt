@@ -149,11 +149,13 @@ fn g_shortcut(g : Geometry, ts : Array[@t1.Track]) -> Array[@t1.Track] {
 }
 
 ///|
-fn g_compact(g : Geometry) -> Geometry {
+fn g_compact(g : Geometry, matched~ : Bool = false) -> Geometry {
   let mut h = g
   let seen = Set([])
   for t in g.traces {
-    if !g_control(t.net) || seen.contains(t.net) {
+    if (matched && t.net == "GMAC1_TXCTL") ||
+      !g_control(t.net) ||
+      seen.contains(t.net) {
       continue
     }
     seen.insert(t.net)

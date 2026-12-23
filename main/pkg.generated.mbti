@@ -109,6 +109,9 @@ type PinReview
 #derive(Eq)
 type PowerStudy
 
+#derive(Eq, @json.FromJson)
+type PriorGap
+
 #derive(Eq)
 type ProbeBook
 

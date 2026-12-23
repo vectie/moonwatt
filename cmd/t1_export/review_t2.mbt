@@ -38,8 +38,15 @@ fn t2_review(review : String, dir : String) -> Unit raise {
   let g = i_baseline(prefix)
   let model = @compiler.index(g.parts, g.traces, g.planes)
   let parent = elaborate_t2(spec)
-  let fan = build is { "board": "T2-I", .. }
-  let prior_file = if fan { "public/t2-h/T2." } else { "public/t2-g/T2." }
+  let layout = build is { "board": "T2-J", .. }
+  let fan = layout || build is { "board": "T2-I", .. }
+  let prior_file = if layout {
+    "public/t2-i/T2."
+  } else if fan {
+    "public/t2-h/T2."
+  } else {
+    "public/t2-g/T2."
+  }
   let ordered = fan || build is { "board": "T2-H", .. }
   let regions = ordered || build is { "board": "T2-G", .. }
   let bores = if regions {
@@ -58,7 +65,7 @@ fn t2_review(review : String, dir : String) -> Unit raise {
     }
     let (expected, report) = if regions {
       let (h, log, _) = if ordered {
-        h_compile(profile, fan~)
+        h_compile(profile, fan~, layout~)
       } else {
         g_compile(profile)
       }
@@ -255,7 +262,7 @@ fn t2_review(review : String, dir : String) -> Unit raise {
         prior_file + "copper.json",
       )
       guard after.uncovered_mm <= prior.uncovered_mm + 0.001 &&
-        transitions <= (if fan { 370 } else { 374 }) &&
+        transitions <= (if layout { 360 } else if fan { 370 } else { 374 }) &&
         stubs == 0 &&
         r.screens.values().all(v => v.coupled > 0 && !v.outside()) else {
         fail(

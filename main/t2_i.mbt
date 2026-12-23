@@ -23,6 +23,9 @@ struct FanoutConflict {
 ///|
 #derive(Eq, FromJson)
 struct FanoutReview {
+  previous_nets : Array[PriorGap]?
+  whole_mm : Array[Double]?
+  clock_match_mm : Array[Double]?
   conflicts : Array[FanoutConflict]
   prior_mm : Double
   now_mm : Double
@@ -35,7 +38,21 @@ struct FanoutReview {
 }
 
 ///|
-fn fan_view(f : FanoutReview, url : String) -> Array[Html] {
+#derive(Eq, FromJson)
+struct PriorGap {
+  net : String
+  prior_mm : Double
+  now_mm : Double
+}
+
+///|
+fn fan_view(
+  f : FanoutReview,
+  url : String,
+  placed~ : Bool = false,
+) -> Array[Html] {
+  let from = if placed { "I" } else { "H" }
+  let to = if placed { "J" } else { "I" }
   let rows = f.nets.copy()
   rows.sort_by((a, b) => (b.now_mm - b.prior_mm).compare(a.now_mm - a.prior_mm))
   let gained = rows.filter(n => n.trend == "shorter").length()
@@ -50,6 +67,28 @@ fn fan_view(f : FanoutReview, url : String) -> Array[Html] {
     }
   }
   [
+    ..if placed &&
+      f.clock_match_mm is Some([before, after]) &&
+      f.whole_mm is Some([old, new_mm]) {
+      [
+        p(
+          "TX control vs clock · absolute routed length difference through R55 and R57 · " +
+          pi_round3(before) +
+          " → " +
+          pi_round3(after) +
+          " mm. This excludes package and propagation effects.",
+        ),
+        p(
+          "All monitored nets · missing ground at 10 µm pitch · " +
+          pi_round3(old) +
+          " → " +
+          pi_round3(new_mm) +
+          " mm.",
+        ),
+      ]
+    } else {
+      []
+    },
     h3("Through-hole conversion"),
     p(
       "Remaining blind vias · L1–L3 \{f.upper} · L4–L6 \{f.lower}. Extending those barrels in place would introduce \{f.unrerouted_stubs} differential stubs. Both drill spans still need a supplier quote.",
@@ -85,13 +124,18 @@ fn fan_view(f : FanoutReview, url : String) -> Array[Html] {
         ),
       ]),
     ]),
-    h3("Reference ground · \{count} nets flagged in Rev H"),
+    h3("Reference ground · \{count} nets flagged in Rev " + from),
     p(
       "Uncovered trace length · " +
       pi_round3(f.prior_mm) +
       " → " +
       pi_round3(f.now_mm) +
-      " mm. L2 and L5 ground pour clearance changed from 135 to 110 µm. Check the narrower isolation with the fabricator.",
+      " mm. " +
+      (if placed {
+        "Both revisions use 110 µm clearance to the L2 and L5 ground pours. These lengths describe projected gaps. Actual return currents remain unmeasured."
+      } else {
+        "L2 and L5 ground pour clearance changed from 135 to 110 µm. Check the narrower isolation with the fabricator."
+      }),
     ),
     details([
       summary(
@@ -104,10 +148,10 @@ fn fan_view(f : FanoutReview, url : String) -> Array[Html] {
         thead([
           tr([
             th("Net"),
-            th("H · mm"),
-            th("I · mm"),
+            th(from + " · mm"),
+            th(to + " · mm"),
             th("Gap trend"),
-            th("Nearest ground · H → I"),
+            th("Nearest ground · " + from + " → " + to),
           ]),
         ]),
         tbody(
@@ -118,7 +162,7 @@ fn fan_view(f : FanoutReview, url : String) -> Array[Html] {
               td([
                 a(
                   escape=true,
-                  href="/?source=t2-h&view=" + query,
+                  href="/?source=t2-" + from.to_lower() + "&view=" + query,
                   pi_round3(n.prior_mm),
                 ),
               ]),
@@ -130,5 +174,47 @@ fn fan_view(f : FanoutReview, url : String) -> Array[Html] {
         ),
       ]),
     ]),
+    ..if placed && f.previous_nets is Some(items) {
+      let old = items.fold(init=0.0, (a, i) => a + i.prior_mm)
+      let now = items.fold(init=0.0, (a, i) => a + i.now_mm)
+      [
+        details([
+          summary(
+            "Earlier 19 nets · " +
+            pi_round3(old) +
+            " → " +
+            pi_round3(now) +
+            " mm",
+          ),
+          p(
+            "The original G → H return concerns, checked again at 10 µm pitch. Small changes may reflect sampling.",
+          ),
+          table([
+            thead([
+              tr([th("Net"), th("I · mm"), th("J · mm"), th("Change · mm")]),
+            ]),
+            tbody(
+              items.map(n => {
+                let query = "copper&net=" + pcb_encode(n.net)
+                tr([
+                  td(n.net),
+                  td([
+                    a(
+                      escape=true,
+                      href="/?source=t2-i&view=" + query,
+                      pi_round3(n.prior_mm),
+                    ),
+                  ]),
+                  td([a(escape=true, href=url + query, pi_round3(n.now_mm))]),
+                  td(pi_round3(n.now_mm - n.prior_mm)),
+                ])
+              }),
+            ),
+          ]),
+        ]),
+      ]
+    } else {
+      []
+    },
   ]
 }

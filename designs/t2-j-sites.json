@@ -1,0 +1,20 @@
+{
+  "steps": [],
+  "try": [
+    {"slide": "J31", "radius": 9},
+    {"slide": "J33", "radius": 9},
+    {"slide": "J35", "radius": 9},
+    {"slide": "U409", "radius": 9},
+    {"slide": "U213", "radius": 9},
+    {"slide": "U214", "radius": 9},
+    {"slide": "U408", "radius": 9},
+    {"slide": "U407", "radius": 9},
+    {"slide": "C286", "radius": 9},
+    {"slide": "C287", "radius": 9},
+    {"slide": "R308", "radius": 9},
+    {"slide": "R309", "radius": 9},
+    {"slide": "R310", "radius": 9},
+    {"slide": "R286", "radius": 9},
+    {"slide": "R287", "radius": 9}
+  ]
+}

@@ -111,8 +111,11 @@ fn joint_panel(
   let bundle = j.groups is Some(_)
   let regional = j.moves is Some(_)
   let ordered = j.sequence is Some(_)
-  let fan = j.profile is { "parent": "T2-H", .. }
-  let from = if fan {
+  let placed = j.profile is { "parent": "T2-I", .. }
+  let fan = placed || j.profile is { "parent": "T2-H", .. }
+  let from = if placed {
+    "I"
+  } else if fan {
     "H"
   } else if ordered {
     "G"
@@ -123,7 +126,9 @@ fn joint_panel(
   } else {
     "D"
   }
-  let to = if fan {
+  let to = if placed {
+    "J"
+  } else if fan {
     "I"
   } else if ordered {
     "H"
@@ -170,7 +175,9 @@ fn joint_panel(
     class="t2-joint",
     [
       h3(
-        if fan {
+        if placed {
+          "Rev I → J · Placement, fanout and timing"
+        } else if fan {
           "Rev H → I · Connector fanout and ground returns"
         } else if ordered {
           "Rev G → H · Differential layer order and drill spans"
@@ -212,6 +219,30 @@ fn joint_panel(
             },
             count("Unequal via counts / 42", d.unequal, e.unequal),
             count("Sum of via differences", d.via_delta, e.via_delta),
+            ..if placed {
+              let tx = "USB3_OTG0_SSTX1 + TYPEC0_TX1"
+              match
+                (
+                  d.channels.iter().find_first(c => c.name == tx),
+                  e.channels.iter().find_first(c => c.name == tx),
+                ) {
+                (Some(a), Some(b)) =>
+                  [
+                    tr([
+                      td([
+                        trace(
+                          "USB-C TX1 · P/N delay difference · ps", "TYPEC0_TX1_P",
+                        ),
+                      ]),
+                      td(delta(a)),
+                      td(delta(b)),
+                    ]),
+                  ]
+                _ => []
+              }
+            } else {
+              []
+            },
             row("Worst P/N delay difference · ps", d.worst_ps, e.worst_ps),
             row("Sum of absolute differences · ps", d.sum_ps, e.sum_ps),
             count("Estimated ΔZ over 10%", d.impedance, e.impedance),
@@ -234,29 +265,42 @@ fn joint_panel(
           ],
         ),
       ]),
-      div(class="t2-files", [
-        locate("X202", "VCC1V8_CAM", "board"),
-        locate("C256", "VCC1V8_CAM", "copper"),
-        locate("L201", "NetC8_1", "copper"),
-        locate("L202", "NetL2_1", "copper"),
-        locate("LM1", "RF_IN", "circuit"),
-        locate("C209", "SOM12", "board"),
-        a(
-          escape=true,
-          href="/?source=t2-" + from.to_lower() + "&view=compare",
-          "Open Rev " + from,
-        ),
-      ]),
+      div(
+        class="t2-files",
+        [
+          ..if placed {
+            [
+              trace("TX control", "GMAC1_TXCTL"),
+              trace("TX clock", "GMAC1_TXCLK"),
+              trace("Host USB", "HOST0_P"),
+              trace("Ethernet", "ETH1_TRX3_N"),
+            ]
+          } else {
+            []
+          },
+          locate("X202", "VCC1V8_CAM", "board"),
+          locate("C256", "VCC1V8_CAM", "copper"),
+          locate("L201", "NetC8_1", "copper"),
+          locate("L202", "NetL2_1", "copper"),
+          locate("LM1", "RF_IN", "circuit"),
+          locate("C209", "SOM12", "board"),
+          a(
+            escape=true,
+            href="/?source=t2-" + from.to_lower() + "&view=compare",
+            "Open Rev " + from,
+          ),
+        ],
+      ),
       p(
         "X202 · 24 MHz, 1.8 V, pin 1 open. Confirm the SiTime configuration and startup. LM1 · 0 Ω bring-up link. Verify J6 lands and match the antenna. C209 · 1.60 mm reserved for a 1.45 mm maximum part. Check enclosure clearance.",
       ),
       ..if review.fanout is Some(result) {
-        fan_view(result, url)
+        fan_view(result, url, placed~)
       } else {
         []
       },
       ..if review.returns is Some(nets) {
-        [h_returns(nets, url, fan~)]
+        [h_returns(nets, url, fan~, placed~)]
       } else {
         []
       },

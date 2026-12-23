@@ -267,8 +267,8 @@ test "H reports drilling and missing samples separately from impedance failures"
 test "Rev I retains H as the comparison parent and exposes manufacturing changes" {
   guard @json.parse(@fs.read_file_to_string("public/assessment.json"))
     is { "boards": Array(boards), "regression": Array(changes), .. } &&
-    boards.last() is Some({ "board": "T2-I", "decision": "HOLD", .. }) &&
-    changes.last()
+    boards.any(v => v is { "board": "T2-I", "decision": "HOLD", .. }) &&
+    changes.iter().find_first(v => v is { "to": "T2-I", .. })
     is Some({ "from": "T2-H", "to": "T2-I", "changes": Array(rows), .. }) else {
     fail("Missing comparison")
   }
@@ -290,4 +290,40 @@ test "Rev I retains H as the comparison parent and exposes manufacturing changes
     html.contains("t2-i/T2.review.zip") &&
     html.contains("source=t2-i&amp;view=compare"),
   )
+}
+
+///|
+test "Rev J reports its own blind drill count and links both revisions" {
+  guard @json.parse(@fs.read_file_to_string("public/assessment.json"))
+    is { "boards": Array(boards), "regression": Array(changes), .. } &&
+    boards.any(b => b is { "board": "T2-J", "decision": "HOLD", .. }) &&
+    changes.iter().find_first(v => v is { "to": "T2-J", .. })
+    is Some({ "from": "T2-I", "changes": Array(rows), .. }) else {
+    fail("Missing I to J comparison")
+  }
+  guard @json.parse(@fs.read_file_to_string("public/t2-j/T2.json"))
+    is { "bores": Array(bores), .. } else {
+    fail("Missing drill data")
+  }
+  assert_true(
+    rows.any(c => {
+      c
+      is {
+        "key": "制造/盲孔数量",
+        "before": 42,
+        "after": Number(n, ..),
+        "result": "better",
+        ..
+      } &&
+      n == bores.length().to_double() &&
+      n < 42
+    }),
+  )
+  let report = @fs.read_file_to_string("public/review.html")
+  for rev in ["i", "j"] {
+    assert_true(
+      report.contains("t2-" + rev + "/T2.review.zip") &&
+      report.contains("source=t2-" + rev + "&amp;view=compare"),
+    )
+  }
 }

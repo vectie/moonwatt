@@ -1,6 +1,8 @@
 ///|
 fn T1Desk::t2_letter(m : T1Desk) -> String {
-  if m.fanout {
+  if m.co_place {
+    "J"
+  } else if m.fanout {
     "I"
   } else if m.ordered {
     "H"

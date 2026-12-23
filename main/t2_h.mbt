@@ -33,9 +33,10 @@ fn h_changes(
   review : JointReview,
   url : String,
 ) -> Array[Html] {
-  let fan = review.profile is { "parent": "T2-H", .. }
-  let from = if fan { "H" } else { "G" }
-  let to = if fan { "I" } else { "H" }
+  let placed = review.profile is { "parent": "T2-I", .. }
+  let fan = placed || review.profile is { "parent": "T2-H", .. }
+  let from = if placed { "I" } else if fan { "H" } else { "G" }
+  let to = if placed { "J" } else if fan { "I" } else { "H" }
   let prior = "/?source=t2-" + from.to_lower() + "&view="
   let changed = paths.filter(s => {
     if fan {
@@ -46,7 +47,9 @@ fn h_changes(
   })
   let rows = []
   for s in paths {
-    if !changed.contains(s) && s.name != "HDMI_TX_SBD" {
+    if !changed.contains(s) &&
+      s.name != "HDMI_TX_SBD" &&
+      !(placed && s.name.has_prefix("USB3_OTG0_SSTX1")) {
       continue
     }
     guard review.before.channels.iter().find_first(c => c.name == s.name)
@@ -164,9 +167,14 @@ struct HReturn {
 }
 
 ///|
-fn h_returns(items : Array[HReturn], url : String, fan~ : Bool = false) -> Html {
-  let from = if fan { "H" } else { "G" }
-  let to = if fan { "I" } else { "H" }
+fn h_returns(
+  items : Array[HReturn],
+  url : String,
+  fan~ : Bool = false,
+  placed~ : Bool = false,
+) -> Html {
+  let from = if placed { "I" } else if fan { "H" } else { "G" }
+  let to = if placed { "J" } else if fan { "I" } else { "H" }
   let rows = items.copy()
   rows.sort_by((a, b) => (b.now_mm - b.prior_mm).compare(a.now_mm - a.prior_mm))
   let loss = rows.filter(x => x.now_mm > x.prior_mm)

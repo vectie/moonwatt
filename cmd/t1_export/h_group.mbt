@@ -40,6 +40,7 @@ fn h_group(
   let jobs = []
   let paths = Map([])
   let skip = Set([])
+  let selected = Set([])
   for cut in batch {
     guard cut
       is [String(n), Number(idx, ..), String(order), Number(seed, ..), ..] &&
@@ -48,16 +49,39 @@ fn h_group(
     }
     let runs = paths.get_or_init(n, () => g_runs(g, n))
     let i = idx.to_int()
-    guard i >= 0 && i < runs.length() && !skip.contains((n, i)) else {
+    guard i >= 0 && i < runs.length() && !selected.contains((n, i)) else {
       fail("Invalid path " + n)
     }
+    selected.insert((n, i))
     skip.insert((n, i))
-    let run = runs[i]
+    let branch = runs[i]
+    let mut run = branch
+    if cut is [_, _, _, _, _, _, Number(start, ..), Number(end, ..), ..] {
+      let lo = start.to_int()
+      let hi = branch.length() - end.to_int()
+      guard lo >= 0 && hi <= branch.length() && lo < hi else {
+        fail("Invalid branch range")
+      }
+      run = branch[lo:hi].to_owned()
+      runs[i] = branch[:lo].to_owned() + branch[hi:].to_owned()
+      skip.remove((n, i))
+    }
     let a = run[0]
     let z = run.last().unwrap()
+    fn barrel(x : Int32, y : Int32) {
+      g.parts.any(p => {
+        p.pads.any(pin => {
+          pin.drill > 0 &&
+          pin.net == n &&
+          r_xy(r_cell(pin.x, pin.y, 0)) == (x, y)
+        })
+      })
+    }
     guard order != "" &&
-      order.has_prefix(t_layer(a.layer).to_string()) &&
-      order.has_suffix(t_layer(z.layer).to_string()) else {
+      a.layer != "via" &&
+      z.layer != "via" &&
+      (order.has_prefix(t_layer(a.layer).to_string()) || barrel(a.x, a.y)) &&
+      (order.has_suffix(t_layer(z.layer).to_string()) || barrel(z.u, z.v)) else {
       fail("Layer endpoint " + n)
     }
     removed.append(run)

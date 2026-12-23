@@ -1,5 +1,5 @@
 ///|
-/// Fix the cohort to the archived G→H regressions before inspecting I.
+/// Freeze the previous comparison’s regressions before examining a new board.
 /// Use both a finer pitch and a second pitch for sampling sensitivity.
 fn fan_evidence(
   old : Geometry,
@@ -9,8 +9,10 @@ fn fan_evidence(
   holes : Array[GBore],
 ) -> Json raise {
   let names = Set([])
-  guard @json.parse(@fs.read_file_to_string(previous + "compare.json"))
-    is { "review": { "returns": Array(rows), .. }, .. } else {
+  let comparison = @json.parse(
+    @fs.read_file_to_string(previous + "compare.json"),
+  )
+  guard comparison is { "review": { "returns": Array(rows), .. }, .. } else {
     fail("Missing parent returns")
   }
   for row in rows {
@@ -27,8 +29,13 @@ fn fan_evidence(
       names.insert(n)
     }
   }
-  guard names.length() == 19 else {
-    fail("Expected the published 19 reference regressions")
+  let placement = @json.parse(
+      @fs.read_file_to_string(previous + "compile.json"),
+    )
+    is { "board": "T2-I", .. }
+  let count = if placement { 4 } else { 19 }
+  guard names.length() == count else {
+    fail("Unexpected set of parent reference regressions")
   }
   fn sample(b : Geometry, p : String, pitch : Int32) -> @opt.Coverage raise {
     t_reference(b, p + "copper.json", pitch_um=pitch, focus=names)
@@ -74,7 +81,7 @@ fn fan_evidence(
     b.uncovered_mm < a.uncovered_mm else {
     fail("Reference or bore regression")
   }
-  {
+  let result : Json = {
     "prior_mm": x.uncovered_mm,
     "now_mm": y.uncovered_mm,
     "prior20": a.uncovered_mm,
@@ -85,6 +92,47 @@ fn fan_evidence(
     "unrerouted_stubs": raw,
     "conflicts": fan_conflicts(g, holes),
   }
+  if placement && result is Object(out) {
+    guard comparison
+      is { "review": { "fanout": { "nets": Array(older), .. }, .. }, .. } &&
+      older.length() == 19 else {
+      fail("Missing previous 19-net review")
+    }
+    let saved = Set([])
+    for item in older {
+      guard item is { "net": String(n), .. } else {
+        fail("Expected a reference net")
+      }
+      saved.insert(n)
+    }
+    guard saved.length() == 19 else { fail("Duplicate previous reference net") }
+    let board = t_reference(g, prefix + "copper.json", pitch_um=10)
+    let prior = t_reference(old, previous + "copper.json", pitch_um=10)
+    let group = saved.to_array()
+    group.sort()
+    out["previous_nets"] = @json.to_json(
+      group.map(n => FanResult::{
+        net: n,
+        prior_mm: prior.by_net[n],
+        now_mm: board.by_net[n],
+      }),
+    )
+    out["clock_match_mm"] = @json.to_json([j_clock_error(old), j_clock_error(g)])
+    out["whole_mm"] = @json.to_json([prior.uncovered_mm, board.uncovered_mm])
+    guard measured.all(row => row is { "trend": "shorter", .. }) &&
+      board.uncovered_mm < prior.uncovered_mm else {
+      fail("J lost a target or total ground projection at fine pitch")
+    }
+  }
+  result
+}
+
+///|
+#derive(ToJson)
+priv struct FanResult {
+  net : String
+  prior_mm : Double
+  now_mm : Double
 }
 
 ///|

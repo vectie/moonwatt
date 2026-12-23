@@ -25,6 +25,10 @@ fn onboard(rev : String) -> Bool {
 ///|
 fn main {
   let args = @env.args()
+  if args is [_, "--co-place", design, dir] {
+    j_compile(design, dir)
+    return
+  }
   if args is [_, "--fanout", design, dir] {
     fanout(design, dir)
     return

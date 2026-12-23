@@ -232,7 +232,14 @@ fn h_change(
     h = g_window(h, b, direct, surface=surf)
   }
   if step is { "phase": true, .. } {
-    h = g_window(h, b, direct, phase=true, surface=surf)
+    h = g_window(
+      h,
+      b,
+      direct,
+      phase=true,
+      surface=surf,
+      fine=step is { "fine": true, .. },
+    )
   }
   h = e_impedance(h, sections=b.roots, strict=true)
   if step is { "match": Array(roots), .. } {

@@ -36,6 +36,7 @@ fn g_window(
   direct : Set[String],
   phase~ : Bool = false,
   surface~ : Bool = false,
+  fine~ : Bool = false,
 ) -> Geometry raise {
   let key = pair.keys[0]
   let mut h = board
@@ -52,10 +53,10 @@ fn g_window(
       0.0
     }
     let delta = skew - target
-    if delta.abs() < 0.07 {
+    if delta.abs() < (if fine { 0.003 } else { 0.07 }) {
       break
     }
-    let mut best = delta.abs() - 0.01
+    let mut best = delta.abs() - (if fine { 0.0001 } else { 0.01 })
     let mut winner = None
     for n in pair.nets {
       let goal = if n.has_suffix("_P") { -delta } else { delta }
