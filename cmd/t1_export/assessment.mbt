@@ -665,6 +665,64 @@ fn assess_t(
     limit=0,
   )
   a.population(g.parts)
+  let aliases : Map[String, String] = if name == "T1-U" {
+    Map([])
+  } else {
+    guard @json.parse(@fs.read_file_to_string(prefix + "compile.json"))
+      is { "aliases": v, .. } else {
+      fail("No channel map")
+    }
+    @json.from_json(v)
+  }
+  let direct = Set::from_iter(aliases.keys())
+  let legs = channels.keys().collect().map(key => e_pair(g, key, direct))
+  guard legs.length() == 42 else { fail("Check 42 channel endpoints") }
+  let clock = e_part(g, "X202")
+  let spans = e_spans(g)
+  a.add(
+    "时钟",
+    "X202 区域内 MIPI 铜记录包围框相交",
+    g.traces.filter(t => e_keepout(clock, t, 0)).length().to_double(),
+    "条",
+    2,
+    rule="screen",
+    limit=0,
+  )
+  for i, key in ["U203 到 L201", "U204 到 L202", "X202 到 C256"] {
+    a.add("布局", key + " 焊盘中心距", spans[i], "mm", 2, rule="min")
+  }
+  a.add(
+    "信号",
+    "两腿过孔数不同的通道",
+    legs.filter(v => v.gap() > 0).length().to_double(),
+    "组",
+    3,
+    rule="min",
+  )
+  a.add(
+    "信号",
+    "两腿过孔差绝对值之和",
+    legs.fold(init=0, fn(s, v) { s + v.gap() }).to_double(),
+    "个",
+    3,
+    rule="min",
+  )
+  a.add(
+    "信号",
+    "最大估算传播延迟差",
+    legs.fold(init=0.0, fn(s, v) { s.max(v.delay()) }),
+    "ps",
+    4,
+    rule="min",
+  )
+  a.add(
+    "信号",
+    "估算传播延迟差绝对值之和",
+    legs.fold(init=0.0, fn(s, v) { s + v.delay() }),
+    "ps",
+    4,
+    rule="min",
+  )
   a.add(
     "可靠性",
     "时序关键件 HOLD",

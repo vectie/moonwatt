@@ -147,10 +147,16 @@ fn desk_library(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
           "Reconstructed layout · schematic pins",
         ),
       ]),
-      a(escape=true, class="t1-entry", href="/review.html", [
+      a(escape=true, class="t1-entry", href="/?source=t2-e&view=compare", [
+        desk_icon("layers"),
+        strong("T2 Compute · Rev E"),
+        span("Compare Rev D and E · 42 channels · 53 design checks"),
+        desk_icon("arrow"),
+      ]),
+      a(escape=true, class="t1-entry", href="/?source=t2-d&view=compare", [
         desk_icon("layers"),
         strong("T2 Compute · Rev D"),
-        span("ELF / T1 / T2 · 工程评审与 KiCad 文件"),
+        span("FP10 power · assembly review · KiCad"),
         desk_icon("arrow"),
       ]),
       a(escape=true, class="t1-entry", href="/?source=t2-c&view=compare", [

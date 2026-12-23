@@ -264,6 +264,7 @@ fn t2_export(
   global~ : Bool = false,
   tree~ : Bool = false,
   robust~ : Bool = false,
+  joint~ : Bool = false,
 ) -> Unit raise {
   let ps = g.parts
   let rev = "U"
@@ -276,7 +277,9 @@ fn t2_export(
       .replace_all(old="T1-U", new="T2")
       .replace_all(
         old="T1 / U",
-        new=if robust {
+        new=if joint {
+          "T2 / E"
+        } else if robust {
           "T2 / D"
         } else if tree {
           "T2 / C"
@@ -289,7 +292,9 @@ fn t2_export(
       .replace_all(old="T1 Compute", new="T2 Compute")
       .replace_all(
         old="(rev \"U\")",
-        new=if robust {
+        new=if joint {
+          "(rev \"E\")"
+        } else if robust {
           "(rev \"D\")"
         } else if tree {
           "(rev \"C\")"
@@ -308,7 +313,15 @@ fn t2_export(
     if global {
       assembly.replace_all(
         old="T1-U",
-        new=if robust { "T2-D" } else if tree { "T2-C" } else { "T2-B" },
+        new=if joint {
+          "T2-E"
+        } else if robust {
+          "T2-D"
+        } else if tree {
+          "T2-C"
+        } else {
+          "T2-B"
+        },
       )
     } else {
       assembly

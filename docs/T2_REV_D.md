@@ -1,6 +1,6 @@
 # T2 Rev D · 多目标工程评审
 
-**HOLD，只供工程评审。** 这版保留 T2-C 的六层板框、网络和接口，改变三个电容的候选型号、两个输入旁路电容的位置以及局部走线。[板卡评审](../public/review.html) · [评审包](../public/t2-d/T2.review.zip) · [BOM](../public/t2-d/T2.bom.csv) · [评估数据](../public/assessment.json) · [复跑方法](MULTI_OBJECTIVE.md)
+**HOLD，只供工程评审。** 这版保留 T2-C 的六层板框、网络和接口，改变三个电容的候选型号、两个输入旁路电容的位置以及局部走线。[板卡评审](../public/review.html) · [评审包](../public/t2-d/T2.review.zip) · [BOM](../public/t2-d/T2.bom.csv) · [D 版评估快照](https://github.com/vectie/moonwatt/blob/4c77c0ca4b03f3323da820100d6fa303c5156b19/public/assessment.json) · [复跑方法](MULTI_OBJECTIVE.md)
 
 ## 选型依据
 
@@ -45,7 +45,7 @@ CFB0 使用与 CP01 一样的 47 µF 候选料。CF05 和 CF06 使用与 CF00–
 
 | 文件 | SHA-256 |
 |---|---|
-| [评估数据](../public/assessment.json) | `69b256acbe10874f757acf3e2bcb57ecb578e31e238028dcd08cf8c6720933b5` |
+| [D 版评估快照](https://github.com/vectie/moonwatt/blob/4c77c0ca4b03f3323da820100d6fa303c5156b19/public/assessment.json) | `69b256acbe10874f757acf3e2bcb57ecb578e31e238028dcd08cf8c6720933b5` |
 | [KiCad 评审包](../public/t2-d/T2.review.zip) | `10b100d5fcf0dff359e42245ba035c445877c0f3dc55d9d5450a939b13ce90ab` |
 | [模块触点](../public/t2-d/T2.som.csv) | `58313be2de566ec6e75c3d85617fa9caf953b8db388f5aa6ef130ad95f2ec99f` |
 | [装配位号](../public/t2-d/T2.sourcing.csv) | `52bbaa564a42581fdccd084339b0b9bbc0b290276d7a89a58b3391e5f6818e35` |

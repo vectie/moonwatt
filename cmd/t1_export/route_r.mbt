@@ -177,7 +177,13 @@ fn r_spare(x : Int32, y : Int32) -> Bool {
 }
 
 ///|
-fn RGrid::emit_path(g : RGrid, k : Int32, n : String, hint : Int32) -> Unit {
+fn RGrid::emit_path(
+  g : RGrid,
+  k : Int32,
+  n : String,
+  hint : Int32,
+  reserve~ : Bool = true,
+) -> Unit {
   let r = g.r
   let start = r.traces.length()
   let mut end = k
@@ -203,8 +209,10 @@ fn RGrid::emit_path(g : RGrid, k : Int32, n : String, hint : Int32) -> Unit {
     }
     continue prev
   }
-  for i in start..<r.traces.length() {
-    g.paint(r.traces[i])
+  if reserve {
+    for i in start..<r.traces.length() {
+      g.paint(r.traces[i])
+    }
   }
   // A* sees existing holes, but a path can revisit a spot on another
   // layer before its own holes have been painted. Collapse short hops
@@ -240,6 +248,7 @@ fn RGrid::connect(
   mate : Int32,
   hint : Int32,
   fast : Bool,
+  reserve~ : Bool = true,
 ) -> Bool {
   let n = g.owners[net]
   let goal = b.map(p => p.cell).unwrap_or(a.cell)
@@ -266,7 +275,7 @@ fn RGrid::connect(
     let (x, y) = r_xy(k)
     let z = k / RC
     if b is Some(p) && k % RC == goal % RC && (p.hole || z == goal / RC) {
-      g.emit_path(k, net, hint)
+      g.emit_path(k, net, hint, reserve~)
       return true
     }
     if b is None && !g.drill[k % RC] {

@@ -28,6 +28,7 @@ struct T2Robust {
 ///|
 #derive(Eq, FromJson)
 struct T2Build {
+  joint : JointReview?
   robust : T2Robust?
   tree : T2Tree?
   global : T2Floor?
@@ -126,7 +127,9 @@ fn T2Build::source(b : T2Build, net : String) -> String {
   } else if b.aliases.values().any(x => x == net) {
     "Direct copper · link removed"
   } else if b.reused.contains(net) {
-    if b.robust is Some(_) {
+    if b.joint is Some(_) {
+      "Retained from T2 Rev D"
+    } else if b.robust is Some(_) {
       "Retained from T2 Rev C"
     } else if b.tree is Some(_) {
       "Retained from T2 Rev B"
@@ -294,23 +297,39 @@ fn t2_report(emit : @rabbita.Emit[T1Msg], m : T1Desk, d : T1Layout) -> Html {
       [
         div(class="t2-title", [
           div([
-            code("T2-D  /  " + d.size() + "  ·  HOLD"),
+            code(rev + "  /  " + d.size() + "  ·  HOLD"),
             h2("Multi-objective review"),
           ]),
           div(class="t2-files", [
             a(escape=true, href="/review.html", "Review all boards"),
-            a(escape=true, href="/review.html#assembly", "Assembly review"),
+            a(
+              escape=true,
+              href="/review.html#assembly",
+              "Rev D assembly review",
+            ),
             t1_download("review.zip", "KiCad project", rev~),
             t1_download("compile.json", "Build record", rev~),
           ]),
         ]),
         t2_rf_notice(emit, @compiler.assembly_review(d.parts).rf),
+        ..if b.joint is Some(j) {
+          [joint_panel(j)]
+        } else {
+          []
+        },
         ..if b.robust is Some(build) {
-          let c = build.parent
+          let c = if b.joint is Some(j) { j.parent } else { build.parent }
           let coverage = @compiler.route_coverage(d.traces)
           [
             table([
-              thead([tr([th("Layout"), th("T2-C"), th("T2-D"), th("Change")])]),
+              thead([
+                tr([
+                  th("Layout"),
+                  th(if m.joint { "T2-D" } else { "T2-C" }),
+                  th(rev),
+                  th("Change"),
+                ]),
+              ]),
               tbody([
                 metric("Track records · mm", c.mm, y.mm),
                 metric("Supply records · mm", c.supply_mm, y.supply_mm),
@@ -329,7 +348,9 @@ fn t2_report(emit : @rabbita.Emit[T1Msg], m : T1Desk, d : T1Layout) -> Html {
               ]),
             ]),
             p(
-              "Rev D · " +
+              "Rev " +
+              m.t2_letter() +
+              " · " +
               pi_round3(coverage.unique_mm) +
               " mm of distinct routed centreline. The original search counts " +
               pi_round3(coverage.overlap_mm) +
@@ -354,7 +375,11 @@ fn t2_report(emit : @rabbita.Emit[T1Msg], m : T1Desk, d : T1Layout) -> Html {
         ),
         h3("Layout and verification"),
         p(
-          "C211 and C222 moved closer to the regulators. Modified copper on " +
+          (if m.joint {
+            "C211 and C222 retained. Modified copper on "
+          } else {
+            "C211 and C222 moved closer to the regulators. Modified copper on "
+          }) +
           b.rerouted.join(", ") +
           ".",
         ),
@@ -367,16 +392,20 @@ fn t2_report(emit : @rabbita.Emit[T1Msg], m : T1Desk, d : T1Layout) -> Html {
           " stubs. Unverified interfaces and assembly decisions remain open.",
         ),
         div(class="t2-files", [
-          a(escape=true, href="/review.html#diff", "Compare C and D"),
+          a(escape=true, href="/review.html#diff", "Compare revisions"),
           a(escape=true, href="/review.html#bank", "Compare capacitor options"),
           a(
             escape=true,
-            href="/?source=t2-d&view=copper&layer=B.Cu&ref=C211&net=SOM12",
+            href="/?source=" +
+              rev.to_lower() +
+              "&view=copper&layer=B.Cu&ref=C211&net=SOM12",
             "Locate C211",
           ),
           a(
             escape=true,
-            href="/?source=t2-d&view=copper&layer=B.Cu&ref=C222&net=IO5",
+            href="/?source=" +
+              rev.to_lower() +
+              "&view=copper&layer=B.Cu&ref=C222&net=IO5",
             "Locate C222",
           ),
         ]),
@@ -389,7 +418,15 @@ fn t2_report(emit : @rabbita.Emit[T1Msg], m : T1Desk, d : T1Layout) -> Html {
     b.spec.width.to_double() * b.spec.height.to_double() / 1.0e6,
   )
   fn save(spec : @compiler.Spec) {
-    if m.robust {
+    if b.joint is Some(j) {
+      a(
+        escape=true,
+        href="data:application/json;charset=utf-8," +
+          pcb_encode(j.profile.stringify(indent=2)),
+        attrs=attrs([("download", "t2-e.json")]),
+        "Save Rev E recipe · excludes ambient preview",
+      )
+    } else if m.robust {
       guard b.robust is Some(build) else { return span("Missing Rev D inputs") }
       a(
         escape=true,
@@ -565,7 +602,11 @@ fn t2_report(emit : @rabbita.Emit[T1Msg], m : T1Desk, d : T1Layout) -> Html {
               [
                 t1_download("sourcing.csv", "Site review CSV", rev~),
                 t1_download("candidates.csv", "Candidates CSV", rev~),
-                a(escape=true, href="/review.html#assembly", "Assembly review"),
+                a(
+                  escape=true,
+                  href="/review.html#assembly",
+                  "Rev D assembly review",
+                ),
               ]
             } else {
               []

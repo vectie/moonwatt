@@ -135,3 +135,38 @@ test "D sourcing reports actual risks, both exports and all divider pairs" {
   }
   assert_false(html.contains("\\{"))
 }
+
+///|
+test "Rev E review compares against D, with assembly separate from RF qualification" {
+  let data = @json.parse(@fs.read_file_to_string("public/assessment.json"))
+  guard data is { "boards": Array(boards), "regression": Array(changes), .. } &&
+    boards.last()
+    is Some({ "board": "T2-E", "decision": "HOLD", "checks": Array(rows), .. }) &&
+    changes.last()
+    is Some({ "from": "T2-D", "to": "T2-E", "changes": Array(deltas), .. }) else {
+    fail("No E assessment")
+  }
+  assert_true(
+    rows.any(r => {
+      r is { "key": "U23 → LM1 → J6 装配开路", "value": 0, .. }
+    }),
+  )
+  assert_true(
+    rows.any(r => {
+      r
+      is {
+        "key": "射频匹配、阻抗与天线实测",
+        "state": "unknown",
+        ..
+      }
+    }),
+  )
+  assert_true(
+    deltas.any(c => c is { "before": 21, "after": 20, "result": "better", .. }),
+  )
+  let html = @fs.read_file_to_string("public/review.html")
+  assert_true(
+    html.contains("t2-e/T2.review.zip") &&
+    html.contains("source=t2-e&amp;view=compare"),
+  )
+}

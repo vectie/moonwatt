@@ -38,8 +38,25 @@ fn t2_review(review : String, dir : String) -> Unit raise {
   let g = i_baseline(prefix)
   let model = @compiler.index(g.parts, g.traces, g.planes)
   let parent = elaborate_t2(spec)
-  let robust = build is { "board": "T2-D", .. }
-  let base = if robust {
+  let joint = build is { "board": "T2-E", .. }
+  let robust = joint || build is { "board": "T2-D", .. }
+  let base = if joint {
+    guard build is { "joint": { "profile": profile, .. }, .. } else {
+      fail("Missing E profile")
+    }
+    let (expected, report) = e_compile(profile)
+    guard expected.parts == g.parts &&
+      expected.traces == g.traces &&
+      expected.planes == g.planes &&
+      build == report else {
+      fail("E replay differs")
+    }
+    @compiler.index(
+      e_parts(robust_parts(parent.parts)),
+      parent.traces,
+      parent.planes,
+    )
+  } else if robust {
     guard build
       is {
         "robust": { "profile": raw_profile, "search": search, .. },
@@ -202,6 +219,17 @@ fn t2_review(review : String, dir : String) -> Unit raise {
       stubs <= 63 &&
       transitions <= 378 else {
       fail("Signal regression vs C")
+    }
+  }
+  if joint {
+    guard build is { "joint": { "profile": profile, .. }, .. } else {
+      fail("Missing E limits")
+    }
+    let cfg : ESpec = @json.from_json(profile)
+    guard worst <= cfg.max_return_mm &&
+      stubs <= cfg.max_stubs &&
+      r.screens.values().filter(v => v.outside()).count() < 15 else {
+      fail("E signal regression")
     }
   }
   guard margin >= 0 && margin + 0.001 >= old_margin else {

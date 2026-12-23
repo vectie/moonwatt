@@ -177,6 +177,6 @@ fn write_sourcing(source : String, dir : String) -> Unit raise {
     fail("Missing sourcing summary")
   }
   println(
-    "D sourcing · \{n} sites, \{groups.length()} candidates, unresolved \{missing.length()}",
+    "Carrier sourcing · \{n} sites, \{groups.length()} candidates, unresolved \{missing.length()}",
   )
 }

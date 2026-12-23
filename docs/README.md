@@ -1,5 +1,7 @@
 # MoonWatt Documentation Index
 
+[T2 Rev E](T2_REV_E.md) compares clock placement, regulator loops and differential paths against Rev D. See the [cross-board review](MULTI_OBJECTIVE.md) and [53 expert cases](WOLONG_BOARD_REVIEW.md) for the evidence and remaining checks.
+
 Start with the [English README](../README.md) or [中文文档](../README_CN.md) for quick-start commands and workflow links.
 
 ## Core Documents

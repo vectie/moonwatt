@@ -1,0 +1,317 @@
+----
+import {
+  "moonbitlang/x/fs",
+  "moonbitlang/core/json",
+  "moonbitlang/core/string",
+}
+----
+
+///|
+fn read(name : String) -> Json raise {
+  @json.parse(@fs.read_file_to_string("public/" + name))
+}
+
+///|
+/// Exact centreline intersection with an axis-aligned placement rectangle.
+/// No keepout, trace width, component body model or shielding is inferred.
+fn hits(
+  x : Double,
+  y : Double,
+  u : Double,
+  v : Double,
+  cx : Double,
+  cy : Double,
+  w : Double,
+  h : Double,
+) -> Bool {
+  let mut lo = 0.0
+  let mut hi = 1.0
+  for (a, b, c, r) in [(x, u, cx, w / 2), (y, v, cy, h / 2)] {
+    if a == b {
+      if (a - c).abs() > r {
+        return false
+      }
+    } else {
+      let p = (c - r - a) / (b - a)
+      let q = (c + r - a) / (b - a)
+      lo = lo.max(p.min(q))
+      hi = hi.min(p.max(q))
+    }
+  }
+  lo <= hi
+}
+
+///|
+fn board(prefix : String, signals : Array[Json]) -> Unit raise {
+  guard read(prefix + ".json")
+    is { "parts": Array(parts), "traces": Array(traces), .. } &&
+    read(prefix + ".compare.json")
+    is { "channels": Object(pairs), "rows": Array(rows), .. } else {
+    fail("Missing board or endpoint paths")
+  }
+  let ground : Array[(Double, Double)] = []
+  let clocks : Array[(String, Double, Double, Double, Double)] = []
+  for part in parts {
+    guard part
+      is {
+        "id": String(id),
+        "pads": Array(pads),
+        "x": Number(x, ..),
+        "y": Number(y, ..),
+        "w": Number(w, ..),
+        "h": Number(h, ..),
+        ..
+      } else {
+      fail("Part")
+    }
+    if id.has_prefix("X") || id.has_prefix("Y") {
+      clocks.push((id, x, y, w, h))
+    }
+    for pad in pads {
+      if pad
+        is {
+          "net": "GND",
+          "drill": Number(d, ..),
+          "x": Number(px, ..),
+          "y": Number(py, ..),
+          ..
+        } &&
+        d > 0 {
+        ground.push((px, py))
+      }
+    }
+  }
+  for tr in traces {
+    if tr
+      is {
+        "layer": "via",
+        "net": "GND",
+        "x": Number(x, ..),
+        "y": Number(y, ..),
+        ..
+      } {
+      ground.push((x, y))
+    }
+  }
+  guard !ground.is_empty() && clocks.length() == 7 && pairs.length() == 42 else {
+    fail("Unexpected board scope")
+  }
+  let control = signals.copy()
+  for i in 0..<6 {
+    for p in ["TX", "RX", "STB"] {
+      control.push(Json::string(p + i.to_string()))
+    }
+  }
+  println("## " + prefix)
+  println("")
+  println("### 控制信号过孔到最近接地通孔超过 1.5 mm")
+  println("")
+  let mut remote = 0
+  for tr in traces {
+    if tr
+      is {
+        "layer": "via",
+        "net": String(net),
+        "x": Number(x, ..),
+        "y": Number(y, ..),
+        ..
+      } &&
+      control.contains(Json::string(net)) {
+      let mut best = 1.0e12
+      let mut point = (0.0, 0.0)
+      for (a, b) in ground {
+        let sq = (x - a) * (x - a) + (y - b) * (y - b)
+        if sq < best {
+          best = sq
+          point = (a, b)
+        }
+      }
+      if best > 2250000 {
+        remote += 1
+        println(
+          "- \{net} (\{x/1000}, \{y/1000}) → GND (\{point.0/1000}, \{point.1/1000})，\{best.sqrt().round()/1000} mm",
+        )
+      }
+    }
+  }
+  if remote == 0 {
+    println("未发现。")
+  }
+  let mut unequal = 0
+  let overlap : Map[String, Bool] = Map([])
+  println("")
+  println("### 端点路径")
+  println("")
+  println("| 通道 | A 腿 | B 腿 | 过孔 A/B | 孔数差 | 长度差 mm |")
+  println("|---|---|---|---:|---:|---:|")
+  for name, pair in pairs {
+    guard pair is Array(legs) && legs.length() == 2 else { fail("Pair") }
+    let ns : Array[Int32] = []
+    let points : Array[String] = []
+    let lengths : Array[Double] = []
+    for leg in legs {
+      guard leg
+        is {
+          "first": String(start),
+          "last": String(end),
+          "lines": Array(lines),
+          "mm": Number(mm, ..),
+          ..
+        } else {
+        fail("Path")
+      }
+      points.push(start + " → " + end)
+      lengths.push(mm)
+      let mut holes = 0
+      for l in lines {
+        guard l
+          is Array(
+            [
+              String(layer),
+              Number(x, ..),
+              Number(y, ..),
+              Number(u, ..),
+              Number(v, ..),
+            ],
+          ) else {
+          fail("Line")
+        }
+        if layer == "via" {
+          holes += 1
+        }
+        for (refdes, cx, cy, w, h) in clocks {
+          if hits(x, y, u, v, cx, cy, w, h) {
+            overlap["\{refdes} · \{layer} · \{name} · \{start} → \{end}"] = true
+          }
+        }
+      }
+      ns.push(holes)
+    }
+    if ns[0] != ns[1] {
+      unequal += 1
+    }
+    let skew = ((lengths[0] - lengths[1]).abs() * 10000).round() / 10000
+    println(
+      "| \{name} | \{points[0]} | \{points[1]} | \{ns[0]}/\{ns[1]} | \{(ns[0]-ns[1]).abs()} | \{skew} |",
+    )
+  }
+  println("")
+  println("两腿过孔数不同的通道有 \{unequal} 组。")
+  println("")
+  println("### 与晶振或振荡器矩形投影相交的路径")
+  println("")
+  for line, _ in overlap {
+    println("- " + line)
+  }
+  if overlap.is_empty() {
+    println("未发现。")
+  }
+  println("")
+  println("### 分段阻抗估算偏差超过 10% 的筛查记录")
+  println("")
+  for row in rows {
+    if row
+      is {
+        "section": "Pairs",
+        "name": String(n),
+        "at": String(pin),
+        "info": String(info),
+        ..
+      } &&
+      info.contains("ΔZ >10%") {
+      println("- \{n} · \{pin} · \{info}")
+    }
+  }
+}
+
+///|
+fn xy(s : StringView) -> (Double, Double) raise {
+  guard s.trim().trim_end(chars=")").split(" ").to_array() is [_, a, b, ..] else {
+    fail("Bad point")
+  }
+  (@string.parse_double(a), @string.parse_double(b))
+}
+
+///|
+/// Read only straight traces and through vias from our fixed KiCad export.
+fn elf() -> Unit raise {
+  let root = "_build/elf-replica/"
+  let pcb = @fs.read_file_to_string(root + "elf-carrier-review.kicad_pcb")
+  guard pcb.contains(
+      "(at 139.407785 131.4658 -90)\n\t\t(property \"Reference\" \"X2\"",
+    ) &&
+    @fs.read_file_to_string(root + "bom-review.csv")
+    .split("\n")
+    .any(s => s.contains("\"X2\"") && s.contains("3.3V")) &&
+    read("elf-power.json") is { "rails": Array(rails), .. } &&
+    rails.any(r => {
+      r is { "net": "VCC1V8_CAM", "source": "U12:5", "sites": Array(sites), .. } &&
+      sites.any(s => s is { "a": "X2:4", "b": "X2:2", .. })
+    }) else {
+    fail("Recheck X2 revision")
+  }
+  println("## ELF · X2")
+  println("")
+  println(
+    "X2 物料说明含 3.3 V，4 脚接 U12:5 的 VCC1V8_CAM。以 X2 中心 (139.407785, 131.4658) 和同源 X202 的 3.35 × 4.10 mm 焊盘外包框检查 DSI 走线及孔。",
+  )
+  println("")
+  let found : Map[String, Bool] = Map([])
+  let mut count = 0
+  let mut dsi = 0
+  for group in pcb.split("\n(") {
+    let via = group.has_prefix("via\n")
+    if !via && !group.has_prefix("segment\n") {
+      continue
+    }
+    count += 1
+    guard group.split_once("(net \"") is Some((_, netpart)) &&
+      netpart.split_once("\"") is Some((net, _)) else {
+      continue
+    }
+    if !net.has_prefix("MIPI_DPHY_DSI_TX_") {
+      continue
+    }
+    dsi += 1
+    let lines = group.split("\n").to_array()
+    let (x, y) = xy(lines[1])
+    let (u, v) = if via { (x, y) } else { xy(lines[2]) }
+    if hits(x, y, u, v, 139.407785, 131.4658, 3.35, 4.10) {
+      let layer = if via { "via" } else { lines[4].trim().to_owned() }
+      found[net.to_owned() + " · " + layer] = true
+    }
+  }
+  guard count == 8519 && dsi > 0 else { fail("Recheck KiCad input") }
+  println(
+    "检查了 \{dsi} 条 DSI 线段及过孔记录。投影相交的网络和层组合有 \{found.length()} 个。",
+  )
+  for line, _ in found {
+    println("- " + line)
+  }
+  println("")
+}
+
+///|
+fn main {
+  assert_true(hits(-3, 0, 3, 0, 0, 0, 2, 2))
+  assert_true(!hits(-3, 0, 0, 3, 0, 0, 2, 2))
+  assert_true(hits(0, 0, 0, 0, 0, 0, 2, 2))
+  assert_true(!hits(2, 0, 2, 0, 0, 0, 2, 2))
+  guard read("t2/T2.compile.json")
+    is { "spec": { "signals": Array(signals), .. }, .. } else {
+    fail("Signals")
+  }
+  println("# 卧龙会案例复查 · 通道和回流明细")
+  println("")
+  println(
+    "以 compare.json 的端点路径顺序列出 A、B 两腿。长度包含换层深度，过孔按路径中的 via 条目计数。阻抗记录取分段 Pairs 表，分段长度差与端点路径长度差口径不同。控制信号按 T2 首版信号表和六组 CAN 控制线筛查，计入接地通孔焊盘。T1-U、T2-D 与 T2-E 的时钟筛查只看七个位号的布局矩形与 42 组通道中心线的平面投影，含换层点。所有坐标单位为 mm。",
+  )
+  println("")
+  elf()
+  for i, prefix in ["t1-u/T1-U", "t2-d/T2", "t2-e/T2"] {
+    if i > 0 {
+      println("")
+    }
+    board(prefix, signals)
+  }
+}

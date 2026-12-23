@@ -66,6 +66,7 @@ fn render(data : Json, build : Json) -> String raise {
       "boards": Array(boards),
       "regression": Array(deltas),
       "lessons": Array(lessons),
+      "wolong": wolong,
       "t2_d_contacts": Array(contacts),
       "t2_d_assembly": assembly,
       ..
@@ -106,8 +107,9 @@ fn render(data : Json, build : Json) -> String raise {
       #|small{display:block;color:#66788a;font-size:12px;font-weight:400}.block,.worse{color:#a52630;background:#fff2f1}.review,.lost{color:#874400;background:#fff7e5}.unknown{color:#637081;background:#f1f3f5}.pass,.better,b{color:#00665c}
       #|summary{padding:12px 16px;cursor:pointer;font-weight:600}summary:hover,a:hover{background:#e5f5f6}details p{padding:0 16px}.hold{color:#a52630}tr:last-child td{border:0}header{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
       #|td.wrap{text-align:left;white-space:normal;min-width:15em}td.wrap a{display:inline-block}
+      #|#wolong h3{font-size:16px;margin:22px 0 6px}#wolong summary span{float:right;color:#52657a;font-size:13px;font-weight:400;font-variant-numeric:tabular-nums}#wolong summary{display:flow-root list-item}#wolong details:target{outline:2px solid #00747b}#wolong p small{margin-top:10px}.topics{display:flex;gap:8px 20px;flex-wrap:wrap}#wolong details,h2,h3{scroll-margin-top:12px}@media(max-width:620px){#wolong summary span{display:block;float:none;padding-left:17px}#wolong table{width:max-content;min-width:100%}}
       #|</style>
-      #|<nav><a href="./">MoonWatt　/　板卡库</a><a href="./?source=t2-d&amp;view=board">打开 T2-D</a><a href="#diff">版本变化</a><a href="#assembly">装配选型</a><a href="#pins">核心板触点</a><a href="#bank">电容方案</a><a href="#all">逐项核查</a><a href="assessment.json">评估数据</a></nav>
+      #|<nav><a href="./">MoonWatt　/　板卡库</a><a href="./?source=t2-e&amp;view=compare">比较 T2-D 与 T2-E</a><a href="#diff">版本变化</a><a href="#wolong">专家案例</a><a href="./?source=t2-e&amp;view=bom">T2-E 装配</a><a href="#assembly">T2-D 选型</a><a href="#pins">核心板触点</a><a href="#bank">电容方案</a><a href="#all">逐项核查</a><a href="assessment.json">评估数据</a></nav>
       #|<main><header><h1>跨版本工程评审</h1><strong class="hold">HOLD · 仅供评审</strong></header>
       #|<p>所有版本仍有阻断项和未验证项目。计数包含逐网络记录和相关子项，不能据此给不同板卡排名。请勿据此投产或上电。</p>
       #|<section><table><tr><th>板卡</th><th>记录</th><th>阻断</th><th>待复核</th><th>未知</th><th>设计文件</th></tr>
@@ -129,7 +131,8 @@ fn render(data : Json, build : Json) -> String raise {
     let target = match name {
       "ELF" => "elf-power.json"
       "T1-U" => "t1-u/T1-U.review.zip"
-      "T2" | "T2-B" | "T2-C" | "T2-D" => name.to_lower() + "/T2.review.zip"
+      "T2" | "T2-B" | "T2-C" | "T2-D" | "T2-E" =>
+        name.to_lower() + "/T2.review.zip"
       _ => fail("Unknown revision")
     }
     let action = if name == "ELF" { "电源记录" } else { "KiCad 评审包" }
@@ -251,6 +254,8 @@ fn render(data : Json, build : Json) -> String raise {
     }
     out.write_string("</table></details>")
   }
+  let backlinks = Map([])
+  out.write_string(wl_section(wolong, columns, lookup, backlinks))
   out.write_string(sourcing_table(assembly))
   out.write_string(contact_table(contacts))
   out.write_string(
@@ -347,7 +352,7 @@ fn render(data : Json, build : Json) -> String raise {
       safe(t.split(",").to_array()[0].to_owned())
   }
   out.write_string(
-    "<details><summary>专家案例与验证方法</summary><table><tr><th>案例</th><th>核查方法</th><th>MoonCast</th></tr>",
+    "<details><summary>硬件何工 · 电源案例与验证方法</summary><table><tr><th>案例</th><th>核查方法</th><th>MoonCast</th></tr>",
   )
   for
     (id, topic, approach) in [
@@ -436,6 +441,11 @@ fn render(data : Json, build : Json) -> String raise {
         display_key(k) +
         "<small>" +
         hint +
+        (if backlinks.get((domain, k)) is Some(links) {
+          "<br>" + links.join(" · ")
+        } else {
+          ""
+        }) +
         "</small></td>" +
         cells.join("") +
         "</tr>",

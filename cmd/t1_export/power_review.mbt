@@ -234,7 +234,7 @@ fn power_carrier(name : String, prefix : String) -> Json raise {
   let model = q_model(
     router,
     l_sheet(router, prefix, 100),
-    dense_bank=name == "T2-D",
+    dense_bank=name == "T2-D" || name == "T2-E",
   )
   let reference = t_reference(g, prefix + "copper.json")
   let (count, remote, worst) = s_transfers(g)

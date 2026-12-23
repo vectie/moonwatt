@@ -129,6 +129,26 @@ fn assessment(
   ]
   if extra is Some(dir) {
     sources.push(("T2-D", dir + "/T2."))
+    let ep = "public/t2-e/T2."
+    if @fs.path_exists(ep + "compile.json") {
+      guard @json.parse(@fs.read_file_to_string(ep + "compile.json"))
+        is {
+          "board": "T2-E",
+          "joint": {
+            "source": String(hash),
+            "copper": String(copper),
+            "rules": rules,
+            ..
+          },
+          ..
+        } &&
+        hash == review_hash(dir + "/T2.json") &&
+        copper == review_hash(dir + "/T2.copper.json") &&
+        @json.to_json(e_rules()) == rules else {
+        fail("Stale Rev E evidence")
+      }
+      sources.push(("T2-E", ep))
+    }
   }
   let comparisons : Array[Json] = []
   guard @json.parse(@fs.read_file_to_string("public/t2/T2.compile.json"))
@@ -207,8 +227,11 @@ fn assessment(
     assembly = assembly_summary(actual.parts)
     layout.push(analysis)
   }
+  let wolong = @json.parse(@fs.read_file_to_string("knowledge/wolong.json"))
+  wl_validate(wolong, packets)
   let data : Json = {
     "contract": "moonwatt.assessment.v1",
+    "wolong": wolong,
     "transcript_sha256": hash,
     "lessons": lessons,
     "boards": packets,

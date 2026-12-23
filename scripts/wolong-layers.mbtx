@@ -1,0 +1,269 @@
+----
+import {
+  "moonbitlang/x/fs",
+  "moonbitlang/core/json",
+}
+----
+
+///|
+#derive(FromJson)
+struct Trace {
+  layer : String
+  net : String
+  x : Double
+  y : Double
+  u : Double
+  v : Double
+  width : Double
+}
+
+///|
+#derive(FromJson)
+struct Pad {
+  id : String
+  net : String
+  x : Double
+  y : Double
+  w : Double
+  h : Double
+}
+
+///|
+#derive(FromJson)
+struct Part {
+  id : String
+  pads : Array[Pad]
+  x : Double
+  y : Double
+  w : Double
+  h : Double
+}
+
+///|
+#derive(FromJson)
+struct Layout {
+  traces : Array[Trace]
+  parts : Array[Part]
+}
+
+///|
+fn dist(x : Double, y : Double) -> Double {
+  (x * x + y * y).sqrt()
+}
+
+///|
+fn mm(microns : Double) -> String {
+  ((microns * 10).round() / 10000).to_string()
+}
+
+///|
+fn path(leg : Json, traces : Array[Trace]) -> (String, Int32) raise {
+  guard leg is { "lines": Array(lines), .. } else { fail("missing lines") }
+  let order = []
+  let mut count = 0
+  for record in lines {
+    guard record
+      is Array(
+        [
+          String(layer),
+          Number(x, ..),
+          Number(y, ..),
+          Number(u, ..),
+          Number(v, ..),
+        ],
+      ) else {
+      fail("unexpected record")
+    }
+    if layer == "via" {
+      guard x == u &&
+        y == v &&
+        traces.any(t => t.layer == "via" && t.x == x && t.y == y) else {
+        fail("via absent from layout")
+      }
+      count += 1
+    } else {
+      guard ["F.Cu", "In2.Cu", "In3.Cu", "B.Cu"].contains(layer) else {
+        fail("unknown layer")
+      }
+      if order.last() != Some(layer) {
+        order.push(layer)
+      }
+    }
+  }
+  (order.join(" → "), count)
+}
+
+///|
+fn audit(prefix : String) -> Unit raise {
+  let d : Layout = @json.from_json(
+    @json.parse(@fs.read_file_to_string("public/" + prefix + ".json")),
+  )
+  let comparison = @json.parse(
+    @fs.read_file_to_string("public/" + prefix + ".compare.json"),
+  )
+  guard comparison is { "channels": Object(channels), .. } &&
+    channels.length() == 42 else {
+    fail("recheck channels")
+  }
+  let mut imbalance = 0
+  let mut mismatch = 0
+  let mut sum = 0
+  let rows = []
+  for channel, legs in channels {
+    guard legs is Array([a, b]) else { fail("expected pair") }
+    let (sa, na) = path(a, d.traces)
+    let (sb, nb) = path(b, d.traces)
+    sum += (na - nb).abs()
+    if na != nb {
+      imbalance += 1
+    } else if sa != sb {
+      mismatch += 1
+      rows.push("| \{channel} | \{na}/\{nb} | \{sa} | \{sb} |")
+    }
+  }
+  println("## " + prefix)
+  println("")
+  println(
+    "42 组通道中，\{imbalance} 组过孔数不同，孔数差绝对值之和为 \{sum}。另有 \{mismatch} 组过孔数相同但铜层顺序不同。合计 \{imbalance+mismatch} 组应先复核换层。",
+  )
+  println("")
+  println(
+    "| 同孔数但层序不同 | 孔数 A/B | A 腿铜层 | B 腿铜层 |",
+  )
+  println("|---|---:|---|---|")
+  for row in rows {
+    println(row)
+  }
+  guard d.parts.filter(p => p.id == "X202") is [osc] &&
+    d.parts.filter(p => p.id == "C256") is [decoupler] &&
+    osc.pads.filter(p => p.id == "4" && p.net == "VCC1V8_CAM") is [vdd] &&
+    decoupler.pads.filter(p => p.id == "2" && p.net == vdd.net) is [cap] &&
+    osc.pads.any(p => p.id == "1" && p.net == "") else {
+    fail("clock nets changed")
+  }
+  let under = d.traces.filter(t => {
+    t.layer == "via" &&
+    (t.x - osc.x).abs() <= osc.w / 2 &&
+    (t.y - osc.y).abs() <= osc.h / 2
+  })
+  println("")
+  println(
+    "- X202 1 脚没有分配网络，4 脚与 C256 的供电脚中心相距 \{mm(dist(vdd.x-cap.x,vdd.y-cap.y))} mm。",
+  )
+  if under.filter(t => t.net == "CAM1_MCLK") is [clk] &&
+    under.filter(t => t.net == "MIPI_DPHY_DSI_TX_D1_N") is [lane] {
+    let mut gap = 1.0e12
+    for t in d.traces {
+      if t.net != "MIPI_DPHY_DSI_TX_D1_P" || t.layer != "B.Cu" {
+        continue
+      }
+      let dx = t.u - t.x
+      let dy = t.v - t.y
+      let n = dx * dx + dy * dy
+      let k = if n == 0 {
+        0.0
+      } else {
+        (((clk.x - t.x) * dx + (clk.y - t.y) * dy) / n).max(0.0).min(1.0)
+      }
+      gap = gap.min(
+        dist(clk.x - t.x - k * dx, clk.y - t.y - k * dy) -
+        (t.width + clk.width) / 2,
+      )
+    }
+    guard gap < 1.0e12 else { fail("missing D1_P copper") }
+    println(
+      "- 焊盘外包框内，CAM1_MCLK 过孔 (\{mm(clk.x)}, \{mm(clk.y)}) 与 D1_N 过孔 (\{mm(lane.x)}, \{mm(lane.y)}) 中心距 \{mm(dist(clk.x-lane.x,clk.y-lane.y))} mm。",
+    )
+    println(
+      "- 时钟过孔铜环外缘至背面 D1_P 走线铜边的最小标称间距为 \{mm(gap)} mm，不含制造公差。",
+    )
+  } else {
+    println(
+      "- X202 焊盘外包框内有 \{under.filter(t=>t.net.has_prefix("MIPI_")).length()} 个 MIPI 过孔，\{under.filter(t=>t.net=="CAM1_MCLK").length()} 个时钟过孔。",
+    )
+  }
+  // The archived feed is a continuous chain on this portion of the rail.
+  // Check endpoint continuity. This is not a shortest-path calculation
+  // through copper pours or pads.
+  let rail = d.traces.filter(t => t.net == vdd.net)
+  let mut layer = "B.Cu"
+  let mut vias = 0
+  let mut run = 0.0
+  let mut started = false
+  let mut done = false
+  let mut px = 0.0
+  let mut py = 0.0
+  for t in rail {
+    if !started {
+      if t.layer != "B.Cu" ||
+        (t.x - vdd.x).abs() > vdd.w / 2 ||
+        (t.y - vdd.y).abs() > vdd.h / 2 {
+        continue
+      }
+      started = true
+    } else {
+      guard t.x == px && t.y == py else { fail("disconnected feed") }
+    }
+    px = t.u
+    py = t.v
+    if t.layer == "via" {
+      vias += 1
+      layer = "via"
+    } else {
+      guard t.layer == layer || layer == "via" else {
+        fail("missing layer transition")
+      }
+      layer = t.layer
+      run += dist(t.u - t.x, t.v - t.y)
+      if layer == "B.Cu" &&
+        (px - cap.x).abs() <= cap.w / 2 &&
+        (py - cap.y).abs() <= cap.h / 2 {
+        done = true
+        break
+      }
+    }
+  }
+  guard done else { fail("no feed to C256") }
+  println(
+    "- 按已归档的 VCC1V8_CAM 连续走线记录，从 X202:4 盘内起点至 C256:2 盘内终点，平面线段累计 \{mm(run)} mm，跨 \{vias} 个过孔。",
+  )
+  println("")
+}
+
+///|
+fn main {
+  println("# T2 改版附加核对 · HOLD")
+  println("")
+  println(
+    "[主审查](WOLONG_BOARD_REVIEW.md) · [126 条通道](WOLONG_ROUTES.md) · [复算脚本](../scripts/wolong-layers.mbtx)",
+  )
+  println("")
+  println(
+    "在 MoonWatt 根目录运行 `moon run scripts/wolong-layers.mbtx`。三版分别使用自己的布局和端点数据。",
+  )
+  println("")
+  println(
+    "按 compare.json 中 42 组端点路径统计，逐个核对过孔坐标是否见于布局。按路径顺序压缩相邻重复的铜层名。层序包含跨串联件的各段，不推断相邻两个层名之间一定存在过孔。孔数差是通道统计，含共享通道，不能当作可删除的物理过孔数。",
+  )
+  println("")
+  for prefix in ["t1-u/T1-U", "t2-d/T2", "t2-e/T2"] {
+    audit(prefix)
+  }
+  println("## 下一版的验证顺序")
+  println("")
+  println(
+    "1. 按 1.8 V 电源域筛选 24 MHz 有源时钟，先核对 1 脚定义，再核对封装、高度和 J37 接收端时序。例如 [SiT8008B 第 2 页](https://www.sitime.com/datasheet/sit8008#page=2) 对 1 脚悬空要求选择 NC 选项，并要求至少 0.1 µF 旁路。该系列仅供选型参考，尚未确认订货号和焊盘兼容性。",
+  )
+  println(
+    "2. 将 X202、旁路电容及接地回路作为一个局部布局对象，优先比较同面就近旁路和 DSI D1 避让。对照 CAM1_MCLK 总长、换层、参考面与串扰，保留 D 版作基线。",
+  )
+  println(
+    "3. 对过孔数不等的通道先尝试减少多孔侧绕行。对同孔数但层序不同的通道，按实际叠层逐段核对电气长度、参考面和残桩，不能为了对称增加过孔。",
+  )
+  println("")
+  println("## 解释边界")
+  println("")
+  println(
+    "焊盘外包框不代表封装本体或厂商禁布区。旁路走线长度不计孔深、铜面分流和地回路。孔数和层序一致也不能证明传播延迟、回流或阻抗合格。本脚本只读取归档数据，未做实测或场求解。",
+  )
+}

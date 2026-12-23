@@ -141,6 +141,12 @@
 .t2-signals {gap:6px;font-family:ui-monospace,monospace}
 .t2-report details {padding:8px 0;border-bottom:1px solid var(--border)}
 .t2-report details summary {color:var(--action);font-size:14px;cursor:pointer}
+.t2-report .t2-joint details {overflow-x:auto}
+.t2-report .t2-joint details td:nth-child(2) {width:auto;text-align:right;color:inherit}
+.t2-report .t2-joint details a {color:var(--action);text-underline-offset:3px}
+.t2-report .t2-joint details :is(td,th) {white-space:nowrap}
+.t2-report .t2-joint .joint-cases :is(td,th) {text-align:left}
+.t2-report .t2-joint .joint-cases td:last-child {min-width:18em;white-space:normal;line-height:1.55}
 .t2-report details td:nth-child(2) {text-align:left;color:var(--hint);width:78%}
 @media (max-width:840px) {
   .t1 .t2-report {padding:18px 14px 48px}

@@ -25,6 +25,14 @@ fn onboard(rev : String) -> Bool {
 ///|
 fn main {
   let args = @env.args()
+  if args is [_, "--joint", profile, dir] {
+    compile_joint(profile, dir)
+    return
+  }
+  if args is [_, "--wolong", root, out] {
+    @fs.write_string_to_file(out, wl_catalog(root).stringify(indent=2))
+    return
+  }
   if args is [_, "--robust", profile, dir] {
     compile_robust(profile, dir)
     return

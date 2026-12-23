@@ -35,6 +35,24 @@ type FaceMark
 
 type FrameStats
 
+#derive(Eq, @json.FromJson)
+type JointChannel
+
+#derive(Eq, @json.FromJson)
+type JointLeg
+
+#derive(Eq, @json.FromJson)
+type JointReview
+
+#derive(Eq, @json.FromJson)
+type JointRule
+
+#derive(Eq, @json.FromJson)
+type JointSample
+
+#derive(Eq, @json.FromJson)
+type JointSnapshot
+
 #derive(Eq)
 type Journal
 
