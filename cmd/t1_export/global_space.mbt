@@ -33,13 +33,17 @@ fn side_of(t : @t1.Track, x : Int32, y : Int32) -> Double {
 }
 
 ///|
-fn foreign_touch(a : @t1.Track, b : @t1.Track) -> Bool {
+fn foreign_touch(
+  a : @t1.Track,
+  b : @t1.Track,
+  clearance~ : Int32 = 105,
+) -> Bool {
   let holes = a.layer == "via" && b.layer == "via"
   if (a.layer != b.layer && a.layer != "via" && b.layer != "via") ||
     (a.net == b.net && !holes) {
     return false
   }
-  let d = (a.width + b.width) / 2 + 105
+  let d = (a.width + b.width) / 2 + clearance
   if a.x.max(a.u) + d <= b.x.min(b.u) ||
     b.x.max(b.u) + d <= a.x.min(a.u) ||
     a.y.max(a.v) + d <= b.y.min(b.v) ||

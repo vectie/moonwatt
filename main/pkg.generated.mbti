@@ -17,6 +17,12 @@ type BenchReport
 #derive(Eq)
 type BoardDesk
 
+#derive(Eq, @json.FromJson)
+type BundleBus
+
+#derive(Eq, @json.FromJson)
+type BundleTrial
+
 #derive(Eq)
 type CircuitStudy
 
@@ -34,6 +40,9 @@ type FaceFragment
 type FaceMark
 
 type FrameStats
+
+#derive(Eq, @json.FromJson)
+type JointBarrel
 
 #derive(Eq, @json.FromJson)
 type JointChannel

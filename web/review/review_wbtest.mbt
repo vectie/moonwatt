@@ -140,9 +140,9 @@ test "D sourcing reports actual risks, both exports and all divider pairs" {
 test "Rev E review compares against D, with assembly separate from RF qualification" {
   let data = @json.parse(@fs.read_file_to_string("public/assessment.json"))
   guard data is { "boards": Array(boards), "regression": Array(changes), .. } &&
-    boards.last()
+    boards.iter().find_first(b => b is { "board": "T2-E", .. })
     is Some({ "board": "T2-E", "decision": "HOLD", "checks": Array(rows), .. }) &&
-    changes.last()
+    changes.iter().find_first(c => c is { "to": "T2-E", .. })
     is Some({ "from": "T2-D", "to": "T2-E", "changes": Array(deltas), .. }) else {
     fail("No E assessment")
   }
@@ -168,5 +168,27 @@ test "Rev E review compares against D, with assembly separate from RF qualificat
   assert_true(
     html.contains("t2-e/T2.review.zip") &&
     html.contains("source=t2-e&amp;view=compare"),
+  )
+}
+
+///|
+test "Rev F retains HOLD while reducing asymmetric paths and unused barrels" {
+  guard @json.parse(@fs.read_file_to_string("public/assessment.json"))
+    is { "boards": Array(boards), "regression": Array(changes), .. } &&
+    boards.last() is Some({ "board": "T2-F", "decision": "HOLD", .. }) &&
+    changes.last()
+    is Some({ "from": "T2-E", "to": "T2-F", "changes": Array(deltas), .. }) else {
+    fail("No F assessment")
+  }
+  assert_true(
+    deltas.any(c => c is { "before": 20, "after": 18, "result": "better", .. }),
+  )
+  assert_true(
+    deltas.any(c => c is { "before": 63, "after": 59, "result": "better", .. }),
+  )
+  let html = @fs.read_file_to_string("public/review.html")
+  assert_true(
+    html.contains("t2-f/T2.review.zip") &&
+    html.contains("source=t2-f&amp;view=compare"),
   )
 }

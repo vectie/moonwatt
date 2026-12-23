@@ -44,6 +44,7 @@ struct T1Desk {
   t2 : Bool
   synthesis : Bool
   tree : Bool
+  bundle : Bool
   joint : Bool
   robust : Bool
   ambient : Int32?
@@ -82,7 +83,9 @@ struct T1Desk {
 
 ///|
 fn t1_requested() -> Bool {
-  ["t1", "t2", "t2-b", "t2-c", "t2-d", "t2-e"].contains(route_param("source")) &&
+  ["t1", "t2", "t2-b", "t2-c", "t2-d", "t2-e", "t2-f"].contains(
+    route_param("source"),
+  ) &&
   !pcb_inspector_requested() &&
   !lab_requested() &&
   !console_r2_requested()
@@ -130,6 +133,7 @@ fn t1_initial(
   t2~ : Bool = false,
   synthesis~ : Bool = false,
   tree~ : Bool = false,
+  bundle~ : Bool = false,
   joint~ : Bool = false,
   robust~ : Bool = false,
 ) -> T1Desk {
@@ -138,6 +142,7 @@ fn t1_initial(
     synthesis,
     tree,
     robust,
+    bundle,
     joint,
     ambient: None,
     studio: u_defaults(),
@@ -258,7 +263,9 @@ fn t1_initial(
 
 ///|
 fn t1_path(rev : String) -> String {
-  if rev == "T2-E" {
+  if rev == "T2-F" {
+    "/t2-f/T2."
+  } else if rev == "T2-E" {
     "/t2-e/T2."
   } else if rev == "T2-D" {
     "/t2-d/T2."
@@ -579,7 +586,9 @@ fn T1Desk::base_change(m : T1Desk, msg : T1Msg) -> T1Desk {
 
 ///|
 fn t1_plot_url(m : T1Desk) -> String {
-  let url = if m.joint {
+  let url = if m.bundle {
+    "/?source=t2-f&view=" + m.view
+  } else if m.joint {
     "/?source=t2-e&view=" + m.view
   } else if m.robust {
     "/?source=t2-d&view=" + m.view
@@ -606,7 +615,8 @@ fn t1_plot_url(m : T1Desk) -> String {
 ///|
 fn mount_t1() -> Unit {
   let tree = route_param("source") == "t2-c"
-  let joint = route_param("source") == "t2-e"
+  let bundle = route_param("source") == "t2-f"
+  let joint = bundle || route_param("source") == "t2-e"
   let robust = joint || route_param("source") == "t2-d"
   let synthesis = robust || tree || route_param("source") == "t2-b"
   let t2 = synthesis || route_param("source") == "t2"
@@ -615,7 +625,9 @@ fn mount_t1() -> Unit {
   } else {
     t1_initial("board", rev=route_param("rev")).rev
   }
-  let asset = if joint {
+  let asset = if bundle {
+    "T2-F"
+  } else if joint {
     "T2-E"
   } else if robust {
     "T2-D"
@@ -646,6 +658,7 @@ fn mount_t1() -> Unit {
             synthesis~,
             tree~,
             robust~,
+            bundle~,
             joint~,
           ),
           @commands.batch([
@@ -723,7 +736,9 @@ fn mount_t1() -> Unit {
               put(
                 g("document"),
                 "title",
-                (if joint {
+                (if bundle {
+                  "T2 Rev F"
+                } else if joint {
                   "T2 Rev E"
                 } else if robust {
                   "T2 Rev D"

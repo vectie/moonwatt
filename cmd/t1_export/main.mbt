@@ -25,6 +25,10 @@ fn onboard(rev : String) -> Bool {
 ///|
 fn main {
   let args = @env.args()
+  if args is [_, "--bundle", profile, dir] {
+    compile_bundle(profile, dir)
+    return
+  }
   if args is [_, "--joint", profile, dir] {
     compile_joint(profile, dir)
     return

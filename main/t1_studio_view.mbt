@@ -21,8 +21,8 @@ fn u_header(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
       ]),
       div(
         [
-          "T2-E", "T2-D", "T2-C", "T2-B", "T2", "U", "T", "S", "R", "Q", "P", "O",
-          "N", "M", "L", "K", "J", "I", "H", "G", "F", "E", "D", "C", "B",
+          "T2-F", "T2-E", "T2-D", "T2-C", "T2-B", "T2", "U", "T", "S", "R", "Q",
+          "P", "O", "N", "M", "L", "K", "J", "I", "H", "G", "F", "E", "D", "C", "B",
         ].map(rev => {
           a(
             escape=true,
@@ -33,9 +33,11 @@ fn u_header(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
                 synthesis: rev == "T2-B" ||
                 rev == "T2-C" ||
                 rev == "T2-D" ||
-                rev == "T2-E",
-                robust: rev == "T2-D" || rev == "T2-E",
-                joint: rev == "T2-E",
+                rev == "T2-E" ||
+                rev == "T2-F",
+                robust: rev == "T2-D" || rev == "T2-E" || rev == "T2-F",
+                bundle: rev == "T2-F",
+                joint: rev == "T2-E" || rev == "T2-F",
                 tree: rev == "T2-C",
                 studio: { ..m.studio, via: -1, },
               })
@@ -47,6 +49,7 @@ fn u_header(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
                 synthesis: false,
                 tree: false,
                 robust: false,
+                bundle: false,
                 joint: false,
               }) +
               "&ref=" +
@@ -54,7 +57,9 @@ fn u_header(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
               "&net=" +
               pcb_encode(m.net)
             },
-            if rev == "T2-E" {
+            if rev == "T2-F" {
+              "T2 Rev F"
+            } else if rev == "T2-E" {
               "T2 Rev E"
             } else if rev == "T2-D" {
               "T2 Rev D"

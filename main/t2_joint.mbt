@@ -1,5 +1,16 @@
 ///|
 #derive(Eq, FromJson)
+struct JointBarrel {
+  index : Int32
+  first : Int32
+  last : Int32
+  top_um : Int32
+  bottom_um : Int32
+  ground_mm : Double
+}
+
+///|
+#derive(Eq, FromJson)
 struct JointLeg {
   vias : Int32
   mm : Double
@@ -51,7 +62,35 @@ struct JointRule {
 
 ///|
 #derive(Eq, FromJson)
+struct BundleTrial {
+  name : String
+  changed : Bool
+  candidates : Int32
+  balanced : Int32
+  via_before : Int32
+  via_after : Int32
+  stub_before : Int32
+  stub_after : Int32
+  mm_before : Double
+  mm_after : Double
+}
+
+///|
+#derive(Eq, FromJson)
+struct BundleBus {
+  complete : Int32
+  tuned : Int32
+  trials : Int32
+  family : String
+  changed : Bool
+}
+
+///|
+#derive(Eq, FromJson)
 struct JointReview {
+  buses : Array[BundleBus]?
+  parent_uncovered_mm : Double?
+  groups : Array[BundleTrial]?
   profile : Json
   parent : @compiler.Metrics
   before : JointSnapshot
@@ -60,7 +99,11 @@ struct JointReview {
 }
 
 ///|
-fn joint_panel(j : JointReview) -> Html {
+fn joint_panel(j : JointReview, review : T2Review, design : T1Layout) -> Html {
+  let bundle = j.groups is Some(_)
+  let from = if bundle { "E" } else { "D" }
+  let to = if bundle { "F" } else { "E" }
+  let url = "/?source=t2-" + to.to_lower() + "&view="
   let d = j.before
   let e = j.after
   fn row(name : String, a : Double, b : Double) {
@@ -72,12 +115,7 @@ fn joint_panel(j : JointReview) -> Html {
   fn locate(id : String, net : String, view : String) {
     a(
       escape=true,
-      href="/?source=t2-e&view=" +
-        view +
-        "&layer=B.Cu&ref=" +
-        id +
-        "&net=" +
-        pcb_encode(net),
+      href=url + view + "&layer=B.Cu&ref=" + id + "&net=" + pcb_encode(net),
       id,
     )
   }
@@ -88,7 +126,7 @@ fn joint_panel(j : JointReview) -> Html {
     pi_round3((c.legs[0].ps - c.legs[1].ps).abs())
   }
   fn trace(label : String, n : String) {
-    a(escape=true, href="/?source=t2-e&view=copper&net=" + pcb_encode(n), label)
+    a(escape=true, href=url + "copper&net=" + pcb_encode(n), label)
   }
   fn error(s : JointSample) {
     if s.coupled <= 0 {
@@ -97,133 +135,318 @@ fn joint_panel(j : JointReview) -> Html {
       pi_round3(s.error)
     }
   }
-  div(class="t2-joint", [
-    h3("Rev D → E · Clock, switch nodes and differential channels"),
-    table([
-      thead([tr([th("Geometry and model"), th("Rev D"), th("Rev E")])]),
-      tbody([
-        count("MIPI records in clock bounds", d.clock_hits, e.clock_hits),
-        row("X202 to C256 · mm", d.spans[2], e.spans[2]),
-        row("U203 to L201 · mm", d.spans[0], e.spans[0]),
-        row("U204 to L202 · mm", d.spans[1], e.spans[1]),
-        row("SW length × width · mm²", d.switch_mm2, e.switch_mm2),
-        count("Unequal via counts / 42", d.unequal, e.unequal),
-        count("Sum of via differences", d.via_delta, e.via_delta),
-        row("Worst P/N delay difference · ps", d.worst_ps, e.worst_ps),
-        row("Sum of absolute differences · ps", d.sum_ps, e.sum_ps),
-        count("Estimated ΔZ over 10%", d.impedance, e.impedance),
-        row(
-          "Near other nets · 3W screen · mm",
-          d.samples.fold(init=0.0, fn(total, z) { total + z.spacing }),
-          e.samples.fold(init=0.0, fn(total, z) { total + z.spacing }),
-        ),
-        count("Via stubs", d.stubs, e.stubs),
-      ]),
-    ]),
-    div(class="t2-files", [
-      locate("X202", "VCC1V8_CAM", "board"),
-      locate("C256", "VCC1V8_CAM", "copper"),
-      locate("L201", "NetC8_1", "copper"),
-      locate("L202", "NetL2_1", "copper"),
-      locate("LM1", "RF_IN", "circuit"),
-      locate("C209", "SOM12", "board"),
-      a(escape=true, href="/?source=t2-d&view=compare", "Open Rev D"),
-    ]),
-    p(
-      "X202 · 24 MHz, 1.8 V, pin 1 open. Confirm the SiTime configuration and startup. LM1 · 0 Ω bring-up link. Verify J6 lands and match the antenna. C209 · 1.60 mm reserved for a 1.45 mm maximum part. Check enclosure clearance.",
-    ),
-    details([
-      summary("42 endpoint paths · vias, skew and propagation"),
-      p(
-        "First-order estimate with effective permittivity 3.15 outside and 4.10 inside, including used via depth. Excludes package and connector delay. Select a channel to inspect its positive leg.",
+  div(
+    class="t2-joint",
+    [
+      h3(
+        if bundle {
+          "Rev E → F · Group routing and signal integrity"
+        } else {
+          "Rev D → E · Clock, switch nodes and differential channels"
+        },
       ),
       table([
         thead([
-          tr([
-            th("Channel"),
-            th("D P/N"),
-            th("E P/N"),
-            th("D Δps"),
-            th("E Δps"),
-            th("E Δmm"),
-          ]),
+          tr([th("Geometry and model"), th("Rev " + from), th("Rev " + to)]),
         ]),
         tbody(
-          e.channels.mapi((i, c) => {
-            let prev = d.channels[i]
-            let net = c.name.split(" + ").collect()[0]
-              .to_owned()
-              .split(" · ")
-              .collect()[0].to_owned() +
-              "_P"
-            tr([
-              td([trace(c.name, net)]),
-              td(vias(prev)),
-              td(vias(c)),
-              td(delta(prev)),
-              td(delta(c)),
-              td(pi_round3((c.legs[0].mm - c.legs[1].mm).abs())),
-            ])
-          }),
+          [
+            count("MIPI records in clock bounds", d.clock_hits, e.clock_hits),
+            row("X202 to C256 · mm", d.spans[2], e.spans[2]),
+            row("U203 to L201 · mm", d.spans[0], e.spans[0]),
+            row("U204 to L202 · mm", d.spans[1], e.spans[1]),
+            row("SW length × width · mm²", d.switch_mm2, e.switch_mm2),
+            count("Unequal via counts / 42", d.unequal, e.unequal),
+            count("Sum of via differences", d.via_delta, e.via_delta),
+            row("Worst P/N delay difference · ps", d.worst_ps, e.worst_ps),
+            row("Sum of absolute differences · ps", d.sum_ps, e.sum_ps),
+            count("Estimated ΔZ over 10%", d.impedance, e.impedance),
+            row(
+              "Sampled parallel copper · mm",
+              d.samples.fold(init=0.0, (a, z) => a + z.coupled),
+              e.samples.fold(init=0.0, (a, z) => a + z.coupled),
+            ),
+            row(
+              "Near other nets · 3W screen · mm",
+              d.samples.fold(init=0.0, fn(total, z) { total + z.spacing }),
+              e.samples.fold(init=0.0, fn(total, z) { total + z.spacing }),
+            ),
+            count("Via stubs", d.stubs, e.stubs),
+            ..if j.parent_uncovered_mm is Some(ground) {
+              [row("Missing ground projection · mm", ground, review.after_mm)]
+            } else {
+              []
+            },
+          ],
         ),
       ]),
-    ]),
-    details([
-      summary("Outer copper · impedance and neighbouring traces"),
+      div(class="t2-files", [
+        locate("X202", "VCC1V8_CAM", "board"),
+        locate("C256", "VCC1V8_CAM", "copper"),
+        locate("L201", "NetC8_1", "copper"),
+        locate("L202", "NetL2_1", "copper"),
+        locate("LM1", "RF_IN", "circuit"),
+        locate("C209", "SOM12", "board"),
+        a(
+          escape=true,
+          href="/?source=t2-" + from.to_lower() + "&view=compare",
+          "Open Rev " + from,
+        ),
+      ]),
       p(
-        "Midpoint samples on parallel legs. Validate the stack, pads and transitions with the fabricator. The last column counts the length near other nets under the 3W screen.",
+        "X202 · 24 MHz, 1.8 V, pin 1 open. Confirm the SiTime configuration and startup. LM1 · 0 Ω bring-up link. Verify J6 lands and match the antenna. C209 · 1.60 mm reserved for a 1.45 mm maximum part. Check enclosure clearance.",
       ),
-      table([
-        thead([
-          tr([
-            th("Section"),
-            th("Target Ω"),
-            th("D ΔΩ"),
-            th("E ΔΩ"),
-            th("E sampled mm"),
-            th("E near mm"),
+      ..if j.buses is Some(buses) {
+        [
+          h3("Bus routing · P3 return paths"),
+          p(
+            "Two separate ground drops at P3 free the DSI launch. The total includes the extra ground via. Reference projection is measured on the refilled planes.",
+          ),
+          div(class="t2-files", [
+            a(
+              escape=true,
+              href=url +
+                "copper&layer=F.Cu&ref=P3&pad=63&net=MIPI_DPHY_DSI_TX_D1_N",
+              "P3 · D1−",
+            ),
+            a(
+              escape=true,
+              href=url + "copper&layer=F.Cu&ref=P3&net=GND",
+              "P3 · ground",
+            ),
+            a(
+              escape=true,
+              href="/?source=t2-e&view=copper&layer=F.Cu&ref=P3&pad=63&net=MIPI_DPHY_DSI_TX_D1_N",
+              "D1− in Rev E",
+            ),
           ]),
-        ]),
-        tbody(
-          e.samples.mapi((i, z) => {
-            tr([
-              td([trace(z.root, z.root + "_P")]),
-              td(z.target.to_string()),
-              td(error(d.samples[i])),
-              td(error(z)),
-              td(pi_round3(z.coupled)),
-              td(pi_round3(z.spacing)),
-            ])
-          }),
-        ),
-      ]),
-    ]),
-    details(class="joint-cases", [
-      summary(
-        "53 expert checks · compiler decisions and evidence still needed",
-      ),
-      p(
-        "Search and gate checks affect the candidate. Screens guide review. Bench tests and quotes are pending. Off-board topics fall outside the carrier.",
-      ),
-      table([
-        thead([tr([th("Case"), th("Use"), th("Scope"), th("Verification")])]),
-        tbody(
-          j.rules.map(r => {
-            tr([
-              td([
-                a(
-                  escape=true,
-                  href="/review.html#wl-" + r.id.to_string(),
-                  r.id.to_string() + " " + r.topic,
-                ),
+          table([
+            thead([
+              tr([
+                th("Bus"),
+                th("Trials"),
+                th("Routed"),
+                th("Matched"),
+                th("Bus decision"),
               ]),
-              td(r.mode),
-              td(r.object),
-              td(r.next),
-            ])
-          }),
+            ]),
+            tbody(
+              buses.map(b => {
+                tr([
+                  td(b.family),
+                  td(b.trials.to_string()),
+                  td(b.complete.to_string()),
+                  td(b.tuned.to_string()),
+                  td(
+                    if b.changed {
+                      "Replaced"
+                    } else {
+                      "Keep for pair search"
+                    },
+                  ),
+                ])
+              }),
+            ),
+          ]),
+          p(
+            "\{review.transitions} monitored transfers · worst distance to ground \{pi_round3(review.worst_gap)} mm. The next pass optimizes individual groups on the resulting board.",
+          ),
+        ]
+      } else {
+        []
+      },
+      ..if review.barrels is Some(entries) {
+        [
+          details([
+            summary("\{entries.length()} via stubs · open a section"),
+            p(
+              "Top and bottom lengths use the nominal 1.60 mm channel model. The section view uses foil centres. Ground distance is measured to the nearest GND transfer.",
+            ),
+            t1_download("stubs.csv", "Via coordinates and spans", rev="T2-F"),
+            table([
+              thead([
+                tr([
+                  th("Net"),
+                  th("X / Y mm"),
+                  th("Span"),
+                  th("Top / bottom mm"),
+                  th("GND mm"),
+                ]),
+              ]),
+              tbody(
+                entries.map(b => {
+                  guard b.index >= 0 &&
+                    b.index < design.traces.length() &&
+                    design.traces[b.index].layer == "via" else {
+                    return tr([td("Via unavailable")])
+                  }
+                  let t = design.traces[b.index]
+                  tr([
+                    td([
+                      a(
+                        escape=true,
+                        href=url +
+                          "copper&net=" +
+                          pcb_encode(t.net) +
+                          "&via=" +
+                          b.index.to_string(),
+                        t.net,
+                      ),
+                    ]),
+                    td(u_mm(t.x) + " / " + u_mm(t.y)),
+                    td("L\{b.first}–L\{b.last}"),
+                    td(u_mm(b.top_um) + " / " + u_mm(b.bottom_um)),
+                    td(pi_round3(b.ground_mm)),
+                  ])
+                }),
+              ),
+            ]),
+          ]),
+        ]
+      } else {
+        []
+      },
+      ..if j.groups is Some(groups) {
+        let changed = groups.filter(g => g.changed)
+        let trials = groups.fold(init=0, fn(n, g) { n + g.candidates })
+        let rows = changed + groups.filter(g => !g.changed)
+        [
+          details([
+            summary(
+              "\{changed.length()} of \{groups.length()} groups rerouted · \{trials} alternatives",
+            ),
+            p(
+              "One group includes both polarities, any series links and both USB orientations. Length is the sum of routed segments. Open a group to inspect the positive trace.",
+            ),
+            table([
+              thead([
+                tr([
+                  th("Group"),
+                  th("Decision"),
+                  th("Tuned / options"),
+                  th("Vias E → F"),
+                  th("Stubs E → F"),
+                  th("Δ mm"),
+                ]),
+              ]),
+              tbody(
+                rows.map(g => {
+                  let net = g.name.split(" + ").collect()[0]
+                    .to_owned()
+                    .split(" · ")
+                    .collect()[0].to_owned() +
+                    "_P"
+                  tr([
+                    td([trace(g.name, net)]),
+                    td(if g.changed { "Rerouted" } else { "Retained" }),
+                    td("\{g.balanced} / \{g.candidates}"),
+                    td("\{g.via_before} → \{g.via_after}"),
+                    td("\{g.stub_before} → \{g.stub_after}"),
+                    td(pi_round3(g.mm_after - g.mm_before)),
+                  ])
+                }),
+              ),
+            ]),
+          ]),
+        ]
+      } else {
+        []
+      },
+      details([
+        summary("42 endpoint paths · vias, skew and propagation"),
+        p(
+          "First-order estimate with effective permittivity 3.15 outside and 4.10 inside, including used via depth. Excludes package and connector delay. Select a channel to inspect its positive leg.",
         ),
+        table([
+          thead([
+            tr([
+              th("Channel"),
+              th(from + " P/N"),
+              th(to + " P/N"),
+              th(from + " Δps"),
+              th(to + " Δps"),
+              th(to + " Δmm"),
+            ]),
+          ]),
+          tbody(
+            e.channels.mapi((i, c) => {
+              let prev = d.channels[i]
+              let net = c.name.split(" + ").collect()[0]
+                .to_owned()
+                .split(" · ")
+                .collect()[0].to_owned() +
+                "_P"
+              tr([
+                td([trace(c.name, net)]),
+                td(vias(prev)),
+                td(vias(c)),
+                td(delta(prev)),
+                td(delta(c)),
+                td(pi_round3((c.legs[0].mm - c.legs[1].mm).abs())),
+              ])
+            }),
+          ),
+        ]),
       ]),
-    ]),
-  ])
+      details([
+        summary("Outer copper · impedance and neighbouring traces"),
+        p(
+          "Midpoint samples on parallel legs. Shorter coverage can hide discontinuities. Validate the stack, pads and transitions with the fabricator. The last column counts the length near other nets under the 3W screen.",
+        ),
+        table([
+          thead([
+            tr([
+              th("Section"),
+              th("Target Ω"),
+              th(from + " ΔΩ"),
+              th(to + " ΔΩ"),
+              th(from + " sampled mm"),
+              th(to + " sampled mm"),
+              th(to + " near mm"),
+            ]),
+          ]),
+          tbody(
+            e.samples.mapi((i, z) => {
+              tr([
+                td([trace(z.root, z.root + "_P")]),
+                td(z.target.to_string()),
+                td(error(d.samples[i])),
+                td(error(z)),
+                td(pi_round3(d.samples[i].coupled)),
+                td(pi_round3(z.coupled)),
+                td(pi_round3(z.spacing)),
+              ])
+            }),
+          ),
+        ]),
+      ]),
+      details(class="joint-cases", [
+        summary(
+          "53 expert checks · compiler decisions and evidence still needed",
+        ),
+        p(
+          "Search and gate checks affect the candidate. Screens guide review. Bench tests and quotes are pending. Off-board topics fall outside the carrier.",
+        ),
+        table([
+          thead([tr([th("Case"), th("Use"), th("Scope"), th("Verification")])]),
+          tbody(
+            j.rules.map(r => {
+              tr([
+                td([
+                  a(
+                    escape=true,
+                    href="/review.html#wl-" + r.id.to_string(),
+                    r.id.to_string() + " " + r.topic,
+                  ),
+                ]),
+                td(r.mode),
+                td(r.object),
+                td(r.next),
+              ])
+            }),
+          ),
+        ]),
+      ]),
+    ],
+  )
 }

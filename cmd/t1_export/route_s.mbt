@@ -12,6 +12,7 @@ struct SRoute {
   lines : Array[Int32]
   barrels : Array[Int32]
   rings : Array[Int32]
+  mut bundle : Bool
   mut fee : Int32
   mut extra_via : Int32
   returns : FixedArray[Bool]
@@ -47,6 +48,7 @@ fn SRoute::new(
     lines: s_disk(225),
     barrels: s_disk(365),
     rings: s_disk(503),
+    bundle: false,
     fee: 0,
     extra_via: 0,
   }
@@ -126,6 +128,8 @@ fn SRoute::search(
   a : SBranch,
   reverse : Bool,
   style? : UStyle,
+  single_layer~ : Bool = false,
+  market? : SRoute,
 ) -> Array[Int32] {
   let g = s.g
   let source = if reverse { a.to.unwrap() } else { a.pin }
@@ -195,6 +199,12 @@ fn SRoute::search(
         11000
       } else if s.carrier && s.fee >= 0 {
         65000
+      } else if s.bundle {
+        if single_layer {
+          8500
+        } else {
+          125000
+        }
       } else if s.fee < 0 {
         45000
       } else if reverse {
@@ -206,6 +216,9 @@ fn SRoute::search(
     }
     for dir in 0..<(if ground || !hole { 8 } else { 12 }) {
       let via = dir >= 8
+      if via && s.bundle && single_layer {
+        continue
+      }
       let j = match dir {
         0 => k + 1
         1 => k - 1
@@ -322,6 +335,13 @@ fn SRoute::search(
           }
         }
       }
+      if market is Some(m) {
+        if dz > 1 || (via && z == goal.cell / RC) {
+          continue
+        }
+        let pos = if via { 4 * RC + xy } else { j }
+        price += m.history[pos] + (if m.use_count[pos] > 0 { m.fee } else { 0 })
+      }
       let cost = here + price
       if g.epoch[j] == epoch && g.cost[j] <= cost {
         continue
@@ -333,6 +353,10 @@ fn SRoute::search(
       let dy = (y - v).abs() / RS
       let guess = if ground {
         0
+      } else if s.bundle {
+        17 * dx.max(dy) +
+        7 * dx.min(dy) +
+        (if goal.hole || dz == goal.cell / RC { 0 } else { 400 })
       } else if trim {
         10 * dx.max(dy) +
         4 * dx.min(dy) +

@@ -38,18 +38,23 @@ fn t2_review(review : String, dir : String) -> Unit raise {
   let g = i_baseline(prefix)
   let model = @compiler.index(g.parts, g.traces, g.planes)
   let parent = elaborate_t2(spec)
-  let joint = build is { "board": "T2-E", .. }
+  let bundle = build is { "board": "T2-F", .. }
+  let joint = bundle || build is { "board": "T2-E", .. }
   let robust = joint || build is { "board": "T2-D", .. }
   let base = if joint {
     guard build is { "joint": { "profile": profile, .. }, .. } else {
       fail("Missing E profile")
     }
-    let (expected, report) = e_compile(profile)
+    let (expected, report) = if bundle {
+      f_compile(profile)
+    } else {
+      e_compile(profile)
+    }
     guard expected.parts == g.parts &&
       expected.traces == g.traces &&
       expected.planes == g.planes &&
       build == report else {
-      fail("E replay differs")
+      fail("Joint replay differs")
     }
     @compiler.index(
       e_parts(robust_parts(parent.parts)),
@@ -226,6 +231,17 @@ fn t2_review(review : String, dir : String) -> Unit raise {
       fail("Missing E limits")
     }
     let cfg : ESpec = @json.from_json(profile)
+    if bundle {
+      let parent = i_baseline("public/t2-e/T2.")
+      let projected = t_reference(parent, "public/t2-e/T2.copper.json")
+      guard after.uncovered_mm <= projected.uncovered_mm + 0.001 &&
+        transitions < 377 &&
+        r.screens.values().filter(v => v.outside()).count() < 13 else {
+        fail(
+          "Rev F refill or signal regression \{after.uncovered_mm} mm, \{transitions} transfers",
+        )
+      }
+    }
     guard worst <= cfg.max_return_mm &&
       stubs <= cfg.max_stubs &&
       r.screens.values().filter(v => v.outside()).count() < 15 else {
@@ -260,6 +276,9 @@ fn t2_review(review : String, dir : String) -> Unit raise {
       "stubs": stubs,
       "impedance": r.screens.values().filter(v => v.outside()).count(),
     },
+  }
+  if bundle && packet is { "review": Object(review_fields), .. } {
+    review_fields["barrels"] = f_barrels(g, stubs, prefix)
   }
   @fs.write_string_to_file(prefix + "compare.json", packet.stringify())
   @fs.write_string_to_file(prefix + "som.csv", som_csv(model))

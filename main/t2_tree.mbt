@@ -1,6 +1,8 @@
 ///|
 fn T1Desk::t2_letter(m : T1Desk) -> String {
-  if m.joint {
+  if m.bundle {
+    "F"
+  } else if m.joint {
     "E"
   } else if m.robust {
     "D"

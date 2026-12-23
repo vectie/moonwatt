@@ -339,10 +339,10 @@ fn e_limit(g : Geometry, t : @t1.Track, root : String) -> Int32 {
 
 ///|
 /// Fit both widths without removing an existing coupling sample.
-fn e_impedance(g : Geometry) -> Geometry {
+fn e_impedance(g : Geometry, sections? : Array[String]) -> Geometry {
   let ts = g.traces.copy()
   let h = { ..g, traces: ts, }
-  for root in t_pairs(g.parts) {
+  for root in sections.unwrap_or_else(() => t_pairs(g.parts)) {
     let ids = []
     for i, t in ts {
       if (t.net == root + "_P" || t.net == root + "_N") &&

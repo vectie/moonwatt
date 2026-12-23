@@ -73,6 +73,7 @@ fn T2Trial::score(
 ///|
 #derive(Eq, FromJson)
 struct T2Review {
+  barrels : Array[JointBarrel]?
   pi : T2Pi
   prior : T2Pi
   transitions : Int32
@@ -127,7 +128,9 @@ fn T2Build::source(b : T2Build, net : String) -> String {
   } else if b.aliases.values().any(x => x == net) {
     "Direct copper · link removed"
   } else if b.reused.contains(net) {
-    if b.joint is Some(_) {
+    if b.joint is Some({ groups: Some(_), .. }) {
+      "Retained from T2 Rev E"
+    } else if b.joint is Some(_) {
       "Retained from T2 Rev D"
     } else if b.robust is Some(_) {
       "Retained from T2 Rev C"
@@ -313,7 +316,7 @@ fn t2_report(emit : @rabbita.Emit[T1Msg], m : T1Desk, d : T1Layout) -> Html {
         ]),
         t2_rf_notice(emit, @compiler.assembly_review(d.parts).rf),
         ..if b.joint is Some(j) {
-          [joint_panel(j)]
+          [joint_panel(j, v, d)]
         } else {
           []
         },
@@ -325,7 +328,15 @@ fn t2_report(emit : @rabbita.Emit[T1Msg], m : T1Desk, d : T1Layout) -> Html {
               thead([
                 tr([
                   th("Layout"),
-                  th(if m.joint { "T2-D" } else { "T2-C" }),
+                  th(
+                    if m.bundle {
+                      "T2-E"
+                    } else if m.joint {
+                      "T2-D"
+                    } else {
+                      "T2-C"
+                    },
+                  ),
                   th(rev),
                   th("Change"),
                 ]),
@@ -423,8 +434,10 @@ fn t2_report(emit : @rabbita.Emit[T1Msg], m : T1Desk, d : T1Layout) -> Html {
         escape=true,
         href="data:application/json;charset=utf-8," +
           pcb_encode(j.profile.stringify(indent=2)),
-        attrs=attrs([("download", "t2-e.json")]),
-        "Save Rev E recipe · excludes ambient preview",
+        attrs=attrs([
+          ("download", if m.bundle { "t2-f.json" } else { "t2-e.json" }),
+        ]),
+        "Save Rev " + m.t2_letter() + " recipe · excludes ambient preview",
       )
     } else if m.robust {
       guard b.robust is Some(build) else { return span("Missing Rev D inputs") }

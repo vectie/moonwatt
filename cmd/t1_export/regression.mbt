@@ -148,6 +148,26 @@ fn assessment(
         fail("Stale Rev E evidence")
       }
       sources.push(("T2-E", ep))
+      let fp = "public/t2-f/T2."
+      if @fs.path_exists(fp + "compile.json") {
+        guard @json.parse(@fs.read_file_to_string(fp + "compile.json"))
+          is {
+            "board": "T2-F",
+            "joint": {
+              "source": String(digest),
+              "copper": String(fill),
+              "rules": policy,
+              ..
+            },
+            ..
+          } &&
+          digest == review_hash(ep + "json") &&
+          fill == review_hash(ep + "copper.json") &&
+          @json.to_json(e_rules()) == policy else {
+          fail("Stale Rev F evidence")
+        }
+        sources.push(("T2-F", fp))
+      }
     }
   }
   let comparisons : Array[Json] = []

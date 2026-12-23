@@ -26,6 +26,7 @@ async fn main {
   let args = @env.args()
   let global = args.contains("--global")
   let tree = args.contains("--rev-c")
+  let bundle = args.contains("--rev-f")
   let joint = args.contains("--rev-e")
   let robust = args.contains("--rev-d")
   let profile = match
@@ -34,11 +35,14 @@ async fn main {
       x != "--global" &&
       x != "--rev-c" &&
       x != "--rev-d" &&
-      x != "--rev-e"
+      x != "--rev-e" &&
+      x != "--rev-f"
     }) {
     [_, path, ..] => path
     _ =>
-      if joint {
+      if bundle {
+        "designs/t2-f.json"
+      } else if joint {
         "designs/t2-e.json"
       } else if robust {
         "designs/t2-d.json"
@@ -53,7 +57,9 @@ async fn main {
   let command = [
     "run", "cmd/t1_export", "--target", "native", "--release", "--",
   ]
-  let action = if joint {
+  let action = if bundle {
+    "--bundle"
+  } else if joint {
     "--joint"
   } else if robust {
     "--robust"
@@ -99,7 +105,7 @@ async fn main {
   ])
   @shell.Cmd("moon", command + ["--check-t2", review, dir]).run()
   @shell.Cmd("cp", [review + "/erc.json", review + "/drc.json", dir]).run()
-  if joint {
+  if joint || bundle {
     @shell.Cmd("moon", command + ["--sourcing", dir, dir]).run()
   }
   @shell.Cmd("zip", ["-qr", "../T2.review.zip", "."], cwd=dir).run()

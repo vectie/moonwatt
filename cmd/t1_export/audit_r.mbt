@@ -380,7 +380,12 @@ fn r_fmt(x : Double) -> String {
 ///|
 /// Centreline and parallel-run screening only. A missing leg never gets a
 /// zero skew. Reference distances measure ground transfers, not field strength.
-fn RAudit::pairs(r : RAudit, g : Geometry, reasons~ : Bool = false) -> Unit {
+fn RAudit::pairs(
+  r : RAudit,
+  g : Geometry,
+  sections? : Array[String],
+  reasons~ : Bool = false,
+) -> Unit {
   let names = r.hits.keys().collect()
   names.sort()
   for pos in names {
@@ -389,6 +394,9 @@ fn RAudit::pairs(r : RAudit, g : Geometry, reasons~ : Bool = false) -> Unit {
     }
     let root = pos[:pos.length() - 2].to_owned()
     let neg = root + "_N"
+    if sections is Some(only) && !only.contains(root) {
+      continue
+    }
     if !r.hits.contains(neg) {
       continue
     }

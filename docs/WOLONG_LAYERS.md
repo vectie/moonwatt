@@ -1,8 +1,8 @@
 # T2 改版附加核对 · HOLD
 
-[主审查](WOLONG_BOARD_REVIEW.md) · [126 条通道](WOLONG_ROUTES.md) · [复算脚本](../scripts/wolong-layers.mbtx)
+[主审查](WOLONG_BOARD_REVIEW.md) · [168 条通道](WOLONG_ROUTES.md) · [复算脚本](../scripts/wolong-layers.mbtx)
 
-在 MoonWatt 根目录运行 `moon run scripts/wolong-layers.mbtx`。三版分别使用自己的布局和端点数据。
+在 MoonWatt 根目录运行 `moon run scripts/wolong-layers.mbtx`。四版分别使用自己的布局和端点数据。
 
 按 compare.json 中 42 组端点路径统计，逐个核对过孔坐标是否见于布局。按路径顺序压缩相邻重复的铜层名。层序包含跨串联件的各段，不推断相邻两个层名之间一定存在过孔。孔数差是通道统计，含共享通道，不能当作可删除的物理过孔数。
 
@@ -41,6 +41,21 @@
 ## t2-e/T2
 
 42 组通道中，20 组过孔数不同，孔数差绝对值之和为 42。另有 4 组过孔数相同但铜层顺序不同。合计 24 组应先复核换层。
+
+| 同孔数但层序不同 | 孔数 A/B | A 腿铜层 | B 腿铜层 |
+|---|---:|---|---|
+| HDMI_TX_D0 + HDMI_TX0 | 3/3 | F.Cu → B.Cu → F.Cu → B.Cu | F.Cu → B.Cu → In3.Cu → B.Cu |
+| HDMI_TX_D3 + HDMI_TX3 | 4/4 | F.Cu → In3.Cu → B.Cu → In2.Cu → B.Cu | F.Cu → In3.Cu → B.Cu → In3.Cu → B.Cu |
+| PCIE20_1_RX + S_PCIE_RX | 2/2 | F.Cu → In3.Cu → B.Cu | F.Cu → In2.Cu → B.Cu |
+| MIPI_DPHY_CSI2_RX_D1 | 3/3 | F.Cu → B.Cu → F.Cu → B.Cu | F.Cu → B.Cu → In3.Cu → B.Cu |
+
+- X202 1 脚没有分配网络，4 脚与 C256 的供电脚中心相距 1.6 mm。
+- X202 焊盘外包框内有 0 个 MIPI 过孔，0 个时钟过孔。
+- 按已归档的 VCC1V8_CAM 连续走线记录，从 X202:4 盘内起点至 C256:2 盘内终点，平面线段累计 1.6 mm，跨 0 个过孔。
+
+## t2-f/T2
+
+42 组通道中，18 组过孔数不同，孔数差绝对值之和为 39。另有 4 组过孔数相同但铜层顺序不同。合计 22 组应先复核换层。
 
 | 同孔数但层序不同 | 孔数 A/B | A 腿铜层 | B 腿铜层 |
 |---|---:|---|---|

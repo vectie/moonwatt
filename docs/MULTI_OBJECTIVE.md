@@ -1,6 +1,6 @@
 # MoonWatt 多目标工程评审
 
-在板卡库选择 **T2 Compute · Rev E** 打开[联合优化](T2_REV_E.md)，在 Compiler 页查看 D → E，点 Review all boards 打开[跨版本评审](../public/review.html)。用评审页的版本变化定位退化，再展开逐项核查，查看单位、门槛、证据等级和课程字幕时间。另见[机器可读数据](../public/assessment.json)与 [D 版评审记录](T2_REV_D.md)。
+在板卡库选择 **T2 Compute · Rev F** 打开[高速通道成组重布](T2_REV_F.md)，在 Compiler 页查看 E → F 和残桩坐标，也可回到[Rev E 联合优化](T2_REV_E.md)查看 D → E，点 Review all boards 打开[跨版本评审](../public/review.html)。用评审页的版本变化定位退化，再展开逐项核查，查看单位、门槛、证据等级和课程字幕时间。另见[机器可读数据](../public/assessment.json)与 [D 版评审记录](T2_REV_D.md)。
 
 ## 如何决策
 
@@ -34,7 +34,7 @@ moon test --target native cmd/t1_export/wolong_wbtest.mbt web/review
 
 ### 判定与优化
 
-同一份设计有两个不同的问题。搜索器决定哪个候选值得送去做整板复核，评审器决定还缺哪些证据。即使搜索器找到候选，只要有阻断项、未验证项或待复核项，整板仍保持 HOLD。程序不会签发生产许可。ELF 只作参考，T1 取 Rev U，变更链为 T1-U → T2 → T2-B → T2-C → T2-D → T2-E。
+同一份设计有两个不同的问题。搜索器决定哪个候选值得送去做整板复核，评审器决定还缺哪些证据。即使搜索器找到候选，只要有阻断项、未验证项或待复核项，整板仍保持 HOLD。程序不会签发生产许可。ELF 只作参考，T1 取 Rev U，变更链为 T1-U → T2 → T2-B → T2-C → T2-D → T2-E → T2-F。
 
 | 类型 | 处理方式 |
 |---|---|
@@ -90,8 +90,9 @@ moon test --target native cmd/t1_export/wolong_wbtest.mbt web/review
 | T2-C | 11894.863 | 43.263 | 11851.600 | 1254.891 |
 | T2-D | 11897.910 | 43.263 | 11854.648 | 1256.688 |
 | T2-E | 11911.469 | 43.263 | 11868.206 | 1261.428 |
+| T2-F | 11897.802 | 43.263 | 11854.540 | 1261.428 |
 
-六版均有 21 条完全重复记录。例如 T2-D 的 RF_OUT 在 F.Cu 上从 (102.2, 17.8) 到 (102.6, 17.4) 有两条反向记录。该段实际只计 0.566 mm。同网 y = 17.4 mm 上的 102.6–102.8 mm 支路还与更长的一段重叠。两处共多计 0.766 mm，RF_OUT 中心线净长为 6.263 mm。为复算已有设计，编译器历史搜索评分、分段数量和归档铜箔保持原样。评审把记录总长作为描述量，以净长比较改进。局部窄线、分段电阻和开关节点面积仍保留原模型定义。
+七版均有 21 条完全重复记录。例如 T2-D 的 RF_OUT 在 F.Cu 上从 (102.2, 17.8) 到 (102.6, 17.4) 有两条反向记录。该段实际只计 0.566 mm。同网 y = 17.4 mm 上的 102.6–102.8 mm 支路还与更长的一段重叠。两处共多计 0.766 mm，RF_OUT 中心线净长为 6.263 mm。为复算已有设计，编译器历史搜索评分、分段数量和归档铜箔保持原样。评审把记录总长作为描述量，以净长比较改进。局部窄线、分段电阻和开关节点面积仍保留原模型定义。
 
 [装配复核](T2_ASSEMBLY.md)按源 BOM 区分 FIT、HOLD、DNP 和 BARE。先查装配意图，再核对型号。LM1 串接的两段网络即使各自通过铜箔连通检查，若不装 LM1，射频通路仍断开。所有候选都是待核对数据，实测证据另列。
 
@@ -110,6 +111,8 @@ moon run cmd/t1_export --target native --release -- --assess "$LIBRARY" \
 moon run scripts/compile-t2.mbtx -- --rev-d designs/t2-d.json
 # 保留已归档的 Rev D，单独编译 Rev E
 moon run scripts/compile-t2.mbtx -- --rev-e designs/t2-e.json
+# 保留已归档的 Rev E，重布 Rev F 并生成逐孔复核表
+moon run scripts/compile-t2.mbtx -- --rev-f designs/t2-f.json
 ```
 
 将 SOURCE 设为已归档的 `public/t2-d`。以下命令在新目录中重新提取 ELF 并逐字节比较，跑全部电源情景，核对 D 版选择与实物料表、几何文件、布线的一致性，生成两份装配 CSV、JSON 和静态评审页。
