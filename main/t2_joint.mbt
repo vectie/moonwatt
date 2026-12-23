@@ -88,6 +88,8 @@ struct BundleBus {
 ///|
 #derive(Eq, FromJson)
 struct JointReview {
+  sequence : Array[HSequence]?
+  parent_blind : Int32?
   moves : Array[GMovement]?
   buses : Array[BundleBus]?
   parent_uncovered_mm : Double?
@@ -108,8 +110,25 @@ fn joint_panel(
 ) -> Html {
   let bundle = j.groups is Some(_)
   let regional = j.moves is Some(_)
-  let from = if regional { "F" } else if bundle { "E" } else { "D" }
-  let to = if regional { "G" } else if bundle { "F" } else { "E" }
+  let ordered = j.sequence is Some(_)
+  let from = if ordered {
+    "G"
+  } else if regional {
+    "F"
+  } else if bundle {
+    "E"
+  } else {
+    "D"
+  }
+  let to = if ordered {
+    "H"
+  } else if regional {
+    "G"
+  } else if bundle {
+    "F"
+  } else {
+    "E"
+  }
   let url = "/?source=t2-" + to.to_lower() + "&view="
   let d = j.before
   let e = j.after
@@ -146,7 +165,9 @@ fn joint_panel(
     class="t2-joint",
     [
       h3(
-        if regional {
+        if ordered {
+          "Rev G → H · Differential layer order and drill spans"
+        } else if regional {
           "Rev F → G · Placement and channel routing"
         } else if bundle {
           "Rev E → F · Group routing and signal integrity"
@@ -165,6 +186,23 @@ fn joint_panel(
             row("U203 to L201 · mm", d.spans[0], e.spans[0]),
             row("U204 to L202 · mm", d.spans[1], e.spans[1]),
             row("SW length × width · mm²", d.switch_mm2, e.switch_mm2),
+            ..if j.sequence is Some(paths) && j.parent_blind is Some(prev) {
+              [
+                count(
+                  "Unequal layer sequences",
+                  paths.filter(s => s.old_p != s.old_n).length(),
+                  paths.filter(s => s.p != s.n).length(),
+                ),
+                count("Blind vias", prev, design.bores.unwrap_or([]).length()),
+                count(
+                  "Sections without outer samples",
+                  d.samples.filter(s => s.coupled <= 0).length(),
+                  e.samples.filter(s => s.coupled <= 0).length(),
+                ),
+              ]
+            } else {
+              []
+            },
             count("Unequal via counts / 42", d.unequal, e.unequal),
             count("Sum of via differences", d.via_delta, e.via_delta),
             row("Worst P/N delay difference · ps", d.worst_ps, e.worst_ps),
@@ -205,6 +243,11 @@ fn joint_panel(
       p(
         "X202 · 24 MHz, 1.8 V, pin 1 open. Confirm the SiTime configuration and startup. LM1 · 0 Ω bring-up link. Verify J6 lands and match the antenna. C209 · 1.60 mm reserved for a 1.45 mm maximum part. Check enclosure clearance.",
       ),
+      ..if review.returns is Some(nets) {
+        [h_returns(nets, url)]
+      } else {
+        []
+      },
       ..if j.moves is Some(changes) {
         g_changes(changes, design, url, j, paths)
       } else {

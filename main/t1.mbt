@@ -45,6 +45,7 @@ struct T1Desk {
   t2 : Bool
   synthesis : Bool
   tree : Bool
+  ordered : Bool
   regional : Bool
   bundle : Bool
   joint : Bool
@@ -85,7 +86,7 @@ struct T1Desk {
 
 ///|
 fn t1_requested() -> Bool {
-  ["t1", "t2", "t2-b", "t2-c", "t2-d", "t2-e", "t2-f", "t2-g"].contains(
+  ["t1", "t2", "t2-b", "t2-c", "t2-d", "t2-e", "t2-f", "t2-g", "t2-h"].contains(
     route_param("source"),
   ) &&
   !pcb_inspector_requested() &&
@@ -135,6 +136,7 @@ fn t1_initial(
   t2~ : Bool = false,
   synthesis~ : Bool = false,
   tree~ : Bool = false,
+  ordered~ : Bool = false,
   regional~ : Bool = false,
   bundle~ : Bool = false,
   joint~ : Bool = false,
@@ -145,6 +147,7 @@ fn t1_initial(
     synthesis,
     tree,
     robust,
+    ordered,
     regional,
     bundle,
     joint,
@@ -267,7 +270,9 @@ fn t1_initial(
 
 ///|
 fn t1_path(rev : String) -> String {
-  if rev == "T2-G" {
+  if rev == "T2-H" {
+    "/t2-h/T2."
+  } else if rev == "T2-G" {
     "/t2-g/T2."
   } else if rev == "T2-F" {
     "/t2-f/T2."
@@ -592,7 +597,9 @@ fn T1Desk::base_change(m : T1Desk, msg : T1Msg) -> T1Desk {
 
 ///|
 fn t1_plot_url(m : T1Desk) -> String {
-  let url = if m.regional {
+  let url = if m.ordered {
+    "/?source=t2-h&view=" + m.view
+  } else if m.regional {
     "/?source=t2-g&view=" + m.view
   } else if m.bundle {
     "/?source=t2-f&view=" + m.view
@@ -623,7 +630,8 @@ fn t1_plot_url(m : T1Desk) -> String {
 ///|
 fn mount_t1() -> Unit {
   let tree = route_param("source") == "t2-c"
-  let regional = route_param("source") == "t2-g"
+  let ordered = route_param("source") == "t2-h"
+  let regional = ordered || route_param("source") == "t2-g"
   let bundle = regional || route_param("source") == "t2-f"
   let joint = bundle || route_param("source") == "t2-e"
   let robust = joint || route_param("source") == "t2-d"
@@ -634,7 +642,9 @@ fn mount_t1() -> Unit {
   } else {
     t1_initial("board", rev=route_param("rev")).rev
   }
-  let asset = if regional {
+  let asset = if ordered {
+    "T2-H"
+  } else if regional {
     "T2-G"
   } else if bundle {
     "T2-F"
@@ -669,6 +679,7 @@ fn mount_t1() -> Unit {
             synthesis~,
             tree~,
             robust~,
+            ordered~,
             regional~,
             bundle~,
             joint~,
@@ -748,7 +759,9 @@ fn mount_t1() -> Unit {
               put(
                 g("document"),
                 "title",
-                (if regional {
+                (if ordered {
+                  "T2 Rev H"
+                } else if regional {
                   "T2 Rev G"
                 } else if bundle {
                   "T2 Rev F"

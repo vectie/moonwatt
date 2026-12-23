@@ -237,7 +237,8 @@ fn power_carrier(name : String, prefix : String) -> Json raise {
     dense_bank=name == "T2-D" ||
       name == "T2-E" ||
       name == "T2-F" ||
-      name == "T2-G",
+      name == "T2-G" ||
+      name == "T2-H",
   )
   let reference = t_reference(g, prefix + "copper.json")
   let (count, remote, worst) = s_transfers(g)

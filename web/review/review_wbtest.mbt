@@ -197,8 +197,8 @@ test "Rev F retains HOLD while reducing asymmetric paths and unused barrels" {
 test "G retains the measured F baseline and labels the prototype HOLD" {
   guard @json.parse(@fs.read_file_to_string("public/assessment.json"))
     is { "boards": Array(boards), "regression": Array(changes), .. } &&
-    boards.last() is Some({ "board": "T2-G", "decision": "HOLD", .. }) &&
-    changes.last()
+    boards.any(v => v is { "board": "T2-G", "decision": "HOLD", .. }) &&
+    changes.iter().find_first(v => v is { "to": "T2-G", .. })
     is Some({ "from": "T2-F", "to": "T2-G", "changes": Array(rows), .. }) else {
     fail("Missing G comparison")
   }
@@ -228,5 +228,37 @@ test "G retains the measured F baseline and labels the prototype HOLD" {
   assert_true(
     html.contains("t2-g/T2.review.zip") &&
     html.contains("source=t2-g&amp;view=compare"),
+  )
+}
+
+///|
+test "H reports drilling and missing samples separately from impedance failures" {
+  guard @json.parse(@fs.read_file_to_string("public/assessment.json"))
+    is { "boards": Array(boards), "regression": Array(changes), .. } &&
+    boards.last() is Some({ "board": "T2-H", "decision": "HOLD", .. }) &&
+    changes.last()
+    is Some({ "from": "T2-G", "to": "T2-H", "changes": Array(rows), .. }) else {
+    fail("Missing H comparison")
+  }
+  for
+    (label, value) in [
+      ("信号/差分换层顺序不一致", 13),
+      ("信号/无外层平行采样的区段", 3),
+      ("制造/盲孔数量", 70),
+    ] {
+    assert_true(
+      rows.any(row => {
+        row
+        is { "key": String(k), "before": Number(n, ..), "result": "better", .. } &&
+        k == label &&
+        n == value.to_double()
+      }),
+      msg=label,
+    )
+  }
+  let html = @fs.read_file_to_string("public/review.html")
+  assert_true(
+    html.contains("t2-h/T2.review.zip") &&
+    html.contains("source=t2-h&amp;view=compare"),
   )
 }

@@ -21,9 +21,9 @@ fn u_header(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
       ]),
       div(
         [
-          "T2-G", "T2-F", "T2-E", "T2-D", "T2-C", "T2-B", "T2", "U", "T", "S", "R",
-          "Q", "P", "O", "N", "M", "L", "K", "J", "I", "H", "G", "F", "E", "D", "C",
-          "B",
+          "T2-H", "T2-G", "T2-F", "T2-E", "T2-D", "T2-C", "T2-B", "T2", "U", "T",
+          "S", "R", "Q", "P", "O", "N", "M", "L", "K", "J", "I", "H", "G", "F", "E",
+          "D", "C", "B",
         ].map(rev => {
           a(
             escape=true,
@@ -36,14 +36,20 @@ fn u_header(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
                 rev == "T2-D" ||
                 rev == "T2-E" ||
                 rev == "T2-F" ||
-                rev == "T2-G",
-                regional: rev == "T2-G",
+                rev == "T2-G" ||
+                rev == "T2-H",
+                ordered: rev == "T2-H",
+                regional: rev == "T2-G" || rev == "T2-H",
                 robust: rev == "T2-D" ||
                 rev == "T2-E" ||
                 rev == "T2-F" ||
-                rev == "T2-G",
-                bundle: rev == "T2-F" || rev == "T2-G",
-                joint: rev == "T2-E" || rev == "T2-F" || rev == "T2-G",
+                rev == "T2-G" ||
+                rev == "T2-H",
+                bundle: rev == "T2-F" || rev == "T2-G" || rev == "T2-H",
+                joint: rev == "T2-E" ||
+                rev == "T2-F" ||
+                rev == "T2-G" ||
+                rev == "T2-H",
                 tree: rev == "T2-C",
                 studio: { ..m.studio, via: -1, },
               })
@@ -57,13 +63,17 @@ fn u_header(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
                 robust: false,
                 bundle: false,
                 joint: false,
+                regional: false,
+                ordered: false,
               }) +
               "&ref=" +
               pcb_encode(m.selection) +
               "&net=" +
               pcb_encode(m.net)
             },
-            if rev == "T2-G" {
+            if rev == "T2-H" {
+              "T2 Rev H"
+            } else if rev == "T2-G" {
               "T2 Rev G"
             } else if rev == "T2-F" {
               "T2 Rev F"

@@ -1,0 +1,198 @@
+{
+  "parent": "T2-G",
+  "assembly": "HOLD",
+  "width_um": 122000,
+  "height_um": 111500,
+  "layers": 6,
+  "oscillator_mv": 1800,
+  "clock_keepout_um": 300,
+  "min_reserve_um": 150,
+  "max_skew_mm": 0.25,
+  "max_return_mm": 1.5,
+  "max_switch_area_mm2": 8.111,
+  "max_delay_growth_ps": 1,
+  "max_stubs": 0,
+  "steps": [
+    {
+      "name": "SSRX",
+      "escape": true
+    },
+    {
+      "name": "SSTX",
+      "escape": true
+    },
+    {
+      "name": "HDMI_TX_SBD",
+      "cuts": [
+        ["HDMI_TX_SBD_N", 0, "0201", 5, true, false]
+      ],
+      "grade": true,
+      "phase": true,
+      "surface": true
+    },
+    {
+      "name": "HDMI_TX2",
+      "cuts": [
+        ["HDMI_TX2_P", 1, "131", 3, true, false]
+      ],
+      "grade": true,
+      "phase": true,
+      "surface": true
+    },
+    {
+      "name": "HDMI_TX0",
+      "cuts": [
+        ["HDMI_TX0_P", 5, "131", 2, true, false]
+      ],
+      "grade": true,
+      "phase": true,
+      "surface": true
+    },
+    {
+      "name": "HDMI_TX1",
+      "cuts": [
+        ["HDMI_TX1_P", 1, "10131", 1, false, true]
+      ],
+      "grade": true,
+      "phase": true,
+      "surface": true
+    },
+    {
+      "name": "HDMI_TX_D3",
+      "cuts": [
+        ["HDMI_TX_D3_P", 0, "0201", 1, true, true]
+      ],
+      "grade": true,
+      "phase": true,
+      "surface": true
+    },
+    {
+      "name": "HOST0",
+      "cuts": [
+        ["HOST0_P", 0, "01020", 13, true, false]
+      ],
+      "grade": true,
+      "phase": true,
+      "surface": true
+    },
+    {
+      "name": "ETH1_TRX2",
+      "cuts": [
+        ["ETH1_TRX2_N", 3, "10101", 12, false, false]
+      ],
+      "grade": true,
+      "phase": true,
+      "surface": true
+    },
+    {
+      "name": "MIPI_DPHY_CSI2_RX_CLK",
+      "grade": true,
+      "phase": true,
+      "surface": true,
+      "together": [
+        ["MIPI_DPHY_CSI2_RX_CLK_N", 0, "0101", 0, true, false],
+        ["MIPI_DPHY_CSI2_RX_CLK_P", 0, "0101", 0, true, false]
+      ]
+    },
+    {
+      "name": "USB3_OTG0_SSTX2",
+      "grade": true,
+      "phase": true,
+      "surface": true,
+      "together": [
+        ["TYPEC0_TX2_P", 2, "101", 1, false, false],
+        ["USB3_OTG0_SSTX2_N", 0, "0101", 1, false, false]
+      ]
+    },
+    {
+      "name": "DP_TX_AUX",
+      "cuts": [
+        ["DP_TX_AUX_N", 0, "0201", 0, true, false],
+        ["TYPEC0_AUX_N", 0, "01", 0, true, false]
+      ],
+      "grade": true,
+      "phase": true,
+      "surface": true
+    },
+    {
+      "name": "TYPEC0_OTG",
+      "cuts": [
+        ["TYPEC0_OTG_P", 1, "0131", 1, true, false]
+      ],
+      "grade": true,
+      "phase": false,
+      "surface": true
+    },
+    {
+      "name": "USB2_OTG0_D",
+      "cuts": [
+        ["USB2_OTG0_D_P", 0, "01", 13, true, false]
+      ],
+      "grade": true,
+      "phase": false,
+      "surface": true
+    },
+    {
+      "name": "DP_TX_AUX",
+      "cuts": [
+        ["TYPEC0_AUX_P", 9, "101", 1, true, false]
+      ],
+      "grade": false,
+      "phase": false,
+      "surface": true
+    },
+    {
+      "name": "USB3_OTG0_SSRX2",
+      "cuts": [
+        ["USB3_OTG0_SSRX2_P", 3, "01", 0, true, false]
+      ],
+      "grade": false,
+      "phase": false,
+      "surface": true
+    },
+    {
+      "name": "MIPI_DPHY_CSI2_RX_D1",
+      "grade": true,
+      "phase": true,
+      "surface": true,
+      "together": [
+        ["MIPI_DPHY_CSI2_RX_D1_N", 0, "0101", 5, true, false],
+        ["MIPI_DPHY_CSI2_RX_D1_P", 0, "0101", 5, true, false]
+      ]
+    },
+    {
+      "name": "USB3_OTG0_SSTX1",
+      "grade": true,
+      "phase": true,
+      "surface": true,
+      "shift": [
+        "C286",
+        9280,
+        68080,
+        3
+      ],
+      "together": [
+        ["USB3_OTG0_SSTX1_N", 0, "0201", 3, true, true],
+        ["TYPEC0_TX1_N", 1, "1", 1, true, true],
+        ["USB3_OTG0_SSTX1_P", 0, "0201", 1, true, true]
+      ],
+      "window": true,
+      "avoid": [
+        [
+          12560,
+          67520,
+          7
+        ]
+      ]
+    },
+    {
+      "name": "DP_TX_AUX",
+      "cuts": [
+        ["DP_TX_AUX_P", 0, "0201", 4, true, false]
+      ],
+      "grade": true,
+      "phase": true,
+      "surface": true
+    }
+  ]
+}

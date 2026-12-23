@@ -38,7 +38,8 @@ fn t2_review(review : String, dir : String) -> Unit raise {
   let g = i_baseline(prefix)
   let model = @compiler.index(g.parts, g.traces, g.planes)
   let parent = elaborate_t2(spec)
-  let regions = build is { "board": "T2-G", .. }
+  let ordered = build is { "board": "T2-H", .. }
+  let regions = ordered || build is { "board": "T2-G", .. }
   let bores = if regions {
     let b = g_verified_bores(prefix, g)
     g_drill_check(g, b, file + "kicad_pcb")
@@ -54,7 +55,11 @@ fn t2_review(review : String, dir : String) -> Unit raise {
       fail("Missing E profile")
     }
     let (expected, report) = if regions {
-      let (h, log, _) = g_compile(profile)
+      let (h, log, _) = if ordered {
+        h_compile(profile)
+      } else {
+        g_compile(profile)
+      }
       (h, log)
     } else if bundle {
       f_compile(profile)
@@ -242,7 +247,20 @@ fn t2_review(review : String, dir : String) -> Unit raise {
       fail("Missing E limits")
     }
     let cfg : ESpec = @json.from_json(profile)
-    if regions {
+    if ordered {
+      let prior = t_reference(
+        i_baseline("public/t2-g/T2."),
+        "public/t2-g/T2.copper.json",
+      )
+      guard after.uncovered_mm <= prior.uncovered_mm + 0.001 &&
+        transitions <= 374 &&
+        stubs == 0 &&
+        r.screens.values().all(v => v.coupled > 0 && !v.outside()) else {
+        fail(
+          "Rev H reference or signal regression \{after.uncovered_mm} mm / \{transitions} transfers / \{stubs} stubs",
+        )
+      }
+    } else if regions {
       let parent = i_baseline("public/t2-f/T2.")
       let prior = t_reference(parent, "public/t2-f/T2.copper.json")
       guard after.uncovered_mm <= prior.uncovered_mm + 0.001 &&
@@ -301,6 +319,33 @@ fn t2_review(review : String, dir : String) -> Unit raise {
   }
   if bundle && packet is { "review": Object(review_fields), .. } {
     review_fields["barrels"] = f_barrels(g, stubs, prefix, bores~)
+    if ordered {
+      let old = i_baseline("public/t2-g/T2.")
+      let prior = t_reference(old, "public/t2-g/T2.copper.json")
+      let old_drills = g_bores(old)
+      let rows : Array[Json] = []
+      let nets = model.nets.keys().collect()
+      nets.sort()
+      for n in nets {
+        if !s_monitored(n) {
+          continue
+        }
+        let x = prior.by_net.get(n).unwrap_or(0)
+        let y = after.by_net.get(n).unwrap_or(0)
+        let a = old_drills.filter(v => v.net == n).length()
+        let b = bores.filter(v => v.net == n).length()
+        if (x - y).abs() >= 0.001 || a != b {
+          rows.push({
+            "net": n,
+            "prior_mm": x,
+            "now_mm": y,
+            "prior_blind": a,
+            "now_blind": b,
+          })
+        }
+      }
+      review_fields["returns"] = @json.to_json(rows)
+    }
   }
   @fs.write_string_to_file(prefix + "compare.json", packet.stringify())
   @fs.write_string_to_file(prefix + "som.csv", som_csv(model))

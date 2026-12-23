@@ -1,5 +1,10 @@
 # MoonWatt handoff
 
+## T2 Rev H
+
+- [差分换层和孔跨层复核](../T2_REV_H.md)从归档的 G 版开始。运行 `moon run scripts/compile-t2.mbtx -- --rev-h`，再用独立的 `scripts/wolong-layers.mbtx` 对照导出的收发端路径。路径穿过孔筒时会经过中间高度，只有同一铜层上的实际行进才计入层序。Type-C 的两个端点要分别检查。
+- J33 的 NP1 定位孔旁，阻抗拟合曾将 TYPEC0_TX2_N 加宽到 195 µm，孔壁间距只剩 195.5 µm。铜间距通过也可能违反 200 µm 孔壁间距。编译器按机械孔径约束最终线宽，再复核阻抗。修改板子后必须重新铺铜检查，不能套用父版的回流结果。
+
 ## T2 Rev G
 
 - [联合布局与分支重布](../T2_REV_G.md)以 `public/t2-f` 为父版。用 `moon run scripts/compile-t2.mbtx -- --rev-g` 重新导出并复核。评审命令仍以 `public/t2-d` 为选型基准。保留多版本的实际板文件及回填摘要。

@@ -1,0 +1,224 @@
+///|
+/// Rebuild from the archived G copper and drill schedule.
+/// Compare both terminal paths of forks.
+fn h_compile(profile : Json) -> (Geometry, Json, Array[GBore]) raise {
+  let prefix = "public/t2-g/T2."
+  let base = i_baseline(prefix)
+  let original = g_verified_bores(prefix, base)
+  let build = @json.parse(@fs.read_file_to_string(prefix + "compile.json"))
+  guard build is Object(obj) &&
+    obj["board"] is "T2-G" &&
+    profile is { "steps": Array(steps), .. } else {
+    fail("Expected G and ordered branches")
+  }
+  let cfg : ESpec = @json.from_json(profile)
+  let spec : @compiler.Spec = @json.from_json(obj["spec"])
+  let mapping : Map[String, String] = @json.from_json(obj["aliases"])
+  let direct = Set::from_iter(mapping.keys())
+  let keys = t_channels(base, direct~).keys().collect()
+  keys.sort()
+  let all = f_groups(keys, direct)
+  let mut h = base
+  for step in steps {
+    guard step is { "name": String(root), .. } &&
+      all.iter().find_first(b => b.roots.contains(root)) is Some(b) else {
+      fail("Unknown channel " + step.stringify())
+    }
+    h = h_change(h, step, b, direct)
+    println(root + " " + h_show(h, b, direct))
+  }
+  h = g_direct(h, "SARADC_VIN0_BOOT", saving=true)
+  h = g_stitch(g_slide(h))
+  h = h_compact(h, all, direct)
+  let r = { ..k_router(h), width: 122000, }
+  global_returns(r, spec, additional=high_repairs(h))
+  h = g_retire({ ..h, traces: r.traces, }, base)
+  h = h_drill_clearance(
+    h,
+    Set::from_iter(all.map(b => b.nets).flatten().iter()),
+  )
+  let bores = g_bores(h)
+  let before = e_summary(base, keys, mapping, bores=original)
+  let after = e_summary(h, keys, mapping, bores~)
+  let log : Array[Json] = []
+  let f = i_baseline("public/t2-f/T2.")
+  for key in keys {
+    let (p, n, side) = e_nets(key, direct)
+    let a = h_seq(h, p, side)
+    let b = h_seq(h, n, side)
+    let prev = e_pair(base, key, direct)
+    let pair = e_pair(h, key, direct)
+    let hdmi = key.has_prefix("HDMI_TX_D2") || key == "HDMI_TX_SBD"
+    guard a != "" &&
+      a == b &&
+      pair.gap() == 0 &&
+      pair.skew() <= cfg.max_skew_mm &&
+      pair.delay() <= prev.delay() + cfg.max_delay_growth_ps + 0.000001 &&
+      (!hdmi || pair.delay() <= e_pair(f, key, direct).delay()) else {
+      fail(
+        "Channel \{key} \{a}/\{b} skew \{pair.skew()} delay \{prev.delay()} → \{pair.delay()}",
+      )
+    }
+    log.push({
+      "name": key,
+      "old_p": h_seq(base, p, side),
+      "old_n": h_seq(base, n, side),
+      "p": a,
+      "n": b,
+    })
+  }
+  guard cfg.parent == "T2-G" &&
+    cfg.max_stubs == 0 &&
+    keys.length() == 42 &&
+    t_channels(h, direct~).length() == 42 &&
+    bores.length() < original.length() &&
+    h.planes == base.planes &&
+    h.parts.length() == base.parts.length() else {
+    fail("Rev H stack or interface regression")
+  }
+  e_gate(i_baseline("public/t2-d/T2."), h, { ..cfg, parent: "T2-D", }, spec)
+  for i, q in h.parts {
+    let p = base.parts[i]
+    if p == q {
+      continue
+    }
+    guard p.id == "C286" &&
+      q == @opt.place(p, q.x, q.y, turns=3) &&
+      e_fits({ ..h, parts: h.parts.filter(x => x.id != q.id), }, q) else {
+      fail("Site regression " + q.id)
+    }
+  }
+  let active = Set::from_iter(all.map(b => b.nets).flatten().iter())
+  fn fixed(t : @t1.Track) {
+    t.net != "GND" && t.net != "SARADC_VIN0_BOOT" && !active.contains(t.net)
+  }
+  guard base.traces.filter(fixed) == h.traces.filter(fixed) else {
+    fail("Reserved copper changed")
+  }
+  let transfers = h.traces.filter(t => t.layer == "via" && s_monitored(t.net))
+  guard transfers.length() <= 374 &&
+    transfers.all(t => {
+      @opt.reference_gap(t, h.parts, h.traces).unwrap_or(999.0) <=
+      cfg.max_return_mm
+    }) else {
+    fail("Reference gap or transition count")
+  }
+  guard before is Object(old) &&
+    after is Object(next) &&
+    after
+    is {
+      "stubs": 0,
+      "impedance": 0,
+      "via_delta": 0,
+      "samples": Array(samples),
+      ..
+    } &&
+    samples.length() == 54 &&
+    samples.all(v => v is { "coupled": Number(mm, ..), .. } && mm > 0) else {
+    fail("Unresolved impedance or via regression")
+  }
+  for metric in ["sum_ps", "worst_ps", "spacing_mm", "risk_records"] {
+    guard old[metric] is Number(a, ..) &&
+      next[metric] is Number(b, ..) &&
+      b <= a + 0.000001 else {
+      fail("Signal regression " + metric)
+    }
+  }
+  let model = @compiler.index(h.parts, h.traces, h.planes)
+  let changed = model.nets
+    .keys()
+    .filter(n => {
+      h.traces.filter(t => t.net == n) != base.traces.filter(t => t.net == n)
+    })
+    .collect()
+  let moved : Array[Json] = []
+  for i, p in h.parts {
+    let prior = base.parts[i]
+    if p != prior {
+      moved.push({
+        "id": p.id,
+        "from_x": prior.x,
+        "from_y": prior.y,
+        "x": p.x,
+        "y": p.y,
+      })
+    }
+  }
+  obj["board"] = "T2-H"
+  obj["joint"] = {
+    "profile": profile,
+    "source": review_hash(prefix + "json"),
+    "copper": review_hash(prefix + "copper.json"),
+    "parent": obj["compiled"],
+    "before": before,
+    "after": after,
+    "rules": e_rules(),
+    "sequence": log,
+    "parent_blind": original.length(),
+    "blind": bores.length(),
+    "moves": moved,
+    "parent_uncovered_mm": t_reference(base, prefix + "copper.json").uncovered_mm,
+  }
+  obj["compiled"] = @json.to_json(@compiler.measure(model, spec))
+  obj["rerouted"] = @json.to_json(changed)
+  obj["reused"] = @json.to_json(
+    model.nets.keys().filter(n => !changed.contains(n)).collect(),
+  )
+  obj["rails"] = @json.to_json(@compiler.power(spec, model))
+  obj["skew"] = @json.to_json(t2_skew(h, mapping))
+  let prev = @compiler.measure(
+    @compiler.index(base.parts, base.traces, base.planes),
+    spec,
+  )
+  let now = @compiler.measure(model, spec)
+  println("rolling up " + @json.to_json(now).stringify())
+  guard now.supply_mm == prev.supply_mm &&
+    now.can_mm == prev.can_mm &&
+    now.return_risks <= prev.return_risks &&
+    now.vias <= prev.vias &&
+    now.segments <= prev.segments &&
+    now.mm <= prev.mm &&
+    @compiler.route_coverage(h.traces).unique_mm <=
+    @compiler.route_coverage(base.traces).unique_mm else {
+    fail("Board metric regression")
+  }
+  (h, build, bores)
+}
+
+///|
+/// The impedance pass checks copper-to-copper spacing. Mechanical holes
+/// also need 200 µm to the drill wall, including where a line is widened.
+/// Reserve another 3 µm before rounding down to a 5 µm width increment.
+/// Never move an endpoint or silently narrow below the routing minimum.
+fn h_drill_clearance(g : Geometry, signals : Set[String]) -> Geometry raise {
+  let holes = g.parts
+    .map(p => p.pads.filter(a => a.drill > 0 && a.net == ""))
+    .flatten()
+  let tracks = g.traces.copy()
+  for i, t in tracks {
+    if t.layer == "via" || !signals.contains(t.net) {
+      continue
+    }
+    let mut width = t.width
+    for hole in holes {
+      let span = 2.0 * to_segment(t, hole.x, hole.y) -
+        hole.drill.to_double() -
+        406
+      if span < width.to_double() {
+        width = span.to_int() / 5 * 5
+      }
+    }
+    if width < t.width {
+      guard width >= 120 else { fail("Reroute near mechanical hole " + t.net) }
+      println(
+        "hole clearance " +
+        t.net +
+        " " +
+        pos(t.x, t.y) +
+        " \{t.width} → \{width} µm",
+      )
+      tracks[i] = { ..t, width, }
+    }
+  }
+  { ..g, traces: tracks, }
+}

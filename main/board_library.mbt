@@ -147,6 +147,12 @@ fn desk_library(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
           "Reconstructed layout · schematic pins",
         ),
       ]),
+      a(escape=true, class="t1-entry", href="/?source=t2-h&view=compare", [
+        desk_icon("layers"),
+        strong("T2 Compute · Rev H"),
+        span("Compare Rev G and H · layer order, HDMI timing and drill spans"),
+        desk_icon("arrow"),
+      ]),
       a(escape=true, class="t1-entry", href="/?source=t2-g&view=compare", [
         desk_icon("layers"),
         strong("T2 Compute · Rev G"),

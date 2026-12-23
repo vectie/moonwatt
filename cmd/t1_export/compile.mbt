@@ -266,6 +266,7 @@ fn t2_export(
   robust~ : Bool = false,
   bundle~ : Bool = false,
   bores? : Array[GBore],
+  ordered~ : Bool = false,
   joint~ : Bool = false,
 ) -> Unit raise {
   let ps = g.parts
@@ -279,7 +280,9 @@ fn t2_export(
       .replace_all(old="T1-U", new="T2")
       .replace_all(
         old="T1 / U",
-        new=if bores is Some(_) {
+        new=if ordered {
+          "T2 / H"
+        } else if bores is Some(_) {
           "T2 / G"
         } else if bundle {
           "T2 / F"
@@ -298,7 +301,9 @@ fn t2_export(
       .replace_all(old="T1 Compute", new="T2 Compute")
       .replace_all(
         old="(rev \"U\")",
-        new=if bores is Some(_) {
+        new=if ordered {
+          "(rev \"H\")"
+        } else if bores is Some(_) {
           "(rev \"G\")"
         } else if bundle {
           "(rev \"F\")"
@@ -323,7 +328,9 @@ fn t2_export(
     if global {
       assembly.replace_all(
         old="T1-U",
-        new=if bores is Some(_) {
+        new=if ordered {
+          "T2-H"
+        } else if bores is Some(_) {
           "T2-G"
         } else if bundle {
           "T2-F"

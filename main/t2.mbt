@@ -73,6 +73,7 @@ fn T2Trial::score(
 ///|
 #derive(Eq, FromJson)
 struct T2Review {
+  returns : Array[HReturn]?
   barrels : Array[JointBarrel]?
   pi : T2Pi
   prior : T2Pi
@@ -329,7 +330,9 @@ fn t2_report(emit : @rabbita.Emit[T1Msg], m : T1Desk, d : T1Layout) -> Html {
                 tr([
                   th("Layout"),
                   th(
-                    if m.regional {
+                    if m.ordered {
+                      "T2-G"
+                    } else if m.regional {
                       "T2-F"
                     } else if m.bundle {
                       "T2-E"
@@ -439,7 +442,9 @@ fn t2_report(emit : @rabbita.Emit[T1Msg], m : T1Desk, d : T1Layout) -> Html {
         attrs=attrs([
           (
             "download",
-            if m.regional {
+            if m.ordered {
+              "t2-h.json"
+            } else if m.regional {
               "t2-g.json"
             } else if m.bundle {
               "t2-f.json"

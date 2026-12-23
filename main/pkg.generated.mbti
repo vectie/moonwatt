@@ -48,6 +48,12 @@ type GBarrel
 type GMovement
 
 #derive(Eq, @json.FromJson)
+type HReturn
+
+#derive(Eq, @json.FromJson)
+type HSequence
+
+#derive(Eq, @json.FromJson)
 type JointBarrel
 
 #derive(Eq, @json.FromJson)

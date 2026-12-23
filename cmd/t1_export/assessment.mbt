@@ -482,7 +482,11 @@ fn assess_t(
     limit=1.5,
     lesson="return",
   )
-  let bores = if name == "T2-G" { g_verified_bores(prefix, g) } else { [] }
+  let bores = if name == "T2-G" || name == "T2-H" {
+    g_verified_bores(prefix, g)
+  } else {
+    []
+  }
   let mut stubs = 0
   for pair in t_pairs(g.parts) {
     stubs += t_pair(g, pair, bores~).stubs
@@ -678,6 +682,43 @@ fn assess_t(
   let direct = Set::from_iter(aliases.keys())
   let legs = channels.keys().collect().map(key => e_pair(g, key, direct))
   guard legs.length() == 42 else { fail("Check 42 channel endpoints") }
+  let mut different = 0
+  for key in channels.keys() {
+    let (pos, neg, side) = e_nets(key, direct)
+    if h_seq(g, pos, side) != h_seq(g, neg, side) {
+      different += 1
+    }
+  }
+  a.add(
+    "信号",
+    "差分换层顺序不一致",
+    different.to_double(),
+    "组",
+    3,
+    rule="screen",
+    limit=0,
+    lesson="reference",
+  )
+  a.add(
+    "制造",
+    "盲孔数量",
+    bores.length().to_double(),
+    "个",
+    2,
+    rule="min",
+  )
+  let sample = RAudit::new(g.parts, Set([]), aliases~)
+  sample.pairs(g, bores~)
+  a.add(
+    "信号",
+    "无外层平行采样的区段",
+    sample.screens.values().filter(v => v.coupled == 0).count().to_double(),
+    "段",
+    3,
+    rule="screen",
+    limit=0,
+    lesson="reference",
+  )
   let clock = e_part(g, "X202")
   let spans = e_spans(g)
   a.add(

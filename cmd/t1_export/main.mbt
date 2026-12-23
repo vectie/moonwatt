@@ -25,6 +25,10 @@ fn onboard(rev : String) -> Bool {
 ///|
 fn main {
   let args = @env.args()
+  if args is [_, "--ordered", design, dir] {
+    h_ordered(design, dir)
+    return
+  }
   if args is [_, "--regions", design, dir] {
     g_export(design, dir)
     return

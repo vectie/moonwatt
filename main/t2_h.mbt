@@ -1,0 +1,190 @@
+///|
+#derive(Eq, FromJson)
+struct HSequence {
+  name : String
+  old_p : String
+  old_n : String
+  p : String
+  n : String
+}
+
+///|
+/// Router codes visit the two outer layers before the two inner signals.
+/// Display physical stack numbers, matching the drill inspector.
+fn h_layers(code : String) -> String {
+  let out = []
+  for ch in code {
+    out.push(
+      match ch {
+        '0' => "L1"
+        '1' => "L6"
+        '2' => "L3"
+        '3' => "L4"
+        _ => "?"
+      },
+    )
+  }
+  out.join(" → ")
+}
+
+///|
+fn h_changes(
+  paths : Array[HSequence],
+  review : JointReview,
+  url : String,
+) -> Array[Html] {
+  let changed = paths.filter(s => s.old_p != s.old_n || s.p != s.n)
+  let rows = []
+  for s in paths {
+    if !changed.contains(s) && s.name != "HDMI_TX_SBD" {
+      continue
+    }
+    guard review.before.channels.iter().find_first(c => c.name == s.name)
+      is Some(prev) &&
+      review.after.channels.iter().find_first(c => c.name == s.name)
+      is Some(now) else {
+      continue
+    }
+    fn skew(c : JointChannel) {
+      pi_round3((c.legs[0].ps - c.legs[1].ps).abs())
+    }
+    let first = s.name.split(" + ").collect()[0].to_owned()
+    rows.push(
+      tr([
+        td([
+          a(
+            escape=true,
+            href=url + "copper&net=" + pcb_encode(first + "_P"),
+            s.name,
+          ),
+        ]),
+        td([
+          a(
+            escape=true,
+            href="/?source=t2-g&view=copper&net=" + pcb_encode(first + "_P"),
+            h_layers(s.old_p),
+          ),
+        ]),
+        td([
+          a(
+            escape=true,
+            href="/?source=t2-g&view=copper&net=" + pcb_encode(first + "_N"),
+            h_layers(s.old_n),
+          ),
+        ]),
+        td(
+          h_layers(s.p) + (if s.p != s.n { " / " + h_layers(s.n) } else { "" }),
+        ),
+        td(skew(prev)),
+        td(skew(now)),
+      ]),
+    )
+  }
+  [
+    p(
+      "C286 moved to the connector side. Both blind drilling spans remain. Hole count alone cannot establish a change in fabrication cost.",
+    ),
+    div(class="t2-files", [
+      a(
+        escape=true,
+        href=url + "board&side=back&ref=C286&net=USB3_OTG0_SSTX1_N",
+        "C286 · back",
+      ),
+      a(escape=true, href=url + "copper&net=HDMI_TX2_P", "HDMI D2"),
+      a(escape=true, href=url + "copper&net=HDMI_TX_SBD_N", "HDMI SBD"),
+    ]),
+    details([
+      summary(
+        "Compare layer sequences and estimated P/N delay · " +
+        rows.length().to_string() +
+        " paths",
+      ),
+      p(
+        "Arrows show copper layers across series parts. Each delay is the absolute difference between the two legs. Select a path to open Rev H or a previous sequence to open Rev G.",
+      ),
+      table([
+        thead([
+          tr([
+            th("Channel"),
+            th("G · P"),
+            th("G · N"),
+            th("H · P / N"),
+            th("G · ps"),
+            th("H · ps"),
+          ]),
+        ]),
+        tbody(rows),
+      ]),
+    ]),
+    div(
+      class="t2-files",
+      review.after.samples
+      .filter(s => {
+        review.before.samples.any(old => old.root == s.root && old.coupled == 0)
+      })
+      .map(s => {
+        a(
+          escape=true,
+          href=url + "copper&net=" + pcb_encode(s.root + "_P"),
+          s.root + " · " + pi_round3(s.coupled) + " mm sampled",
+        )
+      }),
+    ),
+  ]
+}
+
+///|
+#derive(Eq, FromJson)
+struct HReturn {
+  net : String
+  prior_mm : Double
+  now_mm : Double
+  prior_blind : Int32
+  now_blind : Int32
+}
+
+///|
+fn h_returns(items : Array[HReturn], url : String) -> Html {
+  let rows = items.copy()
+  rows.sort_by((a, b) => (b.now_mm - b.prior_mm).compare(a.now_mm - a.prior_mm))
+  let loss = rows.filter(x => x.now_mm > x.prior_mm)
+  details([
+    summary(
+      "Ground projection and blind vias · " +
+      loss.length().to_string() +
+      " nets with more uncovered copper",
+    ),
+    p(
+      "Sorted by increase in uncovered length after refill. Columns show missing ground beneath the trace centreline, in mm. Select either value to compare the same net. Return current has not been measured.",
+    ),
+    table([
+      thead([
+        tr([
+          th("Net"),
+          th("G · mm"),
+          th("H · mm"),
+          th("G · blind"),
+          th("H · blind"),
+        ]),
+      ]),
+      tbody(
+        rows.map(x => {
+          let q = "copper&net=" + pcb_encode(x.net)
+          tr([
+            td(x.net),
+            td([
+              a(
+                escape=true,
+                href="/?source=t2-g&view=" + q,
+                pi_round3(x.prior_mm),
+              ),
+            ]),
+            td([a(escape=true, href=url + q, pi_round3(x.now_mm))]),
+            td(x.prior_blind.to_string()),
+            td(x.now_blind.to_string()),
+          ])
+        }),
+      ),
+    ]),
+  ])
+}

@@ -35,6 +35,7 @@ fn g_window(
   pair : FGroup,
   direct : Set[String],
   phase~ : Bool = false,
+  surface~ : Bool = false,
 ) -> Geometry raise {
   let key = pair.keys[0]
   let mut h = board
@@ -63,7 +64,8 @@ fn g_window(
       let zones = g_runs(h, n)
       for run in zones {
         for i, t in run {
-          if t.layer != "In2.Cu" && t.layer != "In3.Cu" {
+          if t.layer == "via" ||
+            (!surface && t.layer != "In2.Cu" && t.layer != "In3.Cu") {
             continue
           }
           for j in i..<run.length().min(i + 10) {

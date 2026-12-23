@@ -16,6 +16,9 @@ fn g_changes(
   review : JointReview,
   paths : Map[String, Array[ULeg]]?,
 ) -> Array[Html] {
+  let ordered = review.sequence is Some(_)
+  let from = if ordered { "G" } else { "F" }
+  let to = if ordered { "H" } else { "G" }
   let snapshot = review.after
   let budget = match review.profile {
     { "max_delay_growth_ps": Number(limit, ..), .. } => limit
@@ -62,7 +65,12 @@ fn g_changes(
     }
   }
   [
-    h3("Rev G · inspect the changes"),
+    h3("Rev " + to + " · inspect the changes"),
+    ..if review.sequence is Some(seqs) {
+      h_changes(seqs, review, url)
+    } else {
+      []
+    },
     p(
       "HOLD · Six layers. Blind drilling needs stackup and supplier review. Delay, 3W spacing and impedance are model estimates. No field or bench sign-off.",
     ),
@@ -78,7 +86,12 @@ fn g_changes(
         ),
         table([
           thead([
-            tr([th("Path"), th("F · ps"), th("G · ps"), th("Growth · ps")]),
+            tr([
+              th("Path"),
+              th(from + " · ps"),
+              th(to + " · ps"),
+              th("Growth · ps"),
+            ]),
           ]),
           tbody(rows),
         ]),
@@ -98,8 +111,8 @@ fn g_changes(
         thead([
           tr([
             th("Path"),
-            th("F · P / N"),
-            th("G · P / N"),
+            th(from + " · P / N"),
+            th(to + " · P / N"),
             th("Δps"),
             th("Copper sections"),
           ]),
@@ -248,7 +261,9 @@ fn g_changes(
         " relocated parts · board coordinates in mm",
       ),
       table([
-        thead([tr([th("Part"), th("Rev F"), th("Rev G"), th("Shift")])]),
+        thead([
+          tr([th("Part"), th("Rev " + from), th("Rev " + to), th("Shift")]),
+        ]),
         tbody(
           changes.map(p => {
             let dx = (p.x - p.from_x).to_double()
@@ -258,7 +273,10 @@ fn g_changes(
               td([
                 a(
                   escape=true,
-                  href="/?source=t2-f&view=board&ref=" + p.id,
+                  href="/?source=t2-" +
+                    from.to_lower() +
+                    "&view=board&ref=" +
+                    p.id,
                   u_xy(p.from_x, p.from_y),
                 ),
               ]),
@@ -347,6 +365,13 @@ fn g_layer_order(
       }
       rows.push(tr([td(channel.name), cell(pos, first), cell(neg, second)]))
     }
+  }
+  if rows.is_empty() {
+    return p(
+      "All " +
+      snapshot.channels.length().to_string() +
+      " paths checked · 0 paths with equal via counts but different layer order",
+    )
   }
   details([
     summary(
