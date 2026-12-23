@@ -299,19 +299,22 @@ fn t2_report(emit : @rabbita.Emit[T1Msg], m : T1Desk, d : T1Layout) -> Html {
           ]),
           div(class="t2-files", [
             a(escape=true, href="/review.html", "Review all boards"),
+            a(escape=true, href="/review.html#assembly", "Assembly review"),
             t1_download("review.zip", "KiCad project", rev~),
             t1_download("compile.json", "Build record", rev~),
           ]),
         ]),
+        t2_rf_notice(emit, @compiler.assembly_review(d.parts).rf),
         ..if b.robust is Some(build) {
           let c = build.parent
+          let coverage = @compiler.route_coverage(d.traces)
           [
             table([
               thead([tr([th("Layout"), th("T2-C"), th("T2-D"), th("Change")])]),
               tbody([
-                metric("All tracks · mm", c.mm, y.mm),
-                metric("Supply · mm", c.supply_mm, y.supply_mm),
-                metric("CAN control · mm", c.can_mm, y.can_mm),
+                metric("Track records · mm", c.mm, y.mm),
+                metric("Supply records · mm", c.supply_mm, y.supply_mm),
+                metric("CAN records · mm", c.can_mm, y.can_mm),
                 metric("Vias", c.vias.to_double(), y.vias.to_double()),
                 metric(
                   "Segments",
@@ -325,6 +328,15 @@ fn t2_report(emit : @rabbita.Emit[T1Msg], m : T1Desk, d : T1Layout) -> Html {
                 ),
               ]),
             ]),
+            p(
+              "Rev D · " +
+              pi_round3(coverage.unique_mm) +
+              " mm of distinct routed centreline. The original search counts " +
+              pi_round3(coverage.overlap_mm) +
+              " mm more from overlaps, including " +
+              coverage.duplicate_records.to_string() +
+              " duplicate segments. See Review all boards for corrected comparisons.",
+            ),
           ]
         } else {
           [p("Missing Rev D inputs.")]
@@ -545,8 +557,26 @@ fn t2_report(emit : @rabbita.Emit[T1Msg], m : T1Desk, d : T1Layout) -> Html {
       ])
     } else if m.view == "bom" {
       div([
-        t1_download("placement.csv", "Placement CSV", rev~),
-        t1_table(emit, d),
+        div(
+          class="t2-files",
+          [
+            t1_download("placement.csv", "Placement CSV", rev~),
+            ..if m.robust {
+              [
+                t1_download("sourcing.csv", "Site review CSV", rev~),
+                t1_download("candidates.csv", "Candidates CSV", rev~),
+                a(escape=true, href="/review.html#assembly", "Assembly review"),
+              ]
+            } else {
+              []
+            },
+          ],
+        ),
+        if m.robust {
+          t2_sourcing(emit, m, d)
+        } else {
+          t1_table(emit, d)
+        },
       ])
     } else {
       div(
@@ -653,7 +683,7 @@ fn t2_report(emit : @rabbita.Emit[T1Msg], m : T1Desk, d : T1Layout) -> Html {
                     ),
                     metric("Rail tracks · mm", x.supply_mm, y.supply_mm),
                     metric(
-                      "TBD part numbers",
+                      "TBD sites incl. DNP",
                       x.tbd.to_double(),
                       y.tbd.to_double(),
                     ),

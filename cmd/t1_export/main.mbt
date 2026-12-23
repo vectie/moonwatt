@@ -29,6 +29,10 @@ fn main {
     compile_robust(profile, dir)
     return
   }
+  if args is [_, "--sourcing", source, dir] {
+    write_sourcing(source, dir)
+    return
+  }
   if args is [_, "--assess", library, elf, drc, out, .. rest] {
     guard rest.length() <= 1 else {
       fail("Only one optional D source directory")

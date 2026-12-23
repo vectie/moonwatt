@@ -31,6 +31,10 @@ async fn main {
   let report = out + "/assessment.json"
   @shell.Cmd(
     "moon",
+    ["run", "cmd/t1_export"] + flags + ["--sourcing", source, out],
+  ).run()
+  @shell.Cmd(
+    "moon",
     ["run", "cmd/t1_export"] +
     flags +
     [
@@ -44,5 +48,8 @@ async fn main {
     flags +
     [report, source + "/T2.compile.json", out + "/review.html"],
   ).run()
-  println("Review assessment.json and review.html in " + out)
+  println(
+    "Review T2.sourcing.csv, T2.candidates.csv, assessment.json and review.html in " +
+    out,
+  )
 }

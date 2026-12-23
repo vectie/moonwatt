@@ -177,6 +177,7 @@ fn assessment(
     )
   }
   let layout : Array[Json] = []
+  let mut assembly = @json.null
   if extra is Some(dir) {
     guard @json.parse(@fs.read_file_to_string(dir + "/T2.compile.json"))
       is {
@@ -203,6 +204,7 @@ fn assessment(
       expected.planes == actual.planes else {
       fail("D is not the selected layout")
     }
+    assembly = assembly_summary(actual.parts)
     layout.push(analysis)
   }
   let data : Json = {
@@ -213,6 +215,7 @@ fn assessment(
     "regression": comparisons,
     "elf_drc_sha256": review_hash(drc),
     "layout": layout,
+    "t2_d_assembly": assembly,
     "t2_d_contacts": contacts,
   }
   @fs.write_string_to_file(out, data.stringify(indent=2))

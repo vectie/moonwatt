@@ -67,6 +67,7 @@ fn render(data : Json, build : Json) -> String raise {
       "regression": Array(deltas),
       "lessons": Array(lessons),
       "t2_d_contacts": Array(contacts),
+      "t2_d_assembly": assembly,
       ..
     } &&
     build
@@ -104,8 +105,9 @@ fn render(data : Json, build : Json) -> String raise {
       #|th:first-child,td:first-child{position:sticky;left:0;text-align:left;max-width:42vw;white-space:normal;overflow-wrap:anywhere;background:#f7f9fb}
       #|small{display:block;color:#66788a;font-size:12px;font-weight:400}.block,.worse{color:#a52630;background:#fff2f1}.review,.lost{color:#874400;background:#fff7e5}.unknown{color:#637081;background:#f1f3f5}.pass,.better,b{color:#00665c}
       #|summary{padding:12px 16px;cursor:pointer;font-weight:600}summary:hover,a:hover{background:#e5f5f6}details p{padding:0 16px}.hold{color:#a52630}tr:last-child td{border:0}header{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+      #|td.wrap{text-align:left;white-space:normal;min-width:15em}td.wrap a{display:inline-block}
       #|</style>
-      #|<nav><a href="./">MoonWatt　/　板卡库</a><a href="./?source=t2-d&amp;view=board">打开 T2-D</a><a href="#diff">版本变化</a><a href="#pins">核心板触点</a><a href="#bank">电容方案</a><a href="#all">逐项核查</a><a href="assessment.json">评估数据</a></nav>
+      #|<nav><a href="./">MoonWatt　/　板卡库</a><a href="./?source=t2-d&amp;view=board">打开 T2-D</a><a href="#diff">版本变化</a><a href="#assembly">装配选型</a><a href="#pins">核心板触点</a><a href="#bank">电容方案</a><a href="#all">逐项核查</a><a href="assessment.json">评估数据</a></nav>
       #|<main><header><h1>跨版本工程评审</h1><strong class="hold">HOLD · 仅供评审</strong></header>
       #|<p>所有版本仍有阻断项和未验证项目。计数包含逐网络记录和相关子项，不能据此给不同板卡排名。请勿据此投产或上电。</p>
       #|<section><table><tr><th>板卡</th><th>记录</th><th>阻断</th><th>待复核</th><th>未知</th><th>设计文件</th></tr>
@@ -149,7 +151,7 @@ fn render(data : Json, build : Json) -> String raise {
     }
   }
   out.write_string(
-    "</table></section><h2>设计取舍</h2><p>电压余量按负载端 0.98–1.05 V 计算。输入旁路一项取 VIN 和功率地两端的焊盘距离之和。走线分段阻值不代表端到端阻抗。</p>",
+    "</table></section><h2>设计取舍</h2><p>电压余量按负载端 0.98–1.05 V 计算。输入旁路一项取 VIN 和功率地两端的焊盘距离之和。走线分段阻值不代表端到端阻抗。走线净长按同层同网中心线的并集计算，扣除正反向重复和部分共线重叠，保留不同层或不同网络。记录总长用于复查原始搜索评分。</p>",
   )
   out.write_string("<section><table><tr><th>指标</th>")
   for n in columns {
@@ -164,11 +166,14 @@ fn render(data : Json, build : Json) -> String raise {
       ("电磁兼容", "NetC8_1 · 输入旁路两端距离和"),
       ("电磁兼容", "NetL2_1 · 输入旁路两端距离和"),
       ("电源", "VBUS_A2 · 窄线累计"),
-      ("制造", "总线长"),
+      ("制造", "走线记录总长"),
+      ("制造", "同层同网完全重复记录"),
+      ("制造", "重叠中心线多计长度"),
+      ("制造", "走线中心线净长"),
       ("制造", "走线分段"),
       ("制造", "过孔数"),
-      ("制造", "CAN 控制线长"),
-      ("电源", "电源树走线总长"),
+      ("制造", "CAN 控制线净长"),
+      ("电源", "电源树走线净长"),
       ("回流", "高速换层最远接地距离"),
       ("回流", "控制与候选信号过孔接地距离超 1.5 mm"),
       ("信号", "阻抗筛查"),
@@ -246,6 +251,7 @@ fn render(data : Json, build : Json) -> String raise {
     }
     out.write_string("</table></details>")
   }
+  out.write_string(sourcing_table(assembly))
   out.write_string(contact_table(contacts))
   out.write_string(
     "<h2 id=\"bank\">FP10 电容方案</h2><p>以 T2-C 铜面筛选。基准前沿仅预筛 50% 档。D 版要求三档各 16 组寄生参数均无电压和环路越界，余量至少 " +

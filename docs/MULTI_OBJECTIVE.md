@@ -48,6 +48,22 @@
 - 测试关注专用测试点。供应链统计待定料号。软硬件关注未定义模块触点。系统使用负载预算记录。夹具可达性、库存、价格、启动联调和整机功能仍需独立验证。
 - ELF 原载板的评审覆盖 33 条供电和偏置网以及接地铜面。没有将路由实验当作原板，没有把核心板内部视作已知。P26 引脚来源与实物验证边界见 [ELF 电源完整性](ELF_INTEGRITY.md)。
 
+## 走线与装配
+
+[中心线计算](../compiler/coverage.mbt)按网络、层和直线方程分组，将整数微米端点投影到主轴，排序后取区间并集，再换回实际斜长。反向、包含、部分共线重叠只计一次。宽度不同也不增加中心线长度，但只有同宽、端点相同的重叠才计作完全重复记录。交叉、异网、不同层互不合并。过孔、平面和模块内部连接不参与中心线计算。此方法只计长度，不能用来推断有效铜面积、并联阻抗或延迟。
+
+| 板卡 | 原走线记录 mm | 重叠多计 mm | 净长 mm | 电源树净长 mm |
+|---|---:|---:|---:|---:|
+| T1-U | 11977.108 | 41.103 | 11936.006 | 1265.696 |
+| T2 | 11942.030 | 41.103 | 11900.928 | 1265.696 |
+| T2-B | 11900.246 | 43.263 | 11856.984 | 1254.891 |
+| T2-C | 11894.863 | 43.263 | 11851.600 | 1254.891 |
+| T2-D | 11897.910 | 43.263 | 11854.648 | 1256.688 |
+
+五版均有 21 条完全重复记录。例如 T2-D 的 RF_OUT 在 F.Cu 上从 (102.2, 17.8) 到 (102.6, 17.4) 有两条反向记录。该段实际只计 0.566 mm。同网 y = 17.4 mm 上的 102.6–102.8 mm 支路还与更长的一段重叠。两处共多计 0.766 mm，RF_OUT 中心线净长为 6.263 mm。为复算已有设计，编译器历史搜索评分、分段数量和归档铜箔保持原样。评审把记录总长作为描述量，以净长比较改进。局部窄线、分段电阻和开关节点面积仍保留原模型定义。
+
+[装配复核](T2_ASSEMBLY.md)按源 BOM 区分 FIT、HOLD、DNP 和 BARE。先查装配意图，再核对型号。LM1 串接的两段网络即使各自通过铜箔连通检查，若不装 LM1，射频通路仍断开。所有候选都是待核对数据，实测证据另列。
+
 ## 从专家案例到复核项
 
 [电源课规则](POWER_REVIEW.md)先核对合并字幕摘要、唯一短语和章节范围，再把案例与相应指标关联。共享评审只包含摘要、主题、字幕序号和时间。私有路径、原视频、用户标识与课程全文均不随板卡包交付。八条映射针对当前课程，其他课程需先人工核准锚点和判据。涉及 MOS 安全工作区的案例保留为待验证项。
@@ -63,14 +79,14 @@ moon run cmd/t1_export --target native --release -- --assess "$LIBRARY" \
 moon run scripts/compile-t2.mbtx -- --rev-d designs/t2-d.json
 ```
 
-将 SOURCE 设为编译完成时打印的 source 目录。以下命令在新目录中重新提取 ELF 并逐字节比较，跑全部电源情景，核对 D 版选择与实物料表、几何文件、布线的一致性，生成 JSON 和静态评审页。
+将 SOURCE 设为编译完成时打印的 source 目录。以下命令在新目录中重新提取 ELF 并逐字节比较，跑全部电源情景，核对 D 版选择与实物料表、几何文件、布线的一致性，生成两份装配 CSV、JSON 和静态评审页。
 
 ```sh
 moon run scripts/assess.mbtx -- "$LIBRARY" "$SOURCE" _build/review-next
-moon test --target native cmd/t1_export/assessment_wbtest.mbt cmd/t1_export/power_review_wbtest.mbt
+moon test --target native cmd/t1_export/assessment_wbtest.mbt cmd/t1_export/power_review_wbtest.mbt cmd/t1_export/sourcing_wbtest.mbt
 moon test --target js
 moon info --target js
 moon fmt
 ```
 
-通过审查的 source 保存到 `public/t2-d/`，评审页和 JSON 放在 `public/`。应用的评审页按需载入，没有在板卡库启动时模拟电路或读取私有资料库。开发预览使用 `npm run dev`。
+通过审查的 source 保存到 `public/t2-d/`，将输出目录的 `T2.sourcing.csv` 和 `T2.candidates.csv` 一同放入该目录。评审页和 JSON 放在 `public/`。应用的评审页按需载入，没有在板卡库启动时模拟电路或读取私有资料库。开发预览使用 `npm run dev`。

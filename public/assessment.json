@@ -2842,7 +2842,47 @@
         },
         {
           "domain": "制造",
-          "key": "CAN 控制线长",
+          "key": "走线记录总长",
+          "unit": "mm",
+          "level": 3,
+          "rule": "inventory",
+          "lesson": "",
+          "value": 11977.108335373696,
+          "state": "info"
+        },
+        {
+          "domain": "制造",
+          "key": "同层同网完全重复记录",
+          "unit": "段",
+          "level": 3,
+          "rule": "inventory",
+          "lesson": "",
+          "value": 21,
+          "state": "info"
+        },
+        {
+          "domain": "制造",
+          "key": "重叠中心线多计长度",
+          "unit": "mm",
+          "level": 3,
+          "rule": "inventory",
+          "lesson": "",
+          "value": 41.102522343406065,
+          "state": "info"
+        },
+        {
+          "domain": "制造",
+          "key": "走线中心线净长",
+          "unit": "mm",
+          "level": 3,
+          "rule": "min",
+          "lesson": "",
+          "value": 11936.005813030359,
+          "state": "objective"
+        },
+        {
+          "domain": "制造",
+          "key": "CAN 控制线净长",
           "unit": "mm",
           "level": 3,
           "rule": "min",
@@ -2852,12 +2892,12 @@
         },
         {
           "domain": "电源",
-          "key": "电源树走线总长",
+          "key": "电源树走线净长",
           "unit": "mm",
           "level": 3,
           "rule": "min",
           "lesson": "",
-          "value": 1276.8177771291914,
+          "value": 1265.6958261997825,
           "state": "objective"
         },
         {
@@ -5541,14 +5581,97 @@
         },
         {
           "domain": "供应链",
-          "key": "待定料号",
+          "key": "装配计划中标为 TBD",
           "unit": "处",
           "level": 2,
           "rule": "gate",
           "lesson": "",
-          "value": 90,
+          "value": 87,
           "limit": 0,
           "state": "block"
+        },
+        {
+          "domain": "供应链",
+          "key": "不装配的 TBD",
+          "unit": "处",
+          "level": 2,
+          "rule": "inventory",
+          "lesson": "",
+          "value": 3,
+          "state": "info"
+        },
+        {
+          "domain": "供应链",
+          "key": "HOLD 中仅有阻容规格",
+          "unit": "处",
+          "level": 2,
+          "rule": "inventory",
+          "lesson": "",
+          "value": 272,
+          "state": "info"
+        },
+        {
+          "domain": "供应链",
+          "key": "补充选型候选",
+          "unit": "处",
+          "level": 2,
+          "rule": "inventory",
+          "lesson": "",
+          "value": 356,
+          "state": "info"
+        },
+        {
+          "domain": "供应链",
+          "key": "审查范围内无候选",
+          "unit": "处",
+          "level": 2,
+          "rule": "screen",
+          "lesson": "",
+          "value": 3,
+          "limit": 0,
+          "state": "review"
+        },
+        {
+          "domain": "机械",
+          "key": "候选电容超高度预留",
+          "unit": "处",
+          "level": 2,
+          "rule": "screen",
+          "lesson": "",
+          "value": 1,
+          "limit": 0,
+          "state": "review"
+        },
+        {
+          "domain": "装配",
+          "key": "容值与原电阻焊盘需对照",
+          "unit": "处",
+          "level": 2,
+          "rule": "screen",
+          "lesson": "",
+          "value": 2,
+          "limit": 0,
+          "state": "review"
+        },
+        {
+          "domain": "电气",
+          "key": "U23 → LM1 → J6 装配开路",
+          "unit": "条",
+          "level": 2,
+          "rule": "gate",
+          "lesson": "",
+          "value": 1,
+          "limit": 0,
+          "state": "block"
+        },
+        {
+          "domain": "信号",
+          "key": "射频匹配、阻抗与天线实测",
+          "unit": "",
+          "level": 0,
+          "rule": "gate",
+          "lesson": "",
+          "state": "unknown"
         },
         {
           "domain": "可靠性",
@@ -5582,16 +5705,6 @@
           "state": "objective"
         },
         {
-          "domain": "制造",
-          "key": "总线长",
-          "unit": "mm",
-          "level": 3,
-          "rule": "min",
-          "lesson": "",
-          "value": 11977.108335373696,
-          "state": "objective"
-        },
-        {
           "domain": "热",
           "key": "各电源轨的稳态功耗估计",
           "unit": "",
@@ -5601,9 +5714,9 @@
           "state": "unknown"
         }
       ],
-      "unknown": 20,
-      "blocked": 3,
-      "review": 13,
+      "unknown": 21,
+      "blocked": 4,
+      "review": 16,
       "decision": "HOLD"
     },
     {
@@ -5695,22 +5808,62 @@
         },
         {
           "domain": "制造",
-          "key": "CAN 控制线长",
+          "key": "走线记录总长",
+          "unit": "mm",
+          "level": 3,
+          "rule": "inventory",
+          "lesson": "",
+          "value": 11942.030330990476,
+          "state": "info"
+        },
+        {
+          "domain": "制造",
+          "key": "同层同网完全重复记录",
+          "unit": "段",
+          "level": 3,
+          "rule": "inventory",
+          "lesson": "",
+          "value": 21,
+          "state": "info"
+        },
+        {
+          "domain": "制造",
+          "key": "重叠中心线多计长度",
+          "unit": "mm",
+          "level": 3,
+          "rule": "inventory",
+          "lesson": "",
+          "value": 41.102522343406065,
+          "state": "info"
+        },
+        {
+          "domain": "制造",
+          "key": "走线中心线净长",
           "unit": "mm",
           "level": 3,
           "rule": "min",
           "lesson": "",
-          "value": 397.6141873107307,
+          "value": 11900.927808647126,
+          "state": "objective"
+        },
+        {
+          "domain": "制造",
+          "key": "CAN 控制线净长",
+          "unit": "mm",
+          "level": 3,
+          "rule": "min",
+          "lesson": "",
+          "value": 397.6141873107308,
           "state": "objective"
         },
         {
           "domain": "电源",
-          "key": "电源树走线总长",
+          "key": "电源树走线净长",
           "unit": "mm",
           "level": 3,
           "rule": "min",
           "lesson": "",
-          "value": 1276.8177771291914,
+          "value": 1265.6958261997825,
           "state": "objective"
         },
         {
@@ -8394,14 +8547,97 @@
         },
         {
           "domain": "供应链",
-          "key": "待定料号",
+          "key": "装配计划中标为 TBD",
           "unit": "处",
           "level": 2,
           "rule": "gate",
           "lesson": "",
-          "value": 85,
+          "value": 82,
           "limit": 0,
           "state": "block"
+        },
+        {
+          "domain": "供应链",
+          "key": "不装配的 TBD",
+          "unit": "处",
+          "level": 2,
+          "rule": "inventory",
+          "lesson": "",
+          "value": 3,
+          "state": "info"
+        },
+        {
+          "domain": "供应链",
+          "key": "HOLD 中仅有阻容规格",
+          "unit": "处",
+          "level": 2,
+          "rule": "inventory",
+          "lesson": "",
+          "value": 270,
+          "state": "info"
+        },
+        {
+          "domain": "供应链",
+          "key": "补充选型候选",
+          "unit": "处",
+          "level": 2,
+          "rule": "inventory",
+          "lesson": "",
+          "value": 352,
+          "state": "info"
+        },
+        {
+          "domain": "供应链",
+          "key": "审查范围内无候选",
+          "unit": "处",
+          "level": 2,
+          "rule": "screen",
+          "lesson": "",
+          "value": 0,
+          "limit": 0,
+          "state": "pass"
+        },
+        {
+          "domain": "机械",
+          "key": "候选电容超高度预留",
+          "unit": "处",
+          "level": 2,
+          "rule": "screen",
+          "lesson": "",
+          "value": 1,
+          "limit": 0,
+          "state": "review"
+        },
+        {
+          "domain": "装配",
+          "key": "容值与原电阻焊盘需对照",
+          "unit": "处",
+          "level": 2,
+          "rule": "screen",
+          "lesson": "",
+          "value": 2,
+          "limit": 0,
+          "state": "review"
+        },
+        {
+          "domain": "电气",
+          "key": "U23 → LM1 → J6 装配开路",
+          "unit": "条",
+          "level": 2,
+          "rule": "gate",
+          "lesson": "",
+          "value": 1,
+          "limit": 0,
+          "state": "block"
+        },
+        {
+          "domain": "信号",
+          "key": "射频匹配、阻抗与天线实测",
+          "unit": "",
+          "level": 0,
+          "rule": "gate",
+          "lesson": "",
+          "state": "unknown"
         },
         {
           "domain": "可靠性",
@@ -8432,16 +8668,6 @@
           "rule": "min",
           "lesson": "",
           "value": 1824,
-          "state": "objective"
-        },
-        {
-          "domain": "制造",
-          "key": "总线长",
-          "unit": "mm",
-          "level": 3,
-          "rule": "min",
-          "lesson": "",
-          "value": 11942.030330990476,
           "state": "objective"
         },
         {
@@ -9006,9 +9232,9 @@
           "state": "info"
         }
       ],
-      "unknown": 19,
-      "blocked": 3,
-      "review": 14,
+      "unknown": 20,
+      "blocked": 4,
+      "review": 16,
       "decision": "HOLD"
     },
     {
@@ -9100,22 +9326,62 @@
         },
         {
           "domain": "制造",
-          "key": "CAN 控制线长",
+          "key": "走线记录总长",
+          "unit": "mm",
+          "level": 3,
+          "rule": "inventory",
+          "lesson": "",
+          "value": 11900.24649141256,
+          "state": "info"
+        },
+        {
+          "domain": "制造",
+          "key": "同层同网完全重复记录",
+          "unit": "段",
+          "level": 3,
+          "rule": "inventory",
+          "lesson": "",
+          "value": 21,
+          "state": "info"
+        },
+        {
+          "domain": "制造",
+          "key": "重叠中心线多计长度",
+          "unit": "mm",
+          "level": 3,
+          "rule": "inventory",
+          "lesson": "",
+          "value": 43.26252234340606,
+          "state": "info"
+        },
+        {
+          "domain": "制造",
+          "key": "走线中心线净长",
           "unit": "mm",
           "level": 3,
           "rule": "min",
           "lesson": "",
-          "value": 386.60588290914285,
+          "value": 11856.983969069202,
+          "state": "objective"
+        },
+        {
+          "domain": "制造",
+          "key": "CAN 控制线净长",
+          "unit": "mm",
+          "level": 3,
+          "rule": "min",
+          "lesson": "",
+          "value": 386.60588290914274,
           "state": "objective"
         },
         {
           "domain": "电源",
-          "key": "电源树走线总长",
+          "key": "电源树走线净长",
           "unit": "mm",
           "level": 3,
           "rule": "min",
           "lesson": "",
-          "value": 1265.6928459555943,
+          "value": 1254.8908950261862,
           "state": "objective"
         },
         {
@@ -11799,14 +12065,97 @@
         },
         {
           "domain": "供应链",
-          "key": "待定料号",
+          "key": "装配计划中标为 TBD",
           "unit": "处",
           "level": 2,
           "rule": "gate",
           "lesson": "",
-          "value": 85,
+          "value": 82,
           "limit": 0,
           "state": "block"
+        },
+        {
+          "domain": "供应链",
+          "key": "不装配的 TBD",
+          "unit": "处",
+          "level": 2,
+          "rule": "inventory",
+          "lesson": "",
+          "value": 3,
+          "state": "info"
+        },
+        {
+          "domain": "供应链",
+          "key": "HOLD 中仅有阻容规格",
+          "unit": "处",
+          "level": 2,
+          "rule": "inventory",
+          "lesson": "",
+          "value": 270,
+          "state": "info"
+        },
+        {
+          "domain": "供应链",
+          "key": "补充选型候选",
+          "unit": "处",
+          "level": 2,
+          "rule": "inventory",
+          "lesson": "",
+          "value": 352,
+          "state": "info"
+        },
+        {
+          "domain": "供应链",
+          "key": "审查范围内无候选",
+          "unit": "处",
+          "level": 2,
+          "rule": "screen",
+          "lesson": "",
+          "value": 0,
+          "limit": 0,
+          "state": "pass"
+        },
+        {
+          "domain": "机械",
+          "key": "候选电容超高度预留",
+          "unit": "处",
+          "level": 2,
+          "rule": "screen",
+          "lesson": "",
+          "value": 1,
+          "limit": 0,
+          "state": "review"
+        },
+        {
+          "domain": "装配",
+          "key": "容值与原电阻焊盘需对照",
+          "unit": "处",
+          "level": 2,
+          "rule": "screen",
+          "lesson": "",
+          "value": 2,
+          "limit": 0,
+          "state": "review"
+        },
+        {
+          "domain": "电气",
+          "key": "U23 → LM1 → J6 装配开路",
+          "unit": "条",
+          "level": 2,
+          "rule": "gate",
+          "lesson": "",
+          "value": 1,
+          "limit": 0,
+          "state": "block"
+        },
+        {
+          "domain": "信号",
+          "key": "射频匹配、阻抗与天线实测",
+          "unit": "",
+          "level": 0,
+          "rule": "gate",
+          "lesson": "",
+          "state": "unknown"
         },
         {
           "domain": "可靠性",
@@ -11837,16 +12186,6 @@
           "rule": "min",
           "lesson": "",
           "value": 1818,
-          "state": "objective"
-        },
-        {
-          "domain": "制造",
-          "key": "总线长",
-          "unit": "mm",
-          "level": 3,
-          "rule": "min",
-          "lesson": "",
-          "value": 11900.24649141256,
           "state": "objective"
         },
         {
@@ -12411,9 +12750,9 @@
           "state": "info"
         }
       ],
-      "unknown": 19,
-      "blocked": 3,
-      "review": 14,
+      "unknown": 20,
+      "blocked": 4,
+      "review": 16,
       "decision": "HOLD"
     },
     {
@@ -12505,22 +12844,62 @@
         },
         {
           "domain": "制造",
-          "key": "CAN 控制线长",
+          "key": "走线记录总长",
+          "unit": "mm",
+          "level": 3,
+          "rule": "inventory",
+          "lesson": "",
+          "value": 11894.862970393015,
+          "state": "info"
+        },
+        {
+          "domain": "制造",
+          "key": "同层同网完全重复记录",
+          "unit": "段",
+          "level": 3,
+          "rule": "inventory",
+          "lesson": "",
+          "value": 21,
+          "state": "info"
+        },
+        {
+          "domain": "制造",
+          "key": "重叠中心线多计长度",
+          "unit": "mm",
+          "level": 3,
+          "rule": "inventory",
+          "lesson": "",
+          "value": 43.26252234340606,
+          "state": "info"
+        },
+        {
+          "domain": "制造",
+          "key": "走线中心线净长",
           "unit": "mm",
           "level": 3,
           "rule": "min",
           "lesson": "",
-          "value": 386.418839461345,
+          "value": 11851.600448049661,
+          "state": "objective"
+        },
+        {
+          "domain": "制造",
+          "key": "CAN 控制线净长",
+          "unit": "mm",
+          "level": 3,
+          "rule": "min",
+          "lesson": "",
+          "value": 386.41883946134493,
           "state": "objective"
         },
         {
           "domain": "电源",
-          "key": "电源树走线总长",
+          "key": "电源树走线净长",
           "unit": "mm",
           "level": 3,
           "rule": "min",
           "lesson": "",
-          "value": 1265.6928459555943,
+          "value": 1254.8908950261862,
           "state": "objective"
         },
         {
@@ -15204,14 +15583,97 @@
         },
         {
           "domain": "供应链",
-          "key": "待定料号",
+          "key": "装配计划中标为 TBD",
           "unit": "处",
           "level": 2,
           "rule": "gate",
           "lesson": "",
-          "value": 85,
+          "value": 82,
           "limit": 0,
           "state": "block"
+        },
+        {
+          "domain": "供应链",
+          "key": "不装配的 TBD",
+          "unit": "处",
+          "level": 2,
+          "rule": "inventory",
+          "lesson": "",
+          "value": 3,
+          "state": "info"
+        },
+        {
+          "domain": "供应链",
+          "key": "HOLD 中仅有阻容规格",
+          "unit": "处",
+          "level": 2,
+          "rule": "inventory",
+          "lesson": "",
+          "value": 270,
+          "state": "info"
+        },
+        {
+          "domain": "供应链",
+          "key": "补充选型候选",
+          "unit": "处",
+          "level": 2,
+          "rule": "inventory",
+          "lesson": "",
+          "value": 352,
+          "state": "info"
+        },
+        {
+          "domain": "供应链",
+          "key": "审查范围内无候选",
+          "unit": "处",
+          "level": 2,
+          "rule": "screen",
+          "lesson": "",
+          "value": 0,
+          "limit": 0,
+          "state": "pass"
+        },
+        {
+          "domain": "机械",
+          "key": "候选电容超高度预留",
+          "unit": "处",
+          "level": 2,
+          "rule": "screen",
+          "lesson": "",
+          "value": 1,
+          "limit": 0,
+          "state": "review"
+        },
+        {
+          "domain": "装配",
+          "key": "容值与原电阻焊盘需对照",
+          "unit": "处",
+          "level": 2,
+          "rule": "screen",
+          "lesson": "",
+          "value": 2,
+          "limit": 0,
+          "state": "review"
+        },
+        {
+          "domain": "电气",
+          "key": "U23 → LM1 → J6 装配开路",
+          "unit": "条",
+          "level": 2,
+          "rule": "gate",
+          "lesson": "",
+          "value": 1,
+          "limit": 0,
+          "state": "block"
+        },
+        {
+          "domain": "信号",
+          "key": "射频匹配、阻抗与天线实测",
+          "unit": "",
+          "level": 0,
+          "rule": "gate",
+          "lesson": "",
+          "state": "unknown"
         },
         {
           "domain": "可靠性",
@@ -15242,16 +15704,6 @@
           "rule": "min",
           "lesson": "",
           "value": 1816,
-          "state": "objective"
-        },
-        {
-          "domain": "制造",
-          "key": "总线长",
-          "unit": "mm",
-          "level": 3,
-          "rule": "min",
-          "lesson": "",
-          "value": 11894.862970393015,
           "state": "objective"
         },
         {
@@ -15816,9 +16268,9 @@
           "state": "info"
         }
       ],
-      "unknown": 19,
-      "blocked": 3,
-      "review": 13,
+      "unknown": 20,
+      "blocked": 4,
+      "review": 15,
       "decision": "HOLD"
     },
     {
@@ -15910,22 +16362,62 @@
         },
         {
           "domain": "制造",
-          "key": "CAN 控制线长",
+          "key": "走线记录总长",
+          "unit": "mm",
+          "level": 3,
+          "rule": "inventory",
+          "lesson": "",
+          "value": 11897.91036089598,
+          "state": "info"
+        },
+        {
+          "domain": "制造",
+          "key": "同层同网完全重复记录",
+          "unit": "段",
+          "level": 3,
+          "rule": "inventory",
+          "lesson": "",
+          "value": 21,
+          "state": "info"
+        },
+        {
+          "domain": "制造",
+          "key": "重叠中心线多计长度",
+          "unit": "mm",
+          "level": 3,
+          "rule": "inventory",
+          "lesson": "",
+          "value": 43.26252234340606,
+          "state": "info"
+        },
+        {
+          "domain": "制造",
+          "key": "走线中心线净长",
           "unit": "mm",
           "level": 3,
           "rule": "min",
           "lesson": "",
-          "value": 386.418839461345,
+          "value": 11854.647838552628,
+          "state": "objective"
+        },
+        {
+          "domain": "制造",
+          "key": "CAN 控制线净长",
+          "unit": "mm",
+          "level": 3,
+          "rule": "min",
+          "lesson": "",
+          "value": 386.41883946134493,
           "state": "objective"
         },
         {
           "domain": "电源",
-          "key": "电源树走线总长",
+          "key": "电源树走线净长",
           "unit": "mm",
           "level": 3,
           "rule": "min",
           "lesson": "",
-          "value": 1267.4900410497892,
+          "value": 1256.6880901203808,
           "state": "objective"
         },
         {
@@ -18609,14 +19101,97 @@
         },
         {
           "domain": "供应链",
-          "key": "待定料号",
+          "key": "装配计划中标为 TBD",
           "unit": "处",
           "level": 2,
           "rule": "gate",
           "lesson": "",
-          "value": 85,
+          "value": 82,
           "limit": 0,
           "state": "block"
+        },
+        {
+          "domain": "供应链",
+          "key": "不装配的 TBD",
+          "unit": "处",
+          "level": 2,
+          "rule": "inventory",
+          "lesson": "",
+          "value": 3,
+          "state": "info"
+        },
+        {
+          "domain": "供应链",
+          "key": "HOLD 中仅有阻容规格",
+          "unit": "处",
+          "level": 2,
+          "rule": "inventory",
+          "lesson": "",
+          "value": 270,
+          "state": "info"
+        },
+        {
+          "domain": "供应链",
+          "key": "补充选型候选",
+          "unit": "处",
+          "level": 2,
+          "rule": "inventory",
+          "lesson": "",
+          "value": 352,
+          "state": "info"
+        },
+        {
+          "domain": "供应链",
+          "key": "审查范围内无候选",
+          "unit": "处",
+          "level": 2,
+          "rule": "screen",
+          "lesson": "",
+          "value": 0,
+          "limit": 0,
+          "state": "pass"
+        },
+        {
+          "domain": "机械",
+          "key": "候选电容超高度预留",
+          "unit": "处",
+          "level": 2,
+          "rule": "screen",
+          "lesson": "",
+          "value": 1,
+          "limit": 0,
+          "state": "review"
+        },
+        {
+          "domain": "装配",
+          "key": "容值与原电阻焊盘需对照",
+          "unit": "处",
+          "level": 2,
+          "rule": "screen",
+          "lesson": "",
+          "value": 2,
+          "limit": 0,
+          "state": "review"
+        },
+        {
+          "domain": "电气",
+          "key": "U23 → LM1 → J6 装配开路",
+          "unit": "条",
+          "level": 2,
+          "rule": "gate",
+          "lesson": "",
+          "value": 1,
+          "limit": 0,
+          "state": "block"
+        },
+        {
+          "domain": "信号",
+          "key": "射频匹配、阻抗与天线实测",
+          "unit": "",
+          "level": 0,
+          "rule": "gate",
+          "lesson": "",
+          "state": "unknown"
         },
         {
           "domain": "可靠性",
@@ -18647,16 +19222,6 @@
           "rule": "min",
           "lesson": "",
           "value": 1815,
-          "state": "objective"
-        },
-        {
-          "domain": "制造",
-          "key": "总线长",
-          "unit": "mm",
-          "level": 3,
-          "rule": "min",
-          "lesson": "",
-          "value": 11897.91036089598,
           "state": "objective"
         },
         {
@@ -19221,9 +19786,9 @@
           "state": "info"
         }
       ],
-      "unknown": 19,
-      "blocked": 3,
-      "review": 5,
+      "unknown": 20,
+      "blocked": 4,
+      "review": 7,
       "decision": "HOLD"
     }
   ],
@@ -19249,9 +19814,41 @@
           "result": "worse"
         },
         {
-          "key": "制造/CAN 控制线长",
+          "key": "制造/走线记录总长",
+          "before": 11977.108335373696,
+          "after": 11942.030330990476,
+          "before_unit": "mm",
+          "unit": "mm",
+          "before_rule": "inventory",
+          "rule": "inventory",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "info",
+          "state": "info",
+          "before_level": 3,
+          "level": 3,
+          "result": "changed"
+        },
+        {
+          "key": "制造/走线中心线净长",
+          "before": 11936.005813030359,
+          "after": 11900.927808647126,
+          "before_unit": "mm",
+          "unit": "mm",
+          "before_rule": "min",
+          "rule": "min",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "objective",
+          "state": "objective",
+          "before_level": 3,
+          "level": 3,
+          "result": "better"
+        },
+        {
+          "key": "制造/CAN 控制线净长",
           "before": 434.13219169393835,
-          "after": 397.6141873107307,
+          "after": 397.6141873107308,
           "before_unit": "mm",
           "unit": "mm",
           "before_rule": "min",
@@ -19313,9 +19910,9 @@
           "result": "worse"
         },
         {
-          "key": "供应链/待定料号",
-          "before": 90,
-          "after": 85,
+          "key": "供应链/装配计划中标为 TBD",
+          "before": 87,
+          "after": 82,
           "before_unit": "处",
           "unit": "处",
           "before_rule": "gate",
@@ -19329,27 +19926,59 @@
           "result": "better"
         },
         {
+          "key": "供应链/HOLD 中仅有阻容规格",
+          "before": 272,
+          "after": 270,
+          "before_unit": "处",
+          "unit": "处",
+          "before_rule": "inventory",
+          "rule": "inventory",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "info",
+          "state": "info",
+          "before_level": 2,
+          "level": 2,
+          "result": "changed"
+        },
+        {
+          "key": "供应链/补充选型候选",
+          "before": 356,
+          "after": 352,
+          "before_unit": "处",
+          "unit": "处",
+          "before_rule": "inventory",
+          "rule": "inventory",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "info",
+          "state": "info",
+          "before_level": 2,
+          "level": 2,
+          "result": "changed"
+        },
+        {
+          "key": "供应链/审查范围内无候选",
+          "before": 3,
+          "after": 0,
+          "before_unit": "处",
+          "unit": "处",
+          "before_rule": "screen",
+          "rule": "screen",
+          "before_limit": 0,
+          "limit": 0,
+          "before_state": "review",
+          "state": "pass",
+          "before_level": 2,
+          "level": 2,
+          "result": "better"
+        },
+        {
           "key": "制造/过孔数",
           "before": 1834,
           "after": 1824,
           "before_unit": "个",
           "unit": "个",
-          "before_rule": "min",
-          "rule": "min",
-          "before_limit": null,
-          "limit": null,
-          "before_state": "objective",
-          "state": "objective",
-          "before_level": 3,
-          "level": 3,
-          "result": "better"
-        },
-        {
-          "key": "制造/总线长",
-          "before": 11977.108335373696,
-          "after": 11942.030330990476,
-          "before_unit": "mm",
-          "unit": "mm",
           "before_rule": "min",
           "rule": "min",
           "before_limit": null,
@@ -19855,9 +20484,41 @@
           "result": "better"
         },
         {
-          "key": "制造/CAN 控制线长",
-          "before": 397.6141873107307,
-          "after": 386.60588290914285,
+          "key": "制造/走线记录总长",
+          "before": 11942.030330990476,
+          "after": 11900.24649141256,
+          "before_unit": "mm",
+          "unit": "mm",
+          "before_rule": "inventory",
+          "rule": "inventory",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "info",
+          "state": "info",
+          "before_level": 3,
+          "level": 3,
+          "result": "changed"
+        },
+        {
+          "key": "制造/重叠中心线多计长度",
+          "before": 41.102522343406065,
+          "after": 43.26252234340606,
+          "before_unit": "mm",
+          "unit": "mm",
+          "before_rule": "inventory",
+          "rule": "inventory",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "info",
+          "state": "info",
+          "before_level": 3,
+          "level": 3,
+          "result": "changed"
+        },
+        {
+          "key": "制造/走线中心线净长",
+          "before": 11900.927808647126,
+          "after": 11856.983969069202,
           "before_unit": "mm",
           "unit": "mm",
           "before_rule": "min",
@@ -19871,9 +20532,25 @@
           "result": "better"
         },
         {
-          "key": "电源/电源树走线总长",
-          "before": 1276.8177771291914,
-          "after": 1265.6928459555943,
+          "key": "制造/CAN 控制线净长",
+          "before": 397.6141873107308,
+          "after": 386.60588290914274,
+          "before_unit": "mm",
+          "unit": "mm",
+          "before_rule": "min",
+          "rule": "min",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "objective",
+          "state": "objective",
+          "before_level": 3,
+          "level": 3,
+          "result": "better"
+        },
+        {
+          "key": "电源/电源树走线净长",
+          "before": 1265.6958261997825,
+          "after": 1254.8908950261862,
           "before_unit": "mm",
           "unit": "mm",
           "before_rule": "min",
@@ -20861,22 +21538,6 @@
           "before_level": 3,
           "level": 3,
           "result": "better"
-        },
-        {
-          "key": "制造/总线长",
-          "before": 11942.030330990476,
-          "after": 11900.24649141256,
-          "before_unit": "mm",
-          "unit": "mm",
-          "before_rule": "min",
-          "rule": "min",
-          "before_limit": null,
-          "limit": null,
-          "before_state": "objective",
-          "state": "objective",
-          "before_level": 3,
-          "level": 3,
-          "result": "better"
         }
       ]
     },
@@ -20917,9 +21578,41 @@
           "result": "better"
         },
         {
-          "key": "制造/CAN 控制线长",
-          "before": 386.60588290914285,
-          "after": 386.418839461345,
+          "key": "制造/走线记录总长",
+          "before": 11900.24649141256,
+          "after": 11894.862970393015,
+          "before_unit": "mm",
+          "unit": "mm",
+          "before_rule": "inventory",
+          "rule": "inventory",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "info",
+          "state": "info",
+          "before_level": 3,
+          "level": 3,
+          "result": "changed"
+        },
+        {
+          "key": "制造/走线中心线净长",
+          "before": 11856.983969069202,
+          "after": 11851.600448049661,
+          "before_unit": "mm",
+          "unit": "mm",
+          "before_rule": "min",
+          "rule": "min",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "objective",
+          "state": "objective",
+          "before_level": 3,
+          "level": 3,
+          "result": "better"
+        },
+        {
+          "key": "制造/CAN 控制线净长",
+          "before": 386.60588290914274,
+          "after": 386.41883946134493,
           "before_unit": "mm",
           "unit": "mm",
           "before_rule": "min",
@@ -20938,22 +21631,6 @@
           "after": 1816,
           "before_unit": "个",
           "unit": "个",
-          "before_rule": "min",
-          "rule": "min",
-          "before_limit": null,
-          "limit": null,
-          "before_state": "objective",
-          "state": "objective",
-          "before_level": 3,
-          "level": 3,
-          "result": "better"
-        },
-        {
-          "key": "制造/总线长",
-          "before": 11900.24649141256,
-          "after": 11894.862970393015,
-          "before_unit": "mm",
-          "unit": "mm",
           "before_rule": "min",
           "rule": "min",
           "before_limit": null,
@@ -20987,9 +21664,41 @@
           "result": "worse"
         },
         {
-          "key": "电源/电源树走线总长",
-          "before": 1265.6928459555943,
-          "after": 1267.4900410497892,
+          "key": "制造/走线记录总长",
+          "before": 11894.862970393015,
+          "after": 11897.91036089598,
+          "before_unit": "mm",
+          "unit": "mm",
+          "before_rule": "inventory",
+          "rule": "inventory",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "info",
+          "state": "info",
+          "before_level": 3,
+          "level": 3,
+          "result": "changed"
+        },
+        {
+          "key": "制造/走线中心线净长",
+          "before": 11851.600448049661,
+          "after": 11854.647838552628,
+          "before_unit": "mm",
+          "unit": "mm",
+          "before_rule": "min",
+          "rule": "min",
+          "before_limit": null,
+          "limit": null,
+          "before_state": "objective",
+          "state": "objective",
+          "before_level": 3,
+          "level": 3,
+          "result": "worse"
+        },
+        {
+          "key": "电源/电源树走线净长",
+          "before": 1254.8908950261862,
+          "after": 1256.6880901203808,
           "before_unit": "mm",
           "unit": "mm",
           "before_rule": "min",
@@ -21609,22 +22318,6 @@
           "before_level": 3,
           "level": 3,
           "result": "better"
-        },
-        {
-          "key": "制造/总线长",
-          "before": 11894.862970393015,
-          "after": 11897.91036089598,
-          "before_unit": "mm",
-          "unit": "mm",
-          "before_rule": "min",
-          "rule": "min",
-          "before_limit": null,
-          "limit": null,
-          "before_state": "objective",
-          "state": "objective",
-          "before_level": 3,
-          "level": 3,
-          "result": "worse"
         }
       ]
     }
@@ -21770,6 +22463,1093 @@
       "chosen_um": "400"
     }
   ],
+  "t2_d_assembly": {
+    "rf": "Open",
+    "dividers": [
+      {
+        "rail": "FP18",
+        "upper": "RP10",
+        "lower": "RP11",
+        "top_k": 36,
+        "bottom_k": 18,
+        "nominal": 1.7999999999999998,
+        "low": 1.7616503496503497,
+        "high": 1.8384504504504504
+      },
+      {
+        "rail": "FP33",
+        "upper": "RP20",
+        "lower": "RP21",
+        "top_k": 162,
+        "bottom_k": 36,
+        "nominal": 3.3,
+        "low": 3.228713286713287,
+        "high": 3.3715135135135132
+      },
+      {
+        "rail": "LOGIC33",
+        "upper": "RP30",
+        "lower": "RP31",
+        "top_k": 162,
+        "bottom_k": 36,
+        "nominal": 3.3,
+        "low": 3.228713286713287,
+        "high": 3.3715135135135132
+      }
+    ],
+    "fitted_tbd": 82,
+    "dnp_tbd": 3,
+    "hold_specs": 270,
+    "proposed": 352,
+    "groups": [
+      {
+        "mpn": "RT0402BRD0736KL",
+        "value": "36000R",
+        "size": "0402",
+        "rating": "0.1%",
+        "source": "https://www.yageogroup.com/component-documentation/download/specsheet/RT0402BRD0736KL#page=1",
+        "refs": [
+          "RP10",
+          "RP21",
+          "RP31"
+        ]
+      },
+      {
+        "mpn": "RT0402BRD0718KL",
+        "value": "18000R",
+        "size": "0402",
+        "rating": "0.1%",
+        "source": "https://www.digikey.com/en/products/detail/yageo/RT0402BRD0718KL/1069077",
+        "refs": [
+          "RP11"
+        ]
+      },
+      {
+        "mpn": "RT0402BRD07162KL",
+        "value": "162000R",
+        "size": "0402",
+        "rating": "0.1%",
+        "source": "https://canada.newark.com/yageo/rt0402brd07162kl/chip-res-smd-162k-0-1-63mw/dp/58AK3635",
+        "refs": [
+          "RP20",
+          "RP30"
+        ]
+      },
+      {
+        "mpn": "ASE-16.000MHZ-L-C-T",
+        "value": "16 MHz",
+        "size": "XO3225",
+        "rating": "3.3V CMOS ±50ppm",
+        "source": "https://www.digikey.com/en/products/detail/abracon-llc/ASE-16-000MHZ-L-C-T/16358543",
+        "refs": [
+          "YA",
+          "YB"
+        ]
+      },
+      {
+        "mpn": "GRM155R71E104KE14D",
+        "value": "100nF",
+        "size": "0402",
+        "rating": "25V X7R",
+        "source": "https://www.digikey.com/en/products/detail/murata-electronics/GRM155R71E104KE14D/4905173",
+        "refs": [
+          "CYA",
+          "CA",
+          "CA0",
+          "CA1",
+          "CA2",
+          "CA3",
+          "CA4",
+          "CA5",
+          "CYB",
+          "CB",
+          "CB0",
+          "CB1",
+          "CB2",
+          "CB3",
+          "CB4",
+          "CB5",
+          "CYF",
+          "CF11",
+          "CF12",
+          "CF21",
+          "CF22",
+          "CF24",
+          "CF25",
+          "CF27",
+          "CF28",
+          "CF210",
+          "CE2",
+          "CE3",
+          "CE4",
+          "CE5",
+          "CE6",
+          "C237",
+          "C239",
+          "C241",
+          "C243",
+          "C244",
+          "C245",
+          "C246",
+          "C247",
+          "C437",
+          "C439",
+          "C441",
+          "C443",
+          "C444",
+          "C445",
+          "C446",
+          "C447",
+          "C211",
+          "C218",
+          "C222",
+          "C277",
+          "C281",
+          "C291",
+          "C293",
+          "R356",
+          "R358",
+          "C335",
+          "C336",
+          "C337",
+          "C338",
+          "C339",
+          "C250",
+          "C252",
+          "C256",
+          "C258",
+          "C259",
+          "C260",
+          "C295",
+          "C297",
+          "C299",
+          "C301",
+          "C313",
+          "C319",
+          "C320",
+          "C600",
+          "C601"
+        ]
+      },
+      {
+        "mpn": "RC0402FR-0710KL",
+        "value": "10K",
+        "size": "0402",
+        "rating": "1%",
+        "source": "https://www.digikey.com/en/products/detail/yageo/RC0402FR-0710KL/726523",
+        "refs": [
+          "RA",
+          "RB",
+          "RE0",
+          "RE1",
+          "RE2",
+          "RE3",
+          "RP12",
+          "RP22",
+          "RP32",
+          "R275",
+          "R475",
+          "R215",
+          "R230",
+          "R231",
+          "R281",
+          "R283",
+          "R349",
+          "R350",
+          "R351",
+          "R278",
+          "R279",
+          "R280",
+          "R321",
+          "R325",
+          "R332",
+          "R334"
+        ]
+      },
+      {
+        "mpn": "GRM155R61A105KE15D",
+        "value": "1uF",
+        "size": "0402",
+        "rating": "10V X5R",
+        "source": "https://www.digikey.com/en/products/detail/murata-electronics-north-america/GRM155R61A105KE15D/490-3890-1-ND/965932",
+        "refs": [
+          "CA7",
+          "CB7",
+          "CE0",
+          "CE7",
+          "CE8",
+          "CE9",
+          "CE10",
+          "C205",
+          "C206",
+          "C219",
+          "C276",
+          "C290",
+          "C292",
+          "C253",
+          "C254",
+          "C255",
+          "C257",
+          "C261",
+          "C262",
+          "C305",
+          "C306",
+          "C308",
+          "C309",
+          "C315",
+          "C316",
+          "C317"
+        ]
+      },
+      {
+        "mpn": "RC0402FR-074K7L",
+        "value": "4.7K",
+        "size": "0402",
+        "rating": "1%",
+        "source": "https://www.digikey.com/en/products/detail/yageo/RC0402FR-074K7L/2828199",
+        "refs": [
+          "RF0",
+          "RF2",
+          "RF3",
+          "RF4",
+          "RF5",
+          "R252",
+          "R254",
+          "R256",
+          "R262",
+          "R265",
+          "R266",
+          "R267",
+          "R268",
+          "R269",
+          "R270",
+          "R271",
+          "R272",
+          "R274",
+          "R452",
+          "R454",
+          "R456",
+          "R462",
+          "R465",
+          "R466",
+          "R467",
+          "R468",
+          "R469",
+          "R470",
+          "R471",
+          "R472",
+          "R474",
+          "R302",
+          "R313",
+          "R314"
+        ]
+      },
+      {
+        "mpn": "RC0402FR-07330RL",
+        "value": "330R",
+        "size": "0402",
+        "rating": "1%",
+        "source": "https://www.digikey.com/en/products/detail/yageo/RC0402FR-07330RL/726594",
+        "refs": [
+          "RF1",
+          "R276",
+          "R277",
+          "R476",
+          "R477"
+        ]
+      },
+      {
+        "mpn": "ASE-50.000MHZ-L-C-T",
+        "value": "50 MHz",
+        "size": "XO3225",
+        "rating": "3.3V CMOS ±50ppm",
+        "source": "https://www.digikey.com/en/products/detail/abracon-llc/ASE-50-000MHZ-L-C-T/1236894",
+        "refs": [
+          "YF"
+        ]
+      },
+      {
+        "mpn": "GRM155R61A474KE15D",
+        "value": "470nF",
+        "size": "0402",
+        "rating": "10V X5R",
+        "source": "https://www.digikey.com/en/products/detail/murata-electronics/GRM155R61A474KE15D/702805",
+        "refs": [
+          "CF10",
+          "CF13",
+          "CF20",
+          "CF23",
+          "CF26",
+          "CF29"
+        ]
+      },
+      {
+        "mpn": "GRM21BR61A106KE19L",
+        "value": "10uF",
+        "size": "0805",
+        "rating": "10V X5R",
+        "source": "https://www.digikey.com/en/products/detail/murata-electronics/GRM21BR61A106KE19L/586719",
+        "refs": [
+          "CFB1",
+          "CFB2",
+          "CE1",
+          "CP10",
+          "CP20",
+          "CP30"
+        ]
+      },
+      {
+        "mpn": "LQG15HS2N0S02D",
+        "value": "2nH",
+        "size": "0402",
+        "rating": "900mA 100mΩ max",
+        "source": "https://www.digikey.com/en/products/detail/murata-electronics/LQG15HS2N0S02D/1795312",
+        "refs": [
+          "LE1"
+        ]
+      },
+      {
+        "mpn": "ABM8-40.000MHZ-10-1-U-T",
+        "value": "40 MHz",
+        "size": "XTAL3225",
+        "rating": "CL 10pF ±10ppm",
+        "source": "https://www.digikey.com/en/products/detail/abracon-llc/ABM8-40-000MHZ-10-1-U-T/1236999",
+        "refs": [
+          "Y3"
+        ]
+      },
+      {
+        "mpn": "GRM1555C1H120JA01D",
+        "value": "12pF",
+        "size": "0402",
+        "rating": "50V C0G",
+        "source": "https://www.digikey.com/en/products/detail/murata-electronics/GRM1555C1H120JA01D/3721281",
+        "refs": [
+          "CX1",
+          "CX2"
+        ]
+      },
+      {
+        "mpn": "U.FL-R-SMT-1(10)",
+        "value": "External antenna",
+        "size": "Coax",
+        "rating": "U.FL 50Ω",
+        "source": "https://www.digikey.com/en/products/detail/hirose-electric-co-ltd/U-FL-R-SMT-1-10/2391570",
+        "refs": [
+          "J6"
+        ]
+      },
+      {
+        "mpn": "GRM21BR61A226ME44L",
+        "value": "22uF",
+        "size": "0805",
+        "rating": "10V X5R",
+        "source": "https://www.digikey.com/en/products/detail/murata-electronics/GRM21BR61A226ME44L/4905527",
+        "refs": [
+          "CP11",
+          "CP21",
+          "CP31"
+        ]
+      },
+      {
+        "mpn": "RC0402FR-0722RL",
+        "value": "22R",
+        "size": "0402",
+        "rating": "1%",
+        "source": "https://www.digikey.com/en/products/detail/yageo/RC0402FR-0722RL/729509",
+        "refs": [
+          "R249",
+          "R250",
+          "R251",
+          "R253",
+          "R255",
+          "R257",
+          "R258",
+          "R259",
+          "R260",
+          "R261",
+          "R263",
+          "R264",
+          "R449",
+          "R450",
+          "R451",
+          "R453",
+          "R455",
+          "R457",
+          "R458",
+          "R459",
+          "R460",
+          "R461",
+          "R463",
+          "R464",
+          "R328",
+          "R329",
+          "R331",
+          "R333"
+        ]
+      },
+      {
+        "mpn": "RC0402FR-072K49L",
+        "value": "2.49K",
+        "size": "0402",
+        "rating": "1%",
+        "source": "https://www.digikey.com/en/products/detail/yageo/RC0402FR-072K49L/2827582",
+        "refs": [
+          "R273",
+          "R473"
+        ]
+      },
+      {
+        "mpn": "CL05A475MP7NRB8",
+        "value": "4.7uF",
+        "size": "0402",
+        "rating": "10V X5R",
+        "source": "https://www.digikey.com/en/products/detail/samsung-electro-mechanics/CL05A475MP7NRB8/5961303",
+        "refs": [
+          "C236",
+          "C238",
+          "C240",
+          "C242",
+          "C436",
+          "C438",
+          "C440",
+          "C442",
+          "C294",
+          "C296",
+          "C298",
+          "C300",
+          "C312",
+          "C314"
+        ]
+      },
+      {
+        "mpn": "GRM1555C1H220JA01D",
+        "value": "22pF",
+        "size": "0402",
+        "rating": "50V C0G",
+        "source": "https://www.digikey.com/en/products/detail/murata-electronics/GRM1555C1H220JA01D/3175200",
+        "refs": [
+          "C248",
+          "C249",
+          "C448",
+          "C449"
+        ]
+      },
+      {
+        "mpn": "CL21A226KPCLRNC",
+        "value": "22uF",
+        "size": "0805",
+        "rating": "10V X5R 0.95mm max",
+        "source": "https://www.digikey.com/en/products/detail/samsung-electro-mechanics/CL21A226KPCLRNC/5961270",
+        "refs": [
+          "C203",
+          "C213",
+          "C214",
+          "C215",
+          "C223",
+          "C224",
+          "C278",
+          "C279",
+          "C280"
+        ]
+      },
+      {
+        "mpn": "GRM188R60J226MEA0D",
+        "value": "22uF",
+        "size": "0603",
+        "rating": "6.3V X5R",
+        "source": "https://www.digikey.com/en/products/detail/murata-electronics/GRM188R60J226MEA0D/4280542",
+        "refs": [
+          "C204",
+          "C221",
+          "C225",
+          "C310"
+        ]
+      },
+      {
+        "mpn": "CL05A224KA5NNNC",
+        "value": "220nF",
+        "size": "0402",
+        "rating": "25V X5R",
+        "source": "https://www.digikey.com/en/products/detail/samsung-electro-mechanics/CL05A224KA5NNNC/3887113",
+        "refs": [
+          "C208",
+          "C318"
+        ]
+      },
+      {
+        "mpn": "GRM21BR61E226ME44L",
+        "value": "22uF",
+        "size": "0805",
+        "rating": "25V X5R",
+        "source": "https://www.digikey.com/en/products/detail/murata-electronics/GRM21BR61E226ME44L/4905535",
+        "refs": [
+          "C209"
+        ]
+      },
+      {
+        "mpn": "GRM188R61E105KA12D",
+        "value": "1uF",
+        "size": "0603",
+        "rating": "25V X5R",
+        "source": "https://www.digikey.com/en/products/detail/murata-electronics/GRM188R61E105KA12D/965911",
+        "refs": [
+          "C210"
+        ]
+      },
+      {
+        "mpn": "GRM1555C1H101JA01D",
+        "value": "100pF",
+        "size": "0402",
+        "rating": "50V C0G",
+        "source": "https://www.digikey.com/en/products/detail/murata-electronics/GRM1555C1H101JA01D/3693829",
+        "refs": [
+          "C216",
+          "C271"
+        ]
+      },
+      {
+        "mpn": "RC0603FR-073M65L",
+        "value": "3.65M",
+        "size": "0603",
+        "rating": "1%",
+        "source": "https://www.digikey.com/en/products/detail/yageo/RC0603FR-073M65L/5918338",
+        "refs": [
+          "R221"
+        ]
+      },
+      {
+        "mpn": "RC0402FR-07150KL",
+        "value": "150K",
+        "size": "0402",
+        "rating": "1%",
+        "source": "https://www.digikey.com/en/products/detail/yageo/RC0402FR-07150KL/729489",
+        "refs": [
+          "R222"
+        ]
+      },
+      {
+        "mpn": "RC0402FR-07100KL",
+        "value": "100K",
+        "size": "0402",
+        "rating": "1%",
+        "source": "https://www.digikey.com/en/products/detail/yageo/RC0402FR-07100KL/729473",
+        "refs": [
+          "R223",
+          "R226",
+          "R300",
+          "R301",
+          "R306",
+          "R324",
+          "R326",
+          "R327"
+        ]
+      },
+      {
+        "mpn": "RC0402FR-0720KL",
+        "value": "20K",
+        "size": "0402",
+        "rating": "1%",
+        "source": "https://www.digikey.com/en/products/detail/yageo/RC0402FR-0720KL/726557",
+        "refs": [
+          "R224",
+          "R225",
+          "R227"
+        ]
+      },
+      {
+        "mpn": "RC0402FR-07200KL",
+        "value": "200K",
+        "size": "0402",
+        "rating": "1%",
+        "source": "https://www.digikey.com/en/products/detail/yageo/RC0402FR-07200KL/729505",
+        "refs": [
+          "R229"
+        ]
+      },
+      {
+        "mpn": "RC0402FR-0744K2L",
+        "value": "44.2K",
+        "size": "0402",
+        "rating": "1%",
+        "source": "https://www.digikey.com/en/products/detail/yageo/RC0402FR-0744K2L/5281023",
+        "refs": [
+          "R232"
+        ]
+      },
+      {
+        "mpn": "GRM033R60J224KE90D",
+        "value": "220nF",
+        "size": "0201",
+        "rating": "6.3V X5R",
+        "source": "https://www.digikey.com/en/products/detail/murata-electronics/GRM033R60J224KE90D/7602069",
+        "refs": [
+          "C263",
+          "C264",
+          "C265",
+          "C266",
+          "C267",
+          "C268",
+          "C269",
+          "C270"
+        ]
+      },
+      {
+        "mpn": "RC0402FR-071K8L",
+        "value": "1.8K",
+        "size": "0402",
+        "rating": "1%",
+        "source": "https://www.digikey.com/en/products/detail/yageo/RC0402FR-071K8L/726520",
+        "refs": [
+          "R282",
+          "R285"
+        ]
+      },
+      {
+        "mpn": "RC0402FR-071KL",
+        "value": "1K",
+        "size": "0402",
+        "rating": "1%",
+        "source": "https://www.digikey.com/en/products/detail/yageo/RC0402FR-071KL/726513",
+        "refs": [
+          "R284",
+          "R303",
+          "R330"
+        ]
+      },
+      {
+        "mpn": "RC0201FR-07470RL",
+        "value": "470R",
+        "size": "0201",
+        "rating": "1%",
+        "source": "https://www.digikey.com/en/products/detail/yageo/RC0201FR-07470RL/5280549",
+        "refs": [
+          "R286",
+          "R287",
+          "R288",
+          "R289",
+          "R290",
+          "R291",
+          "R292",
+          "R293"
+        ]
+      },
+      {
+        "mpn": "RC0402FR-0727KL",
+        "value": "27K",
+        "size": "0402",
+        "rating": "1%",
+        "source": "https://www.digikey.com/en/products/detail/yageo/RC0402FR-0727KL/726574",
+        "refs": [
+          "R294"
+        ]
+      },
+      {
+        "mpn": "RC0402FR-0747KL",
+        "value": "47K",
+        "size": "0402",
+        "rating": "1%",
+        "source": "https://www.digikey.com/en/products/detail/yageo/RC0402FR-0747KL/729563",
+        "refs": [
+          "R296",
+          "R297",
+          "R299"
+        ]
+      },
+      {
+        "mpn": "RC0402FR-071K2L",
+        "value": "1.2K",
+        "size": "0402",
+        "rating": "1%",
+        "source": "https://www.digikey.com/en/products/detail/yageo/RC0402FR-071K2L/729464",
+        "refs": [
+          "R298"
+        ]
+      },
+      {
+        "mpn": "GRM033R61A105ME15D",
+        "value": "1uF",
+        "size": "0201",
+        "rating": "10V X5R",
+        "source": "https://www.digikey.com/en/products/detail/murata-electronics/GRM033R61A105ME15D/5877389",
+        "refs": [
+          "C272",
+          "C273"
+        ]
+      },
+      {
+        "mpn": "GRM188R61A106KE69D",
+        "value": "10uF",
+        "size": "0603",
+        "rating": "10V X5R",
+        "source": "https://www.digikey.com/en/products/detail/murata-electronics/GRM188R61A106KE69D/5027559",
+        "refs": [
+          "C274",
+          "C251"
+        ]
+      },
+      {
+        "mpn": "GRM188R71H104KA93D",
+        "value": "100nF",
+        "size": "0603",
+        "rating": "50V X7R",
+        "source": "https://www.digikey.com/en/products/detail/murata-electronics-north-america/GRM188R71H104KA93D/490-1519-1-ND/587854",
+        "refs": [
+          "C275"
+        ]
+      },
+      {
+        "mpn": "GRM033R61A104KE15D",
+        "value": "100nF",
+        "size": "0201",
+        "rating": "10V X5R",
+        "source": "https://www.digikey.com/en/products/detail/murata-electronics/GRM033R61A104KE15D/2269163",
+        "refs": [
+          "C282",
+          "C283",
+          "C286",
+          "C287",
+          "C288",
+          "C289"
+        ]
+      },
+      {
+        "mpn": "GRM1555C1H221JA01D",
+        "value": "220pF",
+        "size": "0402",
+        "rating": "50V C0G",
+        "source": "https://www.digikey.com/en/products/detail/murata-electronics/GRM1555C1H221JA01D/587204",
+        "refs": [
+          "C284",
+          "C285"
+        ]
+      },
+      {
+        "mpn": "RC0201FR-072M2L",
+        "value": "2.2M",
+        "size": "0201",
+        "rating": "1%",
+        "source": "https://www.digikey.com/en/products/detail/yageo/RC0201FR-072M2L/5917068",
+        "refs": [
+          "R304",
+          "R305"
+        ]
+      },
+      {
+        "mpn": "RC0402FR-072R2L",
+        "value": "2.2Ω",
+        "size": "0402",
+        "rating": "1%",
+        "source": "https://www.digikey.com/en/products/detail/yageo/RC0402FR-072R2L/1037147",
+        "refs": [
+          "R307",
+          "R308"
+        ]
+      },
+      {
+        "mpn": "RC0201JR-070RL",
+        "value": "0R",
+        "size": "0201",
+        "rating": "Jumper",
+        "source": "https://www.digikey.com/en/products/detail/yageo/RC0201JR-070RL/1948898",
+        "refs": [
+          "R309",
+          "R310"
+        ]
+      },
+      {
+        "mpn": "RT0402BRD0715KL",
+        "value": "15k 0.1%",
+        "size": "0402",
+        "rating": "0.1%",
+        "source": "https://www.digikey.com/en/products/detail/yageo/RT0402BRD0715KL/5252416",
+        "refs": [
+          "R315",
+          "R335"
+        ]
+      },
+      {
+        "mpn": "RC0402FR-072K2L",
+        "value": "2.2K",
+        "size": "0402",
+        "rating": "1%",
+        "source": "https://www.digikey.com/en/products/detail/yageo/RC0402FR-072K2L/726553",
+        "refs": [
+          "R201",
+          "R202",
+          "R203",
+          "R204",
+          "R205",
+          "R206",
+          "R322",
+          "R323"
+        ]
+      },
+      {
+        "mpn": "RC0402FR-075K1L",
+        "value": "5.1K",
+        "size": "0402",
+        "rating": "1%",
+        "source": "https://www.digikey.com/en/products/detail/yageo/RC0402FR-075K1L/726624",
+        "refs": [
+          "R234",
+          "R235"
+        ]
+      },
+      {
+        "mpn": "RT0402BRD0710KL",
+        "value": "10k 0.1%",
+        "size": "0402",
+        "rating": "0.1%",
+        "source": "https://www.digikey.com/en/products/detail/yageo/RT0402BRD0710KL/5138794",
+        "refs": [
+          "R336",
+          "R601"
+        ]
+      },
+      {
+        "mpn": "RC0402JR-070RL",
+        "value": "0R",
+        "size": "0402",
+        "rating": "Jumper",
+        "source": "https://www.digikey.com/en/products/detail/yageo/RC0402JR-070RL/726406",
+        "refs": [
+          "R353",
+          "R354",
+          "R359",
+          "R360"
+        ]
+      },
+      {
+        "mpn": "RC0402FR-0733RL",
+        "value": "33R",
+        "size": "0402",
+        "rating": "1%",
+        "source": "https://www.digikey.com/en/products/detail/yageo/RC0402FR-0733RL/726593",
+        "refs": [
+          "R316",
+          "R317",
+          "R318",
+          "R319",
+          "R320"
+        ]
+      },
+      {
+        "mpn": "GRM1555C1H300JA01D",
+        "value": "30pF",
+        "size": "0402",
+        "rating": "50V C0G",
+        "source": "https://www.digikey.com/en/products/detail/murata-electronics/GRM1555C1H300JA01D/3693845",
+        "refs": [
+          "C302",
+          "C303"
+        ]
+      },
+      {
+        "mpn": "CL21A476MQCLRNC",
+        "value": "47uF",
+        "size": "0805",
+        "rating": "6.3V X5R 0.95mm max",
+        "source": "https://media.digikey.com/pdf/Data%20Sheets/Samsung%20PDFs/CL21A476MQCLRNC_Spec.pdf#page=1",
+        "refs": [
+          "C304",
+          "C307",
+          "C311",
+          "C322"
+        ]
+      }
+    ],
+    "missing": [],
+    "exceptions": [
+      {
+        "id": "RP10",
+        "package_name": "0402",
+        "value": "36000R",
+        "action": "Pair",
+        "offer": {
+          "mpn": "RT0402BRD0736KL",
+          "rating": "0.1%",
+          "url": "https://www.yageogroup.com/component-documentation/download/specsheet/RT0402BRD0736KL#page=1"
+        }
+      },
+      {
+        "id": "RP11",
+        "package_name": "0402",
+        "value": "18000R",
+        "action": "Pair",
+        "offer": {
+          "mpn": "RT0402BRD0718KL",
+          "rating": "0.1%",
+          "url": "https://www.digikey.com/en/products/detail/yageo/RT0402BRD0718KL/1069077"
+        }
+      },
+      {
+        "id": "RP20",
+        "package_name": "0402",
+        "value": "162000R",
+        "action": "Pair",
+        "offer": {
+          "mpn": "RT0402BRD07162KL",
+          "rating": "0.1%",
+          "url": "https://canada.newark.com/yageo/rt0402brd07162kl/chip-res-smd-162k-0-1-63mw/dp/58AK3635"
+        }
+      },
+      {
+        "id": "RP21",
+        "package_name": "0402",
+        "value": "36000R",
+        "action": "Pair",
+        "offer": {
+          "mpn": "RT0402BRD0736KL",
+          "rating": "0.1%",
+          "url": "https://www.yageogroup.com/component-documentation/download/specsheet/RT0402BRD0736KL#page=1"
+        }
+      },
+      {
+        "id": "RP30",
+        "package_name": "0402",
+        "value": "162000R",
+        "action": "Pair",
+        "offer": {
+          "mpn": "RT0402BRD07162KL",
+          "rating": "0.1%",
+          "url": "https://canada.newark.com/yageo/rt0402brd07162kl/chip-res-smd-162k-0-1-63mw/dp/58AK3635"
+        }
+      },
+      {
+        "id": "RP31",
+        "package_name": "0402",
+        "value": "36000R",
+        "action": "Pair",
+        "offer": {
+          "mpn": "RT0402BRD0736KL",
+          "rating": "0.1%",
+          "url": "https://www.yageogroup.com/component-documentation/download/specsheet/RT0402BRD0736KL#page=1"
+        }
+      },
+      {
+        "id": "YA",
+        "package_name": "XO3225",
+        "value": "16 MHz",
+        "action": "Clock",
+        "offer": {
+          "mpn": "ASE-16.000MHZ-L-C-T",
+          "rating": "3.3V CMOS ±50ppm",
+          "url": "https://www.digikey.com/en/products/detail/abracon-llc/ASE-16-000MHZ-L-C-T/16358543"
+        }
+      },
+      {
+        "id": "YB",
+        "package_name": "XO3225",
+        "value": "16 MHz",
+        "action": "Clock",
+        "offer": {
+          "mpn": "ASE-16.000MHZ-L-C-T",
+          "rating": "3.3V CMOS ±50ppm",
+          "url": "https://www.digikey.com/en/products/detail/abracon-llc/ASE-16-000MHZ-L-C-T/16358543"
+        }
+      },
+      {
+        "id": "YF",
+        "package_name": "XO3225",
+        "value": "50 MHz",
+        "action": "Clock",
+        "offer": {
+          "mpn": "ASE-50.000MHZ-L-C-T",
+          "rating": "3.3V CMOS ±50ppm",
+          "url": "https://www.digikey.com/en/products/detail/abracon-llc/ASE-50-000MHZ-L-C-T/1236894"
+        }
+      },
+      {
+        "id": "LE1",
+        "package_name": "0402",
+        "value": "2nH",
+        "action": "RF",
+        "offer": {
+          "mpn": "LQG15HS2N0S02D",
+          "rating": "900mA 100mΩ max",
+          "url": "https://www.digikey.com/en/products/detail/murata-electronics/LQG15HS2N0S02D/1795312"
+        }
+      },
+      {
+        "id": "Y3",
+        "package_name": "XTAL3225",
+        "value": "40 MHz",
+        "action": "Clock",
+        "offer": {
+          "mpn": "ABM8-40.000MHZ-10-1-U-T",
+          "rating": "CL 10pF ±10ppm",
+          "url": "https://www.digikey.com/en/products/detail/abracon-llc/ABM8-40-000MHZ-10-1-U-T/1236999"
+        }
+      },
+      {
+        "id": "CX1",
+        "package_name": "0402",
+        "value": "12pF",
+        "action": "Clock",
+        "offer": {
+          "mpn": "GRM1555C1H120JA01D",
+          "rating": "50V C0G",
+          "url": "https://www.digikey.com/en/products/detail/murata-electronics/GRM1555C1H120JA01D/3721281"
+        }
+      },
+      {
+        "id": "CX2",
+        "package_name": "0402",
+        "value": "12pF",
+        "action": "Clock",
+        "offer": {
+          "mpn": "GRM1555C1H120JA01D",
+          "rating": "50V C0G",
+          "url": "https://www.digikey.com/en/products/detail/murata-electronics/GRM1555C1H120JA01D/3721281"
+        }
+      },
+      {
+        "id": "J6",
+        "package_name": "Coax",
+        "value": "External antenna",
+        "action": "RF",
+        "offer": {
+          "mpn": "U.FL-R-SMT-1(10)",
+          "rating": "U.FL 50Ω",
+          "url": "https://www.digikey.com/en/products/detail/hirose-electric-co-ltd/U-FL-R-SMT-1-10/2391570"
+        }
+      },
+      {
+        "id": "C209",
+        "package_name": "0805",
+        "value": "22uF",
+        "action": "Height",
+        "offer": {
+          "mpn": "GRM21BR61E226ME44L",
+          "rating": "25V X5R",
+          "url": "https://www.digikey.com/en/products/detail/murata-electronics/GRM21BR61E226ME44L/4905535"
+        }
+      },
+      {
+        "id": "R356",
+        "package_name": "0402",
+        "value": "100nF",
+        "action": "Land",
+        "offer": {
+          "mpn": "GRM155R71E104KE14D",
+          "rating": "25V X7R",
+          "url": "https://www.digikey.com/en/products/detail/murata-electronics/GRM155R71E104KE14D/4905173"
+        }
+      },
+      {
+        "id": "R358",
+        "package_name": "0402",
+        "value": "100nF",
+        "action": "Land",
+        "offer": {
+          "mpn": "GRM155R71E104KE14D",
+          "rating": "25V X7R",
+          "url": "https://www.digikey.com/en/products/detail/murata-electronics/GRM155R71E104KE14D/4905173"
+        }
+      }
+    ]
+  },
   "t2_d_contacts": [
     {
       "ref": "P1",

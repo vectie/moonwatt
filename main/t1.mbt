@@ -50,6 +50,8 @@ struct T1Desk {
   io : RPanel?
   io_tab : String
   io_filter : String
+  bom_group : String
+  bom_filter : String
   channel : String
   instrument : T1Instrument?
   scope_pending : Bool
@@ -146,6 +148,8 @@ fn t1_initial(
       "Interfaces"
     },
     io_filter: "",
+    bom_group: "All",
+    bom_filter: "",
     channel: "",
     scope_pending: false,
     scope_failed: false,
@@ -341,6 +345,9 @@ fn T1Desk::base_change(m : T1Desk, msg : T1Msg) -> T1Desk {
   match msg {
     IOReport(io) => { ..m, io, comparing: false, compare_failed: io is None, }
     SetT1("io-tab", io_tab) => { ..m, io_tab, io_filter: "", }
+    SetT1("bom-find", bom_filter) => { ..m, bom_filter, }
+    SetT1("bom-group", bom_group) => { ..m, bom_group, }
+    SetT1("bom-clear", _) => { ..m, bom_filter: "", bom_group: "All", }
     SetT1("io-find", io_filter) => { ..m, io_filter, }
     SetT1("channel", key) => {
       if key == m.channel {

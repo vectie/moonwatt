@@ -375,8 +375,38 @@ fn assess_t(
     lesson="return",
   )
   a.add("制造", "走线分段", m.segments.to_double(), "段", 3, rule="min")
-  a.add("制造", "CAN 控制线长", m.can_mm, "mm", 3, rule="min")
-  a.add("电源", "电源树走线总长", m.supply_mm, "mm", 3, rule="min")
+  // Keep archived search scores reproducible. Measure physical centreline
+  // coverage separately so overlapping route records cannot distort review.
+  let coverage = @compiler.route_coverage(g.traces)
+  let mut can_mm = 0.0
+  let mut supply_mm = 0.0
+  for net, mm in coverage.by_net {
+    if @opt.can_control(net) {
+      can_mm += mm
+    }
+    if spec.rails.any(r => r.0 == net) {
+      supply_mm += mm
+    }
+  }
+  a.add("制造", "走线记录总长", m.mm, "mm", 3)
+  a.add(
+    "制造",
+    "同层同网完全重复记录",
+    coverage.duplicate_records.to_double(),
+    "段",
+    3,
+  )
+  a.add("制造", "重叠中心线多计长度", coverage.overlap_mm, "mm", 3)
+  a.add(
+    "制造",
+    "走线中心线净长",
+    coverage.unique_mm,
+    "mm",
+    3,
+    rule="min",
+  )
+  a.add("制造", "CAN 控制线净长", can_mm, "mm", 3, rule="min")
+  a.add("电源", "电源树走线净长", supply_mm, "mm", 3, rule="min")
   a.drc(root + "drc.json", false)
   guard @json.parse(@fs.read_file_to_string(root + "erc.json"))
     is {
@@ -634,15 +664,7 @@ fn assess_t(
     rule="gate",
     limit=0,
   )
-  a.add(
-    "供应链",
-    "待定料号",
-    g.parts.filter(p => p.mpn.contains("TBD")).length().to_double(),
-    "处",
-    2,
-    rule="gate",
-    limit=0,
-  )
+  a.population(g.parts)
   a.add(
     "可靠性",
     "时序关键件 HOLD",
@@ -674,7 +696,6 @@ fn assess_t(
     3,
     rule="min",
   )
-  a.add("制造", "总线长", k_sum(g.traces), "mm", 3, rule="min")
   if name != "T1-U" {
     guard @json.parse(@fs.read_file_to_string(prefix + "compare.json"))
       is { "review": { "impedance": Number(z, ..), .. }, .. } else {

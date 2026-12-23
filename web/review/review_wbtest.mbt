@@ -65,6 +65,12 @@ test "published review is reproducible and links every blank ELF contact to its 
   )
   let html = render(data, build)
   assert_true(html == @fs.read_file_to_string("public/review.html"))
+  assert_true(
+    html.contains("走线中心线净长") &&
+    html.contains("11854.6478") &&
+    html.contains("电源树走线净长"),
+  )
+  assert_false(html.contains(">总线长<"))
   guard data
     is { "t2_d_contacts": Array(pads), "regression": Array(changes), .. } else {
     fail("Missing pin evidence")
@@ -110,4 +116,22 @@ test "published review is reproducible and links every blank ELF contact to its 
       v is { "result": "better", "before": 1, "after": 0, "unit": "个", .. }
     }),
   )
+}
+
+///|
+test "D sourcing reports actual risks, both exports and all divider pairs" {
+  let data = @json.parse(@fs.read_file_to_string("public/assessment.json"))
+  guard data is { "t2_d_assembly": assembly, .. } else {
+    fail("Missing assembly data")
+  }
+  let html = sourcing_table(assembly)
+  for
+    item in [
+      "射频 · 装配开路", "ref=LM1&amp;pad=1", "T2.sourcing.csv", "T2.candidates.csv",
+      "56 个候选料号", "ref=C209", "ref=R358", "ref=RP30", "1.7617", "3.3715",
+      "RT0402BRD0736KL",
+    ] {
+    assert_true(html.contains(item))
+  }
+  assert_false(html.contains("\\{"))
 }

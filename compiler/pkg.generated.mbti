@@ -7,6 +7,8 @@ import {
 }
 
 // Values
+pub fn assembly_review(Array[@t1.Part]) -> AssemblyReview
+
 pub fn assign(Array[@t1.Part], Array[Int32]) -> Array[@t1.Part] raise
 
 pub fn blind(Array[@t1.Part], Array[String]) -> Array[@t1.Part]
@@ -31,6 +33,8 @@ pub fn pin_maps() -> Array[Array[Int32]]
 
 pub fn power(Spec, Design) -> Array[Rail] raise
 
+pub fn route_coverage(Array[@t1.Track]) -> RouteCoverage
+
 pub fn score(Metrics, Weights) -> Double
 
 pub fn select_parts(Spec, Design) -> Array[@t1.Part] raise
@@ -42,6 +46,17 @@ pub fn synthesize(Spec, Design, Bool) -> Netlist raise
 // Errors
 
 // Types and methods
+pub(all) struct AssemblyReview {
+  offers : Map[String, Proposal]
+  pairs : Array[Divider]
+  rf : String
+  fitted_tbd : Int32
+  dnp_tbd : Int32
+  hold_specs : Int32
+  missing : Array[String]
+}
+pub fn AssemblyReview::action(Self, String, String) -> String
+
 pub(all) struct Design {
   parts : Array[@t1.Part]
   by_ref : Map[String, @t1.Part]
@@ -49,6 +64,18 @@ pub(all) struct Design {
   nets : Map[String, Array[String]]
   traces : Array[@t1.Track]
   planes : Array[@t1.Zone]
+}
+
+#derive(Eq, @json.ToJson)
+pub(all) struct Divider {
+  rail : String
+  upper : String
+  lower : String
+  top_k : Int32
+  bottom_k : Int32
+  nominal : Double
+  low : Double
+  high : Double
 }
 
 #derive(Eq, @json.ToJson)
@@ -87,6 +114,22 @@ pub(all) struct Netlist {
   bridges : Array[@t1.Track]
 }
 
+#derive(Eq, @json.ToJson)
+pub(all) struct Offer {
+  mpn : String
+  rating : String
+  url : String
+}
+
+#derive(Eq, @json.ToJson)
+pub(all) struct Proposal {
+  id : String
+  package_name : String
+  value : String
+  action : String
+  offer : Offer
+}
+
 #derive(Eq, @json.FromJson, @json.ToJson)
 pub(all) struct Rail {
   net : String
@@ -95,6 +138,13 @@ pub(all) struct Rail {
   ma : Double
   loss_w : Double
   estimate_c : Double
+}
+
+pub(all) struct RouteCoverage {
+  unique_mm : Double
+  overlap_mm : Double
+  duplicate_records : Int32
+  by_net : Map[String, Double]
 }
 
 #derive(Eq, @json.FromJson, @json.ToJson)
