@@ -331,7 +331,9 @@ fn t2_report(emit : @rabbita.Emit[T1Msg], m : T1Desk, d : T1Layout) -> Html {
                 tr([
                   th("Layout"),
                   th(
-                    if m.auto {
+                    if m.socket {
+                      "T2-O"
+                    } else if m.auto {
                       "T2-N"
                     } else if m.corridor {
                       "T2-M"
@@ -457,7 +459,9 @@ fn t2_report(emit : @rabbita.Emit[T1Msg], m : T1Desk, d : T1Layout) -> Html {
         attrs=attrs([
           (
             "download",
-            if m.auto {
+            if m.socket {
+              "t2-p.json"
+            } else if m.auto {
               "t2-o.json"
             } else if m.corridor {
               "t2-n.json"

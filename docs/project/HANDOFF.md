@@ -1,5 +1,11 @@
 # MoonWatt handoff
 
+## T2 Rev P
+
+- [J33 联合优化](../T2_REV_P.md)从 O 重放。运行 `moon run scripts/compile-t2.mbtx -- --rev-p`。保留 N 的七个 VBUS 坐标和地层缺口基准。按物理位置配对过孔，剖面链接使用当前版走线索引。
+- `VBUS_TYPEC0` 不在原有处理器电源轨总长里，需要同时看 `joint.socket`、`review.fanout.rx_clipped_mm` 和双间距采样。插座过孔与参考地孔的距离和沿线未覆盖长度可以朝不同方向变化。GND 在 DT218 有重复线段，删重只改变记录统计。
+- 复核编译重放时先比对未回填的工程，再从同一份回填副本读回。内存只有 2 GB 的 Docker 实例上，将 KiCad 任务串行运行，避免回填中断。
+
 ## T2 Rev O
 
 - [拐点与过孔综合](../T2_REV_O.md)从 N 重放。运行 `moon run scripts/compile-t2.mbtx -- --rev-o`。输入的 `steps` 为空，布线窗口依赖 J33 和 DT218 的端子拓扑。在 80 µm 网格上按直段和斜段的整数长度联立求解 R309/R310 两侧的补偿。逐段四舍五入会丢掉可达的解。

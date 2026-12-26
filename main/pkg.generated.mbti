@@ -69,6 +69,15 @@ type HReturn
 type HSequence
 
 #derive(Eq, @json.FromJson)
+type J33Barrel
+
+#derive(Eq, @json.FromJson)
+type J33Rail
+
+#derive(Eq, @json.FromJson)
+type J33Review
+
+#derive(Eq, @json.FromJson)
 type JointBarrel
 
 #derive(Eq, @json.FromJson)

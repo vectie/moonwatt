@@ -4,6 +4,18 @@ fn fan_regressions(comparison : Json) -> Set[String] raise {
   let names = Set([])
   if comparison
     is {
+      "build": { "board": "T2-O", .. },
+      "review": {
+        "fanout": { "polygon_growth": [{ "net": "TYPEC0_RX1_N", .. }], .. },
+        ..
+      },
+      ..
+    } {
+    names.insert("TYPEC0_RX1_N")
+    return names
+  }
+  if comparison
+    is {
       "build": { "board": "T2-N", .. },
       "review": { "fanout": { "recovery": Array(rows), .. }, .. },
       ..
@@ -76,13 +88,16 @@ fn fan_evidence(
   )
   let names = fan_regressions(comparison)
   let placement = comparison is { "build": { "board": "T2-I", .. }, .. }
-  let auto = comparison is { "build": { "board": "T2-N", .. }, .. }
+  let socket = comparison is { "build": { "board": "T2-O", .. }, .. }
+  let auto = socket || comparison is { "build": { "board": "T2-N", .. }, .. }
   let corridor = auto || comparison is { "build": { "board": "T2-M", .. }, .. }
   let usb = corridor || comparison is { "build": { "board": "T2-L", .. }, .. }
   let islands = usb || comparison is { "build": { "board": "T2-K", .. }, .. }
   let respace = islands ||
     comparison is { "build": { "board": "T2-J", .. }, .. }
-  let count = if auto {
+  let count = if socket {
+    1
+  } else if auto {
     3
   } else if islands {
     4
@@ -178,7 +193,9 @@ fn fan_evidence(
       // Keep the absolute K baseline visible even when L → M improves.
       out["prior_growth"] = rows
     }
-    let earlier = if usb {
+    let earlier = if socket {
+      3
+    } else if usb {
       4
     } else if islands {
       8
@@ -257,6 +274,26 @@ fn fan_evidence(
         // tracks did not move but now cross a different antipad.
         let parent = t_reference(old, previous + "copper.json", clip=true)
         let actual = t_reference(g, prefix + "copper.json", clip=true)
+        if socket {
+          let refn = "public/t2-n/T2."
+          let goal = t_reference(
+            i_baseline(refn),
+            refn + "copper.json",
+            clip=true,
+            focus=names,
+          )
+          let rx = "TYPEC0_RX1_N"
+          let value = actual.by_net[rx]
+          guard value <= goal.by_net[rx] + 0.0000001 &&
+            value < parent.by_net[rx] else {
+            fail("J33 RX1 plane gap " + value.to_string())
+          }
+          out["rx_clipped_mm"] = @json.to_json([
+            goal.by_net[rx],
+            parent.by_net[rx],
+            value,
+          ])
+        }
         let clipped : Array[Json] = []
         for n in signals {
           let a = parent.by_net.get(n).unwrap_or(0)

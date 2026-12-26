@@ -95,6 +95,7 @@ struct GroundWidth {
 ///|
 #derive(Eq, FromJson)
 struct JointReview {
+  socket : J33Review?
   ground : Array[GroundWidth]?
   corridor : NCorridor?
   sequence : Array[HSequence]?
@@ -120,14 +121,17 @@ fn joint_panel(
   let bundle = j.groups is Some(_)
   let regional = j.moves is Some(_)
   let ordered = j.sequence is Some(_)
-  let auto = j.profile is { "parent": "T2-N", .. }
+  let socket = j.profile is { "parent": "T2-O", .. }
+  let auto = socket || j.profile is { "parent": "T2-N", .. }
   let corridor = auto || j.profile is { "parent": "T2-M", .. }
   let usb = corridor || j.profile is { "parent": "T2-L", .. }
   let islands = usb || j.profile is { "parent": "T2-K", .. }
   let respace = islands || j.profile is { "parent": "T2-J", .. }
   let placed = respace || j.profile is { "parent": "T2-I", .. }
   let fan = placed || j.profile is { "parent": "T2-H", .. }
-  let from = if auto {
+  let from = if socket {
+    "O"
+  } else if auto {
     "N"
   } else if corridor {
     "M"
@@ -150,7 +154,9 @@ fn joint_panel(
   } else {
     "D"
   }
-  let to = if auto {
+  let to = if socket {
+    "P"
+  } else if auto {
     "O"
   } else if corridor {
     "N"
@@ -221,7 +227,9 @@ fn joint_panel(
     class="t2-joint",
     [
       h3(
-        if auto {
+        if socket {
+          "Rev O → P · J33 power, return vias and SSRX1"
+        } else if auto {
           "Rev N → O · Automatic bends, vias and ground widths"
         } else if corridor {
           "Rev M → N · SSRX1 coupling and ground returns"
@@ -245,13 +253,19 @@ fn joint_panel(
           "Rev D → E · Clock, switch nodes and differential channels"
         },
       ),
+      ..if j.socket is Some(detail) &&
+        review.fanout is Some({ rx_clipped_mm: Some([n, o, p]), .. }) {
+        j33_view(detail, design, url, n, o, p)
+      } else {
+        []
+      },
       ..if auto {
-        [o_transfers(design, url)]
+        [o_transfers(design, url, socket~)]
       } else {
         []
       },
       ..if j.corridor is Some(pair) {
-        n_corridor(pair, url, auto~)
+        n_corridor(pair, url, socket~, auto~)
       } else {
         []
       },
@@ -508,6 +522,7 @@ fn joint_panel(
           respace~,
           islands~,
           usb~,
+          socket~,
           auto~,
           corridor~,
         )
@@ -524,6 +539,7 @@ fn joint_panel(
             respace~,
             islands~,
             usb~,
+            socket~,
             auto~,
             corridor~,
           ),

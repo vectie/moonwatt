@@ -17,14 +17,17 @@ fn g_changes(
   paths : Map[String, Array[ULeg]]?,
 ) -> Array[Html] {
   let ordered = review.sequence is Some(_)
-  let auto = review.profile is { "parent": "T2-N", .. }
+  let socket = review.profile is { "parent": "T2-O", .. }
+  let auto = socket || review.profile is { "parent": "T2-N", .. }
   let corridor = auto || review.profile is { "parent": "T2-M", .. }
   let usb = corridor || review.profile is { "parent": "T2-L", .. }
   let islands = usb || review.profile is { "parent": "T2-K", .. }
   let k = islands || review.profile is { "parent": "T2-J", .. }
   let placed = k || review.profile is { "parent": "T2-I", .. }
   let fan = placed || review.profile is { "parent": "T2-H", .. }
-  let from = if auto {
+  let from = if socket {
+    "O"
+  } else if auto {
     "N"
   } else if corridor {
     "M"
@@ -43,7 +46,9 @@ fn g_changes(
   } else {
     "F"
   }
-  let to = if auto {
+  let to = if socket {
+    "P"
+  } else if auto {
     "O"
   } else if corridor {
     "N"

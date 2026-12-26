@@ -38,14 +38,17 @@ fn t2_review(review : String, dir : String) -> Unit raise {
   let g = i_baseline(prefix)
   let model = @compiler.index(g.parts, g.traces, g.planes)
   let parent = elaborate_t2(spec)
-  let auto = build is { "board": "T2-O", .. }
+  let socket = build is { "board": "T2-P", .. }
+  let auto = socket || build is { "board": "T2-O", .. }
   let corridor = auto || build is { "board": "T2-N", .. }
   let usb = build is { "board": "T2-M", .. }
   let islands = corridor || usb || build is { "board": "T2-L", .. }
   let respace = islands || build is { "board": "T2-K", .. }
   let layout = respace || build is { "board": "T2-J", .. }
   let fan = layout || build is { "board": "T2-I", .. }
-  let prior_file = if auto {
+  let prior_file = if socket {
+    "public/t2-o/T2."
+  } else if auto {
     "public/t2-n/T2."
   } else if corridor {
     "public/t2-m/T2."

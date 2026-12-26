@@ -41,6 +41,7 @@ fn n_delta(a : Double, b : Double) -> String {
 fn n_corridor(
   pair : NCorridor,
   url : String,
+  socket~ : Bool = false,
   auto~ : Bool = false,
 ) -> Array[Html] {
   let rows = []
@@ -72,13 +73,17 @@ fn n_corridor(
         td([
           a(
             escape=true,
-            href=(if auto {
+            href=(if socket {
+                "/?source=t2-o&view="
+              } else if auto {
                 "/?source=t2-n&view="
               } else {
                 "/?source=t2-m&view="
               }) +
               query,
-            if auto {
+            if socket {
+              "Rev O"
+            } else if auto {
               "Rev N"
             } else {
               "Rev M"
@@ -90,7 +95,9 @@ fn n_corridor(
   }
   [
     p(
-      if auto {
+      if socket {
+        "SSRX1 · parallel copper · Rev O → P"
+      } else if auto {
         "SSRX1 · parallel copper · Rev N → O"
       } else {
         "SSRX1 · parallel copper · Rev M → N"
@@ -99,12 +106,28 @@ fn n_corridor(
     table([
       thead([
         tr([
-          th(if auto { "Open Rev O" } else { "Open Rev N" }),
+          th(
+            if socket {
+              "Open Rev P"
+            } else if auto {
+              "Open Rev O"
+            } else {
+              "Open Rev N"
+            },
+          ),
           th("Paired mm"),
           th("Longest run mm"),
           th("Other nets <3W mm"),
           th("Peak ΔΩ"),
-          th(if auto { "O gap µm" } else { "N gap µm" }),
+          th(
+            if socket {
+              "P gap µm"
+            } else if auto {
+              "O gap µm"
+            } else {
+              "N gap µm"
+            },
+          ),
           th("Compare"),
         ]),
       ]),
@@ -120,6 +143,7 @@ fn n_corridor(
 fn n_returns(
   records : Array[NRecovery],
   url : String,
+  socket~ : Bool = false,
   auto~ : Bool = false,
 ) -> Array[Html] {
   let hits = records.filter(r => r.met).length()
@@ -150,12 +174,22 @@ fn n_returns(
     table([
       thead([
         tr([
-          th(if auto { "Open Rev O" } else { "Open Rev N" }),
+          th(
+            if socket {
+              "Open Rev P"
+            } else if auto {
+              "Open Rev O"
+            } else {
+              "Open Rev N"
+            },
+          ),
           th("Baseline"),
           th("10 µm · mm"),
           th("20 µm · mm"),
           th(
-            if auto {
+            if socket {
+              "Clipped · base → M → P (mm)"
+            } else if auto {
               "Clipped · base → M → O (mm)"
             } else {
               "Clipped · base → M → N (mm)"

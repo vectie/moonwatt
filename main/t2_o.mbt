@@ -1,7 +1,7 @@
 ///|
 /// Use the saved track index for cross-sections. Ground distance is a
 /// different observation from uncovered length under the two launches.
-fn o_transfers(d : T1Layout, url : String) -> Html {
+fn o_transfers(d : T1Layout, url : String, socket~ : Bool = false) -> Html {
   let rows = []
   for i, t in d.traces {
     if t.layer != "via" ||
@@ -27,7 +27,11 @@ fn o_transfers(d : T1Layout, url : String) -> Html {
   details([
     summary("SSRX1 and adjacent VBUS · inspect through vias"),
     p(
-      "Select a transfer to open its cross-section. The J33 ground relocation increases the distance to the nearest ground barrel for two VBUS vias. Check the supply return separately from the signal screen.",
+      if socket {
+        "Select a transfer to inspect its cross-section. The two VBUS transfers share a ground via near J33."
+      } else {
+        "Select a transfer to open its cross-section. The J33 ground relocation increases the distance to the nearest ground barrel for two VBUS vias. Check the supply return separately from the signal screen."
+      },
     ),
     table([
       thead([

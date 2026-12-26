@@ -1,0 +1,17 @@
+{
+  "parent": "T2-O",
+  "assembly": "HOLD",
+  "width_um": 122000,
+  "height_um": 111500,
+  "layers": 6,
+  "oscillator_mv": 1800,
+  "clock_keepout_um": 300,
+  "min_reserve_um": 150,
+  "max_skew_mm": 0.25,
+  "max_return_mm": 1.5,
+  "max_switch_area_mm2": 8.111,
+  "max_delay_growth_ps": 0,
+  "max_stubs": 0,
+  "steps": [],
+  "reference_gap_um": 110
+}

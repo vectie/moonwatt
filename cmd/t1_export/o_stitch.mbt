@@ -1,7 +1,11 @@
 ///|
 /// Reuse a free return only if it has no surface lead and every existing
 /// barrel keeps its nearest ground distance, including supply vias.
-fn o_spare(h : Geometry, base : Geometry) -> Geometry raise {
+fn o_spare(
+  h : Geometry,
+  base : Geometry,
+  around? : (Int32, Int32),
+) -> Geometry raise {
   let all = h.traces.filter(t => t.layer == "via")
   let grounds = all.filter(t => t.net == "GND")
   let signals = all.filter(t => t.net != "GND")
@@ -20,7 +24,7 @@ fn o_spare(h : Geometry, base : Geometry) -> Geometry raise {
   let mut best = 1.0e9
   let mut win = None
   for t in grounds {
-    if t.width != 400 ||
+    if (t.width != 400 && !(around is Some(_) && t.width == 450)) ||
       reserved.contains((t.x, t.y)) ||
       h.traces.any(q => {
         q.net == "GND" &&
@@ -35,10 +39,16 @@ fn o_spare(h : Geometry, base : Geometry) -> Geometry raise {
     let gap = @opt.reference_gap(t, h.parts, grounds.filter(q => q != t)).unwrap_or(
       99,
     )
-    let d = removed.fold(init=1.0e6, (m, q) => {
-      m.min(@opt.distance(t.x, t.y, q.x, q.y))
-    })
-    if gap < 1.5 && d + gap * 4 < best {
+    let d = if around is Some((x, y)) {
+      @opt.distance(t.x, t.y, x, y)
+    } else {
+      removed.fold(init=1.0e6, (m, q) => {
+        m.min(@opt.distance(t.x, t.y, q.x, q.y))
+      })
+    }
+    if (around is None || (d < 25 && gap < 1)) &&
+      gap < 1.5 &&
+      d + gap * 4 < best {
       best = d + gap * 4
       win = Some(t)
     }

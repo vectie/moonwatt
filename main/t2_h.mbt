@@ -33,14 +33,17 @@ fn h_changes(
   review : JointReview,
   url : String,
 ) -> Array[Html] {
-  let auto = review.profile is { "parent": "T2-N", .. }
+  let socket = review.profile is { "parent": "T2-O", .. }
+  let auto = socket || review.profile is { "parent": "T2-N", .. }
   let corridor = auto || review.profile is { "parent": "T2-M", .. }
   let usb = corridor || review.profile is { "parent": "T2-L", .. }
   let islands = usb || review.profile is { "parent": "T2-K", .. }
   let respace = islands || review.profile is { "parent": "T2-J", .. }
   let placed = respace || review.profile is { "parent": "T2-I", .. }
   let fan = placed || review.profile is { "parent": "T2-H", .. }
-  let from = if auto {
+  let from = if socket {
+    "O"
+  } else if auto {
     "N"
   } else if corridor {
     "M"
@@ -57,7 +60,9 @@ fn h_changes(
   } else {
     "G"
   }
-  let to = if auto {
+  let to = if socket {
+    "P"
+  } else if auto {
     "O"
   } else if corridor {
     "N"
@@ -210,12 +215,15 @@ fn h_returns(
   fan~ : Bool = false,
   placed~ : Bool = false,
   islands~ : Bool = false,
+  socket~ : Bool = false,
   auto~ : Bool = false,
   corridor~ : Bool = false,
   usb~ : Bool = false,
   respace~ : Bool = false,
 ) -> Html {
-  let from = if auto {
+  let from = if socket {
+    "O"
+  } else if auto {
     "N"
   } else if corridor {
     "M"
@@ -232,7 +240,9 @@ fn h_returns(
   } else {
     "G"
   }
-  let to = if auto {
+  let to = if socket {
+    "P"
+  } else if auto {
     "O"
   } else if corridor {
     "N"

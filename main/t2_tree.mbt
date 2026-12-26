@@ -1,6 +1,8 @@
 ///|
 fn T1Desk::t2_letter(m : T1Desk) -> String {
-  if m.auto {
+  if m.socket {
+    "P"
+  } else if m.auto {
     "O"
   } else if m.corridor {
     "N"

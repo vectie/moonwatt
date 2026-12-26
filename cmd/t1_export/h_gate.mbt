@@ -7,13 +7,16 @@ fn h_compile(
   respace~ : Bool = false,
   fan~ : Bool = false,
 ) -> (Geometry, Json, Array[GBore]) raise {
-  let auto = respace && profile is { "parent": "T2-N", .. }
+  let socket = respace && profile is { "parent": "T2-O", .. }
+  let auto = socket || (respace && profile is { "parent": "T2-N", .. })
   let corridor = auto || (respace && profile is { "parent": "T2-M", .. })
   let usb = respace && profile is { "parent": "T2-L", .. }
   let islands = corridor ||
     usb ||
     (respace && profile is { "parent": "T2-K", .. })
-  let prefix = if auto {
+  let prefix = if socket {
+    "public/t2-o/T2."
+  } else if auto {
     "public/t2-n/T2."
   } else if corridor {
     "public/t2-m/T2."
@@ -30,7 +33,9 @@ fn h_compile(
   } else {
     "public/t2-g/T2."
   }
-  let parent = if auto {
+  let parent = if socket {
+    "T2-O"
+  } else if auto {
     "T2-N"
   } else if corridor {
     "T2-M"
@@ -64,9 +69,15 @@ fn h_compile(
   keys.sort()
   let all = f_groups(keys, direct)
   guard !auto || (steps.is_empty() && cfg.max_delay_growth_ps == 0) else {
-    fail("O requires automatic synthesis and no extra delay")
+    fail("O and P require automatic synthesis and no extra delay")
   }
-  let mut h = if auto { o_optimize(base) } else { base }
+  let mut h = if socket {
+    p_optimize(base)
+  } else if auto {
+    o_optimize(base)
+  } else {
+    base
+  }
   for step in steps {
     if layout {
       h = j_action(h, step, all, direct)
@@ -87,7 +98,19 @@ fn h_compile(
     m_check_forks(h)
     h = fan_ground(h, base, radius=1.467106)
     if auto {
-      h = o_spare(h, base)
+      h = if socket {
+        guard h.traces
+          .iter()
+          .find_first(t => {
+            t.net == "GND" && t.layer == "via" && !base.traces.contains(t)
+          })
+          is Some(site) else {
+          fail("Missing J33 stitch")
+        }
+        o_spare(h, base, around=(site.x, site.y))
+      } else {
+        o_spare(h, base)
+      }
     }
     h = h_drill_clearance(
       h,
@@ -247,7 +270,7 @@ fn h_compile(
     if corridor {
       // Restrict the delay trade to the receive corridor itself. The two
       // shared USB branches must also retain their prior endpoint timing.
-      let limit = if key.has_prefix("USB3_OTG0_SSRX1") {
+      let limit = if !socket && key.has_prefix("USB3_OTG0_SSRX1") {
         0.02
       } else {
         prev.delay() + 0.000001
@@ -286,6 +309,13 @@ fn h_compile(
         let orig = base.traces.filter(t => t.net == r.0)
         let next = h.traces.filter(t => t.net == r.0)
         orig == next ||
+        (
+          socket &&
+          ["IO33", "IO5"].contains(r.0) &&
+          k_sum(next) <= k_sum(orig) + 0.000001 &&
+          next.filter(t => t.layer == "via").length() ==
+          orig.filter(t => t.layer == "via").length()
+        ) ||
         (
           !corridor &&
           islands &&
@@ -338,6 +368,9 @@ fn h_compile(
   }
   let active = Set::from_iter(all.map(b => b.nets).flatten().iter())
   fn fixed(t : @t1.Track) {
+    if socket && ["IO5", "IO33"].contains(t.net) {
+      return false
+    }
     if islands && (l_local(t.net) || l_rail(t.net)) {
       return false
     }
@@ -431,7 +464,9 @@ fn h_compile(
       })
     }
   }
-  obj["board"] = if auto {
+  obj["board"] = if socket {
+    "T2-P"
+  } else if auto {
     "T2-O"
   } else if corridor {
     "T2-N"
@@ -466,6 +501,10 @@ fn h_compile(
     let report = n_report(base, h)
     n_gate(report, retain=auto)
     if auto {
+      if socket {
+        p_sections(before, after)
+        j["socket"] = p_report(base, h)
+      }
       j["ground"] = [power_trace(base, "GND"), power_trace(h, "GND")]
     }
     j["corridor"] = report

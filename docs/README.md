@@ -1,5 +1,7 @@
 # MoonWatt Documentation Index
 
+[T2 Rev P](T2_REV_P.md) compares J33 power distribution, return vias and SSRX1 against [Rev O](T2_REV_O.md) and [Rev N](T2_REV_N.md). It links the refilled copper, the MoonBit compiler and the review-only project.
+
 [T2 Rev F](T2_REV_F.md) compares high-speed routing against Rev E and links to the via coordinates, refilled copper and engineering review package.
 
 [T2 Rev E](T2_REV_E.md) compares clock placement, regulator loops and differential paths against Rev D. See the [cross-board review](MULTI_OBJECTIVE.md) and [53 expert cases](WOLONG_BOARD_REVIEW.md) for the evidence and remaining checks.

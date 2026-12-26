@@ -504,3 +504,24 @@ test "Rev O review uses N, keeps drilling fixed and links the current review and
     assert_true(html.contains(link), msg=link)
   }
 }
+
+///|
+test "Rev P review uses O, keeps drilling fixed and links the current review and BOM" {
+  guard @json.parse(@fs.read_file_to_string("public/assessment.json"))
+    is { "boards": Array(boards), "regression": Array(changes), .. } &&
+    boards.any(b => b is { "board": "T2-P", "decision": "HOLD", .. }) &&
+    changes.iter().find_first(v => v is { "to": "T2-P", .. })
+    is Some({ "from": "T2-O", "changes": Array(rows), .. }) else {
+    fail("Missing O to P comparison")
+  }
+  assert_false(
+    rows.any(r => r is { "key": "制造/盲孔数量" | "制造/过孔数", .. }),
+  )
+  let html = @fs.read_file_to_string("public/review.html")
+  for
+    link in [
+      "t2-p/T2.review.zip", "source=t2-p&amp;view=compare", "source=t2-p&amp;view=bom",
+    ] {
+    assert_true(html.contains(link), msg=link)
+  }
+}

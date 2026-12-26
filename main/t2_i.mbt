@@ -23,6 +23,7 @@ struct FanoutConflict {
 ///|
 #derive(Eq, FromJson)
 struct FanoutReview {
+  rx_clipped_mm : Array[Double]?
   recovery : Array[NRecovery]?
   polygon_mm : Array[Double]?
   polygon_growth : Array[PriorGap]?
@@ -67,12 +68,15 @@ fn fan_view(
   url : String,
   placed~ : Bool = false,
   islands~ : Bool = false,
+  socket~ : Bool = false,
   auto~ : Bool = false,
   corridor~ : Bool = false,
   usb~ : Bool = false,
   respace~ : Bool = false,
 ) -> Array[Html] {
-  let from = if auto {
+  let from = if socket {
+    "O"
+  } else if auto {
     "N"
   } else if corridor {
     "M"
@@ -87,7 +91,9 @@ fn fan_view(
   } else {
     "H"
   }
-  let to = if auto {
+  let to = if socket {
+    "P"
+  } else if auto {
     "O"
   } else if corridor {
     "N"
@@ -185,7 +191,7 @@ fn fan_view(
       []
     },
     ..if f.recovery is Some(records) {
-      n_returns(records, url, auto~)
+      n_returns(records, url, socket~, auto~)
     } else {
       []
     },
@@ -291,7 +297,13 @@ fn fan_view(
         ]),
       ]
     },
-    h3("Reference ground · \{count} nets flagged in Rev " + from),
+    h3(
+      if count == 1 {
+        "Reference ground · 1 net flagged in Rev " + from
+      } else {
+        "Reference ground · \{count} nets flagged in Rev " + from
+      },
+    ),
     p(
       "Uncovered trace length · " +
       pi_round3(f.prior_mm) +
@@ -306,8 +318,10 @@ fn fan_view(
     ),
     details([
       summary(
-        if auto {
-          "N → O · \{unresolved} of \{count} nets show no consistent change above 10 µm"
+        if socket {
+          "RX1_N · compare samples and nearest ground"
+        } else if auto {
+          "\{from} → \{to} · \{unresolved} of \{count} nets show no consistent change above 10 µm"
         } else {
           "\{gained} shorter · \{lost} longer · \{unresolved} inconclusive"
         },
@@ -409,7 +423,9 @@ fn fan_view(
             " mm",
           ),
           p(
-            (if auto {
+            (if socket {
+              "Rev N’s three remaining"
+            } else if auto {
               "The original L → M"
             } else if corridor {
               "The original K → L"

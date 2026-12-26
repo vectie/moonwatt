@@ -33,7 +33,8 @@ fn main {
       | "--resynth"
       | "--usb"
       | "--corridor"
-      | "--optimize",
+      | "--optimize"
+      | "--j33",
       design,
       dir,
     ] {
@@ -41,9 +42,10 @@ fn main {
       design,
       dir,
       respace=args[1] != "--co-place",
-      islands=["--resynth", "--usb", "--corridor", "--optimize"].contains(
+      islands=["--resynth", "--usb", "--corridor", "--optimize", "--j33"].contains(
         args[1],
       ),
+      socket=args[1] == "--j33",
       auto=args[1] == "--optimize",
       corridor=args[1] == "--corridor",
       usb=args[1] == "--usb",

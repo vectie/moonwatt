@@ -271,6 +271,7 @@ fn t2_export(
   respace~ : Bool = false,
   islands~ : Bool = false,
   usb~ : Bool = false,
+  socket~ : Bool = false,
   auto~ : Bool = false,
   corridor~ : Bool = false,
   fan~ : Bool = false,
@@ -287,7 +288,9 @@ fn t2_export(
       .replace_all(old="T1-U", new="T2")
       .replace_all(
         old="T1 / U",
-        new=if auto {
+        new=if socket {
+          "T2 / P"
+        } else if auto {
           "T2 / O"
         } else if corridor {
           "T2 / N"
@@ -322,7 +325,9 @@ fn t2_export(
       .replace_all(old="T1 Compute", new="T2 Compute")
       .replace_all(
         old="(rev \"U\")",
-        new=if auto {
+        new=if socket {
+          "(rev \"P\")"
+        } else if auto {
           "(rev \"O\")"
         } else if corridor {
           "(rev \"N\")"
@@ -363,7 +368,9 @@ fn t2_export(
     if global {
       assembly.replace_all(
         old="T1-U",
-        new=if auto {
+        new=if socket {
+          "T2-P"
+        } else if auto {
           "T2-O"
         } else if corridor {
           "T2-N"

@@ -26,10 +26,11 @@ async fn main {
   let args = @env.args()
   let global = args.contains("--global")
   let tree = args.contains("--rev-c")
+  let socket = args.contains("--rev-p")
   let auto = args.contains("--rev-o")
   let corridor = args.contains("--rev-n")
   let usb = args.contains("--rev-m")
-  let islands = auto || corridor || usb || args.contains("--rev-l")
+  let islands = socket || auto || corridor || usb || args.contains("--rev-l")
   let respace = islands || args.contains("--rev-k")
   let layout = respace || args.contains("--rev-j")
   let fan = layout || args.contains("--rev-i")
@@ -53,12 +54,15 @@ async fn main {
       x != "--rev-k" &&
       x != "--rev-l" &&
       x != "--rev-m" &&
+      x != "--rev-p" &&
       x != "--rev-o" &&
       x != "--rev-n"
     }) {
     [_, path, ..] => path
     _ =>
-      if auto {
+      if socket {
+        "designs/t2-p.json"
+      } else if auto {
         "designs/t2-o.json"
       } else if corridor {
         "designs/t2-n.json"
@@ -93,7 +97,9 @@ async fn main {
   let command = [
     "run", "cmd/t1_export", "--target", "native", "--release", "--",
   ]
-  let action = if auto {
+  let action = if socket {
+    "--j33"
+  } else if auto {
     "--optimize"
   } else if corridor {
     "--corridor"
