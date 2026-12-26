@@ -489,7 +489,8 @@ fn assess_t(
     name == "T2-K" ||
     name == "T2-L" ||
     name == "T2-M" ||
-    name == "T2-N" {
+    name == "T2-N" ||
+    name == "T2-O" {
     g_verified_bores(prefix, g)
   } else {
     []

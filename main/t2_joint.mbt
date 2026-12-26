@@ -87,7 +87,15 @@ struct BundleBus {
 
 ///|
 #derive(Eq, FromJson)
+struct GroundWidth {
+  below_200um_mm : Double
+  track_sum_mohm : Double
+}
+
+///|
+#derive(Eq, FromJson)
 struct JointReview {
+  ground : Array[GroundWidth]?
   corridor : NCorridor?
   sequence : Array[HSequence]?
   parent_blind : Int32?
@@ -112,13 +120,16 @@ fn joint_panel(
   let bundle = j.groups is Some(_)
   let regional = j.moves is Some(_)
   let ordered = j.sequence is Some(_)
-  let corridor = j.profile is { "parent": "T2-M", .. }
+  let auto = j.profile is { "parent": "T2-N", .. }
+  let corridor = auto || j.profile is { "parent": "T2-M", .. }
   let usb = corridor || j.profile is { "parent": "T2-L", .. }
   let islands = usb || j.profile is { "parent": "T2-K", .. }
   let respace = islands || j.profile is { "parent": "T2-J", .. }
   let placed = respace || j.profile is { "parent": "T2-I", .. }
   let fan = placed || j.profile is { "parent": "T2-H", .. }
-  let from = if corridor {
+  let from = if auto {
+    "N"
+  } else if corridor {
     "M"
   } else if usb {
     "L"
@@ -139,7 +150,9 @@ fn joint_panel(
   } else {
     "D"
   }
-  let to = if corridor {
+  let to = if auto {
+    "O"
+  } else if corridor {
     "N"
   } else if usb {
     "M"
@@ -208,7 +221,9 @@ fn joint_panel(
     class="t2-joint",
     [
       h3(
-        if corridor {
+        if auto {
+          "Rev N → O · Automatic bends, vias and ground widths"
+        } else if corridor {
           "Rev M → N · SSRX1 coupling and ground returns"
         } else if usb {
           "Rev L → M · USB-C routing and ground returns"
@@ -230,8 +245,13 @@ fn joint_panel(
           "Rev D → E · Clock, switch nodes and differential channels"
         },
       ),
+      ..if auto {
+        [o_transfers(design, url)]
+      } else {
+        []
+      },
       ..if j.corridor is Some(pair) {
-        n_corridor(pair, url)
+        n_corridor(pair, url, auto~)
       } else {
         []
       },
@@ -241,6 +261,28 @@ fn joint_panel(
         ]),
         tbody(
           [
+            ..if j.ground is Some([old, b]) {
+              [
+                tr([
+                  td([
+                    a(
+                      escape=true,
+                      href=url + "copper&net=GND",
+                      "GND below 200 µm · mm",
+                    ),
+                  ]),
+                  td(pi_round3(old.below_200um_mm)),
+                  td(pi_round3(b.below_200um_mm)),
+                ]),
+                row(
+                  "GND · sum of track resistances · mΩ",
+                  old.track_sum_mohm,
+                  b.track_sum_mohm,
+                ),
+              ]
+            } else {
+              []
+            },
             ..if corridor {
               let rx = "USB3_OTG0_SSRX1 + TYPEC0_RX1"
               match
@@ -459,7 +501,16 @@ fn joint_panel(
         "X202 · 24 MHz, 1.8 V, pin 1 open. Confirm the SiTime configuration and startup. LM1 · 0 Ω bring-up link. Verify J6 lands and match the antenna. C209 · 1.60 mm reserved for a 1.45 mm maximum part. Check enclosure clearance.",
       ),
       ..if review.fanout is Some(result) {
-        fan_view(result, url, placed~, respace~, islands~, usb~, corridor~)
+        fan_view(
+          result,
+          url,
+          placed~,
+          respace~,
+          islands~,
+          usb~,
+          auto~,
+          corridor~,
+        )
       } else {
         []
       },
@@ -473,6 +524,7 @@ fn joint_panel(
             respace~,
             islands~,
             usb~,
+            auto~,
             corridor~,
           ),
         ]

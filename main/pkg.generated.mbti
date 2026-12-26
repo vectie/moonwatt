@@ -60,6 +60,9 @@ type GBarrel
 type GMovement
 
 #derive(Eq, @json.FromJson)
+type GroundWidth
+
+#derive(Eq, @json.FromJson)
 type HReturn
 
 #derive(Eq, @json.FromJson)

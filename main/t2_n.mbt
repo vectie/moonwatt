@@ -38,7 +38,11 @@ fn n_delta(a : Double, b : Double) -> String {
 }
 
 ///|
-fn n_corridor(pair : NCorridor, url : String) -> Array[Html] {
+fn n_corridor(
+  pair : NCorridor,
+  url : String,
+  auto~ : Bool = false,
+) -> Array[Html] {
   let rows = []
   for b in pair.after {
     guard pair.before.iter().find_first(a => a.root == b.root) is Some(prev) else {
@@ -65,21 +69,42 @@ fn n_corridor(pair : NCorridor, url : String) -> Array[Html] {
             "Unknown"
           },
         ),
-        td([a(escape=true, href="/?source=t2-m&view=" + query, "Rev M")]),
+        td([
+          a(
+            escape=true,
+            href=(if auto {
+                "/?source=t2-n&view="
+              } else {
+                "/?source=t2-m&view="
+              }) +
+              query,
+            if auto {
+              "Rev N"
+            } else {
+              "Rev M"
+            },
+          ),
+        ]),
       ]),
     )
   }
   [
-    p("SSRX1 · parallel copper · Rev M → N"),
+    p(
+      if auto {
+        "SSRX1 · parallel copper · Rev N → O"
+      } else {
+        "SSRX1 · parallel copper · Rev M → N"
+      },
+    ),
     table([
       thead([
         tr([
-          th("Open Rev N"),
+          th(if auto { "Open Rev O" } else { "Open Rev N" }),
           th("Paired mm"),
           th("Longest run mm"),
           th("Other nets <3W mm"),
           th("Peak ΔΩ"),
-          th("N gap µm"),
+          th(if auto { "O gap µm" } else { "N gap µm" }),
           th("Compare"),
         ]),
       ]),
@@ -92,7 +117,11 @@ fn n_corridor(pair : NCorridor, url : String) -> Array[Html] {
 }
 
 ///|
-fn n_returns(records : Array[NRecovery], url : String) -> Array[Html] {
+fn n_returns(
+  records : Array[NRecovery],
+  url : String,
+  auto~ : Bool = false,
+) -> Array[Html] {
   let hits = records.filter(r => r.met).length()
   let total = records.length()
   let reduced = records.filter(r => r.polygon_now < r.polygon_m).length()
@@ -121,11 +150,17 @@ fn n_returns(records : Array[NRecovery], url : String) -> Array[Html] {
     table([
       thead([
         tr([
-          th("Open Rev N"),
+          th(if auto { "Open Rev O" } else { "Open Rev N" }),
           th("Baseline"),
           th("10 µm · mm"),
           th("20 µm · mm"),
-          th("Clipped · base → M → N (mm)"),
+          th(
+            if auto {
+              "Clipped · base → M → O (mm)"
+            } else {
+              "Clipped · base → M → N (mm)"
+            },
+          ),
           th("Both pitches"),
         ]),
       ]),

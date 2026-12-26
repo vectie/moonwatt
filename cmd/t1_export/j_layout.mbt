@@ -169,9 +169,12 @@ fn j_compile(
   respace~ : Bool,
   islands~ : Bool,
   usb~ : Bool = false,
+  auto~ : Bool = false,
   corridor~ : Bool = false,
 ) -> Unit raise {
-  let prefix = if corridor {
+  let prefix = if auto {
+    "public/t2-n/T2."
+  } else if corridor {
     "public/t2-m/T2."
   } else if usb {
     "public/t2-l/T2."
@@ -258,12 +261,16 @@ fn j_compile(
   guard islands || !(profile is { "parent": "T2-K", .. }) else {
     fail("Use --resynth for T2-L")
   }
-  guard corridor == (profile is { "parent": "T2-M", .. }) &&
+  guard auto == (profile is { "parent": "T2-N", .. }) &&
+    corridor == (profile is { "parent": "T2-M", .. }) &&
     usb == (profile is { "parent": "T2-L", .. }) else {
-    fail("Use --usb for M from L, --corridor for N from M")
+    fail(
+      "Use --usb for M from L, --corridor for N from M, --optimize for O from N",
+    )
   }
   guard !islands ||
     usb ||
+    auto ||
     corridor ||
     profile is { "parent": "T2-K", .. } ||
     profile is { "try": _, .. } else {
@@ -362,6 +369,7 @@ fn j_compile(
     respace~,
     islands~,
     usb~,
+    auto~,
     corridor~,
   )
   g_drill_check(board, bores, dir + "/T2.kicad_pcb")

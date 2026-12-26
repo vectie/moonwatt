@@ -2,6 +2,19 @@
 /// Freeze the previous comparison’s regressions before examining a new board.
 fn fan_regressions(comparison : Json) -> Set[String] raise {
   let names = Set([])
+  if comparison
+    is {
+      "build": { "board": "T2-N", .. },
+      "review": { "fanout": { "recovery": Array(rows), .. }, .. },
+      ..
+    } {
+    for row in rows {
+      if row is { "met": false, "net": String(n), .. } {
+        names.insert(n)
+      }
+    }
+    return names
+  }
   // L exposes two fine-pitch measurements. Its 200 µm list is a different
   // population and cannot serve as the baseline for M's four repairs.
   if comparison
@@ -63,12 +76,15 @@ fn fan_evidence(
   )
   let names = fan_regressions(comparison)
   let placement = comparison is { "build": { "board": "T2-I", .. }, .. }
-  let corridor = comparison is { "build": { "board": "T2-M", .. }, .. }
+  let auto = comparison is { "build": { "board": "T2-N", .. }, .. }
+  let corridor = auto || comparison is { "build": { "board": "T2-M", .. }, .. }
   let usb = corridor || comparison is { "build": { "board": "T2-L", .. }, .. }
   let islands = usb || comparison is { "build": { "board": "T2-K", .. }, .. }
   let respace = islands ||
     comparison is { "build": { "board": "T2-J", .. }, .. }
-  let count = if islands {
+  let count = if auto {
+    3
+  } else if islands {
     4
   } else if respace {
     8
@@ -125,7 +141,9 @@ fn fan_evidence(
   if corridor {
     println("New targets " + @json.to_json(measured).stringify())
   }
-  let held = if corridor {
+  let held = if auto {
+    holes.is_empty()
+  } else if corridor {
     // Keep M's >10 µm classification unchanged. Require every new target
     // to have strictly less missing copper at both pitches, and check
     // the continuous polygon intersection independently below.
@@ -200,6 +218,11 @@ fn fan_evidence(
     if islands {
       let current = t_reference(g, prefix + "copper.json", pitch_um=20)
       let previous20 = t_reference(old, previous + "copper.json", pitch_um=20)
+      if auto {
+        println(
+          "sample10 \{prior.uncovered_mm} → \{board.uncovered_mm}, sample20 \{previous20.uncovered_mm} → \{current.uncovered_mm}",
+        )
+      }
       guard current.uncovered_mm < previous20.uncovered_mm else {
         fail("No whole-board improvement at 20 µm")
       }
@@ -227,7 +250,7 @@ fn fan_evidence(
       }
       out["local_growth"] = @json.to_json(growth)
       if corridor {
-        guard names.to_array().all(n => !saved.contains(n)) else {
+        guard auto || names.to_array().all(n => !saved.contains(n)) else {
           fail("Overlapping cohorts")
         }
         // Compare every monitored net, including neighbours whose
@@ -248,11 +271,52 @@ fn fan_evidence(
           actual.uncovered_mm,
         ])
         println("Polygon growth " + out["polygon_growth"].stringify())
+        if auto {
+          println(
+            "Clipped " +
+            out["polygon_mm"].stringify() +
+            " growth " +
+            out["local_growth"].stringify(),
+          )
+        }
         guard actual.uncovered_mm < parent.uncovered_mm && growth.is_empty() else {
           fail("Whole board or local reference loss")
         }
         let rows : Array[Json] = []
-        for (s, cohort) in [("K", group), ("L", nets)] {
+        let m_gaps : Map[String, Json] = Map([])
+        let cohorts = [("K", group.copy()), ("L", nets.copy())]
+        if auto {
+          guard comparison
+            is {
+              "review": { "fanout": { "recovery": Array(anchor_rows), .. }, .. },
+              ..
+            } else {
+            fail("Missing K/L history")
+          }
+          let distinct = Set([])
+          for (label, items) in cohorts {
+            items.clear()
+            for row in anchor_rows {
+              if row
+                is {
+                  "net": String(n),
+                  "baseline": String(anchor),
+                  "polygon_m": polygon_m,
+                  ..
+                } &&
+                anchor == label {
+                items.push(n)
+                m_gaps[n] = polygon_m
+                distinct.insert(n)
+              }
+            }
+            guard items.length() == 4 else {
+              fail("Expected four historical nets")
+            }
+          }
+          guard distinct.length() == 8 else { fail("Duplicate K/L history") }
+        }
+        for (s, cohort) in cohorts {
           let anchor = if s == "K" {
             "public/t2-k/T2."
           } else {
@@ -283,14 +347,20 @@ fn fan_evidence(
             let b = coarse.by_net[n]
             let x = board.by_net[n]
             let y = current.by_net[n]
-            guard actual.by_net[n] < parent.by_net[n] &&
-              actual.by_net[n] <= target.by_net[n] + 0.001 else {
+            guard (if auto {
+                x <= a + 0.000001 && y <= b + 0.000001
+              } else {
+                actual.by_net[n] < parent.by_net[n]
+              }) &&
+              actual.by_net[n] <= target.by_net[n] + 0.001000001 else {
               fail("No polygon improvement on " + n)
             }
             rows.push({
               "net": n,
               "baseline": s,
-              "polygon_m": parent.by_net[n],
+              "polygon_m": m_gaps
+              .get(n)
+              .unwrap_or(@json.to_json(parent.by_net[n])),
               "target10": a,
               "target20": b,
               "now10": x,

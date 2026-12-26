@@ -101,6 +101,47 @@ fn delta(a : SheetReview, b : SheetReview) -> Json raise {
 }
 
 ///|
+/// Read a contiguous history. Validate both parent fingerprints before
+/// accepting any revision into the metrics comparison.
+fn review_successors(sources : Array[(String, String)]) -> Unit raise {
+  let rules = @json.to_json(e_rules())
+  for rev in ["I", "J", "K", "L", "M", "N", "O"] {
+    let name = "T2-" + rev
+    let prefix = "public/" + name.to_lower() + "/T2."
+    if !@fs.path_exists(prefix + "compile.json") {
+      break
+    }
+    let (parent, base) = sources.last().unwrap()
+    guard @json.parse(@fs.read_file_to_string(prefix + "compile.json"))
+      is { "board": String(id), "joint": joint, .. } &&
+      joint
+      is { "source": String(src), "copper": String(cu), "rules": checks, .. } &&
+      id == name &&
+      src == review_hash(base + "json") &&
+      cu == review_hash(base + "copper.json") &&
+      checks == rules else {
+      fail("Stale Rev " + rev + " evidence")
+    }
+    if rev >= "M" {
+      guard joint is { "profile": { "parent": String(p), .. }, .. } &&
+        p == parent else {
+        fail("Mismatched predecessor for " + name)
+      }
+    }
+    if rev >= "N" {
+      guard joint is { "corridor": pair, .. } else {
+        fail("Missing receive evidence")
+      }
+      n_gate(pair, retain=rev == "O")
+    }
+    if rev == "O" && !(joint is { "ground": [_, _], .. }) {
+      fail("Missing ground width comparison")
+    }
+    sources.push((name, prefix))
+  }
+}
+
+///|
 fn assessment(
   library : String,
   elf : String,
@@ -205,137 +246,7 @@ fn assessment(
               fail("Stale Rev H evidence")
             }
             sources.push(("T2-H", hp))
-            let ip = "public/t2-i/T2."
-            if @fs.path_exists(ip + "compile.json") {
-              guard @json.parse(@fs.read_file_to_string(ip + "compile.json"))
-                is {
-                  "board": "T2-I",
-                  "joint": {
-                    "source": String(h_source),
-                    "copper": String(h_copper),
-                    "rules": i_checks,
-                    ..
-                  },
-                  ..
-                } &&
-                h_source == review_hash(hp + "json") &&
-                h_copper == review_hash(hp + "copper.json") &&
-                i_checks == @json.to_json(e_rules()) else {
-                fail("Stale Rev I evidence")
-              }
-              sources.push(("T2-I", ip))
-              let jp = "public/t2-j/T2."
-              if @fs.path_exists(jp + "compile.json") {
-                guard @json.parse(@fs.read_file_to_string(jp + "compile.json"))
-                  is {
-                    "board": "T2-J",
-                    "joint": {
-                      "source": String(parent),
-                      "copper": String(cu),
-                      "rules": checks,
-                      ..
-                    },
-                    ..
-                  } &&
-                  parent == review_hash(ip + "json") &&
-                  cu == review_hash(ip + "copper.json") &&
-                  checks == @json.to_json(e_rules()) else {
-                  fail("Stale Rev J evidence")
-                }
-                sources.push(("T2-J", jp))
-                let kp = "public/t2-k/T2."
-                if @fs.path_exists(kp + "compile.json") {
-                  guard @json.parse(
-                      @fs.read_file_to_string(kp + "compile.json"),
-                    )
-                    is {
-                      "board": "T2-K",
-                      "joint": {
-                        "source": String(parent_j),
-                        "copper": String(copper_j),
-                        "rules": k_rules,
-                        ..
-                      },
-                      ..
-                    } &&
-                    parent_j == review_hash(jp + "json") &&
-                    copper_j == review_hash(jp + "copper.json") &&
-                    k_rules == @json.to_json(e_rules()) else {
-                    fail("Stale Rev K evidence")
-                  }
-                  sources.push(("T2-K", kp))
-                  let lp = "public/t2-l/T2."
-                  if @fs.path_exists(lp + "compile.json") {
-                    guard @json.parse(
-                        @fs.read_file_to_string(lp + "compile.json"),
-                      )
-                      is {
-                        "board": "T2-L",
-                        "joint": {
-                          "source": String(parent_k),
-                          "copper": String(copper_k),
-                          "rules": l_rules,
-                          ..
-                        },
-                        ..
-                      } &&
-                      parent_k == review_hash(kp + "json") &&
-                      copper_k == review_hash(kp + "copper.json") &&
-                      l_rules == @json.to_json(e_rules()) else {
-                      fail("Stale Rev L evidence")
-                    }
-                    sources.push(("T2-L", lp))
-                    let mp = "public/t2-m/T2."
-                    if @fs.path_exists(mp + "compile.json") {
-                      guard @json.parse(
-                          @fs.read_file_to_string(mp + "compile.json"),
-                        )
-                        is {
-                          "board": "T2-M",
-                          "joint": {
-                            "source": String(parent_l),
-                            "copper": String(copper_l),
-                            "rules": m_rules,
-                            "profile": { "parent": "T2-L", .. },
-                            ..
-                          },
-                          ..
-                        } &&
-                        parent_l == review_hash(lp + "json") &&
-                        copper_l == review_hash(lp + "copper.json") &&
-                        m_rules == @json.to_json(e_rules()) else {
-                        fail("Stale Rev M evidence")
-                      }
-                      sources.push(("T2-M", mp))
-                      let np = "public/t2-n/T2."
-                      if @fs.path_exists(np + "compile.json") {
-                        guard @json.parse(
-                            @fs.read_file_to_string(np + "compile.json"),
-                          )
-                          is {
-                            "board": "T2-N",
-                            "joint": {
-                              "source": String(parent_m),
-                              "copper": String(copper_m),
-                              "rules": n_rules,
-                              "profile": { "parent": "T2-M", .. },
-                              "corridor": _,
-                              ..
-                            },
-                            ..
-                          } &&
-                          parent_m == review_hash(mp + "json") &&
-                          copper_m == review_hash(mp + "copper.json") &&
-                          n_rules == @json.to_json(e_rules()) else {
-                          fail("Stale Rev N evidence")
-                        }
-                        sources.push(("T2-N", np))
-                      }
-                    }
-                  }
-                }
-              }
-            }
+            review_successors(sources)
           }
         }
       }

@@ -1,5 +1,12 @@
 # MoonWatt handoff
 
+## T2 Rev O
+
+- [拐点与过孔综合](../T2_REV_O.md)从 N 重放。运行 `moon run scripts/compile-t2.mbtx -- --rev-o`。输入的 `steps` 为空，布线窗口依赖 J33 和 DT218 的端子拓扑。在 80 µm 网格上按直段和斜段的整数长度联立求解 R309/R310 两侧的补偿。逐段四舍五入会丢掉可达的解。
+- 先看 `review.fanout.recovery` 对 K/L 的八条原始目标。相邻版本的 `local_growth` 只统计两种采样都明显增加的网络，空表不代表所有投影都缩短。再看 `polygon_growth` 和地孔距离。移动 J33 的 B12 地孔会影响附近两个 VBUS 过孔，供电铜线完全相同也要复查。
+- 比较两次独立回填要分开查板源、逐网轮廓和指标。O 两次的 FP33、IO33 部分轮廓不同，GND、连通性和评审指标一致。存档用同一次回填的铜面、摘要、报告和压缩包。
+- 继续追加版本时用 `review_successors` 按顺序校验板和覆铜来源。把每一版都写成嵌套的 JSON 解构会使原生编译生成的条件超过 Clang 的嵌套上限。
+
 ## T2 Rev N
 
 - [SSRX1 与参考地复核](../T2_REV_N.md)从 M 重放。用 `moon run scripts/compile-t2.mbtx -- --rev-n` 独立回填。M 的零盲孔是保持项，原先逐版减少孔数的验收不适用于零到零。供电路径须与 M 逐段一致。

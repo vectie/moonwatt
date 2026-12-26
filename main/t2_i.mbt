@@ -67,11 +67,14 @@ fn fan_view(
   url : String,
   placed~ : Bool = false,
   islands~ : Bool = false,
+  auto~ : Bool = false,
   corridor~ : Bool = false,
   usb~ : Bool = false,
   respace~ : Bool = false,
 ) -> Array[Html] {
-  let from = if corridor {
+  let from = if auto {
+    "N"
+  } else if corridor {
     "M"
   } else if usb {
     "L"
@@ -84,7 +87,9 @@ fn fan_view(
   } else {
     "H"
   }
-  let to = if corridor {
+  let to = if auto {
+    "O"
+  } else if corridor {
     "N"
   } else if usb {
     "M"
@@ -142,7 +147,7 @@ fn fan_view(
           td([
             a(
               escape=true,
-              href="/?source=t2-m&view=" + query,
+              href="/?source=t2-" + from.to_lower() + "&view=" + query,
               pi_round3(gap.prior_mm),
             ),
           ]),
@@ -165,9 +170,9 @@ fn fan_view(
             table([
               thead([
                 tr([
-                  th("Open Rev N"),
-                  th("M · mm"),
-                  th("N · mm"),
+                  th("Open Rev " + to),
+                  th(from + " · mm"),
+                  th(to + " · mm"),
                   th("Increase · µm"),
                 ]),
               ]),
@@ -180,7 +185,7 @@ fn fan_view(
       []
     },
     ..if f.recovery is Some(records) {
-      n_returns(records, url)
+      n_returns(records, url, auto~)
     } else {
       []
     },
@@ -301,7 +306,11 @@ fn fan_view(
     ),
     details([
       summary(
-        "\{gained} shorter · \{lost} longer · \{unresolved} inconclusive",
+        if auto {
+          "N → O · \{unresolved} of \{count} nets show no consistent change above 10 µm"
+        } else {
+          "\{gained} shorter · \{lost} longer · \{unresolved} inconclusive"
+        },
       ),
       p(
         "The table shows centreline gaps sampled every 10 µm after refill. A change above 10 µm must agree at both 10 and 20 µm pitch. Nearest ground shows the worst via distance in mm. A dash means no transfer. Select a length to inspect that revision.",
@@ -311,7 +320,7 @@ fn fan_view(
           tr(
             [
               th("Net"),
-              ..if usb {
+              ..if usb && !auto {
                 [th(if corridor { "L · mm" } else { "K · mm" })]
               } else {
                 []
@@ -334,7 +343,7 @@ fn fan_view(
             tr(
               [
                 td(n.net),
-                ..if usb {
+                ..if usb && !auto {
                   match
                     f.prior_growth
                     .unwrap_or([])
@@ -373,7 +382,13 @@ fn fan_view(
                 } else {
                   []
                 },
-                td(n.trend),
+                td(
+                  if auto && n.trend == "check" {
+                    "Below threshold or mixed"
+                  } else {
+                    n.trend
+                  },
+                ),
                 td(dist(n.prior_gap) + " → " + dist(n.now_gap)),
               ],
             )
@@ -394,7 +409,9 @@ fn fan_view(
             " mm",
           ),
           p(
-            (if corridor {
+            (if auto {
+              "The original L → M"
+            } else if corridor {
               "The original K → L"
             } else if usb {
               "The original J → K"

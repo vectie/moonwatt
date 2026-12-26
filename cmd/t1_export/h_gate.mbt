@@ -7,12 +7,15 @@ fn h_compile(
   respace~ : Bool = false,
   fan~ : Bool = false,
 ) -> (Geometry, Json, Array[GBore]) raise {
-  let corridor = respace && profile is { "parent": "T2-M", .. }
+  let auto = respace && profile is { "parent": "T2-N", .. }
+  let corridor = auto || (respace && profile is { "parent": "T2-M", .. })
   let usb = respace && profile is { "parent": "T2-L", .. }
   let islands = corridor ||
     usb ||
     (respace && profile is { "parent": "T2-K", .. })
-  let prefix = if corridor {
+  let prefix = if auto {
+    "public/t2-n/T2."
+  } else if corridor {
     "public/t2-m/T2."
   } else if usb {
     "public/t2-l/T2."
@@ -27,7 +30,9 @@ fn h_compile(
   } else {
     "public/t2-g/T2."
   }
-  let parent = if corridor {
+  let parent = if auto {
+    "T2-N"
+  } else if corridor {
     "T2-M"
   } else if usb {
     "T2-L"
@@ -58,7 +63,10 @@ fn h_compile(
   let keys = t_channels(base, direct~).keys().collect()
   keys.sort()
   let all = f_groups(keys, direct)
-  let mut h = base
+  guard !auto || (steps.is_empty() && cfg.max_delay_growth_ps == 0) else {
+    fail("O requires automatic synthesis and no extra delay")
+  }
+  let mut h = if auto { o_optimize(base) } else { base }
   for step in steps {
     if layout {
       h = j_action(h, step, all, direct)
@@ -78,6 +86,9 @@ fn h_compile(
   if corridor {
     m_check_forks(h)
     h = fan_ground(h, base, radius=1.467106)
+    if auto {
+      h = o_spare(h, base)
+    }
     h = h_drill_clearance(
       h,
       Set::from_iter(all.map(b => b.nets).flatten().iter()),
@@ -420,7 +431,9 @@ fn h_compile(
       })
     }
   }
-  obj["board"] = if corridor {
+  obj["board"] = if auto {
+    "T2-O"
+  } else if corridor {
     "T2-N"
   } else if usb {
     "T2-M"
@@ -451,7 +464,10 @@ fn h_compile(
   }
   if corridor && obj["joint"] is Object(j) {
     let report = n_report(base, h)
-    n_gate(report)
+    n_gate(report, retain=auto)
+    if auto {
+      j["ground"] = [power_trace(base, "GND"), power_trace(h, "GND")]
+    }
     j["corridor"] = report
   }
   obj["compiled"] = @json.to_json(@compiler.measure(model, spec))

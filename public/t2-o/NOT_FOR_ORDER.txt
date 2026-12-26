@@ -1,0 +1,3 @@
+T2 engineering review only. DO NOT FABRICATE OR POWER.
+Derived from T1 Rev U and ELF library cells. Shared T1 library identifiers retained.
+HOLD candidates require part and footprint review. No hardware qualification, controlled impedance, mechanical, regulatory, power or thermal sign-off.

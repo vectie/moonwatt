@@ -128,7 +128,7 @@ fn n_report(base : Geometry, g : Geometry) -> Json {
 ///|
 /// Pin the channel, comparison direction and physical objectives. Rebuilding
 /// N may never pass on an empty overlap or a better midpoint score alone.
-fn n_gate(report : Json) -> Unit raise {
+fn n_gate(report : Json, retain~ : Bool = false) -> Unit raise {
   guard report is { "before": Array(before), "after": Array(after), .. } &&
     before.length() == 2 &&
     after.length() == 2 else {
@@ -156,10 +156,14 @@ fn n_gate(report : Json) -> Unit raise {
       } &&
       a == root &&
       b == root &&
-      mm > old &&
-      next >= run &&
-      exposed < near &&
-      err < peak &&
+      (if retain {
+        mm + 0.000001 >= old &&
+        next + 0.000001 >= run &&
+        exposed <= near + 0.000001 &&
+        err <= peak + 0.000001
+      } else {
+        mm > old && next >= run && exposed < near && err < peak
+      }) &&
       err <= 9 &&
       clearance >= 100 else {
       fail("RX overlap, proximity or impedance regression " + root)
