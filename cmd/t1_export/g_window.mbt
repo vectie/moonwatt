@@ -246,7 +246,11 @@ fn g_forks(
 /// A previously dedicated stitch may be redundant when the transition
 /// moves away. Keep pad fanout and power returns. The nearest stitch
 /// for any remaining transfer must still be inside the distance budget.
-fn g_retire(g : Geometry, parent : Geometry) -> Geometry {
+fn g_retire(
+  g : Geometry,
+  parent : Geometry,
+  radius~ : Double = 1.47,
+) -> Geometry {
   let fixed = Set([])
   let vias = g.traces.filter(t => t.layer == "via")
   let stitches = vias.filter(t => t.net == "GND")
@@ -294,7 +298,7 @@ fn g_retire(g : Geometry, parent : Geometry) -> Geometry {
       }
       let here = @opt.reference_gap(via, g.parts, kept).unwrap_or(1000.0)
       let other = @opt.reference_gap(via, g.parts, alt).unwrap_or(1000.0)
-      if other > here.min(1.47) + 0.5 || other > 1.47 {
+      if other > here.min(radius) + 0.5 || other > radius {
         return true
       }
     }

@@ -1,7 +1,7 @@
 ///|
 /// Trace the connected span of a gap back to neighbouring holes on the
 /// refilled parent before choosing a new launch or return corridor.
-fn j_gaps(g : Geometry, file : String) -> Unit raise {
+fn j_gaps(g : Geometry, file : String, targets : Array[String]) -> Unit raise {
   guard @json.parse(@fs.read_file_to_string(file))
     is { "contours": Array(cu), .. } else {
     fail("missing fill")
@@ -13,7 +13,7 @@ fn j_gaps(g : Geometry, file : String) -> Unit raise {
     }
   }
   let holes = g.traces.filter(t => t.layer == "via" && t.net != "GND")
-  for net in ["ETH1_TRX3_P", "ETH1_TRX3_N", "HOST0_P", "GMAC1_TXCTL"] {
+  for net in targets {
     let mut total = 0.0
     for i, t in g.traces {
       if t.layer == "via" || t.net != net {

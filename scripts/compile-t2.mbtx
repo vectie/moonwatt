@@ -26,7 +26,8 @@ async fn main {
   let args = @env.args()
   let global = args.contains("--global")
   let tree = args.contains("--rev-c")
-  let layout = args.contains("--rev-j")
+  let respace = args.contains("--rev-k")
+  let layout = respace || args.contains("--rev-j")
   let fan = layout || args.contains("--rev-i")
   let ordered = fan || args.contains("--rev-h")
   let regions = ordered || args.contains("--rev-g")
@@ -41,11 +42,13 @@ async fn main {
       x != "--rev-d" &&
       x != "--rev-e" &&
       x != "--rev-f" &&
-      x != "--rev-g" && x != "--rev-h" && x != "--rev-i" && x != "--rev-j"
+      x != "--rev-g" && x != "--rev-h" && x != "--rev-i" && x != "--rev-j" && x != "--rev-k"
     }) {
     [_, path, ..] => path
     _ =>
-      if layout {
+      if respace {
+        "designs/t2-k.json"
+      } else if layout {
         "designs/t2-j.json"
       } else if fan {
         "designs/t2-i.json"
@@ -70,7 +73,9 @@ async fn main {
   let command = [
     "run", "cmd/t1_export", "--target", "native", "--release", "--",
   ]
-  let action = if layout {
+  let action = if respace {
+    "--respace"
+  } else if layout {
     "--co-place"
   } else if fan {
     "--fanout"

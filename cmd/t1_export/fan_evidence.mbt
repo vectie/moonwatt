@@ -1,17 +1,7 @@
 ///|
 /// Freeze the previous comparison’s regressions before examining a new board.
-/// Use both a finer pitch and a second pitch for sampling sensitivity.
-fn fan_evidence(
-  old : Geometry,
-  g : Geometry,
-  previous : String,
-  prefix : String,
-  holes : Array[GBore],
-) -> Json raise {
+fn fan_regressions(comparison : Json) -> Set[String] raise {
   let names = Set([])
-  let comparison = @json.parse(
-    @fs.read_file_to_string(previous + "compare.json"),
-  )
   guard comparison is { "review": { "returns": Array(rows), .. }, .. } else {
     fail("Missing parent returns")
   }
@@ -29,11 +19,25 @@ fn fan_evidence(
       names.insert(n)
     }
   }
-  let placement = @json.parse(
-      @fs.read_file_to_string(previous + "compile.json"),
-    )
-    is { "board": "T2-I", .. }
-  let count = if placement { 4 } else { 19 }
+  names
+}
+
+///|
+/// Use both a finer pitch and a second pitch for sampling sensitivity.
+fn fan_evidence(
+  old : Geometry,
+  g : Geometry,
+  previous : String,
+  prefix : String,
+  holes : Array[GBore],
+) -> Json raise {
+  let comparison = @json.parse(
+    @fs.read_file_to_string(previous + "compare.json"),
+  )
+  let names = fan_regressions(comparison)
+  let placement = comparison is { "build": { "board": "T2-I", .. }, .. }
+  let respace = comparison is { "build": { "board": "T2-J", .. }, .. }
+  let count = if respace { 8 } else if placement { 4 } else { 19 }
   guard names.length() == count else {
     fail("Unexpected set of parent reference regressions")
   }
@@ -92,11 +96,12 @@ fn fan_evidence(
     "unrerouted_stubs": raw,
     "conflicts": fan_conflicts(g, holes),
   }
-  if placement && result is Object(out) {
+  if (placement || respace) && result is Object(out) {
+    let earlier = if respace { 4 } else { 19 }
     guard comparison
       is { "review": { "fanout": { "nets": Array(older), .. }, .. }, .. } &&
-      older.length() == 19 else {
-      fail("Missing previous 19-net review")
+      older.length() == earlier else {
+      fail("Missing previous reference review")
     }
     let saved = Set([])
     for item in older {
@@ -105,7 +110,9 @@ fn fan_evidence(
       }
       saved.insert(n)
     }
-    guard saved.length() == 19 else { fail("Duplicate previous reference net") }
+    guard saved.length() == earlier else {
+      fail("Duplicate previous reference net")
+    }
     let board = t_reference(g, prefix + "copper.json", pitch_um=10)
     let prior = t_reference(old, previous + "copper.json", pitch_um=10)
     let group = saved.to_array()
@@ -119,9 +126,9 @@ fn fan_evidence(
     )
     out["clock_match_mm"] = @json.to_json([j_clock_error(old), j_clock_error(g)])
     out["whole_mm"] = @json.to_json([prior.uncovered_mm, board.uncovered_mm])
-    guard measured.all(row => row is { "trend": "shorter", .. }) &&
+    guard (respace || measured.all(row => row is { "trend": "shorter", .. })) &&
       board.uncovered_mm < prior.uncovered_mm else {
-      fail("J lost a target or total ground projection at fine pitch")
+      fail("Target or total ground projection lost at fine pitch")
     }
   }
   result

@@ -111,9 +111,12 @@ fn joint_panel(
   let bundle = j.groups is Some(_)
   let regional = j.moves is Some(_)
   let ordered = j.sequence is Some(_)
-  let placed = j.profile is { "parent": "T2-I", .. }
+  let respace = j.profile is { "parent": "T2-J", .. }
+  let placed = respace || j.profile is { "parent": "T2-I", .. }
   let fan = placed || j.profile is { "parent": "T2-H", .. }
-  let from = if placed {
+  let from = if respace {
+    "J"
+  } else if placed {
     "I"
   } else if fan {
     "H"
@@ -126,7 +129,9 @@ fn joint_panel(
   } else {
     "D"
   }
-  let to = if placed {
+  let to = if respace {
+    "K"
+  } else if placed {
     "J"
   } else if fan {
     "I"
@@ -175,7 +180,9 @@ fn joint_panel(
     class="t2-joint",
     [
       h3(
-        if placed {
+        if respace {
+          "Rev J → K · Through holes and return paths"
+        } else if placed {
           "Rev I → J · Placement, fanout and timing"
         } else if fan {
           "Rev H → I · Connector fanout and ground returns"
@@ -268,7 +275,14 @@ fn joint_panel(
       div(
         class="t2-files",
         [
-          ..if placed {
+          ..if respace {
+            [
+              trace("PCIe RX", "PCIE20_1_RX_P"),
+              trace("HDMI TX3", "HDMI_TX3_P"),
+              trace("Ethernet", "ETH1_TRX1_N"),
+              trace("DP AUX", "DP_TX_AUX_P"),
+            ]
+          } else if placed {
             [
               trace("TX control", "GMAC1_TXCTL"),
               trace("TX clock", "GMAC1_TXCLK"),
@@ -295,12 +309,12 @@ fn joint_panel(
         "X202 · 24 MHz, 1.8 V, pin 1 open. Confirm the SiTime configuration and startup. LM1 · 0 Ω bring-up link. Verify J6 lands and match the antenna. C209 · 1.60 mm reserved for a 1.45 mm maximum part. Check enclosure clearance.",
       ),
       ..if review.fanout is Some(result) {
-        fan_view(result, url, placed~)
+        fan_view(result, url, placed~, respace~)
       } else {
         []
       },
       ..if review.returns is Some(nets) {
-        [h_returns(nets, url, fan~, placed~)]
+        [h_returns(nets, url, fan~, placed~, respace~)]
       } else {
         []
       },

@@ -46,6 +46,7 @@ struct T1Desk {
   synthesis : Bool
   tree : Bool
   co_place : Bool
+  respace : Bool
   fanout : Bool
   ordered : Bool
   regional : Bool
@@ -90,6 +91,7 @@ struct T1Desk {
 fn t1_requested() -> Bool {
   [
     "t1", "t2", "t2-b", "t2-c", "t2-d", "t2-e", "t2-f", "t2-g", "t2-h", "t2-i", "t2-j",
+    "t2-k",
   ].contains(route_param("source")) &&
   !pcb_inspector_requested() &&
   !lab_requested() &&
@@ -139,6 +141,7 @@ fn t1_initial(
   synthesis~ : Bool = false,
   tree~ : Bool = false,
   co_place~ : Bool = false,
+  respace~ : Bool = false,
   fanout~ : Bool = false,
   ordered~ : Bool = false,
   regional~ : Bool = false,
@@ -152,6 +155,7 @@ fn t1_initial(
     tree,
     robust,
     co_place,
+    respace,
     fanout,
     ordered,
     regional,
@@ -276,7 +280,9 @@ fn t1_initial(
 
 ///|
 fn t1_path(rev : String) -> String {
-  if rev == "T2-J" {
+  if rev == "T2-K" {
+    "/t2-k/T2."
+  } else if rev == "T2-J" {
     "/t2-j/T2."
   } else if rev == "T2-I" {
     "/t2-i/T2."
@@ -607,7 +613,9 @@ fn T1Desk::base_change(m : T1Desk, msg : T1Msg) -> T1Desk {
 
 ///|
 fn t1_plot_url(m : T1Desk) -> String {
-  let url = if m.co_place {
+  let url = if m.respace {
+    "/?source=t2-k&view=" + m.view
+  } else if m.co_place {
     "/?source=t2-j&view=" + m.view
   } else if m.fanout {
     "/?source=t2-i&view=" + m.view
@@ -644,7 +652,8 @@ fn t1_plot_url(m : T1Desk) -> String {
 ///|
 fn mount_t1() -> Unit {
   let tree = route_param("source") == "t2-c"
-  let co_place = route_param("source") == "t2-j"
+  let respace = route_param("source") == "t2-k"
+  let co_place = respace || route_param("source") == "t2-j"
   let fanout = co_place || route_param("source") == "t2-i"
   let ordered = fanout || route_param("source") == "t2-h"
   let regional = ordered || route_param("source") == "t2-g"
@@ -658,7 +667,9 @@ fn mount_t1() -> Unit {
   } else {
     t1_initial("board", rev=route_param("rev")).rev
   }
-  let asset = if co_place {
+  let asset = if respace {
+    "T2-K"
+  } else if co_place {
     "T2-J"
   } else if fanout {
     "T2-I"
@@ -700,6 +711,7 @@ fn mount_t1() -> Unit {
             tree~,
             robust~,
             co_place~,
+            respace~,
             fanout~,
             ordered~,
             regional~,
@@ -781,7 +793,9 @@ fn mount_t1() -> Unit {
               put(
                 g("document"),
                 "title",
-                (if co_place {
+                (if respace {
+                  "T2 Rev K"
+                } else if co_place {
                   "T2 Rev J"
                 } else if fanout {
                   "T2 Rev I"

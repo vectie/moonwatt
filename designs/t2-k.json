@@ -1,0 +1,239 @@
+{
+  "parent": "T2-J",
+  "assembly": "HOLD",
+  "width_um": 122000,
+  "height_um": 111500,
+  "layers": 6,
+  "oscillator_mv": 1800,
+  "clock_keepout_um": 300,
+  "min_reserve_um": 150,
+  "max_skew_mm": 0.25,
+  "max_return_mm": 1.5,
+  "max_switch_area_mm2": 8.111,
+  "max_delay_growth_ps": 1,
+  "max_stubs": 0,
+  "steps": [
+    {
+      "open_ground": [
+        [
+          60650,
+          50000
+        ]
+      ],
+      "escape": {
+        "name": "PCIE20_1_RX",
+        "together": [
+          [
+            "PCIE20_1_RX_N",
+            0,
+            "01",
+            7,
+            true,
+            true
+          ],
+          [
+            "PCIE20_1_RX_P",
+            0,
+            "01",
+            7,
+            true,
+            true
+          ]
+        ],
+        "free": [],
+        "seed": 7,
+        "tune": {
+          "grade": true,
+          "phase": true,
+          "surface": true,
+          "match": [
+            "PCIE20_1_RX"
+          ]
+        }
+      }
+    },
+    {
+      "name": "ETH1_TRX1",
+      "together": [
+        [
+          "ETH1_TRX1_P",
+          5,
+          "10101",
+          2,
+          false,
+          false
+        ],
+        [
+          "ETH1_TRX1_N",
+          2,
+          "10101",
+          2,
+          false,
+          false
+        ]
+      ],
+      "avoid": [
+        [
+          33840,
+          61040,
+          7
+        ]
+      ],
+      "free": [
+        "HDMI_SCL",
+        "HDMI_SDA",
+        "HDMI_CEC",
+        "HDMI_HPD",
+        "SSD_",
+        "HDMI_ON",
+        "GMAC1_INT",
+        "I2C2"
+      ],
+      "seed": 0,
+      "tune": {
+        "grade": true,
+        "phase": true,
+        "surface": true,
+        "match": [
+          "ETH1_TRX1"
+        ]
+      }
+    },
+    {
+      "deskew": "ETH1_TRX1"
+    },
+    {
+      "deskew": "HOST0"
+    },
+    {
+      "name": "HDMI_TX3",
+      "bank": [
+        {
+          "id": "C264",
+          "x": 14900,
+          "y": 39800,
+          "rotate": 2,
+          "range": 1360
+        },
+        {
+          "id": "C263",
+          "x": 15200,
+          "y": 40750,
+          "rotate": 2,
+          "range": 1360
+        }
+      ],
+      "together": [
+        [
+          "HDMI_TX_D3_N",
+          0,
+          "01",
+          19,
+          true,
+          true
+        ],
+        [
+          "HDMI_TX_D3_P",
+          0,
+          "01",
+          19,
+          true,
+          true
+        ],
+        [
+          "HDMI_TX3_N",
+          8,
+          "1",
+          19,
+          true,
+          true
+        ],
+        [
+          "HDMI_TX3_P",
+          4,
+          "1",
+          19,
+          true,
+          true
+        ]
+      ],
+      "free": [
+        "NetQ10",
+        "NetQ11",
+        "NetQ12",
+        "NetQ13",
+        "HDMI_ON",
+        "SARADC_VIN0",
+        "SARADC_VIN1",
+        "HDMI_TX_SDA",
+        "HDMI_TX_CEC"
+      ],
+      "seed": 19,
+      "tune": {
+        "grade": true,
+        "window": true,
+        "surface": true,
+        "fine": true,
+        "phase": true,
+        "match": [
+          "HDMI_TX_D3",
+          "HDMI_TX3"
+        ]
+      },
+      "cross": [
+        "HDMI_TX_D3_N",
+        2
+      ]
+    },
+    {
+      "name": "DP_TX_AUX",
+      "together": [
+        [
+          "DP_TX_AUX_P",
+          0,
+          "0101",
+          36,
+          false,
+          false
+        ],
+        [
+          "DP_TX_AUX_N",
+          0,
+          "0101",
+          36,
+          false,
+          false
+        ]
+      ],
+      "avoid": [
+        [
+          14800,
+          73760,
+          7
+        ]
+      ],
+      "free": [
+        "TYPEC0_CC",
+        "USB2_OTG0_VBUSDET",
+        "I2C2",
+        "DSI_",
+        "GPIO2_",
+        "I2C3",
+        "I2C5",
+        "TYPEC0_PWREN"
+      ],
+      "seed": 4,
+      "tune": {
+        "grade": true,
+        "phase": true,
+        "surface": true,
+        "match": [
+          "DP_TX_AUX"
+        ]
+      }
+    }
+  ],
+  "reference_gap_um": 110,
+  "shorten": [],
+  "refine": true
+}

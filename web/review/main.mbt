@@ -109,7 +109,7 @@ fn render(data : Json, build : Json) -> String raise {
       #|td.wrap{text-align:left;white-space:normal;min-width:15em}td.wrap a{display:inline-block}
       #|#wolong h3{font-size:16px;margin:22px 0 6px}#wolong summary span{float:right;color:#52657a;font-size:13px;font-weight:400;font-variant-numeric:tabular-nums}#wolong summary{display:flow-root list-item}#wolong details:target{outline:2px solid #00747b}#wolong p small{margin-top:10px}.topics{display:flex;gap:8px 20px;flex-wrap:wrap}#wolong details,h2,h3{scroll-margin-top:12px}@media(max-width:620px){#wolong summary span{display:block;float:none;padding-left:17px}#wolong table{width:max-content;min-width:100%}}
       #|</style>
-      #|<nav><a href="./">MoonWatt　/　板卡库</a><a href="./?source=t2-e&amp;view=compare">比较 T2-D 与 T2-E</a><a href="./?source=t2-f&amp;view=compare">比较 T2-E 与 T2-F</a><a href="./?source=t2-g&amp;view=compare">比较 T2-F 与 T2-G</a><a href="./?source=t2-h&amp;view=compare">比较 T2-G 与 T2-H</a><a href="./?source=t2-i&amp;view=compare">比较 T2-H 与 T2-I</a><a href="./?source=t2-j&amp;view=compare">比较 T2-I 与 T2-J</a><a href="#diff">版本变化</a><a href="#wolong">专家案例</a><a href="./?source=t2-g&amp;view=bom">T2-G 装配</a><a href="./?source=t2-h&amp;view=bom">T2-H 装配</a><a href="./?source=t2-i&amp;view=bom">T2-I 装配</a><a href="./?source=t2-j&amp;view=bom">T2-J 装配</a><a href="#assembly">T2-D 选型</a><a href="#pins">核心板触点</a><a href="#bank">电容方案</a><a href="#all">逐项核查</a><a href="assessment.json">评估数据</a></nav>
+      #|<nav><a href="./">MoonWatt　/　板卡库</a><a href="./?source=t2-e&amp;view=compare">比较 T2-D 与 T2-E</a><a href="./?source=t2-f&amp;view=compare">比较 T2-E 与 T2-F</a><a href="./?source=t2-g&amp;view=compare">比较 T2-F 与 T2-G</a><a href="./?source=t2-h&amp;view=compare">比较 T2-G 与 T2-H</a><a href="./?source=t2-i&amp;view=compare">比较 T2-H 与 T2-I</a><a href="./?source=t2-j&amp;view=compare">比较 T2-I 与 T2-J</a><a href="./?source=t2-k&amp;view=compare">比较 T2-J 与 T2-K</a><a href="#diff">版本变化</a><a href="#wolong">专家案例</a><a href="./?source=t2-g&amp;view=bom">T2-G 装配</a><a href="./?source=t2-h&amp;view=bom">T2-H 装配</a><a href="./?source=t2-i&amp;view=bom">T2-I 装配</a><a href="./?source=t2-j&amp;view=bom">T2-J 装配</a><a href="./?source=t2-k&amp;view=bom">T2-K 装配</a><a href="#assembly">T2-D 选型</a><a href="#pins">核心板触点</a><a href="#bank">电容方案</a><a href="#all">逐项核查</a><a href="assessment.json">评估数据</a></nav>
       #|<main><header><h1>跨版本工程评审</h1><strong class="hold">HOLD · 仅供评审</strong></header>
       #|<p>所有版本仍有阻断项和未验证项目。计数包含逐网络记录和相关子项，不能据此给不同板卡排名。请勿据此投产或上电。</p>
       #|<section><table><tr><th>板卡</th><th>记录</th><th>阻断</th><th>待复核</th><th>未知</th><th>设计文件</th></tr>
@@ -140,7 +140,8 @@ fn render(data : Json, build : Json) -> String raise {
       | "T2-G"
       | "T2-H"
       | "T2-I"
-      | "T2-J" => name.to_lower() + "/T2.review.zip"
+      | "T2-J"
+      | "T2-K" => name.to_lower() + "/T2.review.zip"
       _ => fail("Unknown revision")
     }
     let action = if name == "ELF" { "电源记录" } else { "KiCad 评审包" }

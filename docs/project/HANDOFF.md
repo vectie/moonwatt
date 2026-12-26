@@ -1,5 +1,10 @@
 # MoonWatt handoff
 
+## T2 Rev K
+
+- [接口区与通孔扇出](../T2_REV_K.md)从 J 归档重建。运行 `moon run scripts/compile-t2.mbtx -- --rev-k`。单独用 `moon run cmd/t1_export --target native --release -- --respace designs/t2-k-sites.json .` 统计各组平移最先碰到的约束。不能把固定周围铜线的平移搜索无解外推到整区重布。
+- P2 的共用地孔连接两条引线。先找全两端，再拆孔、布差分线并接回每个地端。HDMI_TX3_P 主路径只跨一次板，分支仍有两个盲孔。要同时核对物理孔表与收发端路径。DP AUX 的铜长差减小但延迟差略增，换层时需重算实际介质和孔深。
+
 ## T2 Rev J
 
 - [布局和扇出联合复核](../T2_REV_J.md)从 I 版归档开始。用 `moon run scripts/compile-t2.mbtx -- --rev-j` 生成独立评审工程。局部拆线要保留支路两端，含通孔焊盘的端点允许从另一面扇出。同一个分叉支路不能在一次拆线里切两次。

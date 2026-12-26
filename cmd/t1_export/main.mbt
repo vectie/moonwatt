@@ -25,8 +25,8 @@ fn onboard(rev : String) -> Bool {
 ///|
 fn main {
   let args = @env.args()
-  if args is [_, "--co-place", design, dir] {
-    j_compile(design, dir)
+  if args is [_, "--co-place" | "--respace", design, dir] {
+    j_compile(design, dir, respace=args[1] == "--respace")
     return
   }
   if args is [_, "--fanout", design, dir] {

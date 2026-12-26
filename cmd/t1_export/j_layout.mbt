@@ -7,12 +7,32 @@ fn j_action(
   all : Array[FGroup],
   direct : Set[String],
 ) -> Geometry raise {
+  if step is { "open_ground": Array(sites), "escape": next, .. } {
+    let mut h = g
+    let ends = []
+    for site in sites {
+      guard site is [Number(x, ..), Number(y, ..)] else {
+        fail("Invalid return location")
+      }
+      let (board, leads) = k_release(h, x.to_int(), y.to_int())
+      h = board
+      ends.append(leads)
+    }
+    return k_close(j_action(h, next, all, direct), ends)
+  }
   if step is { "sequence": Array(steps), .. } {
     let mut h = g
     for stage in steps {
       h = j_action(h, stage, all, direct)
     }
     return h
+  }
+  if step is { "deskew": String(root), .. } {
+    guard all.iter().find_first(b => b.roots.contains(root)) is Some(group) &&
+      group.keys.length() == 1 else {
+      fail("Expected a single differential channel")
+    }
+    return g_window(g, group, direct, phase=true, surface=true, fine=true)
   }
   if step is { "port": String(root), .. } {
     return j_port(g, root, step, all, direct)
@@ -68,17 +88,31 @@ fn j_action(
 }
 
 ///|
-fn j_compile(design : String, dir : String) -> Unit raise {
-  let g = i_baseline("public/t2-i/T2.")
+fn j_compile(design : String, dir : String, respace~ : Bool) -> Unit raise {
+  let prefix = if respace { "public/t2-j/T2." } else { "public/t2-i/T2." }
+  let g = i_baseline(prefix)
   if design == "gaps" {
     let board = i_baseline(dir + "/T2.")
     let file = dir + "/T2.copper.json"
-    j_gaps(board, file)
+    let names = fan_regressions(
+      @json.parse(@fs.read_file_to_string(prefix + "compare.json")),
+    )
+    // Include newly exposed gaps for sensitivity checks after refill.
+    let current = dir + "/T2.compare.json"
+    if @fs.path_exists(current) {
+      let extra = fan_regressions(@json.parse(@fs.read_file_to_string(current)))
+      for n in extra {
+        names.insert(n)
+      }
+    }
+    let targets = names.to_array()
+    targets.sort()
+    j_gaps(board, file, targets)
     for pitch in [200, 10, 20] {
       let sampled = t_reference(board, file, pitch_um=pitch)
-      let ref0 = t_reference(g, "public/t2-i/T2.copper.json", pitch_um=pitch)
+      let ref0 = t_reference(g, prefix + "copper.json", pitch_um=pitch)
       println("pitch \{pitch} \{ref0.uncovered_mm} → \{sampled.uncovered_mm}")
-      for n in ["ETH1_TRX3_N", "ETH1_TRX3_P", "HOST0_P", "GMAC1_TXCTL"] {
+      for n in targets {
         println(
           n + " " + r_fmt(ref0.by_net[n]) + " → " + r_fmt(sampled.by_net[n]),
         )
@@ -96,12 +130,16 @@ fn j_compile(design : String, dir : String) -> Unit raise {
   }
   let profile = @json.parse(@fs.read_file_to_string(design))
   if profile is { "try": Array(options), "steps": Array(steps), .. } {
-    guard @json.parse(@fs.read_file_to_string("public/t2-i/T2.compile.json"))
+    guard @json.parse(@fs.read_file_to_string(prefix + "compile.json"))
       is { "aliases": raw, .. } else {
       fail("Missing aliases")
     }
     let aliases : Map[String, String] = @json.from_json(raw)
     let direct = Set::from_iter(aliases.keys())
+    if respace &&
+      profile is { "sectors": regions, "radius": Number(radius, ..), .. } {
+      k_sectors(g, @json.from_json(regions), direct, radius.to_int())
+    }
     let keys = t_channels(g, direct~).keys().collect()
     keys.sort()
     let all = f_groups(keys, direct)
@@ -132,7 +170,12 @@ fn j_compile(design : String, dir : String) -> Unit raise {
     }
     return
   }
-  let (board, build, bores) = h_compile(profile, fan=true, layout=true)
+  let (board, build, bores) = h_compile(
+    profile,
+    fan=true,
+    layout=true,
+    respace~,
+  )
   @fs.write_string_to_file(dir + "/T2.compile.json", build.stringify(indent=2))
   t2_export(
     dir,
@@ -145,6 +188,7 @@ fn j_compile(design : String, dir : String) -> Unit raise {
     ordered=true,
     fan=true,
     layout=true,
+    respace~,
   )
   g_drill_check(board, bores, dir + "/T2.kicad_pcb")
 }

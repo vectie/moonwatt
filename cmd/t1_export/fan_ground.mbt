@@ -2,7 +2,11 @@
 /// Jointly cover changed transitions. A power via keeps its original
 /// nearest-ground distance as an upper bound, even if its previous
 /// neighbourhood was opened for an unrelated connector escape.
-fn fan_ground(board : Geometry, parent : Geometry) -> Geometry raise {
+fn fan_ground(
+  board : Geometry,
+  parent : Geometry,
+  radius~ : Double = 1.47,
+) -> Geometry raise {
   let vias = board.traces.filter(t => t.layer == "via")
   let grounds = vias.filter(t => t.net == "GND")
   let prior = parent.traces.filter(t => t.layer == "via" && t.net == "GND")
@@ -15,7 +19,7 @@ fn fan_ground(board : Geometry, parent : Geometry) -> Geometry raise {
     let limit = if !@opt.is_signal(t.net) {
       @opt.reference_gap(t, parent.parts, prior).unwrap_or(99.0) + 0.000001
     } else if s_monitored(t.net) {
-      1.47
+      radius
     } else {
       continue
     }

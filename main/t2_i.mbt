@@ -50,9 +50,10 @@ fn fan_view(
   f : FanoutReview,
   url : String,
   placed~ : Bool = false,
+  respace~ : Bool = false,
 ) -> Array[Html] {
-  let from = if placed { "I" } else { "H" }
-  let to = if placed { "J" } else { "I" }
+  let from = if respace { "J" } else if placed { "I" } else { "H" }
+  let to = if respace { "K" } else if placed { "J" } else { "I" }
   let rows = f.nets.copy()
   rows.sort_by((a, b) => (b.now_mm - b.prior_mm).compare(a.now_mm - a.prior_mm))
   let gained = rows.filter(n => n.trend == "shorter").length()
@@ -180,18 +181,28 @@ fn fan_view(
       [
         details([
           summary(
-            "Earlier 19 nets · " +
+            "Earlier \{items.length()} nets · " +
             pi_round3(old) +
             " → " +
             pi_round3(now) +
             " mm",
           ),
           p(
-            "The original G → H return concerns, checked again at 10 µm pitch. Small changes may reflect sampling.",
+            (if respace {
+              "The original H → I"
+            } else {
+              "The original G → H"
+            }) +
+            " return concerns, checked again at 10 µm pitch. Small changes may reflect sampling.",
           ),
           table([
             thead([
-              tr([th("Net"), th("I · mm"), th("J · mm"), th("Change · mm")]),
+              tr([
+                th("Net"),
+                th(from + " · mm"),
+                th(to + " · mm"),
+                th("Change · mm"),
+              ]),
             ]),
             tbody(
               items.map(n => {
@@ -201,7 +212,7 @@ fn fan_view(
                   td([
                     a(
                       escape=true,
-                      href="/?source=t2-i&view=" + query,
+                      href="/?source=t2-" + from.to_lower() + "&view=" + query,
                       pi_round3(n.prior_mm),
                     ),
                   ]),

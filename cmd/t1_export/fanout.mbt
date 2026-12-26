@@ -195,12 +195,28 @@ fn fan_step(
     }
     h = h_group(h, b, batch, step)
   }
+  if step is { "cross": [String(n), Number(pitch, ..)], .. } {
+    h = k_cross(h, b, n, direct, pitch.to_int())
+  }
   if !freed.is_empty() {
     let live = h.traces.filter(t => b.nets.contains(t.net))
     let missing = Set([])
     for q in freed {
       if live.any(t => foreign_touch(q, t, clearance=104)) {
         missing.insert(q.net)
+      }
+    }
+    if step is { "bank": _, .. } {
+      for t in freed {
+        if h.parts.any(p => {
+            !g.parts.contains(p) &&
+            (
+              p.pads.any(a => a.net == t.net) ||
+              copper_on_body(p, t, rounded=true, clearance=104)
+            )
+          }) {
+          missing.insert(t.net)
+        }
       }
     }
     if step is { "force": true, .. } {

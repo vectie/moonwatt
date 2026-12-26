@@ -485,7 +485,8 @@ fn assess_t(
   let bores = if name == "T2-G" ||
     name == "T2-H" ||
     name == "T2-I" ||
-    name == "T2-J" {
+    name == "T2-J" ||
+    name == "T2-K" {
     g_verified_bores(prefix, g)
   } else {
     []

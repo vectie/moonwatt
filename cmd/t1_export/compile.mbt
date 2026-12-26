@@ -268,6 +268,7 @@ fn t2_export(
   bores? : Array[GBore],
   ordered~ : Bool = false,
   layout~ : Bool = false,
+  respace~ : Bool = false,
   fan~ : Bool = false,
   joint~ : Bool = false,
 ) -> Unit raise {
@@ -282,7 +283,9 @@ fn t2_export(
       .replace_all(old="T1-U", new="T2")
       .replace_all(
         old="T1 / U",
-        new=if layout {
+        new=if respace {
+          "T2 / K"
+        } else if layout {
           "T2 / J"
         } else if fan {
           "T2 / I"
@@ -307,7 +310,9 @@ fn t2_export(
       .replace_all(old="T1 Compute", new="T2 Compute")
       .replace_all(
         old="(rev \"U\")",
-        new=if layout {
+        new=if respace {
+          "(rev \"K\")"
+        } else if layout {
           "(rev \"J\")"
         } else if fan {
           "(rev \"I\")"
@@ -338,7 +343,9 @@ fn t2_export(
     if global {
       assembly.replace_all(
         old="T1-U",
-        new=if layout {
+        new=if respace {
+          "T2-K"
+        } else if layout {
           "T2-J"
         } else if fan {
           "T2-I"

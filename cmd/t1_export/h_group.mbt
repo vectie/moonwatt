@@ -107,6 +107,42 @@ fn h_group(
   }
   let replacements : Map[XY, XY] = Map([])
   let parts = g.parts.copy()
+  if step is { "bank": raw, .. } {
+    let designs : Array[GSite] = @json.from_json(raw)
+    guard designs.all(d => {
+      (d.id.has_prefix("C") || d.id.has_prefix("R")) &&
+      g.parts.any(p => {
+        p.id == d.id &&
+        p.pads.length() == 2 &&
+        p.pads.all(a => {
+          a.drill == 0 && (b.nets.contains(a.net) || g_control(a.net))
+        })
+      })
+    }) else {
+      fail("Ineligible escape bank")
+    }
+    let (placed, _) = g_place(g, designs, fixed)
+    for i, p in placed.parts {
+      if p == parts[i] {
+        continue
+      }
+      for j, pin in parts[i].pads {
+        let src = r_xy(r_cell(pin.x, pin.y, 0))
+        let dst = p.pads[j]
+        guard !fixed.any(t => {
+            t.net == pin.net && ((t.x, t.y) == src || (t.u, t.v) == src)
+          }) &&
+          (
+            !b.nets.contains(pin.net) ||
+            jobs.any(job => job.0 == pin.net && (job.1 == src || job.2 == src))
+          ) else {
+          fail("Bank left an anchored branch " + pin.net)
+        }
+        replacements[src] = r_xy(r_cell(dst.x, dst.y, 0))
+      }
+      parts[i] = p
+    }
+  }
   if step
     is {
       "shift": [String(id), Number(x, ..), Number(y, ..), Number(rot, ..)],

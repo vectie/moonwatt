@@ -33,10 +33,27 @@ fn h_changes(
   review : JointReview,
   url : String,
 ) -> Array[Html] {
-  let placed = review.profile is { "parent": "T2-I", .. }
+  let respace = review.profile is { "parent": "T2-J", .. }
+  let placed = respace || review.profile is { "parent": "T2-I", .. }
   let fan = placed || review.profile is { "parent": "T2-H", .. }
-  let from = if placed { "I" } else if fan { "H" } else { "G" }
-  let to = if placed { "J" } else if fan { "I" } else { "H" }
+  let from = if respace {
+    "J"
+  } else if placed {
+    "I"
+  } else if fan {
+    "H"
+  } else {
+    "G"
+  }
+  let to = if respace {
+    "K"
+  } else if placed {
+    "J"
+  } else if fan {
+    "I"
+  } else {
+    "H"
+  }
   let prior = "/?source=t2-" + from.to_lower() + "&view="
   let changed = paths.filter(s => {
     if fan {
@@ -172,9 +189,26 @@ fn h_returns(
   url : String,
   fan~ : Bool = false,
   placed~ : Bool = false,
+  respace~ : Bool = false,
 ) -> Html {
-  let from = if placed { "I" } else if fan { "H" } else { "G" }
-  let to = if placed { "J" } else if fan { "I" } else { "H" }
+  let from = if respace {
+    "J"
+  } else if placed {
+    "I"
+  } else if fan {
+    "H"
+  } else {
+    "G"
+  }
+  let to = if respace {
+    "K"
+  } else if placed {
+    "J"
+  } else if fan {
+    "I"
+  } else {
+    "H"
+  }
   let rows = items.copy()
   rows.sort_by((a, b) => (b.now_mm - b.prior_mm).compare(a.now_mm - a.prior_mm))
   let loss = rows.filter(x => x.now_mm > x.prior_mm)

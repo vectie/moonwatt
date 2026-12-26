@@ -4,16 +4,27 @@
 fn h_compile(
   profile : Json,
   layout~ : Bool = false,
+  respace~ : Bool = false,
   fan~ : Bool = false,
 ) -> (Geometry, Json, Array[GBore]) raise {
-  let prefix = if layout {
+  let prefix = if respace {
+    "public/t2-j/T2."
+  } else if layout {
     "public/t2-i/T2."
   } else if fan {
     "public/t2-h/T2."
   } else {
     "public/t2-g/T2."
   }
-  let parent = if layout { "T2-I" } else if fan { "T2-H" } else { "T2-G" }
+  let parent = if respace {
+    "T2-J"
+  } else if layout {
+    "T2-I"
+  } else if fan {
+    "T2-H"
+  } else {
+    "T2-G"
+  }
   let base = i_baseline(prefix)
   let original = g_verified_bores(prefix, base)
   let build = @json.parse(@fs.read_file_to_string(prefix + "compile.json"))
@@ -60,11 +71,19 @@ fn h_compile(
   } else {
     h = g_direct(h, "SARADC_VIN0_BOOT", saving=true)
   }
-  h = if fan { fan_ground(g_slide(h), base) } else { g_stitch(g_slide(h)) }
+  let radius = if respace { 1.4686 } else { 1.47 }
+  if respace {
+    h = k_ground_trim(h)
+  }
+  h = if fan {
+    fan_ground(g_slide(h), base, radius~)
+  } else {
+    g_stitch(g_slide(h))
+  }
   h = h_compact(h, all, direct)
   let r = { ..k_router(h), width: 122000, }
   global_returns(r, spec, additional=high_repairs(h))
-  h = g_retire({ ..h, traces: r.traces, }, base)
+  h = g_retire({ ..h, traces: r.traces, }, base, radius~)
   if fan {
     h = fan_reduce(h, base)
   }
@@ -156,7 +175,11 @@ fn h_compile(
         ) ||
         (!fan && p.id == "C286" && q == @opt.place(p, q.x, q.y, turns=3))
       ) &&
-      e_fits({ ..h, parts: h.parts.filter(x => x.id != q.id), }, q) else {
+      (if respace {
+        k_fits(h, q, bores)
+      } else {
+        e_fits({ ..h, parts: h.parts.filter(x => x.id != q.id), }, q)
+      }) else {
       fail("Site regression " + q.id)
     }
   }
@@ -187,7 +210,7 @@ fn h_compile(
     println("transitions " + transfers.length().to_string())
   }
   guard transfers.length() <=
-    (if layout { 360 } else if fan { 370 } else { 374 }) &&
+    (if respace { 358 } else if layout { 360 } else if fan { 370 } else { 374 }) &&
     transfers.all(t => {
       @opt.reference_gap(t, h.parts, h.traces).unwrap_or(999.0) <= return_limit
     }) else {
@@ -234,7 +257,15 @@ fn h_compile(
       })
     }
   }
-  obj["board"] = if layout { "T2-J" } else if fan { "T2-I" } else { "T2-H" }
+  obj["board"] = if respace {
+    "T2-K"
+  } else if layout {
+    "T2-J"
+  } else if fan {
+    "T2-I"
+  } else {
+    "T2-H"
+  }
   obj["joint"] = {
     "profile": profile,
     "source": review_hash(prefix + "json"),
