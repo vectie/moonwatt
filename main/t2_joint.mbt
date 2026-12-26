@@ -88,6 +88,7 @@ struct BundleBus {
 ///|
 #derive(Eq, FromJson)
 struct JointReview {
+  corridor : NCorridor?
   sequence : Array[HSequence]?
   parent_blind : Int32?
   moves : Array[GMovement]?
@@ -111,12 +112,15 @@ fn joint_panel(
   let bundle = j.groups is Some(_)
   let regional = j.moves is Some(_)
   let ordered = j.sequence is Some(_)
-  let usb = j.profile is { "parent": "T2-L", .. }
+  let corridor = j.profile is { "parent": "T2-M", .. }
+  let usb = corridor || j.profile is { "parent": "T2-L", .. }
   let islands = usb || j.profile is { "parent": "T2-K", .. }
   let respace = islands || j.profile is { "parent": "T2-J", .. }
   let placed = respace || j.profile is { "parent": "T2-I", .. }
   let fan = placed || j.profile is { "parent": "T2-H", .. }
-  let from = if usb {
+  let from = if corridor {
+    "M"
+  } else if usb {
     "L"
   } else if islands {
     "K"
@@ -135,7 +139,9 @@ fn joint_panel(
   } else {
     "D"
   }
-  let to = if usb {
+  let to = if corridor {
+    "N"
+  } else if usb {
     "M"
   } else if islands {
     "L"
@@ -202,7 +208,9 @@ fn joint_panel(
     class="t2-joint",
     [
       h3(
-        if usb {
+        if corridor {
+          "Rev M → N · SSRX1 coupling and ground returns"
+        } else if usb {
           "Rev L → M · USB-C routing and ground returns"
         } else if islands {
           "Rev K → L · Interface synthesis and return paths"
@@ -222,12 +230,39 @@ fn joint_panel(
           "Rev D → E · Clock, switch nodes and differential channels"
         },
       ),
+      ..if j.corridor is Some(pair) {
+        n_corridor(pair, url)
+      } else {
+        []
+      },
       table([
         thead([
           tr([th("Geometry and model"), th("Rev " + from), th("Rev " + to)]),
         ]),
         tbody(
           [
+            ..if corridor {
+              let rx = "USB3_OTG0_SSRX1 + TYPEC0_RX1"
+              match
+                (
+                  d.channels.iter().find_first(c => c.name == rx),
+                  e.channels.iter().find_first(c => c.name == rx),
+                ) {
+                (Some(a), Some(b)) =>
+                  [
+                    row("RX1 · end-to-end P · mm", a.legs[0].mm, b.legs[0].mm),
+                    row("RX1 · end-to-end N · mm", a.legs[1].mm, b.legs[1].mm),
+                    tr([
+                      td("RX1 · P/N delay difference · ps"),
+                      td(delta(a)),
+                      td(delta(b)),
+                    ]),
+                  ]
+                _ => []
+              }
+            } else {
+              []
+            },
             count("MIPI records in clock bounds", d.clock_hits, e.clock_hits),
             row("X202 to C256 · mm", d.spans[2], e.spans[2]),
             row("U203 to L201 · mm", d.spans[0], e.spans[0]),
@@ -335,7 +370,10 @@ fn joint_panel(
               td([
                 a(
                   escape=true,
-                  href="/?source=t2-l&view=copper&net=" + pcb_encode(net),
+                  href="/?source=t2-" +
+                    from.to_lower() +
+                    "&view=copper&net=" +
+                    pcb_encode(net),
                   error(prev),
                 ),
               ]),
@@ -350,17 +388,17 @@ fn joint_panel(
           details([
             summary("USB-C · compare individual sections"),
             p(
-              "Select a section for Rev M copper or its previous impedance error for Rev L. Near length uses the 3W spacing screen. Confirm impedance and crosstalk on hardware.",
+              "Select a section for Rev \{to} copper or its previous impedance error for Rev \{from}. This table samples whole segments at their midpoints. A short parallel overlap can miss the midpoint. Confirm impedance and crosstalk on hardware.",
             ),
             table([
               thead([
                 tr([
                   th("Section"),
-                  th("L ΔΩ"),
-                  th("M ΔΩ"),
-                  th("L near mm"),
-                  th("M near mm"),
-                  th("M sampled mm"),
+                  th(from + " ΔΩ"),
+                  th(to + " ΔΩ"),
+                  th(from + " near mm"),
+                  th(to + " near mm"),
+                  th(to + " sampled mm"),
                 ]),
               ]),
               tbody(rows),
@@ -421,12 +459,23 @@ fn joint_panel(
         "X202 · 24 MHz, 1.8 V, pin 1 open. Confirm the SiTime configuration and startup. LM1 · 0 Ω bring-up link. Verify J6 lands and match the antenna. C209 · 1.60 mm reserved for a 1.45 mm maximum part. Check enclosure clearance.",
       ),
       ..if review.fanout is Some(result) {
-        fan_view(result, url, placed~, respace~, islands~, usb~)
+        fan_view(result, url, placed~, respace~, islands~, usb~, corridor~)
       } else {
         []
       },
       ..if review.returns is Some(nets) {
-        [h_returns(nets, url, fan~, placed~, respace~, islands~, usb~)]
+        [
+          h_returns(
+            nets,
+            url,
+            fan~,
+            placed~,
+            respace~,
+            islands~,
+            usb~,
+            corridor~,
+          ),
+        ]
       } else {
         []
       },

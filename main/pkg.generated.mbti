@@ -94,6 +94,15 @@ type Model
 
 type Msg
 
+#derive(Eq, @json.FromJson)
+type NCorridor
+
+#derive(Eq, @json.FromJson)
+type NRecovery
+
+#derive(Eq, @json.FromJson)
+type NSection
+
 #derive(Eq)
 type PartLibrary
 

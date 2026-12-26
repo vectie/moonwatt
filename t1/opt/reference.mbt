@@ -125,3 +125,47 @@ pub fn coverage(
   }
   { signal_mm, uncovered_mm, by_net, }
 }
+
+///|
+/// Intersect a segment with a fixed polygon instead of rounding partial
+/// gaps to a sampling pitch. Include endpoint heights so horizontal edges
+/// (absent from the ray index) still split vertical and diagonal runs.
+/// Duplicate crossings at bucket boundaries and tangencies have zero span.
+pub fn FillIndex::uncovered(self : FillIndex, t : @t1.Track) -> Double {
+  let x = t.x.to_double()
+  let y = t.y.to_double()
+  let dx = (t.u - t.x).to_double()
+  let dy = (t.v - t.y).to_double()
+  let cuts = [0.0, 1.0]
+  fn add(k : Double) {
+    if k > 0 && k < 1 {
+      cuts.push(k)
+    }
+  }
+  for row in (t.y.min(t.v) / 1000)..<=(t.y.max(t.v) / 1000) {
+    guard self.edges.get(row) is Some(edges) else { continue }
+    for e in edges {
+      if dy != 0 {
+        add((e.y - y) / dy)
+        add((e.v - y) / dy)
+      }
+      let rate = dx - dy * e.slope
+      if rate != 0 {
+        let k = (e.x - x + (y - e.y) * e.slope) / rate
+        let h = y + dy * k
+        if h >= e.y && h <= e.v {
+          add(k)
+        }
+      }
+    }
+  }
+  cuts.sort()
+  let mut missing = 0.0
+  for i in 1..<cuts.length() {
+    let mid = (cuts[i - 1] + cuts[i]) / 2
+    if cuts[i] > cuts[i - 1] && !covered(self.edges, x + dx * mid, y + dy * mid) {
+      missing += cuts[i] - cuts[i - 1]
+    }
+  }
+  length(t) * missing
+}

@@ -7,6 +7,65 @@ fn j_action(
   all : Array[FGroup],
   direct : Set[String],
 ) -> Geometry raise {
+  if step is { "align_usb": true, .. } {
+    guard all.iter().find_first(b => b.roots.contains("TYPEC0_OTG"))
+      is Some(group) else {
+      fail("Missing USB pair")
+    }
+    return n_crossover(g, group, direct)
+  }
+  if step is { "stitch": shift, .. } {
+    let (from, to) : (XY, XY) = @json.from_json(shift)
+    return n_stitch(g, from, to)
+  }
+  if step is { "corridors": selected, .. } {
+    let nets : Array[String] = @json.from_json(selected)
+    return m_corridor(
+      g,
+      all.filter(b => b.roots.any(r => nets.contains(r))),
+      direct,
+    )
+  }
+  if step is { "recover": targets, .. } {
+    return m_launch(
+      g,
+      all,
+      direct,
+      @json.from_json(targets),
+      1.467106,
+      recover=true,
+    )
+  }
+  if step is { "bends": raw, .. } {
+    let splices : Array[(String, String, Array[XY], Array[XY], Int32)] = @json.from_json(
+      raw,
+    )
+    let mut h = g
+    for (n, layer, a, b, w) in splices {
+      guard s_monitored(n) else { fail("Expected a signal") }
+      h = m_splice(h, n, layer, a, b, w)
+    }
+    return h
+  }
+  if step is { "finish": roots, .. } {
+    let mut h = g
+    let list : Array[String] = @json.from_json(roots)
+    for root in list {
+      guard all.iter().find_first(b => b.roots.contains(root)) is Some(group) else {
+        fail("Unknown section")
+      }
+      h = g_match(h, root, group, direct, fine=true)
+      h = g_match(h, root, group, direct, tune_width=true)
+    }
+    if step is { "retime": true, .. } {
+      for group in all {
+        if group.roots.any(r => list.contains(r)) {
+          h = g_window(h, group, direct, surface=true, fine=true)
+        }
+      }
+    }
+    return h
+  }
   if step is { "blank": raw, .. } {
     return l_blank(g, @json.from_json(raw), all, direct)
   }
@@ -110,8 +169,11 @@ fn j_compile(
   respace~ : Bool,
   islands~ : Bool,
   usb~ : Bool = false,
+  corridor~ : Bool = false,
 ) -> Unit raise {
-  let prefix = if usb {
+  let prefix = if corridor {
+    "public/t2-m/T2."
+  } else if usb {
     "public/t2-l/T2."
   } else if islands {
     "public/t2-k/T2."
@@ -131,6 +193,32 @@ fn j_compile(
     let names = fan_regressions(
       @json.parse(@fs.read_file_to_string(prefix + "compare.json")),
     )
+    if corridor {
+      for
+        n in fan_regressions(
+          @json.parse(@fs.read_file_to_string("public/t2-l/T2.compare.json")),
+        ) {
+        names.insert(n)
+      }
+      for
+        (label, p) in [
+          ("K", "public/t2-k/T2."),
+          ("L", "public/t2-l/T2."),
+          ("M", prefix),
+          ("trial", dir + "/T2."),
+        ] {
+        let model = i_baseline(p)
+        let target = t_reference(
+          model,
+          p + "copper.json",
+          clip=true,
+          focus=names,
+        )
+        println(
+          "Clipped " + label + " " + @json.to_json(target.by_net).stringify(),
+        )
+      }
+    }
     // Include newly exposed gaps for sensitivity checks after refill.
     let current = dir + "/T2.compare.json"
     if @fs.path_exists(current) {
@@ -170,11 +258,13 @@ fn j_compile(
   guard islands || !(profile is { "parent": "T2-K", .. }) else {
     fail("Use --resynth for T2-L")
   }
-  guard usb == (profile is { "parent": "T2-L", .. }) else {
-    fail("Rev M requires --usb and Rev L")
+  guard corridor == (profile is { "parent": "T2-M", .. }) &&
+    usb == (profile is { "parent": "T2-L", .. }) else {
+    fail("Use --usb for M from L, --corridor for N from M")
   }
   guard !islands ||
     usb ||
+    corridor ||
     profile is { "parent": "T2-K", .. } ||
     profile is { "try": _, .. } else {
     fail("Rev L requires Rev K")
@@ -216,6 +306,16 @@ fn j_compile(
         }
       }
       let diff = fan_delta(h, attempt) catch { _ => "invalid bore" }
+      if corridor && profile is { "save": true, .. } {
+        println("Corridor " + n_report(g, attempt).stringify())
+        n_preview(g, attempt)
+        let data : Json = {
+          "traces": attempt.traces,
+          "parts": attempt.parts,
+          "planes": attempt.planes,
+        }
+        @fs.write_string_to_file(dir + "/trial-\{i}.json", data.stringify())
+      }
       let missing = if islands {
         let earth = attempt.traces.filter(t => {
           t.net == "GND" && t.layer == "via"
@@ -262,6 +362,7 @@ fn j_compile(
     respace~,
     islands~,
     usb~,
+    corridor~,
   )
   g_drill_check(board, bores, dir + "/T2.kicad_pcb")
 }

@@ -271,6 +271,7 @@ fn t2_export(
   respace~ : Bool = false,
   islands~ : Bool = false,
   usb~ : Bool = false,
+  corridor~ : Bool = false,
   fan~ : Bool = false,
   joint~ : Bool = false,
 ) -> Unit raise {
@@ -285,7 +286,9 @@ fn t2_export(
       .replace_all(old="T1-U", new="T2")
       .replace_all(
         old="T1 / U",
-        new=if usb {
+        new=if corridor {
+          "T2 / N"
+        } else if usb {
           "T2 / M"
         } else if islands {
           "T2 / L"
@@ -316,7 +319,9 @@ fn t2_export(
       .replace_all(old="T1 Compute", new="T2 Compute")
       .replace_all(
         old="(rev \"U\")",
-        new=if usb {
+        new=if corridor {
+          "(rev \"N\")"
+        } else if usb {
           "(rev \"M\")"
         } else if islands {
           "(rev \"L\")"
@@ -353,7 +358,9 @@ fn t2_export(
     if global {
       assembly.replace_all(
         old="T1-U",
-        new=if usb {
+        new=if corridor {
+          "T2-N"
+        } else if usb {
           "T2-M"
         } else if islands {
           "T2-L"

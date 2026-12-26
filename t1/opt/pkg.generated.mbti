@@ -184,6 +184,7 @@ pub struct FillIndex {
 }
 pub fn FillIndex::contains(Self, Int32, Int32) -> Bool
 pub fn FillIndex::new(String) -> Self raise
+pub fn FillIndex::uncovered(Self, @t1.Track) -> Double
 
 #derive(Eq, @json.FromJson, @json.ToJson)
 pub(all) struct LocalReturn {

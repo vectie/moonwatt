@@ -6,7 +6,7 @@ fn fan_regressions(comparison : Json) -> Set[String] raise {
   // population and cannot serve as the baseline for M's four repairs.
   if comparison
     is {
-      "build": { "board": "T2-L", .. },
+      "build": { "board": "T2-L" | "T2-M", .. },
       "review": { "fanout": { "local_growth": Array(growth), .. }, .. },
       ..
     } {
@@ -63,7 +63,8 @@ fn fan_evidence(
   )
   let names = fan_regressions(comparison)
   let placement = comparison is { "build": { "board": "T2-I", .. }, .. }
-  let usb = comparison is { "build": { "board": "T2-L", .. }, .. }
+  let corridor = comparison is { "build": { "board": "T2-M", .. }, .. }
+  let usb = corridor || comparison is { "build": { "board": "T2-L", .. }, .. }
   let islands = usb || comparison is { "build": { "board": "T2-K", .. }, .. }
   let respace = islands ||
     comparison is { "build": { "board": "T2-J", .. }, .. }
@@ -121,7 +122,15 @@ fn fan_evidence(
   // The four coarse K flags are outside the rerouted paths. An unchanged
   // net can differ by less than a single sample. Check both resolutions
   // and require strict improvement for the full board below.
-  let held = if usb {
+  if corridor {
+    println("New targets " + @json.to_json(measured).stringify())
+  }
+  let held = if corridor {
+    // Keep M's >10 µm classification unchanged. Require every new target
+    // to have strictly less missing copper at both pitches, and check
+    // the continuous polygon intersection independently below.
+    nets.all(n => y.by_net[n] < x.by_net[n] && b.by_net[n] < a.by_net[n])
+  } else if usb {
     measured.all(row => row is { "trend": "shorter", .. })
   } else if islands {
     y.uncovered_mm <= x.uncovered_mm + 0.01 &&
@@ -217,6 +226,85 @@ fn fan_evidence(
         }
       }
       out["local_growth"] = @json.to_json(growth)
+      if corridor {
+        guard names.to_array().all(n => !saved.contains(n)) else {
+          fail("Overlapping cohorts")
+        }
+        // Compare every monitored net, including neighbours whose
+        // tracks did not move but now cross a different antipad.
+        let parent = t_reference(old, previous + "copper.json", clip=true)
+        let actual = t_reference(g, prefix + "copper.json", clip=true)
+        let clipped : Array[Json] = []
+        for n in signals {
+          let a = parent.by_net.get(n).unwrap_or(0)
+          let b = actual.by_net[n]
+          if b > a + 0.001 {
+            clipped.push({ "net": n, "prior_mm": a, "now_mm": b })
+          }
+        }
+        out["polygon_growth"] = @json.to_json(clipped)
+        out["polygon_mm"] = @json.to_json([
+          parent.uncovered_mm,
+          actual.uncovered_mm,
+        ])
+        println("Polygon growth " + out["polygon_growth"].stringify())
+        guard actual.uncovered_mm < parent.uncovered_mm && growth.is_empty() else {
+          fail("Whole board or local reference loss")
+        }
+        let rows : Array[Json] = []
+        for (s, cohort) in [("K", group), ("L", nets)] {
+          let anchor = if s == "K" {
+            "public/t2-k/T2."
+          } else {
+            "public/t2-l/T2."
+          }
+          let model = i_baseline(anchor)
+          let known = Set::from_iter(cohort.iter())
+          let fine = t_reference(
+            model,
+            anchor + "copper.json",
+            pitch_um=10,
+            focus=known,
+          )
+          let coarse = t_reference(
+            model,
+            anchor + "copper.json",
+            pitch_um=20,
+            focus=known,
+          )
+          let target = t_reference(
+            model,
+            anchor + "copper.json",
+            clip=true,
+            focus=known,
+          )
+          for n in cohort {
+            let a = fine.by_net[n]
+            let b = coarse.by_net[n]
+            let x = board.by_net[n]
+            let y = current.by_net[n]
+            guard actual.by_net[n] < parent.by_net[n] &&
+              actual.by_net[n] <= target.by_net[n] + 0.001 else {
+              fail("No polygon improvement on " + n)
+            }
+            rows.push({
+              "net": n,
+              "baseline": s,
+              "polygon_m": parent.by_net[n],
+              "target10": a,
+              "target20": b,
+              "now10": x,
+              "now20": y,
+              "polygon_base": target.by_net[n],
+              "polygon_now": actual.by_net[n],
+              "met": x <= a + 0.000001 && y <= b + 0.000001,
+            })
+          }
+        }
+        out["recovery"] = @json.to_json(rows)
+        println("Recovery " + out["recovery"].stringify())
+        println("Growth " + out["local_growth"].stringify())
+      }
     }
     guard (respace || measured.all(row => row is { "trend": "shorter", .. })) &&
       board.uncovered_mm < prior.uncovered_mm else {

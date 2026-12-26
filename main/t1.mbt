@@ -47,6 +47,7 @@ struct T1Desk {
   tree : Bool
   co_place : Bool
   islands : Bool
+  corridor : Bool
   usb : Bool
   respace : Bool
   fanout : Bool
@@ -93,7 +94,7 @@ struct T1Desk {
 fn t1_requested() -> Bool {
   [
     "t1", "t2", "t2-b", "t2-c", "t2-d", "t2-e", "t2-f", "t2-g", "t2-h", "t2-i", "t2-j",
-    "t2-m", "t2-l", "t2-k",
+    "t2-n", "t2-m", "t2-l", "t2-k",
   ].contains(route_param("source")) &&
   !pcb_inspector_requested() &&
   !lab_requested() &&
@@ -144,6 +145,7 @@ fn t1_initial(
   tree~ : Bool = false,
   co_place~ : Bool = false,
   islands~ : Bool = false,
+  corridor~ : Bool = false,
   usb~ : Bool = false,
   respace~ : Bool = false,
   fanout~ : Bool = false,
@@ -160,6 +162,7 @@ fn t1_initial(
     robust,
     co_place,
     islands,
+    corridor,
     usb,
     respace,
     fanout,
@@ -286,7 +289,9 @@ fn t1_initial(
 
 ///|
 fn t1_path(rev : String) -> String {
-  if rev == "T2-M" {
+  if rev == "T2-N" {
+    "/t2-n/T2."
+  } else if rev == "T2-M" {
     "/t2-m/T2."
   } else if rev == "T2-L" {
     "/t2-l/T2."
@@ -623,7 +628,9 @@ fn T1Desk::base_change(m : T1Desk, msg : T1Msg) -> T1Desk {
 
 ///|
 fn t1_plot_url(m : T1Desk) -> String {
-  let url = if m.usb {
+  let url = if m.corridor {
+    "/?source=t2-n&view=" + m.view
+  } else if m.usb {
     "/?source=t2-m&view=" + m.view
   } else if m.islands {
     "/?source=t2-l&view=" + m.view
@@ -666,7 +673,8 @@ fn t1_plot_url(m : T1Desk) -> String {
 ///|
 fn mount_t1() -> Unit {
   let tree = route_param("source") == "t2-c"
-  let usb = route_param("source") == "t2-m"
+  let corridor = route_param("source") == "t2-n"
+  let usb = corridor || route_param("source") == "t2-m"
   let islands = usb || route_param("source") == "t2-l"
   let respace = islands || route_param("source") == "t2-k"
   let co_place = respace || route_param("source") == "t2-j"
@@ -683,7 +691,9 @@ fn mount_t1() -> Unit {
   } else {
     t1_initial("board", rev=route_param("rev")).rev
   }
-  let asset = if usb {
+  let asset = if corridor {
+    "T2-N"
+  } else if usb {
     "T2-M"
   } else if islands {
     "T2-L"
@@ -732,6 +742,7 @@ fn mount_t1() -> Unit {
             robust~,
             co_place~,
             islands~,
+            corridor~,
             usb~,
             respace~,
             fanout~,
@@ -815,7 +826,9 @@ fn mount_t1() -> Unit {
               put(
                 g("document"),
                 "title",
-                (if usb {
+                (if corridor {
+                  "T2 Rev N"
+                } else if usb {
                   "T2 Rev M"
                 } else if islands {
                   "T2 Rev L"

@@ -307,6 +307,30 @@ fn assessment(
                         fail("Stale Rev M evidence")
                       }
                       sources.push(("T2-M", mp))
+                      let np = "public/t2-n/T2."
+                      if @fs.path_exists(np + "compile.json") {
+                        guard @json.parse(
+                            @fs.read_file_to_string(np + "compile.json"),
+                          )
+                          is {
+                            "board": "T2-N",
+                            "joint": {
+                              "source": String(parent_m),
+                              "copper": String(copper_m),
+                              "rules": n_rules,
+                              "profile": { "parent": "T2-M", .. },
+                              "corridor": _,
+                              ..
+                            },
+                            ..
+                          } &&
+                          parent_m == review_hash(mp + "json") &&
+                          copper_m == review_hash(mp + "copper.json") &&
+                          n_rules == @json.to_json(e_rules()) else {
+                          fail("Stale Rev N evidence")
+                        }
+                        sources.push(("T2-N", np))
+                      }
                     }
                   }
                 }

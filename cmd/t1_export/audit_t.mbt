@@ -97,6 +97,7 @@ fn t_reference(
   file : String,
   pitch_um~ : Int32 = 200,
   focus? : Set[String],
+  clip~ : Bool = false,
 ) -> @opt.Coverage raise {
   guard @json.parse(@fs.read_file_to_string(file))
     is { "contours": Array(fills), .. } else {
@@ -120,6 +121,28 @@ fn t_reference(
       None => true
     })
   })
+  if clip {
+    let top = @opt.FillIndex::new(planes["In1.Cu"])
+    let rear = @opt.FillIndex::new(planes["In4.Cu"])
+    let mut signal_mm = 0.0
+    let mut uncovered_mm = 0.0
+    let by_net : Map[String, Double] = Map([])
+    for t in watched {
+      if !@opt.is_signal(t.net) {
+        continue
+      }
+      let fill = if t.layer == "F.Cu" || t.layer == "In2.Cu" {
+        top
+      } else {
+        rear
+      }
+      let mm = fill.uncovered(t)
+      signal_mm += @opt.length(t)
+      uncovered_mm += mm
+      by_net[t.net] = by_net.get(t.net).unwrap_or(0) + mm
+    }
+    return { signal_mm, uncovered_mm, by_net, }
+  }
   @opt.coverage(
     watched.map(t => {
       ..t,

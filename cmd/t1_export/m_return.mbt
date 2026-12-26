@@ -71,6 +71,7 @@ fn m_launch(
   targets : Array[String],
   limit : Double,
   refit~ : Bool = false,
+  recover~ : Bool = false,
 ) -> Geometry raise {
   let mut h = board
   let grounds = h.traces.filter(t => t.net == "GND" && t.layer == "via")
@@ -80,7 +81,7 @@ fn m_launch(
     }
     let n = via.net
     let remote = @opt.reference_gap(via, h.parts, grounds).unwrap_or(99) > limit
-    if !remote && !targets.contains(n) {
+    if (!remote || recover) && !targets.contains(n) {
       continue
     }
     let runs = g_runs(h, n)
@@ -118,13 +119,14 @@ fn m_launch(
         if t != via || k == 0 || k + 1 >= path.length() {
           continue
         }
-        let reach = if refit { 0 } else { 7 }
+        let reach = if refit { 0 } else if recover { 10 } else { 7 }
         for dx in -reach..<=reach {
           for dy in -reach..<=reach {
             let x = t.x + dx * RS
             let y = t.y + dy * RS
             let v = { ..t, x, y, u: x, v: y, }
-            if @opt.reference_gap(v, h.parts, grounds).unwrap_or(99) > limit ||
+            if @opt.reference_gap(v, h.parts, grounds).unwrap_or(99) >
+              (if recover && n == "USB3_OTG0_SSTX1_N" { 1.92 } else { limit }) ||
               !h_clear(router, n, "via", x, y, 205) ||
               frame.parts.any(p => {
                 p.pads.any(a => a.drill > 0 && i_land_gap(p, a, x, y) < 401)
@@ -155,7 +157,14 @@ fn m_launch(
                 let delta = k_sum(g_octant(left, p, (x, y), true)) +
                   k_sum(g_octant(right, (x, y), q, true)) -
                   k_sum(orig)
-                if delta.abs() > (if remote || refit { 0.00001 } else { 0.5 }) {
+                if delta.abs() >
+                  (if recover {
+                    1.2
+                  } else if remote || refit {
+                    0.00001
+                  } else {
+                    0.5
+                  }) {
                   continue
                 }
                 let slide = (
@@ -164,7 +173,9 @@ fn m_launch(
                   dx == 0 &&
                   dy == 0 &&
                   delta.abs() < 0.00001
-                let ls = if slide {
+                let ls = if recover {
+                  n_arms(left, p, (x, y), true)
+                } else if slide {
                   m_shapes(left, (x, y))
                 } else {
                   [
@@ -176,12 +187,14 @@ fn m_launch(
                   if (
                       head.last() is Some(z) &&
                       z.layer == left.layer &&
-                      !g_smooth(z, l[0])
+                      !n_join(z, l[0], recover)
                     ) ||
                     !l.all(s => e_clear(frame, s)) {
                     continue
                   }
-                  let rs = if slide {
+                  let rs = if recover {
+                    n_arms(right, (x, y), q, false)
+                  } else if slide {
                     m_shapes({ ..right, x, y, }, q)
                   } else {
                     [
@@ -193,7 +206,7 @@ fn m_launch(
                     if (
                         tail is [z, ..] &&
                         z.layer == right.layer &&
-                        !g_smooth(r.last().unwrap(), z)
+                        !n_join(r.last().unwrap(), z, recover)
                       ) ||
                       !r.all(s => e_clear(frame, s)) {
                       continue
@@ -203,9 +216,15 @@ fn m_launch(
                     let next = runs.flatten()
                     runs[id] = path
                     let exposure = m_shadow(next, v)
-                    let score = exposure +
+                    let score = if recover {
+                      exposure +
+                      0.0001 * (dx.abs() + dy.abs()).to_double() +
+                      delta.abs() * 0.005
+                    } else {
+                      exposure +
                       0.0002 * (dx.abs() + dy.abs()).to_double() +
                       delta.abs() * 0.02
+                    }
                     if score >= best ||
                       next
                       .filter(s => s.layer != "via" && to_segment(s, x, y) < 1)
@@ -217,8 +236,11 @@ fn m_launch(
                     if now.outside() ||
                       now.coupled <= 0 ||
                       now.worst > prev.worst.max(now.target.to_double() * 0.095) ||
-                      now.spacing >
-                      prev.spacing + (if refit { 0.00001 } else { 0.8 }) {
+                      (
+                        !recover &&
+                        now.spacing >
+                        prev.spacing + (if refit { 0.00001 } else { 0.8 })
+                      ) {
                       continue
                     }
                     let mut trial = {
@@ -226,15 +248,20 @@ fn m_launch(
                       traces: h.traces.filter(s => s.net != n) + next,
                     }
                     if delta.abs() > 0.00001 {
-                      if group.keys.length() != 1 {
+                      if !recover && group.keys.length() != 1 {
                         continue
+                      }
+                      let tune = if recover && group.keys.length() > 1 {
+                        { ..group, nets: ["USB2_OTG0_D_P", "USB2_OTG0_D_N"], }
+                      } else {
+                        group
                       }
                       trial = g_window(
                         trial,
-                        group,
+                        tune,
                         surface=true,
                         direct,
-                        phase=true,
+                        phase=!recover,
                         fine=true,
                       ) catch {
                         _ => continue
@@ -246,7 +273,7 @@ fn m_launch(
                       let check = screen(tuned)
                       if check.outside() ||
                         check.coupled <= 0 ||
-                        check.spacing > prev.spacing + 0.8 {
+                        (!recover && check.spacing > prev.spacing + 0.8) {
                         continue
                       }
                     }
@@ -258,7 +285,8 @@ fn m_launch(
                         pair.gap() == 0 &&
                         old.any(o => {
                           o.name == key &&
-                          o.delay() + 0.02 >= pair.delay() &&
+                          o.delay() + (if recover { 0.012 } else { 0.02 }) >=
+                          pair.delay() &&
                           o.legs[0].vias == pair.legs[0].vias
                         })
                       }) {
@@ -276,7 +304,8 @@ fn m_launch(
     }
     if choice is Some((trial, v, exp)) {
       let cost = m_spacing(trial) - m_spacing(h)
-      if (refit && cost <= 0.00001) ||
+      if recover ||
+        (refit && cost <= 0.00001) ||
         (!refit && (remote || cost <= 0.8 || start - exp > 0.08)) {
         println(
           "Launch " +

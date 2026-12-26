@@ -23,6 +23,9 @@ struct FanoutConflict {
 ///|
 #derive(Eq, FromJson)
 struct FanoutReview {
+  recovery : Array[NRecovery]?
+  polygon_mm : Array[Double]?
+  polygon_growth : Array[PriorGap]?
   prior_growth : Array[FanoutGrowth]?
   whole20_mm : Array[Double]?
   local_growth : Array[FanoutGrowth]?
@@ -64,10 +67,13 @@ fn fan_view(
   url : String,
   placed~ : Bool = false,
   islands~ : Bool = false,
+  corridor~ : Bool = false,
   usb~ : Bool = false,
   respace~ : Bool = false,
 ) -> Array[Html] {
-  let from = if usb {
+  let from = if corridor {
+    "M"
+  } else if usb {
     "L"
   } else if islands {
     "K"
@@ -78,7 +84,9 @@ fn fan_view(
   } else {
     "H"
   }
-  let to = if usb {
+  let to = if corridor {
+    "N"
+  } else if usb {
     "M"
   } else if islands {
     "L"
@@ -122,6 +130,57 @@ fn fan_view(
           " mm.",
         ),
       ]
+    } else {
+      []
+    },
+    ..if f.polygon_mm is Some([m_total, n_total]) &&
+      f.polygon_growth is Some(exceptions) {
+      let rows = exceptions.map(gap => {
+        let query = "copper&net=" + pcb_encode(gap.net)
+        tr([
+          td([a(escape=true, href=url + query, gap.net)]),
+          td([
+            a(
+              escape=true,
+              href="/?source=t2-m&view=" + query,
+              pi_round3(gap.prior_mm),
+            ),
+          ]),
+          td(pi_round3(gap.now_mm)),
+          td(pi_round3((gap.now_mm - gap.prior_mm) * 1000)),
+        ])
+      })
+      [
+        p(
+          "Polygon intersection · all monitored nets · " +
+          n_delta(m_total, n_total) +
+          " mm. " +
+          rows.length().to_string() +
+          " nets increased by more than 1 µm.",
+        ),
+        ..if rows.is_empty() {
+          []
+        } else {
+          [
+            table([
+              thead([
+                tr([
+                  th("Open Rev N"),
+                  th("M · mm"),
+                  th("N · mm"),
+                  th("Increase · µm"),
+                ]),
+              ]),
+              tbody(rows),
+            ]),
+          ]
+        },
+      ]
+    } else {
+      []
+    },
+    ..if f.recovery is Some(records) {
+      n_returns(records, url)
     } else {
       []
     },
@@ -253,7 +312,7 @@ fn fan_view(
             [
               th("Net"),
               ..if usb {
-                [th("K · mm")]
+                [th(if corridor { "L · mm" } else { "K · mm" })]
               } else {
                 []
               },
@@ -286,7 +345,12 @@ fn fan_view(
                         td([
                           a(
                             escape=true,
-                            href="/?source=t2-k&view=" + query,
+                            href=(if corridor {
+                                "/?source=t2-l&view="
+                              } else {
+                                "/?source=t2-k&view="
+                              }) +
+                              query,
                             pi_round3(k.prior_mm),
                           ),
                         ]),
@@ -330,7 +394,9 @@ fn fan_view(
             " mm",
           ),
           p(
-            (if usb {
+            (if corridor {
+              "The original K → L"
+            } else if usb {
               "The original J → K"
             } else if islands {
               "The original I → J"

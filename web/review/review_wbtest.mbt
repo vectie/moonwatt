@@ -435,3 +435,51 @@ test "Rev M reports its own blind drill count and links both revisions" {
     )
   }
 }
+
+///|
+test "N remains on hold and compares zero blind holes with M" {
+  guard @json.parse(@fs.read_file_to_string("public/assessment.json"))
+    is { "boards": Array(boards), "regression": Array(changes), .. } &&
+    boards.any(b => b is { "board": "T2-N", "decision": "HOLD", .. }) &&
+    changes.iter().find_first(v => v is { "to": "T2-N", .. })
+    is Some({ "from": "T2-M", "changes": Array(rows), .. }) else {
+    fail("Missing M to N comparison")
+  }
+  // Comparisons contain only changes. Verify both absolute values and
+  // guard against displaying unchanged spans as a new improvement.
+  assert_false(rows.any(r => r is { "key": "制造/盲孔数量", .. }))
+  assert_true(
+    rows.any(r => {
+      r
+      is {
+        "key": "制造/过孔数",
+        "before": 1768,
+        "after": 1761,
+        "result": "better",
+        ..
+      }
+    }),
+  )
+  for name in ["T2-M", "T2-N"] {
+    guard boards
+      .iter()
+      .find_first(b => b is { "board": String(id), .. } && id == name)
+      is Some({ "checks": Array(checks), .. }) else {
+      fail("Missing board " + name)
+    }
+    assert_true(
+      checks.any(c => {
+        c is { "domain": "制造", "key": "盲孔数量", "value": 0, .. }
+      }),
+    )
+    let path = "public/" + name.to_lower() + "/T2.json"
+    assert_true(
+      @json.parse(@fs.read_file_to_string(path)) is { "bores": [], .. },
+    )
+  }
+  let html = @fs.read_file_to_string("public/review.html")
+  for rev in ["m", "n"] {
+    assert_true(html.contains("t2-" + rev + "/T2.review.zip"))
+    assert_true(html.contains("source=t2-" + rev + "&amp;view=compare"))
+  }
+}

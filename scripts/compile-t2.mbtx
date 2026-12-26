@@ -26,8 +26,9 @@ async fn main {
   let args = @env.args()
   let global = args.contains("--global")
   let tree = args.contains("--rev-c")
+  let corridor = args.contains("--rev-n")
   let usb = args.contains("--rev-m")
-  let islands = usb || args.contains("--rev-l")
+  let islands = corridor || usb || args.contains("--rev-l")
   let respace = islands || args.contains("--rev-k")
   let layout = respace || args.contains("--rev-j")
   let fan = layout || args.contains("--rev-i")
@@ -44,11 +45,20 @@ async fn main {
       x != "--rev-d" &&
       x != "--rev-e" &&
       x != "--rev-f" &&
-      x != "--rev-g" && x != "--rev-h" && x != "--rev-i" && x != "--rev-j" && x != "--rev-k" && x != "--rev-l" && x != "--rev-m"
+      x != "--rev-g" &&
+      x != "--rev-h" &&
+      x != "--rev-i" &&
+      x != "--rev-j" &&
+      x != "--rev-k" &&
+      x != "--rev-l" &&
+      x != "--rev-m" &&
+      x != "--rev-n"
     }) {
     [_, path, ..] => path
     _ =>
-      if usb {
+      if corridor {
+        "designs/t2-n.json"
+      } else if usb {
         "designs/t2-m.json"
       } else if islands {
         "designs/t2-l.json"
@@ -79,7 +89,9 @@ async fn main {
   let command = [
     "run", "cmd/t1_export", "--target", "native", "--release", "--",
   ]
-  let action = if usb {
+  let action = if corridor {
+    "--corridor"
+  } else if usb {
     "--usb"
   } else if islands {
     "--resynth"

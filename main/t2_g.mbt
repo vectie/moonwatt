@@ -17,12 +17,15 @@ fn g_changes(
   paths : Map[String, Array[ULeg]]?,
 ) -> Array[Html] {
   let ordered = review.sequence is Some(_)
-  let usb = review.profile is { "parent": "T2-L", .. }
+  let corridor = review.profile is { "parent": "T2-M", .. }
+  let usb = corridor || review.profile is { "parent": "T2-L", .. }
   let islands = usb || review.profile is { "parent": "T2-K", .. }
   let k = islands || review.profile is { "parent": "T2-J", .. }
   let placed = k || review.profile is { "parent": "T2-I", .. }
   let fan = placed || review.profile is { "parent": "T2-H", .. }
-  let from = if usb {
+  let from = if corridor {
+    "M"
+  } else if usb {
     "L"
   } else if islands {
     "K"
@@ -37,7 +40,9 @@ fn g_changes(
   } else {
     "F"
   }
-  let to = if usb {
+  let to = if corridor {
+    "N"
+  } else if usb {
     "M"
   } else if islands {
     "L"

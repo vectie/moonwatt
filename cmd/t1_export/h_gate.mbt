@@ -7,9 +7,14 @@ fn h_compile(
   respace~ : Bool = false,
   fan~ : Bool = false,
 ) -> (Geometry, Json, Array[GBore]) raise {
+  let corridor = respace && profile is { "parent": "T2-M", .. }
   let usb = respace && profile is { "parent": "T2-L", .. }
-  let islands = usb || (respace && profile is { "parent": "T2-K", .. })
-  let prefix = if usb {
+  let islands = corridor ||
+    usb ||
+    (respace && profile is { "parent": "T2-K", .. })
+  let prefix = if corridor {
+    "public/t2-m/T2."
+  } else if usb {
     "public/t2-l/T2."
   } else if islands {
     "public/t2-k/T2."
@@ -22,7 +27,9 @@ fn h_compile(
   } else {
     "public/t2-g/T2."
   }
-  let parent = if usb {
+  let parent = if corridor {
+    "T2-M"
+  } else if usb {
     "T2-L"
   } else if islands {
     "T2-K"
@@ -68,127 +75,136 @@ fn h_compile(
     h = h_change(h, step, b, direct)
     println(root + " " + h_show(h, b, direct))
   }
-  if fan {
-    if profile is { "shorten": Array(names), .. } {
-      for id in names {
-        guard id is String(n) && g_control(n) && !s_monitored(n) else {
-          fail("Not an auxiliary line")
-        }
-        h = g_direct(h, n, saving=true)
-      }
-    }
-    h = g_compact(h, matched=layout)
-  } else {
-    h = g_direct(h, "SARADC_VIN0_BOOT", saving=true)
-  }
-  let radius = if islands { 1.4674 } else if respace { 1.4686 } else { 1.47 }
-  if respace {
-    h = k_ground_trim(h)
-  }
-  h = if fan {
-    fan_ground(g_slide(h), base, radius~)
-  } else {
-    g_stitch(g_slide(h))
-  }
-  h = h_compact(h, all, direct)
-  let r = { ..k_router(h), width: 122000, }
-  global_returns(r, spec, additional=high_repairs(h))
-  h = g_retire({ ..h, traces: r.traces, }, base, radius~)
-  if fan {
-    h = fan_reduce(h, base)
-  }
-  h = h_drill_clearance(
-    h,
-    Set::from_iter(all.map(b => b.nets).flatten().iter()),
-  )
-  if layout {
-    h = j_spacing(h, all, direct)
-    if profile is { "refine": true, .. } {
-      h = j_spacing(g_prune(h), all, direct, extended=true)
-    }
-  }
-  if islands {
-    h = l_land_clearance(h, base, all)
-  }
-  if usb {
-    h = m_corridor(h, all, direct)
-    h = m_corridor(h, all, direct)
-    if profile is { "relief": moves, .. } {
-      let moves : Array[(XY, XY)] = @json.from_json(moves)
-      for (origin, goal) in moves {
-        h = m_relief(h, origin, goal)
-      }
-    }
-    for group in all {
-      if group.nets.contains("TYPEC0_TX2_N") {
-        h = m_tree(h, "TYPEC0_TX2_N", group, direct)
-      }
-    }
-    let affected = fan_regressions(
-      @json.parse(@fs.read_file_to_string(prefix + "compare.json")),
-    )
-    h = m_launch(h, all, direct, affected.to_array(), 1.467106)
-    if profile is { "secondary": targets, .. } {
-      h = m_launch(
-        h,
-        all,
-        direct,
-        @json.from_json(targets),
-        1.467106,
-        refit=true,
-      )
-    }
-    h = m_trim(h, all, direct)
-    if profile is { "splices": _, .. } {
-      h = m_unfold(h, all, direct, profile)
-    }
-    h = fan_ground(h, base, radius=1.467106)
-    let trim_widths = profile is { "trim_widths": true, .. }
-    let spacing_cap = m_spacing(base) - 1.0
-    for b in all {
-      for root in b.roots {
-        if !(root.has_prefix("USB") || root.has_prefix("TYPEC")) {
-          continue
-        }
-        let tuned = g_match(h, root, b, direct, tune_width=true)
-        if tuned.traces == h.traces {
-          continue
-        }
-        let check = RAudit::new(h.parts, Set([]))
-        check.pairs(h)
-        let initial = check.screens[root]
-        let before = check.screens
-          .values()
-          .fold(init=0.0, (s, v) => s + v.spacing)
-        check.pairs(tuned)
-        let next = check.screens[root]
-        // One ohm of improvement per extra mm of exposure. Leave
-        // at least a millimetre of board-wide headroom vs the parent.
-        let spacing = check.screens
-          .values()
-          .fold(init=0.0, (s, v) => s + v.spacing)
-        let cap = if trim_widths {
-          (before + initial.worst - next.worst).min(spacing_cap)
-        } else {
-          before + 0.1
-        }
-        if next.worst < initial.worst &&
-          next.coupled >= initial.coupled &&
-          spacing <= cap {
-          h = tuned
-        }
-      }
-    }
-    if trim_widths {
-      h = m_widths(h)
-    }
+  if corridor {
     m_check_forks(h)
+    h = fan_ground(h, base, radius=1.467106)
+    h = h_drill_clearance(
+      h,
+      Set::from_iter(all.map(b => b.nets).flatten().iter()),
+    )
+  } else {
+    if fan {
+      if profile is { "shorten": Array(names), .. } {
+        for id in names {
+          guard id is String(n) && g_control(n) && !s_monitored(n) else {
+            fail("Not an auxiliary line")
+          }
+          h = g_direct(h, n, saving=true)
+        }
+      }
+      h = g_compact(h, matched=layout)
+    } else {
+      h = g_direct(h, "SARADC_VIN0_BOOT", saving=true)
+    }
+    let radius = if islands { 1.4674 } else if respace { 1.4686 } else { 1.47 }
+    if respace {
+      h = k_ground_trim(h)
+    }
+    h = if fan {
+      fan_ground(g_slide(h), base, radius~)
+    } else {
+      g_stitch(g_slide(h))
+    }
+    h = h_compact(h, all, direct)
+    let r = { ..k_router(h), width: 122000, }
+    global_returns(r, spec, additional=high_repairs(h))
+    h = g_retire({ ..h, traces: r.traces, }, base, radius~)
+    if fan {
+      h = fan_reduce(h, base)
+    }
+    h = h_drill_clearance(
+      h,
+      Set::from_iter(all.map(b => b.nets).flatten().iter()),
+    )
+    if layout {
+      h = j_spacing(h, all, direct)
+      if profile is { "refine": true, .. } {
+        h = j_spacing(g_prune(h), all, direct, extended=true)
+      }
+    }
+    if islands {
+      h = l_land_clearance(h, base, all)
+    }
+    if usb {
+      h = m_corridor(h, all, direct)
+      h = m_corridor(h, all, direct)
+      if profile is { "relief": moves, .. } {
+        let moves : Array[(XY, XY)] = @json.from_json(moves)
+        for (origin, goal) in moves {
+          h = m_relief(h, origin, goal)
+        }
+      }
+      for group in all {
+        if group.nets.contains("TYPEC0_TX2_N") {
+          h = m_tree(h, "TYPEC0_TX2_N", group, direct)
+        }
+      }
+      let affected = fan_regressions(
+        @json.parse(@fs.read_file_to_string(prefix + "compare.json")),
+      )
+      h = m_launch(h, all, direct, affected.to_array(), 1.467106)
+      if profile is { "secondary": targets, .. } {
+        h = m_launch(
+          h,
+          all,
+          direct,
+          @json.from_json(targets),
+          1.467106,
+          refit=true,
+        )
+      }
+      h = m_trim(h, all, direct)
+      if profile is { "splices": _, .. } {
+        h = m_unfold(h, all, direct, profile)
+      }
+      h = fan_ground(h, base, radius=1.467106)
+      let trim_widths = profile is { "trim_widths": true, .. }
+      let spacing_cap = m_spacing(base) - 1.0
+      for b in all {
+        for root in b.roots {
+          if !(root.has_prefix("USB") || root.has_prefix("TYPEC")) {
+            continue
+          }
+          let tuned = g_match(h, root, b, direct, tune_width=true)
+          if tuned.traces == h.traces {
+            continue
+          }
+          let check = RAudit::new(h.parts, Set([]))
+          check.pairs(h)
+          let initial = check.screens[root]
+          let before = check.screens
+            .values()
+            .fold(init=0.0, (s, v) => s + v.spacing)
+          check.pairs(tuned)
+          let next = check.screens[root]
+          // One ohm of improvement per extra mm of exposure. Leave
+          // at least a millimetre of board-wide headroom vs the parent.
+          let spacing = check.screens
+            .values()
+            .fold(init=0.0, (s, v) => s + v.spacing)
+          let cap = if trim_widths {
+            (before + initial.worst - next.worst).min(spacing_cap)
+          } else {
+            before + 0.1
+          }
+          if next.worst < initial.worst &&
+            next.coupled >= initial.coupled &&
+            spacing <= cap {
+            h = tuned
+          }
+        }
+      }
+      if trim_widths {
+        h = m_widths(h)
+      }
+      m_check_forks(h)
+    }
   }
   let bores = g_bores(h)
   let before = e_summary(base, keys, mapping, bores=original)
   let after = e_summary(h, keys, mapping, bores~)
   if fan && after is Object(data) {
-    if usb && data["samples"] is Array(zz) {
+    if (corridor || usb) && data["samples"] is Array(zz) {
       for z in zz {
         if z
           is {
@@ -217,6 +233,18 @@ fn h_compile(
     let b = h_seq(h, n, side)
     let prev = e_pair(base, key, direct)
     let pair = e_pair(h, key, direct)
+    if corridor {
+      // Restrict the delay trade to the receive corridor itself. The two
+      // shared USB branches must also retain their prior endpoint timing.
+      let limit = if key.has_prefix("USB3_OTG0_SSRX1") {
+        0.02
+      } else {
+        prev.delay() + 0.000001
+      }
+      guard pair.delay() <= limit && pair.legs[0].vias <= prev.legs[0].vias else {
+        fail("Receive corridor affected delay or via count on " + key)
+      }
+    }
     let hdmi = key.has_prefix("HDMI_TX_D2") || key == "HDMI_TX_SBD"
     guard a != "" &&
       a == b &&
@@ -248,6 +276,7 @@ fn h_compile(
         let next = h.traces.filter(t => t.net == r.0)
         orig == next ||
         (
+          !corridor &&
           islands &&
           l_rail(r.0) &&
           k_sum(next) <= k_sum(orig) + 0.000001 &&
@@ -266,7 +295,11 @@ fn h_compile(
     cfg.max_stubs == 0 &&
     keys.length() == 42 &&
     t_channels(h, direct~).length() == 42 &&
-    bores.length() < original.length() &&
+    (if corridor {
+      bores.is_empty() && original.is_empty()
+    } else {
+      bores.length() < original.length()
+    }) &&
     h.planes == base.planes &&
     h.parts.length() == base.parts.length() else {
     fail("Stack or interface regression")
@@ -306,7 +339,7 @@ fn h_compile(
     fail("Reserved copper changed")
   }
   let transfers = h.traces.filter(t => t.layer == "via" && s_monitored(t.net))
-  let return_limit = if usb {
+  let return_limit = if corridor || usb {
     cfg.max_return_mm.min(1.467107)
   } else if islands {
     cfg.max_return_mm.min(1.467413)
@@ -326,7 +359,9 @@ fn h_compile(
     println("transitions " + transfers.length().to_string())
   }
   guard transfers.length() <=
-    (if usb {
+    (if corridor {
+      331
+    } else if usb {
       335
     } else if islands {
       346
@@ -385,7 +420,9 @@ fn h_compile(
       })
     }
   }
-  obj["board"] = if usb {
+  obj["board"] = if corridor {
+    "T2-N"
+  } else if usb {
     "T2-M"
   } else if islands {
     "T2-L"
@@ -411,6 +448,11 @@ fn h_compile(
     "blind": bores.length(),
     "moves": moved,
     "parent_uncovered_mm": t_reference(base, prefix + "copper.json").uncovered_mm,
+  }
+  if corridor && obj["joint"] is Object(j) {
+    let report = n_report(base, h)
+    n_gate(report)
+    j["corridor"] = report
   }
   obj["compiled"] = @json.to_json(@compiler.measure(model, spec))
   obj["rerouted"] = @json.to_json(changed)

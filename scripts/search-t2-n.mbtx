@@ -1,0 +1,244 @@
+----
+import {
+  "moonbitlang/core/env",
+  "moonbitlang/x/fs",
+  "moonbitlang/async/shell",
+}
+----
+
+///|
+async fn main {
+  guard @env.args() is [_, mode, dir] else {
+    fail("Expected zone and scratch directory")
+  }
+  let options : Array[Json] = []
+  let rx : Array[Json] = [
+    ["P3:3", "01", "R309:1"],
+    ["P3:5", "01", "R310:1"],
+    ["J33:B11", "01", "DT218:5", "1", "DT218:6", "101", "R310:2"],
+    ["J33:B10", "01", "DT218:4", "1", "DT218:7", "101", "R309:2"],
+  ]
+  let tx : Array[Json] = [
+    ["J33:B2", "01", "DT220:1", "1", "DT220:10", "1", "C289:2"],
+    ["J33:B3", "01", "DT220:2", "1", "DT220:9", "1", "C288:2"],
+  ]
+  match mode {
+    "lanes" =>
+      for j in 0..<5 {
+        for i in 0..<12 {
+          let x = [12400, 12560, 12480, 12640, 12480][j]
+          let y = [68880, 68560, 68800, 68480, 68640][j]
+          let gap = [320, 320, 400, 320, 320][j]
+          let release : Array[String] = if i % 3 == 0 {
+            []
+          } else {
+            ["NetR101_2", "TYPEC0_PWREN", "USB2_OTG0_VBUSDET", "TYPEC0_CC1"]
+          }
+          let paths : Array[Json] = [
+            ["P3:3", "0", "@n", "01", "R309:1"],
+            ["P3:5", "0", "@p", "01", "R310:1"],
+          ]
+          let forks : Array[Json] = [
+            ["@n", "USB3_OTG0_SSRX1_N", x, y, 0],
+            ["@p", "USB3_OTG0_SSRX1_P", x - gap, y, 0],
+          ]
+          options.push({
+            "blank": {
+              "routes": paths,
+              "seed": i,
+              "forks": forks,
+              "release": release,
+              "exact_drill": true,
+              "passes": 22,
+              "sites": [],
+              "protect": 20,
+              "fast": true,
+              "anchor": true,
+            },
+          })
+        }
+      }
+    "bank" | "relay" => {
+      let bank = mode == "bank"
+      for
+        (x, y) in (if bank {
+          [
+            (6880, 74560),
+            (6080, 73760),
+            (8000, 75680),
+            (4160, 74080),
+            (5440, 75760),
+            (4800, 73200),
+            (7360, 72480),
+            (5920, 72000),
+            (5920, 77040),
+          ]
+        } else {
+          [
+            (12800, 67520),
+            (12800, 64000),
+            (14080, 64000),
+            (12640, 61120),
+            (14720, 66400),
+            (11200, 68000),
+            (13600, 68160),
+            (12000, 65520),
+            (15680, 65040),
+            (11680, 61520),
+            (14080, 69120),
+          ]
+        }) {
+        for i in 0..<8 {
+          let order = if i % 2 == 0 { 1 } else { -1 }
+          let names = if bank { ("C288", "C289") } else { ("R309", "R310") }
+          let site : Array[Json] = [
+            {
+              "id": names.0,
+              "x": x,
+              "y": y - 400 * order,
+              "rotate": 0,
+              "range": 1800,
+            },
+            {
+              "id": names.1,
+              "x": x,
+              "y": y + 400 * order,
+              "rotate": 0,
+              "range": 1800,
+            },
+          ]
+          let code = if i % 4 >= 2 { "101" } else { "1" }
+          let paths : Array[Json] = if bank {
+            tx + [["P3:21", "01", "C289:1"], ["P3:23", "01", "C288:1"]]
+          } else {
+            [
+              rx[0],
+              rx[1],
+              ["J33:B11", "01", "DT218:5", "1", "DT218:6", code, "R310:2"],
+              ["J33:B10", "01", "DT218:4", "1", "DT218:7", code, "R309:2"],
+            ]
+          }
+          let release : Array[String] = if bank {
+            if i % 4 >= 2 {
+              ["NetR102_1"]
+            } else {
+              []
+            }
+          } else if i >= 4 {
+            ["NetR101_2", "TYPEC0_PWREN", "USB2_OTG0_VBUSDET", "TYPEC0_CC1"]
+          } else {
+            []
+          }
+          options.push({
+            "blank": {
+              "routes": paths,
+              "seed": i,
+              "release": release,
+              "exact_drill": true,
+              "passes": 31,
+              "sites": site,
+              "protect": 24,
+              "fast": true,
+              "anchor": true,
+            },
+          })
+        }
+      }
+    }
+    "tx" =>
+      for i in 0..<12 {
+        let extra : Array[Json] = if i % 3 == 0 {
+          []
+        } else {
+          ["NetR102_1", "TYPEC0_CC2"]
+        }
+        let site : Array[Json] = if i % 3 == 2 {
+          [{ "id": "DT220", "x": 6960, "y": 74240, "rotate": 0, "range": 2800 }]
+        } else {
+          []
+        }
+        options.push({
+          "blank": {
+            "routes": tx,
+            "seed": i,
+            "release": extra,
+            "exact_drill": true,
+            "passes": 16,
+            "sites": site,
+            "protect": 30,
+            "fast": true,
+          },
+        })
+      }
+    "rx" =>
+      for
+        (x, y) in [
+          (12800, 67520),
+          (14240, 68000),
+          (12800, 64000),
+          (14080, 64000),
+          (12640, 61120),
+          (14720, 66400),
+          (11200, 68000),
+          (13600, 68160),
+          (12000, 65520),
+          (15680, 65040),
+          (11680, 61520),
+          (14080, 69120),
+        ] {
+        for i in [0, 1] {
+          let order = if i == 0 { 1 } else { -1 }
+          let site : Array[Json] = [
+            {
+              "id": "R309",
+              "x": x,
+              "y": y - 400 * order,
+              "rotate": 0,
+              "range": 2100,
+            },
+            {
+              "id": "R310",
+              "x": x,
+              "y": y + 400 * order,
+              "rotate": 0,
+              "range": 2100,
+            },
+          ]
+          options.push({
+            "blank": {
+              "routes": rx,
+              "seed": i,
+              "release": ["NetR101_2", "TYPEC0_PWREN"],
+              "exact_drill": true,
+              "passes": 19,
+              "sites": site,
+              "protect": 25,
+              "fast": true,
+            },
+          })
+        }
+      }
+    _ => fail("Expected lanes, bank, relay, rx or tx")
+  }
+  if !@fs.path_exists(dir) {
+    @fs.create_dir(dir)
+  }
+  let config : Json = {
+    "parent": "T2-M",
+    "steps": [],
+    "try": options,
+    "save": true,
+  }
+  @fs.write_string_to_file(dir + "/input.json", config.stringify(indent=2))
+  @shell.Cmd("moon", [
+    "run",
+    "cmd/t1_export",
+    "--target",
+    "native",
+    "--release",
+    "--",
+    "--corridor",
+    dir + "/input.json",
+    dir,
+  ]).run()
+}
