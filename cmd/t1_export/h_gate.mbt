@@ -7,7 +7,10 @@ fn h_compile(
   respace~ : Bool = false,
   fan~ : Bool = false,
 ) -> (Geometry, Json, Array[GBore]) raise {
-  let prefix = if respace {
+  let islands = respace && profile is { "parent": "T2-K", .. }
+  let prefix = if islands {
+    "public/t2-k/T2."
+  } else if respace {
     "public/t2-j/T2."
   } else if layout {
     "public/t2-i/T2."
@@ -16,7 +19,9 @@ fn h_compile(
   } else {
     "public/t2-g/T2."
   }
-  let parent = if respace {
+  let parent = if islands {
+    "T2-K"
+  } else if respace {
     "T2-J"
   } else if layout {
     "T2-I"
@@ -71,7 +76,7 @@ fn h_compile(
   } else {
     h = g_direct(h, "SARADC_VIN0_BOOT", saving=true)
   }
-  let radius = if respace { 1.4686 } else { 1.47 }
+  let radius = if islands { 1.4674 } else if respace { 1.4686 } else { 1.47 }
   if respace {
     h = k_ground_trim(h)
   }
@@ -96,6 +101,9 @@ fn h_compile(
     if profile is { "refine": true, .. } {
       h = j_spacing(g_prune(h), all, direct, extended=true)
     }
+  }
+  if islands {
+    h = l_land_clearance(h, base, all)
   }
   let bores = g_bores(h)
   let before = e_summary(base, keys, mapping, bores=original)
@@ -143,8 +151,16 @@ fn h_compile(
   if fan {
     guard (layout || h.parts == base.parts) &&
       spec.rails.all(r => {
-        base.traces.filter(t => t.net == r.0) ==
-        h.traces.filter(t => t.net == r.0)
+        let orig = base.traces.filter(t => t.net == r.0)
+        let next = h.traces.filter(t => t.net == r.0)
+        orig == next ||
+        (
+          islands &&
+          l_rail(r.0) &&
+          k_sum(next) <= k_sum(orig) + 0.000001 &&
+          orig.filter(t => t.layer == "via") ==
+          next.filter(t => t.layer == "via")
+        )
       }) &&
       profile is { "reference_gap_um": 110, .. } else {
       fail("Fanout changed board or pours")
@@ -185,6 +201,9 @@ fn h_compile(
   }
   let active = Set::from_iter(all.map(b => b.nets).flatten().iter())
   fn fixed(t : @t1.Track) {
+    if islands && (l_local(t.net) || l_rail(t.net)) {
+      return false
+    }
     t.net != "GND" &&
     !(fan && g_control(t.net)) &&
     t.net != "SARADC_VIN0_BOOT" &&
@@ -194,7 +213,9 @@ fn h_compile(
     fail("Reserved copper changed")
   }
   let transfers = h.traces.filter(t => t.layer == "via" && s_monitored(t.net))
-  let return_limit = if layout {
+  let return_limit = if islands {
+    cfg.max_return_mm.min(1.467413)
+  } else if layout {
     cfg.max_return_mm.min(1.468605)
   } else if fan {
     cfg.max_return_mm.min(1.494524)
@@ -210,7 +231,17 @@ fn h_compile(
     println("transitions " + transfers.length().to_string())
   }
   guard transfers.length() <=
-    (if respace { 358 } else if layout { 360 } else if fan { 370 } else { 374 }) &&
+    (if islands {
+      346
+    } else if respace {
+      358
+    } else if layout {
+      360
+    } else if fan {
+      370
+    } else {
+      374
+    }) &&
     transfers.all(t => {
       @opt.reference_gap(t, h.parts, h.traces).unwrap_or(999.0) <= return_limit
     }) else {
@@ -257,7 +288,9 @@ fn h_compile(
       })
     }
   }
-  obj["board"] = if respace {
+  obj["board"] = if islands {
+    "T2-L"
+  } else if respace {
     "T2-K"
   } else if layout {
     "T2-J"
@@ -293,7 +326,10 @@ fn h_compile(
   )
   let now = @compiler.measure(model, spec)
   println("rolling up " + @json.to_json(now).stringify())
-  guard now.supply_mm == prev.supply_mm &&
+  guard (
+      now.supply_mm == prev.supply_mm ||
+      (islands && now.supply_mm <= prev.supply_mm)
+    ) &&
     now.can_mm == prev.can_mm &&
     now.return_risks <= prev.return_risks &&
     now.vias <= prev.vias &&

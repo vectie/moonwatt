@@ -1,5 +1,10 @@
 # MoonWatt handoff
 
+## T2 Rev L
+
+- [接口区从空白重布](../T2_REV_L.md)从 K 归档和端子树重建。用 `moon run scripts/compile-t2.mbtx -- --rev-l` 复核。用 `moon run scripts/search-t2-l.mbtx -- usb` 重放试验。局部 OK 只表示找到路径。四孔候选的换层回流和零孔候选的 TX1 时序均未通过整板门槛。
+- 不能只释放 D1。相邻 D2 走线会占用地孔空间，调宽也可能在 C268 处吃掉焊盘间距。先重建完整分支和地端，再做最终间距、整板阻抗、重铺铜及钻孔回读检查。L 仍有 4 条网络在两种细采样下局部退步，优先看 TYPEC0_TX2_N。
+
 ## T2 Rev K
 
 - [接口区与通孔扇出](../T2_REV_K.md)从 J 归档重建。运行 `moon run scripts/compile-t2.mbtx -- --rev-k`。单独用 `moon run cmd/t1_export --target native --release -- --respace designs/t2-k-sites.json .` 统计各组平移最先碰到的约束。不能把固定周围铜线的平移搜索无解外推到整区重布。

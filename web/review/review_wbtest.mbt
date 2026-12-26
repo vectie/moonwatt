@@ -363,3 +363,39 @@ test "Rev K reports its own blind drill count and links both revisions" {
     )
   }
 }
+
+///|
+test "Rev L reports its own blind drill count and links both revisions" {
+  guard @json.parse(@fs.read_file_to_string("public/assessment.json"))
+    is { "boards": Array(boards), "regression": Array(changes), .. } &&
+    boards.any(b => b is { "board": "T2-L", "decision": "HOLD", .. }) &&
+    changes.iter().find_first(v => v is { "to": "T2-L", .. })
+    is Some({ "from": "T2-K", "changes": Array(rows), .. }) else {
+    fail("Missing K to L comparison")
+  }
+  guard @json.parse(@fs.read_file_to_string("public/t2-l/T2.json"))
+    is { "bores": Array(bores), .. } else {
+    fail("Missing drill data")
+  }
+  assert_true(
+    rows.any(c => {
+      c
+      is {
+        "key": "制造/盲孔数量",
+        "before": 22,
+        "after": Number(n, ..),
+        "result": "better",
+        ..
+      } &&
+      n == bores.length().to_double() &&
+      n == 8
+    }),
+  )
+  let report = @fs.read_file_to_string("public/review.html")
+  for rev in ["k", "l"] {
+    assert_true(
+      report.contains("t2-" + rev + "/T2.review.zip") &&
+      report.contains("source=t2-" + rev + "&amp;view=compare"),
+    )
+  }
+}

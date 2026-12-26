@@ -43,6 +43,9 @@ type FaceMark
 type FanoutConflict
 
 #derive(Eq, @json.FromJson)
+type FanoutGrowth
+
+#derive(Eq, @json.FromJson)
 type FanoutNet
 
 #derive(Eq, @json.FromJson)

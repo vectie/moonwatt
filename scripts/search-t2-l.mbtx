@@ -1,0 +1,162 @@
+----
+import {
+  "moonbitlang/core/json",
+  "moonbitlang/core/env",
+  "moonbitlang/x/fs",
+  "moonbitlang/async/shell",
+}
+----
+
+///|
+/// Replay the rejected 4/0 blind-via targets or inspect joint placement
+/// options. The dry-run screen never writes a production board.
+async fn main {
+  guard @env.args() is [_, mode] else { fail("Choose edge, usb, four or zero") }
+  guard @json.parse(@fs.read_file_to_string("designs/t2-l.json"))
+    is Object(profile) &&
+    profile.get("steps") is Some(Array(steps)) &&
+    steps
+    is [
+      {
+        "blank": {
+          "routes": Array(top),
+          "sites": Array(first),
+          "release": Array(ctrl),
+          ..
+        },
+        ..
+      },
+      { "blank": { "routes": Array(low), "sites": Array(second), .. }, .. },
+      _,
+    ] else {
+    fail("Expected the three Rev L windows")
+  }
+  let aux : Array[Json] = [
+    ["J33:A8", "01", "DT221:4", "1", "DT221:7", "1", "R304:1", "1", "C282:2"],
+    ["C282:2", "101", "R300:2"],
+    ["J33:B8", "01", "DT221:5", "1", "DT221:6", "1", "R305:1", "1", "C283:2"],
+    ["DT221:5", "1", "R306:2"],
+  ]
+  let control : Json = [
+    "TYPEC0_CC1", "NetR101_2", "TYPEC0_PWREN", "USB2_OTG0_VBUSDET",
+  ]
+  let otg : Array[Json] = [
+    ["J33:B7", "01", "@n", "10", "J33:A7"],
+    ["@n", "101", "DT221:1", "1", "DT221:10", "101", "R307:2"],
+    ["J33:A6", "0", "J33:B6"],
+    ["J33:A6", "0101", "DT221:9", "1", "DT221:2", "101", "R308:2"],
+  ]
+  let dp : Array[Json] = [
+    ["P3:22", "0101", "C282:1"],
+    ["P3:24", "0101", "C283:1"],
+  ]
+  let rx : Array[Json] = [
+    ["P3:3", "01", "R309:1"],
+    ["P3:5", "01", "R310:1"],
+    ["P3:9", "01", "C287:1"],
+    ["P3:11", "01", "C286:1"],
+    ["P3:20", "01", "R308:1"],
+    ["P3:18", "01", "R307:1"],
+  ]
+  let protect : Array[Json] = [
+    ["J33:B11", "01", "DT218:5", "1", "DT218:6", "101", "R310:2"],
+    ["J33:B10", "01", "DT218:4", "1", "DT218:7", "101", "R309:2"],
+  ]
+  fn fork(seed : Int32, sites : Array[Json], link : Array[Json]) -> Json {
+    {
+      "blank": {
+        "routes": otg + aux + link,
+        "release": control,
+        "sites": sites,
+        "open": [],
+        "seed": seed,
+        "passes": 35,
+        "exact_drill": true,
+        "forks": [["@n", "TYPEC0_OTG_N", 6720, 69440, 1]],
+      },
+    }
+  }
+  fn finish(seed : Int32) -> Json {
+    {
+      "blank": {
+        "routes": rx + aux + protect,
+        "release": control,
+        "sites": [],
+        "open": [[11850, 70800]],
+        "seed": seed,
+        "passes": 35,
+        "returns": true,
+        "exact_drill": true,
+      },
+    }
+  }
+  let trials : Array[Json] = []
+  let four = fork(8, [], dp)
+  match mode {
+    "four" => steps.push(four)
+    "zero" => {
+      steps.push(four)
+      steps.push(finish(6))
+    }
+    "usb" => {
+      trials.push(four)
+      trials.push(
+        fork(
+          5,
+          [{ "id": "DT221", "x": 8160, "y": 64080, "range": 2000, "rotate": 0 }],
+          [],
+        ),
+      )
+      for seed in [0, 4, 6] {
+        trials.push({ "sequence": [four, finish(seed)] })
+      }
+    }
+    "edge" => {
+      let last : Array[Json] = [
+        ["J35:12", "1", "U213:6", "1", "U213:5", "1", "C263:2"],
+        ["U213:5", "101", "R286:1"],
+      ]
+      let release : Array[Json] = [
+        "HDMI_TX_C", "HDMI_TX_SCL", "HDMI_TX_SDA", "HDMI_eARC+", "HDMI_eARC-",
+      ]
+      steps.clear()
+      for dy in [-80, -160, -240, -320, -480, -640, 80, 160] {
+        for x in [12480, 13600] {
+          let clamp : Json = {
+            "id": "U214",
+            "x": x,
+            "y": 44000,
+            "range": 1500,
+            "rotate": 0,
+          }
+          trials.push({
+            "blank": {
+              "routes": top + low + last,
+              "sites": [clamp] + first + second,
+              "release": ctrl + release,
+              "edge": [35, dy],
+              "seed": 1,
+              "passes": 24,
+              "exact_drill": true,
+            },
+          })
+        }
+      }
+    }
+    _ => fail("Choose edge, usb, four or zero")
+  }
+  profile["steps"] = @json.to_json(steps)
+  let file = "_build/t2-l-" + mode + ".json"
+  if !trials.is_empty() {
+    profile["try"] = @json.to_json(trials)
+  }
+  @fs.write_string_to_file(file, @json.to_json(profile).stringify(indent=2))
+  let output = "_build/t2-l-trial-" + mode
+  if !@fs.path_exists(output) {
+    @fs.create_dir(output)
+  }
+  @shell.Cmd("moon", [
+    "run", "cmd/t1_export", "--target", "native", "--release", "--", "--resynth",
+    file, output,
+  ]).run()
+}

@@ -33,10 +33,13 @@ fn h_changes(
   review : JointReview,
   url : String,
 ) -> Array[Html] {
-  let respace = review.profile is { "parent": "T2-J", .. }
+  let islands = review.profile is { "parent": "T2-K", .. }
+  let respace = islands || review.profile is { "parent": "T2-J", .. }
   let placed = respace || review.profile is { "parent": "T2-I", .. }
   let fan = placed || review.profile is { "parent": "T2-H", .. }
-  let from = if respace {
+  let from = if islands {
+    "K"
+  } else if respace {
     "J"
   } else if placed {
     "I"
@@ -45,7 +48,9 @@ fn h_changes(
   } else {
     "G"
   }
-  let to = if respace {
+  let to = if islands {
+    "L"
+  } else if respace {
     "K"
   } else if placed {
     "J"
@@ -189,9 +194,12 @@ fn h_returns(
   url : String,
   fan~ : Bool = false,
   placed~ : Bool = false,
+  islands~ : Bool = false,
   respace~ : Bool = false,
 ) -> Html {
-  let from = if respace {
+  let from = if islands {
+    "K"
+  } else if respace {
     "J"
   } else if placed {
     "I"
@@ -200,7 +208,9 @@ fn h_returns(
   } else {
     "G"
   }
-  let to = if respace {
+  let to = if islands {
+    "L"
+  } else if respace {
     "K"
   } else if placed {
     "J"

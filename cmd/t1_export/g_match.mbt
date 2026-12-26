@@ -6,6 +6,7 @@ fn g_match(
   root : String,
   group : FGroup,
   direct : Set[String],
+  fine~ : Bool = false,
 ) -> Geometry raise {
   let names = [root + "_P", root + "_N"]
   let ids = []
@@ -144,14 +145,15 @@ fn g_match(
               }
               for w = 120
                   w <= 210
-                  w = w + (if slide == 0 && w < 135 { 1 } else { 5 }) {
+                  w = w + (if slide == 0 && (w < 135 || fine) { 1 } else { 5 }) {
                 trial[id] = { ..trial[id], width: w, }
                 if !legal(trial[id]) {
                   break
                 }
                 for v = 120
                     v <= 210
-                    v = v + (if slide == 0 && v < 135 { 1 } else { 5 }) {
+                    v = v +
+                      (if slide == 0 && (v < 135 || fine) { 1 } else { 5 }) {
                   trial[mate] = { ..trial[mate], width: v, }
                   let cost = score(trial)
                   if cost >= value - 0.001 {

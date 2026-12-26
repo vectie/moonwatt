@@ -23,6 +23,8 @@ struct FanoutConflict {
 ///|
 #derive(Eq, FromJson)
 struct FanoutReview {
+  whole20_mm : Array[Double]?
+  local_growth : Array[FanoutGrowth]?
   previous_nets : Array[PriorGap]?
   whole_mm : Array[Double]?
   clock_match_mm : Array[Double]?
@@ -39,6 +41,16 @@ struct FanoutReview {
 
 ///|
 #derive(Eq, FromJson)
+struct FanoutGrowth {
+  net : String
+  prior_mm : Double
+  now_mm : Double
+  prior20 : Double
+  now20 : Double
+}
+
+///|
+#derive(Eq, FromJson)
 struct PriorGap {
   net : String
   prior_mm : Double
@@ -50,10 +62,27 @@ fn fan_view(
   f : FanoutReview,
   url : String,
   placed~ : Bool = false,
+  islands~ : Bool = false,
   respace~ : Bool = false,
 ) -> Array[Html] {
-  let from = if respace { "J" } else if placed { "I" } else { "H" }
-  let to = if respace { "K" } else if placed { "J" } else { "I" }
+  let from = if islands {
+    "K"
+  } else if respace {
+    "J"
+  } else if placed {
+    "I"
+  } else {
+    "H"
+  }
+  let to = if islands {
+    "L"
+  } else if respace {
+    "K"
+  } else if placed {
+    "J"
+  } else {
+    "I"
+  }
   let rows = f.nets.copy()
   rows.sort_by((a, b) => (b.now_mm - b.prior_mm).compare(a.now_mm - a.prior_mm))
   let gained = rows.filter(n => n.trend == "shorter").length()
@@ -86,6 +115,63 @@ fn fan_view(
           pi_round3(new_mm) +
           " mm.",
         ),
+      ]
+    } else {
+      []
+    },
+    ..if islands &&
+      f.local_growth is Some(growth) &&
+      f.whole20_mm is Some([prev20, next20]) {
+      [
+        h3("Longer ground gaps · " + growth.length().to_string() + " nets"),
+        p(
+          "The whole board at 20 µm pitch went from " +
+          pi_round3(prev20) +
+          " to " +
+          pi_round3(next20) +
+          " mm. The table lists local increases above 0.01 mm at both sampling pitches. Select a net to inspect its copper.",
+        ),
+        ..if growth.is_empty() {
+          []
+        } else {
+          [
+            table([
+              thead([
+                tr([
+                  th("Net"),
+                  th("10 µm · K → L (mm)"),
+                  th("20 µm · K → L (mm)"),
+                  th("Previous copper"),
+                ]),
+              ]),
+              tbody(
+                growth.map(finding => {
+                  let query = "copper&net=" + pcb_encode(finding.net)
+                  tr([
+                    td([a(escape=true, href=url + query, finding.net)]),
+                    td(
+                      pi_round3(finding.prior_mm) +
+                      " → " +
+                      pi_round3(finding.now_mm),
+                    ),
+                    td(
+                      pi_round3(finding.prior20) +
+                      " → " +
+                      pi_round3(finding.now20),
+                    ),
+                    td([
+                      a(
+                        escape=true,
+                        href="/?source=t2-k&view=" + query,
+                        "Open Rev K",
+                      ),
+                    ]),
+                  ])
+                }),
+              ),
+            ]),
+          ]
+        },
       ]
     } else {
       []
@@ -188,7 +274,9 @@ fn fan_view(
             " mm",
           ),
           p(
-            (if respace {
+            (if islands {
+              "The original I → J"
+            } else if respace {
               "The original H → I"
             } else {
               "The original G → H"

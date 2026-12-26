@@ -247,7 +247,7 @@ fn h_change(
       guard root is String(n) && b.roots.contains(n) else {
         fail("Invalid match")
       }
-      h = g_match(h, n, b, direct)
+      h = g_match(h, n, b, direct, fine=step is { "micron": true, .. })
     }
   }
   h

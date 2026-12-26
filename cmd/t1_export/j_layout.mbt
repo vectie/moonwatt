@@ -7,6 +7,22 @@ fn j_action(
   all : Array[FGroup],
   direct : Set[String],
 ) -> Geometry raise {
+  if step is { "blank": raw, .. } {
+    return l_blank(g, @json.from_json(raw), all, direct)
+  }
+  if step is { "shortcuts": Array(names), .. } {
+    let mut h = g
+    for id in names {
+      guard id is String(n) && g_control(n) && !s_monitored(n) else {
+        fail("Control only")
+      }
+      let q = g_direct(h, n, saving=true)
+      if q.traces.length() < h.traces.length() {
+        h = q
+      }
+    }
+    return h
+  }
   if step is { "open_ground": Array(sites), "escape": next, .. } {
     let mut h = g
     let ends = []
@@ -88,9 +104,24 @@ fn j_action(
 }
 
 ///|
-fn j_compile(design : String, dir : String, respace~ : Bool) -> Unit raise {
-  let prefix = if respace { "public/t2-j/T2." } else { "public/t2-i/T2." }
+fn j_compile(
+  design : String,
+  dir : String,
+  respace~ : Bool,
+  islands~ : Bool,
+) -> Unit raise {
+  let prefix = if islands {
+    "public/t2-k/T2."
+  } else if respace {
+    "public/t2-j/T2."
+  } else {
+    "public/t2-i/T2."
+  }
   let g = i_baseline(prefix)
+  if islands && ["region", "control", "pair"].contains(design) {
+    fan_probe(g, design)
+    return
+  }
   if design == "gaps" {
     let board = i_baseline(dir + "/T2.")
     let file = dir + "/T2.copper.json"
@@ -129,6 +160,14 @@ fn j_compile(design : String, dir : String, respace~ : Bool) -> Unit raise {
     return
   }
   let profile = @json.parse(@fs.read_file_to_string(design))
+  guard islands || !(profile is { "parent": "T2-K", .. }) else {
+    fail("Use --resynth for T2-L")
+  }
+  guard !islands ||
+    profile is { "parent": "T2-K", .. } ||
+    profile is { "try": _, .. } else {
+    fail("Rev L requires Rev K")
+  }
   if profile is { "try": Array(options), "steps": Array(steps), .. } {
     guard @json.parse(@fs.read_file_to_string(prefix + "compile.json"))
       is { "aliases": raw, .. } else {
@@ -166,7 +205,28 @@ fn j_compile(design : String, dir : String, respace~ : Bool) -> Unit raise {
         }
       }
       let diff = fan_delta(h, attempt) catch { _ => "invalid bore" }
-      println("OK \{i} " + diff + " " + desc.join("|"))
+      let missing = if islands {
+        let earth = attempt.traces.filter(t => {
+          t.net == "GND" && t.layer == "via"
+        })
+        attempt.traces
+        .filter(t => {
+          t.layer == "via" &&
+          s_monitored(t.net) &&
+          @opt.reference_gap(t, attempt.parts, earth).unwrap_or(99) > 1.467413
+        })
+        .map(t => t.net + "@" + pos(t.x, t.y))
+        .join(";")
+      } else {
+        ""
+      }
+      println(
+        "OK \{i} " +
+        diff +
+        " " +
+        desc.join("|") +
+        (if missing == "" { "" } else { " remote=" + missing }),
+      )
     }
     return
   }
@@ -189,6 +249,7 @@ fn j_compile(design : String, dir : String, respace~ : Bool) -> Unit raise {
     fan=true,
     layout=true,
     respace~,
+    islands~,
   )
   g_drill_check(board, bores, dir + "/T2.kicad_pcb")
 }

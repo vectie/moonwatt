@@ -38,10 +38,13 @@ fn t2_review(review : String, dir : String) -> Unit raise {
   let g = i_baseline(prefix)
   let model = @compiler.index(g.parts, g.traces, g.planes)
   let parent = elaborate_t2(spec)
-  let respace = build is { "board": "T2-K", .. }
+  let islands = build is { "board": "T2-L", .. }
+  let respace = islands || build is { "board": "T2-K", .. }
   let layout = respace || build is { "board": "T2-J", .. }
   let fan = layout || build is { "board": "T2-I", .. }
-  let prior_file = if respace {
+  let prior_file = if islands {
+    "public/t2-k/T2."
+  } else if respace {
     "public/t2-j/T2."
   } else if layout {
     "public/t2-i/T2."

@@ -36,8 +36,18 @@ fn fan_evidence(
   )
   let names = fan_regressions(comparison)
   let placement = comparison is { "build": { "board": "T2-I", .. }, .. }
-  let respace = comparison is { "build": { "board": "T2-J", .. }, .. }
-  let count = if respace { 8 } else if placement { 4 } else { 19 }
+  let islands = comparison is { "build": { "board": "T2-K", .. }, .. }
+  let respace = islands ||
+    comparison is { "build": { "board": "T2-J", .. }, .. }
+  let count = if islands {
+    4
+  } else if respace {
+    8
+  } else if placement {
+    4
+  } else {
+    19
+  }
   guard names.length() == count else {
     fail("Unexpected set of parent reference regressions")
   }
@@ -80,9 +90,17 @@ fn fan_evidence(
     })
   }
   let raw = t_pairs(g.parts).fold(init=0, (v, n) => v + t_pair(g, n).stubs)
-  guard raw == holes.length() &&
-    y.uncovered_mm < x.uncovered_mm &&
-    b.uncovered_mm < a.uncovered_mm else {
+  // The four coarse K flags are outside the rerouted paths. An unchanged
+  // net can differ by less than a single sample. Check both resolutions
+  // and require strict improvement for the full board below.
+  let held = if islands {
+    y.uncovered_mm <= x.uncovered_mm + 0.01 &&
+    b.uncovered_mm <= a.uncovered_mm + 0.02 &&
+    measured.all(v => !(v is { "trend": "longer", .. }))
+  } else {
+    y.uncovered_mm < x.uncovered_mm && b.uncovered_mm < a.uncovered_mm
+  }
+  guard raw == holes.length() && held else {
     fail("Reference or bore regression")
   }
   let result : Json = {
@@ -97,7 +115,7 @@ fn fan_evidence(
     "conflicts": fan_conflicts(g, holes),
   }
   if (placement || respace) && result is Object(out) {
-    let earlier = if respace { 4 } else { 19 }
+    let earlier = if islands { 8 } else if respace { 4 } else { 19 }
     guard comparison
       is { "review": { "fanout": { "nets": Array(older), .. }, .. }, .. } &&
       older.length() == earlier else {
@@ -126,6 +144,36 @@ fn fan_evidence(
     )
     out["clock_match_mm"] = @json.to_json([j_clock_error(old), j_clock_error(g)])
     out["whole_mm"] = @json.to_json([prior.uncovered_mm, board.uncovered_mm])
+    if islands {
+      let current = t_reference(g, prefix + "copper.json", pitch_um=20)
+      let previous20 = t_reference(old, previous + "copper.json", pitch_um=20)
+      guard current.uncovered_mm < previous20.uncovered_mm else {
+        fail("No whole-board improvement at 20 µm")
+      }
+      out["whole20_mm"] = @json.to_json([
+        previous20.uncovered_mm,
+        current.uncovered_mm,
+      ])
+      let growth : Array[Json] = []
+      let signals = board.by_net.keys().filter(s_monitored).collect()
+      signals.sort()
+      for n in signals {
+        let old10 = prior.by_net.get(n).unwrap_or(0)
+        let new10 = board.by_net[n]
+        let old20 = previous20.by_net.get(n).unwrap_or(0)
+        let new20 = current.by_net.get(n).unwrap_or(0)
+        if new10 > old10 + 0.01 && new20 > old20 + 0.01 {
+          growth.push({
+            "net": n,
+            "prior_mm": old10,
+            "now_mm": new10,
+            "prior20": old20,
+            "now20": new20,
+          })
+        }
+      }
+      out["local_growth"] = @json.to_json(growth)
+    }
     guard (respace || measured.all(row => row is { "trend": "shorter", .. })) &&
       board.uncovered_mm < prior.uncovered_mm else {
       fail("Target or total ground projection lost at fine pitch")

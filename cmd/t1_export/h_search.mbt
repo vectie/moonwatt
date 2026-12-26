@@ -32,6 +32,8 @@ fn h_walk(
   seed : Int32,
   mask : FixedArray[Bool],
   pad~ : Int32 = 100,
+  market? : SRoute,
+  cells? : Array[Int32],
 ) -> Array[@t1.Track] {
   if seed < 0 || !h_legal(order) {
     return []
@@ -81,6 +83,10 @@ fn h_walk(
       }
       if !rev {
         line.rev_in_place()
+      }
+      if cells is Some(out) {
+        out.append(line)
+        return []
       }
       let result = []
       let mut begin = line[0]
@@ -171,6 +177,16 @@ fn h_walk(
         }
       }
       let mut next = c + (if via { 80 } else if dir >= 4 { 14 } else { 10 })
+      if market is Some(s) {
+        if via && s.own_holes[site] != 0 {
+          continue
+        }
+        let at = if via { 4 * RC + site } else { id }
+        if s.fee < 0 && s.use_count[at] > 0 {
+          continue
+        }
+        next += s.penalty(at) * (if via { 4 } else { 1 })
+      }
       if !via && prev[k] >= 0 && prev[k] / size == z && j - k != k - prev[k] {
         next += bend
       }
