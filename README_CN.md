@@ -1,3 +1,5 @@
+<img align="right" src="assets/moonwatt.svg" width="88" height="88" alt="MoonWatt" />
+
 # MoonWatt
 
 [English](README.md) | [Product Contract](docs/PRODUCT_CONTRACT.md)
