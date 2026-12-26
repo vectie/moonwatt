@@ -172,6 +172,12 @@ type ReferenceDisplay
 #derive(Eq)
 type Review
 
+#derive(Eq, @json.FromJson)
+type SSample
+
+#derive(Eq, @json.FromJson)
+type SStudy
+
 #derive(Eq)
 type ScopeDesk
 

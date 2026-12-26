@@ -7,7 +7,8 @@ fn h_compile(
   respace~ : Bool = false,
   fan~ : Bool = false,
 ) -> (Geometry, Json, Array[GBore]) raise {
-  let balance = respace && profile is { "parent": "T2-Q", .. }
+  let switching = respace && profile is { "parent": "T2-R", .. }
+  let balance = switching || (respace && profile is { "parent": "T2-Q", .. })
   let share = balance || (respace && profile is { "parent": "T2-P", .. })
   let socket = share || (respace && profile is { "parent": "T2-O", .. })
   let auto = socket || (respace && profile is { "parent": "T2-N", .. })
@@ -16,7 +17,9 @@ fn h_compile(
   let islands = corridor ||
     usb ||
     (respace && profile is { "parent": "T2-K", .. })
-  let prefix = if balance {
+  let prefix = if switching {
+    "public/t2-r/T2."
+  } else if balance {
     "public/t2-q/T2."
   } else if share {
     "public/t2-p/T2."
@@ -39,7 +42,9 @@ fn h_compile(
   } else {
     "public/t2-g/T2."
   }
-  let parent = if balance {
+  let parent = if switching {
+    "T2-R"
+  } else if balance {
     "T2-Q"
   } else if share {
     "T2-P"
@@ -79,9 +84,11 @@ fn h_compile(
   keys.sort()
   let all = f_groups(keys, direct)
   guard !auto || (steps.is_empty() && cfg.max_delay_growth_ps == 0) else {
-    fail("O–R require automatic synthesis and no extra delay")
+    fail("O–S require automatic synthesis and no extra delay")
   }
-  let mut h = if balance {
+  let mut h = if switching {
+    ss_route(base)
+  } else if balance {
     rr_route(base)
   } else if share {
     q_power(q_rx(base))
@@ -384,6 +391,9 @@ fn h_compile(
   }
   let active = Set::from_iter(all.map(b => b.nets).flatten().iter())
   fn fixed(t : @t1.Track) {
+    if switching && t.net == "NetR102_1" && t.layer == "B.Cu" {
+      return false
+    }
     if socket && ["IO5", "IO33"].contains(t.net) {
       return false
     }
@@ -462,7 +472,14 @@ fn h_compile(
   }
   if balance {
     guard h.parts == base.parts else { fail("R must preserve placement") }
-    h = { ..h, parts: rr_parts(h.parts), }
+    h = {
+      ..h,
+      parts: if switching {
+        ss_parts(h.parts)
+      } else {
+        rr_parts(h.parts)
+      },
+    }
   }
   let model = @compiler.index(h.parts, h.traces, h.planes)
   let changed = model.nets
@@ -474,7 +491,7 @@ fn h_compile(
   let moved : Array[Json] = []
   for i, p in h.parts {
     let prior = base.parts[i]
-    if p != prior && !balance {
+    if p.x != prior.x || p.y != prior.y || (p != prior && !balance) {
       moved.push({
         "id": p.id,
         "from_x": prior.x,
@@ -484,7 +501,9 @@ fn h_compile(
       })
     }
   }
-  obj["board"] = if balance {
+  obj["board"] = if switching {
+    "T2-S"
+  } else if balance {
     "T2-R"
   } else if share {
     "T2-Q"

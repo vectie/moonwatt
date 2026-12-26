@@ -41,6 +41,7 @@ fn n_delta(a : Double, b : Double) -> String {
 fn n_corridor(
   pair : NCorridor,
   url : String,
+  switching~ : Bool = false,
   balance~ : Bool = false,
   share~ : Bool = false,
   socket~ : Bool = false,
@@ -75,7 +76,9 @@ fn n_corridor(
         td([
           a(
             escape=true,
-            href=(if balance {
+            href=(if switching {
+                "/?source=t2-r&view="
+              } else if balance {
                 "/?source=t2-q&view="
               } else if share {
                 "/?source=t2-p&view="
@@ -87,7 +90,9 @@ fn n_corridor(
                 "/?source=t2-m&view="
               }) +
               query,
-            if balance {
+            if switching {
+              "Rev R"
+            } else if balance {
               "Rev Q"
             } else if share {
               "Rev P"
@@ -105,7 +110,9 @@ fn n_corridor(
   }
   [
     p(
-      if balance {
+      if switching {
+        "SSRX1 · parallel copper · Rev R → S"
+      } else if balance {
         "SSRX1 · parallel copper · Rev Q → R"
       } else if share {
         "SSRX1 · parallel copper · Rev P → Q"
@@ -121,7 +128,9 @@ fn n_corridor(
       thead([
         tr([
           th(
-            if balance {
+            if switching {
+              "Open Rev S"
+            } else if balance {
               "Open Rev R"
             } else if share {
               "Open Rev Q"
@@ -138,7 +147,9 @@ fn n_corridor(
           th("Other nets <3W mm"),
           th("Peak ΔΩ"),
           th(
-            if balance {
+            if switching {
+              "S gap µm"
+            } else if balance {
               "R gap µm"
             } else if share {
               "Q gap µm"
@@ -165,6 +176,7 @@ fn n_corridor(
 fn n_returns(
   records : Array[NRecovery],
   url : String,
+  switching~ : Bool = false,
   balance~ : Bool = false,
   share~ : Bool = false,
   socket~ : Bool = false,
@@ -199,7 +211,9 @@ fn n_returns(
       thead([
         tr([
           th(
-            if balance {
+            if switching {
+              "Open Rev S"
+            } else if balance {
               "Open Rev R"
             } else if share {
               "Open Rev Q"
@@ -215,7 +229,9 @@ fn n_returns(
           th("10 µm · mm"),
           th("20 µm · mm"),
           th(
-            if balance {
+            if switching {
+              "Clipped · base → M → S (mm)"
+            } else if balance {
               "Clipped · base → M → R (mm)"
             } else if share {
               "Clipped · base → M → Q (mm)"

@@ -17,7 +17,8 @@ fn g_changes(
   paths : Map[String, Array[ULeg]]?,
 ) -> Array[Html] {
   let ordered = review.sequence is Some(_)
-  let balance = review.profile is { "parent": "T2-Q", .. }
+  let switching = review.profile is { "parent": "T2-R", .. }
+  let balance = switching || review.profile is { "parent": "T2-Q", .. }
   let share = balance || review.profile is { "parent": "T2-P", .. }
   let socket = share || review.profile is { "parent": "T2-O", .. }
   let auto = socket || review.profile is { "parent": "T2-N", .. }
@@ -27,7 +28,9 @@ fn g_changes(
   let k = islands || review.profile is { "parent": "T2-J", .. }
   let placed = k || review.profile is { "parent": "T2-I", .. }
   let fan = placed || review.profile is { "parent": "T2-H", .. }
-  let from = if balance {
+  let from = if switching {
+    "R"
+  } else if balance {
     "Q"
   } else if share {
     "P"
@@ -52,7 +55,9 @@ fn g_changes(
   } else {
     "F"
   }
-  let to = if balance {
+  let to = if switching {
+    "S"
+  } else if balance {
     "R"
   } else if share {
     "Q"

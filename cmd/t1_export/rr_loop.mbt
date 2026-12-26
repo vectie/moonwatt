@@ -121,13 +121,26 @@ fn rr_loop(
   ambient : Double,
   contacts : Array[Double],
   ron~ : Double = 100.0,
+  switching~ : Bool = false,
+  fixed~ : Bool = false,
+  thermal_scale~ : Double = 1.0,
+  package_rth? : (Double, Double),
+  board_only~ : Bool = false,
 ) -> RLoop raise {
-  guard contacts.length() == 8 && ron > 0 else {
+  guard contacts.length() == 8 && ron > 0 && thermal_scale > 0 else {
     fail("Switch and eight contacts required")
   }
+  let (ja, jb) = package_rth.unwrap_or(
+    if switching {
+      (184.6, 59.9)
+    } else {
+      (175.6, 30.0)
+    },
+  )
+  guard ja > 0 && jb > 0 else { fail("Invalid thermal resistance") }
   let mut temp = Array::make(11, 0.0)
   let links : Array[QEdge] = [
-    { a: 0, b: 1, w: 1000 / 30, },
+    { a: 0, b: 1, w: 1000.0 / jb, },
     { a: 0, b: 2, w: 12, },
   ]
   let bath = Array::make(11, 0.0)
@@ -145,7 +158,17 @@ fn rr_loop(
   let (delta, _) = q_solve(links, bath, unit)
   // If the assumed board alone sinks more than θJA permits, the thermal
   // boundary is inconsistent. Do not add a negative conductance.
-  bath[1] = 1000 / 175.6 - 1 / delta[1]
+  // For a package whose reference board is thermally incompatible
+  // with this fixture, a separate sensitivity case may explicitly
+  // remove the direct air path. It does not reproduce datasheet θJA.
+  bath[1] = if board_only {
+    guard package_rth is Some(_) && delta[1] < ja else {
+      fail("Expected incompatible reference fixture")
+    }
+    0.0
+  } else {
+    1000.0 / ja - 1 / delta[1]
+  }
   guard bath[1] >= 0 else { fail("Thermal fixture overconstrained") }
   for it in 1..<=100 {
     fn factor(k : Int32, alpha : Double) {
@@ -156,7 +179,14 @@ fn rr_loop(
     let a = rr_path(m.vbus, rc[:4].to_owned(), cu, amps)
     let b = rr_path(m.gnd, rc[4:].to_owned(), cu, amps)
     let feed = amps * amps * m.io5 * cu
-    let sw = amps * amps * ron * factor(1, 0.004)
+    let sw = amps *
+      amps *
+      ron *
+      (if fixed {
+        1.0
+      } else {
+        factor(1, if switching { 17.0 / (70 * 60) } else { 0.004 })
+      })
     let loss = [
       feed,
       sw,
@@ -172,7 +202,11 @@ fn rr_loop(
       1.0e-6 else {
       fail("Loop power mismatch")
     }
-    let watts = [feed + a.copper + b.copper, sw, 0.0] + a.heat + b.heat
+    // Scaling every thermal resistance is equivalent to scaling the
+    // excitation for this linear solve. Report actual electrical losses.
+    let watts = ([feed + a.copper + b.copper, sw, 0.0] + a.heat + b.heat).map(p => {
+      p * thermal_scale
+    })
     let (next, _) = q_solve(links, bath, watts)
     let mut error = 0.0
     let mut balance = 0.0
@@ -220,6 +254,7 @@ fn rr_report(
   g : Geometry,
   parent : String,
   prefix : String,
+  switching~ : Bool = false,
 ) -> Json raise {
   let x = rr_model(b, parent, 25)
   let y = rr_model(g, prefix, 25)
@@ -232,7 +267,24 @@ fn rr_report(
     ron : Double,
   ) -> Unit raise {
     let first = rr_loop(x, amp, air, c, ron~)
-    let next = rr_loop(y, amp, air, c, ron~)
+    let resistance = if switching {
+      if ron == 150 {
+        105.0
+      } else {
+        70.0
+      }
+    } else {
+      ron
+    }
+    let next = rr_loop(
+      y,
+      amp,
+      air,
+      c,
+      ron=resistance,
+      switching~,
+      fixed=switching && ron == 150,
+    )
     guard next.mv.fold(init=0.0, (s, v) => s + v) <
       first.mv.fold(init=0.0, (s, v) => s + v) &&
       next.rise_k[1] < first.rise_k[1] &&
@@ -240,7 +292,21 @@ fn rr_report(
       (c != equal || next.spread_ma < first.spread_ma) else {
       fail("Loop drop, heat or sharing regression")
     }
-    rows.push({ "ron": ron, "prior": first, "now": next })
+    if switching {
+      guard next.ambient_c + next.rise_k[1] < 125 &&
+        next.spread_ma < first.spread_ma else {
+        fail("U215 junction or VBUS sharing limit")
+      }
+      rows.push({
+        "ron": resistance,
+        "parent_ron": ron,
+        "fixed_hot": ron == 150,
+        "prior": first,
+        "now": next,
+      })
+    } else {
+      rows.push({ "ron": ron, "prior": first, "now": next })
+    }
   }
   run(1, 25, equal, 100)
   run(0.5, 25, equal, 100)
@@ -255,17 +321,23 @@ fn rr_report(
   }
   // Stack the hot assumptions as an explicit out-of-envelope screen.
   run(1.5, 50, Array::make(8, 20.0), 150)
+  let xc = rr_model(b, parent, 40)
+  let yc = rr_model(g, prefix, 40)
   let coarse = [
-    rr_loop(rr_model(b, parent, 40), 1, 25, equal),
-    rr_loop(rr_model(g, prefix, 40), 1, 25, equal),
+    rr_loop(xc, 1, 25, equal),
+    rr_loop(yc, 1, 25, equal, switching~, ron=if switching { 70 } else { 100 }),
   ]
   guard coarse[1].spread_ma < coarse[0].spread_ma else {
     fail("Coarse sharing regression")
   }
-  {
+  let report : Json = {
     "cases": rows,
     "coarse": @json.to_json(coarse),
     "pg0": rr_pg0(g.parts),
     "measured": false,
   }
+  if switching && report is Object(fields) {
+    fields["switch_study"] = ss_study(x, y, xc, yc)
+  }
+  report
 }

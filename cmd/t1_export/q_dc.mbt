@@ -16,18 +16,23 @@ priv struct QMesh {
 }
 
 ///|
-fn q_mesh(g : Geometry, pitch : Int32) -> QMesh raise {
+fn q_mesh(g : Geometry, pitch : Int32, surface~ : Bool = false) -> QMesh raise {
   guard pitch >= 10 && pitch <= 50 else { fail("Unsupported J33 mesh pitch") }
   let net = "VBUS_TYPEC0"
   let wires = g.traces.filter(t => t.net == net)
   let holes = wires.filter(t => t.layer == "via")
-  guard holes.length() == 7 else { fail("Expected seven VBUS barrels") }
+  guard holes.length() == (if surface { 1 } else { 7 }) else {
+    fail("Expected seven VBUS barrels")
+  }
   // 0 source, 1–4 contacts, 5 cable, then three rings per through via.
   let fixed = 6 + 3 * holes.length()
   let cells = Array::make(fixed, 0)
   let edges : Array[QEdge] = []
   let names = ["U215.1", "J33.A4", "J33.A9", "J33.B4", "J33.B9"]
   for layer, name in ["F.Cu", "In3.Cu", "B.Cu"] {
+    if surface && layer != 0 {
+      break
+    }
     let nodes : Map[Int32, Int32] = Map([])
     fn stamp(
       x : Int32,
@@ -105,6 +110,9 @@ fn q_mesh(g : Geometry, pitch : Int32) -> QMesh raise {
         }
       }
     }
+  }
+  if surface {
+    return { edges, cells, pitch, }
   }
   for i, t in holes {
     let area = 3.141592653589793 *

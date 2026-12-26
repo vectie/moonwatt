@@ -4,7 +4,7 @@ fn fan_regressions(comparison : Json) -> Set[String] raise {
   let names = Set([])
   if comparison
     is {
-      "build": { "board": "T2-P" | "T2-Q", .. },
+      "build": { "board": "T2-P" | "T2-Q" | "T2-R", .. },
       "review": {
         "fanout": { "nets": [{ "net": "TYPEC0_RX1_N", .. }], .. },
         ..
@@ -100,7 +100,8 @@ fn fan_evidence(
   )
   let names = fan_regressions(comparison)
   let placement = comparison is { "build": { "board": "T2-I", .. }, .. }
-  let balance = comparison is { "build": { "board": "T2-Q", .. }, .. }
+  let balance = comparison is { "build": { "board": "T2-R", .. }, .. } ||
+    comparison is { "build": { "board": "T2-Q", .. }, .. }
   let share = balance || comparison is { "build": { "board": "T2-P", .. }, .. }
   let socket = share || comparison is { "build": { "board": "T2-O", .. }, .. }
   let auto = socket || comparison is { "build": { "board": "T2-N", .. }, .. }

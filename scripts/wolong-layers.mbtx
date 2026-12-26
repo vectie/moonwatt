@@ -250,7 +250,7 @@ fn main {
     prefix in [
       "t1-u/T1-U", "t2-d/T2", "t2-e/T2", "t2-f/T2", "t2-g/T2", "t2-h/T2", "t2-i/T2",
       "t2-j/T2", "t2-k/T2", "t2-l/T2", "t2-m/T2", "t2-n/T2", "t2-o/T2", "t2-p/T2",
-      "t2-q/T2", "t2-r/T2",
+      "t2-q/T2", "t2-r/T2", "t2-s/T2",
     ] {
     audit(prefix)
   }

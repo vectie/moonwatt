@@ -23,6 +23,7 @@ struct RTrial {
 ///|
 #derive(Eq, FromJson)
 struct RStudy {
+  switch_study : SStudy?
   cases : Array[RTrial]
   coarse : Array[RHeat]
   measured : Bool
@@ -33,7 +34,12 @@ fn rr_view(
   study : RStudy,
   dc : Array[Array[QLoad]],
   url : String,
+  switching~ : Bool = false,
 ) -> Array[Html] {
+  let left = if switching { "R" } else { "Q" }
+  let right = if switching { "S" } else { "R" }
+  let legs = left + " → " + right
+  let prefix = "/t2-" + right.to_lower() + "/T2."
   fn valid(r : RHeat) {
     r.mv.length() == 6 &&
     r.losses_mw.length() == 6 &&
@@ -47,8 +53,30 @@ fn rr_view(
     study.cases.all(r => valid(r.prior) && valid(r.now)) &&
     study.coarse.length() == 2 &&
     study.coarse.all(valid) &&
+    (
+      !switching ||
+      (
+        study.switch_study is Some(s) &&
+        s.sweep.length() == 14 &&
+        s.sweep.all(t => {
+          t.b9_ma.length() == 2 &&
+          t.spread_ma.length() == 2 &&
+          t.ground_ma.length() == 2
+        }) &&
+        valid(s.tps2069c_2_board_only) &&
+        valid(s.thermal_120) &&
+        valid(s.s_copper_r_switch) &&
+        valid(s.r_copper_s_switch)
+      )
+    ) &&
     dc is [_, [old, fresh], _] else {
-    return [p("Incomplete J33 results. Rebuild Rev R before comparing loads.")]
+    return [
+      p(
+        "Incomplete J33 results. Rebuild Rev " +
+        right +
+        " before comparing loads.",
+      ),
+    ]
   }
   let base = study.cases[0].prior
   let now = study.cases[0].now
@@ -116,7 +144,13 @@ fn rr_view(
       pi_round3(y.ambient_c) +
       " °C · " +
       changed +
-      (if r.ron == 100 {
+      (if switching {
+        if r.ron == 105 {
+          " · 150 cold → 105 hot mΩ"
+        } else {
+          " · 100 → 70 mΩ"
+        }
+      } else if r.ron == 100 {
         ""
       } else {
         " · " + pi_round3(r.ron) + " mΩ switch"
@@ -125,7 +159,9 @@ fn rr_view(
       tr([
         td(
           condition +
-          (if y.ambient_c + y.rise_k[1] > 125 {
+          (if x.ambient_c + x.rise_k[1] > 125 && switching {
+            " · R outside model range"
+          } else if y.ambient_c + y.rise_k[1] > 125 {
             " · outside model range"
           } else {
             ""
@@ -159,15 +195,21 @@ fn rr_view(
       ),
       a(
         escape=true,
-        href="/?source=t2-q&view=compare&ref=J33&net=VBUS_TYPEC0",
-        "Compare with Q",
+        href="/?source=t2-" +
+          left.to_lower() +
+          "&view=compare&ref=J33&net=VBUS_TYPEC0",
+        "Compare with " + left,
       ),
     ]),
     p(
-      "Steady-state simulation · 1 A at 25 °C · 10 mΩ per contact · 100 mΩ switch at 25 °C. The J33 part and thermal boundary still need measurement.",
+      if switching {
+        "Steady-state simulation · 1 A at 25 °C · 10 mΩ per contact. U215 changes from SGM2588C to TPS2069EDBVR. Both use a 125 °C junction limit."
+      } else {
+        "Steady-state simulation · 1 A at 25 °C · 10 mΩ per contact · 100 mΩ switch at 25 °C. The J33 part and thermal boundary still need measurement."
+      },
     ),
     table([
-      thead([tr([th("Local loop"), th("Rev Q"), th("Rev R")])]),
+      thead([tr([th("Local loop"), th("Rev " + left), th("Rev " + right)])]),
       tbody([
         tr([
           td("VBUS spread · mA"),
@@ -192,14 +234,72 @@ fn rr_view(
         ]),
       ]),
     ]),
+    ..if switching && study.switch_study is Some(device) {
+      let hot = study.cases[14]
+      let b9 = study.cases[9]
+      [
+        table([
+          thead([
+            tr([th("Stress case · simulation"), th("Rev R"), th("Rev S")]),
+          ]),
+          tbody([
+            tr([
+              td([
+                a(
+                  escape=true,
+                  href=url + "copper&ref=J33&net=VBUS_TYPEC0&pad=B9",
+                  "B9 ×2 · spread (mA)",
+                ),
+              ]),
+              td(pi_round3(b9.prior.spread_ma)),
+              td(pi_round3(b9.now.spread_ma)),
+            ]),
+            tr([
+              td("B9 current loss · 10 → 20 mΩ (mA)"),
+              td(pi_round3(1000.0 * (base.supply[3] - b9.prior.supply[3]))),
+              td(pi_round3(1000.0 * (now.supply[3] - b9.now.supply[3]))),
+            ]),
+            tr([
+              td("50 °C · 1.5 A · junction (°C)"),
+              td(
+                pi_round3(hot.prior.ambient_c + hot.prior.rise_k[1]) +
+                " · extrapolated",
+              ),
+              td(pi_round3(hot.now.ambient_c + hot.now.rise_k[1])),
+            ]),
+            tr([
+              td("Hot loop drop · mV"),
+              td(pi_round3(total(hot.prior))),
+              td(pi_round3(total(hot.now))),
+            ]),
+          ]),
+        ]),
+        p(
+          "Hot case · 20 mΩ per contact. Rev R uses a cold resistance assumption. Rev S uses a fixed hot bound. Check the connector, P4.4 at boot and FLT visibility before release.",
+        ),
+        p(
+          "HOLD · Disabled U215 discharges VBUS. Verify the unattached Rp state and the EN pull-up at boot. J33 has 44.1 µF nominal on VBUS. Dual-role operation needs a separate capacitance check.",
+        ),
+        ss_panel(device, url),
+      ]
+    } else {
+      []
+    },
     table([
-      thead([tr([th("J33 pin"), th("Q → R · mA"), th("Pin ΔT · K")])]),
+      thead([tr([th("J33 pin"), th(legs + " · mA"), th("Pin ΔT · K")])]),
       tbody(currents),
     ]),
     details([
       summary("Where voltage is lost · 1 A"),
       table([
-        thead([tr([th("Path"), th("Q · mV"), th("R · mV"), th("Δ mV")])]),
+        thead([
+          tr([
+            th("Path"),
+            th(left + " · mV"),
+            th(right + " · mV"),
+            th("Δ mV"),
+          ]),
+        ]),
         tbody(losses),
       ]),
       p(
@@ -207,7 +307,7 @@ fn rr_view(
       ),
     ]),
     details([
-      summary("15 load and contact scenarios · Q → R"),
+      summary("15 load and contact scenarios · " + legs),
       table([
         thead([
           tr([
@@ -228,7 +328,7 @@ fn rr_view(
     details([
       summary("Mesh sensitivity and Rev Q method"),
       table([
-        thead([tr([th("Supply spread · mA"), th("Q → R")])]),
+        thead([tr([th("Supply spread · mA"), th(legs)])]),
         tbody([
           tr([
             td("40 / 100 µm · coupled"),
@@ -247,15 +347,19 @@ fn rr_view(
       ]),
     ]),
     p(
-      "Ground currents diverge more in R. Doubling B9 resistance also worsens VBUS sharing. The 50 °C, 1.5 A case with a 150 mΩ switch and 20 mΩ contacts exceeds the junction limit.",
+      if switching {
+        "R uses an assumed 150 mΩ at 25 °C in its high-resistance case. S uses TI’s 105 mΩ maximum at 5 V and 1.5 A across temperature, with no extra temperature factor. J33 and board cooling are unmeasured."
+      } else {
+        "Ground currents diverge more in R. Doubling B9 resistance also worsens VBUS sharing. The 50 °C, 1.5 A case with a 150 mΩ switch and 20 mΩ contacts exceeds the junction limit."
+      },
     ),
     p(
       "HOLD · Engineering BOM only. The three feedback pairs keep their nominal ratios. PG0 has a static check only. Startup, fault response, part fit and first articles remain open.",
     ),
     div(class="t2-files", [
-      a(escape=true, href="/t2-r/T2.selection.csv", "Part decisions"),
+      a(escape=true, href=prefix + "selection.csv", "Part decisions"),
       a(escape=true, href=url + "circuit&ref=U30&net=PG0", "PG0 chain"),
-      a(escape=true, href="/t2-r/T2.evidence.csv", "20 evidence requests"),
+      a(escape=true, href=prefix + "evidence.csv", "20 evidence requests"),
       a(escape=true, href="/review.html#all", "Release checks"),
     ]),
   ]

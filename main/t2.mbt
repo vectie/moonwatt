@@ -333,7 +333,9 @@ fn t2_report(emit : @rabbita.Emit[T1Msg], m : T1Desk, d : T1Layout) -> Html {
                 tr([
                   th("Layout"),
                   th(
-                    if m.balance {
+                    if m.switching {
+                      "T2-R"
+                    } else if m.balance {
                       "T2-Q"
                     } else if m.share {
                       "T2-P"
@@ -465,7 +467,9 @@ fn t2_report(emit : @rabbita.Emit[T1Msg], m : T1Desk, d : T1Layout) -> Html {
         attrs=attrs([
           (
             "download",
-            if m.balance {
+            if m.switching {
+              "t2-s.json"
+            } else if m.balance {
               "t2-r.json"
             } else if m.share {
               "t2-q.json"
@@ -573,12 +577,16 @@ fn t2_report(emit : @rabbita.Emit[T1Msg], m : T1Desk, d : T1Layout) -> Html {
               div(class="t2-files", [
                 a(
                   escape=true,
-                  href="/?source=t2-r&view=compare&ref=J33&net=VBUS_TYPEC0",
+                  href="/?source=t2-" +
+                    m.t2_letter().to_lower() +
+                    "&view=compare&ref=J33&net=VBUS_TYPEC0",
                   "J33 · 15 electrothermal scenarios",
                 ),
                 a(
                   escape=true,
-                  href="/?source=t2-r&view=circuit&ref=P4&net=TYPEC0_PWREN&pad=4",
+                  href="/?source=t2-" +
+                    m.t2_letter().to_lower() +
+                    "&view=circuit&ref=P4&net=TYPEC0_PWREN&pad=4",
                   "U215 enable · P4.4",
                 ),
               ]),

@@ -67,15 +67,37 @@ fn rr_requests() -> Array[(String, String, String)] {
 }
 
 ///|
-fn rr_ledgers(parts : Array[@t1.Part], dir : String) -> Unit raise {
-  let parent = i_baseline("public/t2-q/T2.").parts
-  guard parts == rr_parts(parent) else { fail("R selection mismatch") }
+fn rr_ledgers(
+  parts : Array[@t1.Part],
+  dir : String,
+  switching~ : Bool = false,
+) -> Unit raise {
+  let parent = i_baseline(
+      if switching {
+        "public/t2-r/T2."
+      } else {
+        "public/t2-q/T2."
+      },
+    ).parts
+  guard parts == (if switching { ss_parts(parent) } else { rr_parts(parent) }) else {
+    fail("R selection mismatch")
+  }
   let r = @compiler.assembly_review(parent)
+  let left = if switching { "R" } else { "Q" }
+  let right = if switching { "S" } else { "R" }
   let sites = StringBuilder()
   sites.write_string(
     row([
-      "Site", "Q status", "R status", "Q value", "R value", "Q MPN", "R engineering MPN",
-      "Disposition", "Review option", "Source",
+      "Site",
+      left + " status",
+      right + " status",
+      left + " value",
+      right + " value",
+      left + " MPN",
+      right + " engineering MPN",
+      "Disposition",
+      "Review option",
+      "Source",
     ]),
   )
   for i, p in parts {
@@ -87,6 +109,11 @@ fn rr_ledgers(parts : Array[@t1.Part], dir : String) -> Unit raise {
       "RP02" | "U30" =>
         (
           "PG0 static only / scope required", "", "https://www.ti.com/lit/ds/symlink/tps628503.pdf",
+        )
+      "U215" if switching =>
+        (
+          "DBV5 / HOLD for EN at boot, FLT access, discharge with Rp, reverse blocking and thermal test",
+          "", "https://www.ti.com/lit/ds/symlink/tps2069e.pdf",
         )
       "U215" =>
         (
@@ -122,7 +149,27 @@ fn rr_ledgers(parts : Array[@t1.Part], dir : String) -> Unit raise {
     ]),
   )
   for (key, site, need) in rr_requests() {
-    requests.write_string(row([key, site, need, "unknown", "", "", ""]))
+    let evidence = if switching && site == "U215 / J33" {
+      need +
+      "。复核 R301 启动态、未连接时的 VBUS 对地阻抗和端口角色对应的有效电容"
+    } else {
+      need
+    }
+    requests.write_string(
+      row([
+        key,
+        if switching && site == "T2-R" {
+          "T2-S"
+        } else {
+          site
+        },
+        evidence,
+        "unknown",
+        "",
+        "",
+        "",
+      ]),
+    )
   }
   @fs.write_string_to_file(dir + "/T2.evidence.csv", requests.to_string())
 }

@@ -350,10 +350,12 @@ fn assess_t(
   }
   let a : SheetReview = { board: name, source: sha, checks: [], }
   let g = i_baseline(prefix)
-  if name == "T2-P" || name == "T2-Q" || name == "T2-R" {
-    if name == "T2-Q" || name == "T2-R" {
+  if name == "T2-P" || name == "T2-Q" || name == "T2-R" || name == "T2-S" {
+    if name == "T2-Q" || name == "T2-R" || name == "T2-S" {
       let m = rr_model(g, prefix, 25)
-      let dc = rr_loop(m, 1, 25, Array::make(8, 10.0))
+      let switching = name == "T2-S"
+      let ron = if switching { 70.0 } else { 100.0 }
+      let dc = rr_loop(m, 1, 25, Array::make(8, 10.0), switching~, ron~)
       a.add(
         "电源",
         "J33 · 1 A 局部全回路压降仿真",
@@ -387,7 +389,7 @@ fn assess_t(
       for i, pin in ["A4", "A9", "B4", "B9"] {
         let resistance = Array::make(8, 10.0)
         resistance[i] = 20
-        let stress = rr_loop(m, 1, 25, resistance)
+        let stress = rr_loop(m, 1, 25, resistance, switching~, ron~)
         worst = worst.max(stress.spread_ma)
         a.add(
           "电源",
@@ -406,7 +408,38 @@ fn assess_t(
         4,
         rule="min",
       )
-      let hot = rr_loop(m, 1.5, 50, Array::make(8, 20.0), ron=150)
+      if switching {
+        guard g.parts.any(p => p.id == "U215" && p.mpn == "TPS2069EDBVR") else {
+          fail("Unexpected switch for Rev S")
+        }
+        a.add(
+          "电源",
+          "U215 · 关断放电支路最高阻值与 Rp 未连接态下限对照",
+          0.810,
+          "kΩ",
+          3,
+          rule="floor",
+          limit=72.4,
+        )
+        a.add(
+          "电源",
+          "J33 · 若作双角色端口的未供电 VBUS 标称电容",
+          ss_bulk(g.parts),
+          "µF",
+          3,
+          rule="screen",
+          limit=10,
+        )
+      }
+      let hot = rr_loop(
+        m,
+        1.5,
+        50,
+        Array::make(8, 20.0),
+        switching~,
+        fixed=switching,
+        ron=if switching { 105 } else { 150 },
+      )
       a.add(
         "热",
         "U215 · 高温高阻重载结温外推",
@@ -629,7 +662,8 @@ fn assess_t(
     name == "T2-O" ||
     name == "T2-P" ||
     name == "T2-Q" ||
-    name == "T2-R" {
+    name == "T2-R" ||
+    name == "T2-S" {
     g_verified_bores(prefix, g)
   } else {
     []
@@ -1010,7 +1044,7 @@ fn assess_t(
   } else {
     a.missing("热", "各电源轨的稳态功耗估计", lesson="loss")
   }
-  if name == "T2-R" {
+  if name == "T2-R" || name == "T2-S" {
     let unknown = a.checks.filter(c => c.state == "unknown")
     let plan = rr_requests()
     guard unknown.length() == plan.length() &&

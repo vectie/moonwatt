@@ -615,3 +615,50 @@ test "R keeps all evidence holds visible while resolving BOM placeholders" {
     assert_true(html.contains(link), msg=link)
   }
 }
+
+///|
+test "S improves the switch and B9 while preserving the off-state reviews and unmeasured holds" {
+  guard @json.parse(@fs.read_file_to_string("public/assessment.json"))
+    is { "boards": Array(boards), "regression": Array(changes), .. } &&
+    boards.any(b => {
+      b is { "board": "T2-S", "unknown": 20, "decision": "HOLD", .. }
+    }) &&
+    changes.iter().find_first(v => v is { "to": "T2-S", .. })
+    is Some({ "from": "T2-R", "changes": Array(rows), .. }) else {
+    fail("Missing S disposition")
+  }
+  for
+    key in [
+      "电源/J33 · 1 A 局部全回路压降仿真", "回流/J33 · 1 A 地针电流极差",
+      "电源/J33 · 1 A B9 接触电阻加倍时的供电极差", "热/J33 壳体 · 1 A 局部温升仿真",
+      "热/U215 · 高温高阻重载结温外推",
+    ] {
+    assert_true(
+      rows.any(r => {
+        r is { "key": String(k), "result": "better", .. } && k == key
+      }),
+      msg=key,
+    )
+  }
+  assert_true(
+    rows.any(r => {
+      r
+      is {
+        "key": "热/U215 · 高温高阻重载结温外推",
+        "state": "pass",
+        ..
+      }
+    }),
+  )
+  assert_eq(
+    rows.filter(r => r is { "state": "review", "result": "new", .. }).length(),
+    2,
+  )
+  let html = @fs.read_file_to_string("public/review.html")
+  for
+    link in [
+      "t2-s/T2.review.zip", "source=t2-s&amp;view=compare", "source=t2-s&amp;view=bom",
+    ] {
+    assert_true(html.contains(link), msg=link)
+  }
+}

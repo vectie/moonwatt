@@ -92,10 +92,18 @@ fn t2_sourcing(emit : @rabbita.Emit[T1Msg], m : T1Desk, d : T1Layout) -> Html {
           div(class="t2-files", [
             a(
               escape=true,
-              href="/t2-r/T2.selection.csv",
-              "Q → R decisions and sources",
+              href="/t2-" + m.t2_letter().to_lower() + "/T2.selection.csv",
+              if m.switching {
+                "R → S decisions and sources"
+              } else {
+                "Q → R decisions and sources"
+              },
             ),
-            a(escape=true, href="/t2-r/T2.evidence.csv", "Evidence checklist"),
+            a(
+              escape=true,
+              href="/t2-" + m.t2_letter().to_lower() + "/T2.evidence.csv",
+              "Evidence checklist",
+            ),
           ]),
         ]
       } else {

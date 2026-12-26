@@ -47,6 +47,7 @@ struct T1Desk {
   tree : Bool
   co_place : Bool
   islands : Bool
+  switching : Bool
   balance : Bool
   share : Bool
   socket : Bool
@@ -98,7 +99,7 @@ struct T1Desk {
 fn t1_requested() -> Bool {
   [
     "t1", "t2", "t2-b", "t2-c", "t2-d", "t2-e", "t2-f", "t2-g", "t2-h", "t2-i", "t2-j",
-    "t2-r", "t2-q", "t2-p", "t2-o", "t2-n", "t2-m", "t2-l", "t2-k",
+    "t2-s", "t2-r", "t2-q", "t2-p", "t2-o", "t2-n", "t2-m", "t2-l", "t2-k",
   ].contains(route_param("source")) &&
   !pcb_inspector_requested() &&
   !lab_requested() &&
@@ -149,6 +150,7 @@ fn t1_initial(
   tree~ : Bool = false,
   co_place~ : Bool = false,
   islands~ : Bool = false,
+  switching~ : Bool = false,
   balance~ : Bool = false,
   share~ : Bool = false,
   socket~ : Bool = false,
@@ -170,6 +172,7 @@ fn t1_initial(
     robust,
     co_place,
     islands,
+    switching,
     balance,
     share,
     socket,
@@ -301,7 +304,9 @@ fn t1_initial(
 
 ///|
 fn t1_path(rev : String) -> String {
-  if rev == "T2-R" {
+  if rev == "T2-S" {
+    "/t2-s/T2."
+  } else if rev == "T2-R" {
     "/t2-r/T2."
   } else if rev == "T2-Q" {
     "/t2-q/T2."
@@ -648,7 +653,9 @@ fn T1Desk::base_change(m : T1Desk, msg : T1Msg) -> T1Desk {
 
 ///|
 fn t1_plot_url(m : T1Desk) -> String {
-  let url = if m.balance {
+  let url = if m.switching {
+    "/?source=t2-s&view=" + m.view
+  } else if m.balance {
     "/?source=t2-r&view=" + m.view
   } else if m.share {
     "/?source=t2-q&view=" + m.view
@@ -701,7 +708,8 @@ fn t1_plot_url(m : T1Desk) -> String {
 ///|
 fn mount_t1() -> Unit {
   let tree = route_param("source") == "t2-c"
-  let balance = route_param("source") == "t2-r"
+  let switching = route_param("source") == "t2-s"
+  let balance = switching || route_param("source") == "t2-r"
   let share = balance || route_param("source") == "t2-q"
   let socket = share || route_param("source") == "t2-p"
   let auto = socket || route_param("source") == "t2-o"
@@ -723,7 +731,9 @@ fn mount_t1() -> Unit {
   } else {
     t1_initial("board", rev=route_param("rev")).rev
   }
-  let asset = if balance {
+  let asset = if switching {
+    "T2-S"
+  } else if balance {
     "T2-R"
   } else if share {
     "T2-Q"
@@ -782,6 +792,7 @@ fn mount_t1() -> Unit {
             robust~,
             co_place~,
             islands~,
+            switching~,
             balance~,
             share~,
             socket~,
@@ -870,7 +881,9 @@ fn mount_t1() -> Unit {
               put(
                 g("document"),
                 "title",
-                (if balance {
+                (if switching {
+                  "T2 Rev S"
+                } else if balance {
                   "T2 Rev R"
                 } else if share {
                   "T2 Rev Q"

@@ -18,6 +18,13 @@ fn rr_ground(g : Geometry, file : String, pitch : Int32) -> QMesh raise {
   })
   let contacts = [(8560, 66560), (7360, 72400), (5600, 72240), (5520, 65520)]
   let taps = [(6800, 66400), (6800, 71840), (5520, 71600), (5520, 66160)]
+  guard wires.filter(t => {
+      t.layer == "F.Cu" && t.u == 6800 && t.v >= 66220 && t.v <= 66520
+    })
+    is [a1] else {
+    fail("A1 ground tap")
+  }
+  taps[0] = (a1.u, a1.v)
   let index = holes.map(t => (t.x, t.y))
   let cells = Array::make(6 + 2 * holes.length(), 0)
   let edges : Array[QEdge] = []

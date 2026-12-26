@@ -121,7 +121,8 @@ fn joint_panel(
   let bundle = j.groups is Some(_)
   let regional = j.moves is Some(_)
   let ordered = j.sequence is Some(_)
-  let balance = j.profile is { "parent": "T2-Q", .. }
+  let switching = j.profile is { "parent": "T2-R", .. }
+  let balance = switching || j.profile is { "parent": "T2-Q", .. }
   let share = balance || j.profile is { "parent": "T2-P", .. }
   let socket = share || j.profile is { "parent": "T2-O", .. }
   let auto = socket || j.profile is { "parent": "T2-N", .. }
@@ -131,7 +132,9 @@ fn joint_panel(
   let respace = islands || j.profile is { "parent": "T2-J", .. }
   let placed = respace || j.profile is { "parent": "T2-I", .. }
   let fan = placed || j.profile is { "parent": "T2-H", .. }
-  let from = if balance {
+  let from = if switching {
+    "R"
+  } else if balance {
     "Q"
   } else if share {
     "P"
@@ -160,7 +163,9 @@ fn joint_panel(
   } else {
     "D"
   }
-  let to = if balance {
+  let to = if switching {
+    "S"
+  } else if balance {
     "R"
   } else if share {
     "Q"
@@ -237,7 +242,9 @@ fn joint_panel(
     class="t2-joint",
     [
       h3(
-        if balance {
+        if switching {
+          "Rev R → S · U215 switch and J33 current sharing"
+        } else if balance {
           "Rev Q → R · J33 current balance and loop heating"
         } else if share {
           "Rev P → Q · R309 return and J33 current sharing"
@@ -269,9 +276,9 @@ fn joint_panel(
       ),
       ..if balance {
         if review.electrothermal is Some(study) && review.sharing is Some(dc) {
-          rr_view(study, dc, url)
+          rr_view(study, dc, url, switching~)
         } else {
-          [p("Missing J33 simulation. Rebuild Rev R to retry.")]
+          [p("Missing J33 simulation. Rebuild Rev " + to + " to retry.")]
         }
       } else if review.sharing is Some(rows) &&
         review.fanout is Some({ rx_samples: Some(rx), .. }) {
@@ -288,7 +295,7 @@ fn joint_panel(
         []
       },
       ..if j.corridor is Some(pair) {
-        n_corridor(pair, url, balance~, share~, socket~, auto~)
+        n_corridor(pair, url, switching~, balance~, share~, socket~, auto~)
       } else {
         []
       },
@@ -545,6 +552,7 @@ fn joint_panel(
           respace~,
           islands~,
           usb~,
+          switching~,
           balance~,
           share~,
           socket~,
@@ -564,6 +572,7 @@ fn joint_panel(
             respace~,
             islands~,
             usb~,
+            switching~,
             balance~,
             share~,
             socket~,

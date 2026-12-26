@@ -36,7 +36,8 @@ fn main {
       | "--optimize"
       | "--j33"
       | "--vbus"
-      | "--j33-loop",
+      | "--j33-loop"
+      | "--j33-switch",
       design,
       dir,
     ] {
@@ -46,14 +47,18 @@ fn main {
       respace=args[1] != "--co-place",
       islands=[
         "--resynth", "--usb", "--corridor", "--optimize", "--j33", "--vbus", "--j33-loop",
+        "--j33-switch",
       ].contains(args[1]),
+      switching=args[1] == "--j33-switch",
       balance=args[1] == "--j33-loop",
       share=args[1] == "--vbus",
       socket=args[1] == "--j33",
       auto=args[1] == "--optimize",
       corridor=args[1] == "--corridor",
       usb=args[1] == "--usb",
-    )
+    ) catch {
+      e => abort(e.to_string())
+    }
     return
   }
   if args is [_, "--fanout", design, dir] {
@@ -124,7 +129,9 @@ fn main {
     return
   }
   if args is [_, "--check-t2", review, dir] {
-    t2_review(review, dir)
+    t2_review(review, dir) catch {
+      e => abort(e.to_string())
+    }
     return
   }
   if args is [_, "--compile", design, dir] {

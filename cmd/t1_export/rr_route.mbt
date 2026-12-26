@@ -1,21 +1,9 @@
 ///|
-/// Rebuild both pairs of J33 supply contacts and the output switch escape.
-/// Keep all signal/via centres fixed. Maximise usable width on each leg
-/// after checking copper on both faces and the neighbouring pad fields.
-fn rr_route(base : Geometry) -> Geometry raise {
-  let rail = "VBUS_TYPEC0"
-  let ts = base.traces.filter(t => t.net == rail)
-  let g = e_box(base, 8050, 71000, 7000, 8000)
-  let a = p_branch(ts, "F.Cu", (6800, 67840), (5520, 67600))
-  let b = p_branch(ts, "F.Cu", (4240, 69440), (6800, 70400))
-  let c = p_branch(ts, "B.Cu", (10000, 70480), (10000, 73920))
-  let spine = p_branch(ts, "In3.Cu", (10000, 70480), (4320, 69920))
-  guard a.length() == 3 &&
-    b.length() == 4 &&
-    c.length() == 6 &&
-    spine.length() == 3 else {
-    fail("J33 source topology")
-  }
+fn rr_width(
+  g : Geometry,
+  ts : Array[@t1.Track],
+  rail : String,
+) -> (@t1.Track, Int32) -> @t1.Track {
   // Keep the projected outer 3W exposure inside the Q envelope.
   let signals = g.traces.filter(t => {
     (t.layer == "B.Cu" || t.layer == "F.Cu") &&
@@ -52,6 +40,31 @@ fn rr_route(base : Geometry) -> Geometry raise {
       }
     }
     { ..t, width: lo * 10, }
+  }
+  wide
+}
+
+///|
+/// Rebuild both pairs of J33 supply contacts and the output switch escape.
+/// Keep all signal/via centres fixed. Maximise usable width on each leg
+/// after checking copper on both faces and the neighbouring pad fields.
+fn rr_route(base : Geometry) -> Geometry raise {
+  let rail = "VBUS_TYPEC0"
+  let ts = base.traces.filter(t => t.net == rail)
+  let g = e_box(base, 8050, 71000, 7000, 8000)
+  let a = p_branch(ts, "F.Cu", (6800, 67840), (5520, 67600))
+  let b = p_branch(ts, "F.Cu", (4240, 69440), (6800, 70400))
+  let c = p_branch(ts, "B.Cu", (10000, 70480), (10000, 73920))
+  let spine = p_branch(ts, "In3.Cu", (10000, 70480), (4320, 69920))
+  guard a.length() == 3 &&
+    b.length() == 4 &&
+    c.length() == 6 &&
+    spine.length() == 3 else {
+    fail("J33 source topology")
+  }
+  let fit = rr_width(g, ts, rail)
+  fn wide(t : @t1.Track, maxw : Int32) {
+    fit(t, maxw)
   }
   fn cost(t : Array[@t1.Track]) {
     t.fold(init=0.0, (z, t) => z + @opt.length(t) / t.width.to_double())
