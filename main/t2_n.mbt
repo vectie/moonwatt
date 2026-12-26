@@ -41,6 +41,7 @@ fn n_delta(a : Double, b : Double) -> String {
 fn n_corridor(
   pair : NCorridor,
   url : String,
+  share~ : Bool = false,
   socket~ : Bool = false,
   auto~ : Bool = false,
 ) -> Array[Html] {
@@ -73,7 +74,9 @@ fn n_corridor(
         td([
           a(
             escape=true,
-            href=(if socket {
+            href=(if share {
+                "/?source=t2-p&view="
+              } else if socket {
                 "/?source=t2-o&view="
               } else if auto {
                 "/?source=t2-n&view="
@@ -81,7 +84,9 @@ fn n_corridor(
                 "/?source=t2-m&view="
               }) +
               query,
-            if socket {
+            if share {
+              "Rev P"
+            } else if socket {
               "Rev O"
             } else if auto {
               "Rev N"
@@ -95,7 +100,9 @@ fn n_corridor(
   }
   [
     p(
-      if socket {
+      if share {
+        "SSRX1 · parallel copper · Rev P → Q"
+      } else if socket {
         "SSRX1 · parallel copper · Rev O → P"
       } else if auto {
         "SSRX1 · parallel copper · Rev N → O"
@@ -107,7 +114,9 @@ fn n_corridor(
       thead([
         tr([
           th(
-            if socket {
+            if share {
+              "Open Rev Q"
+            } else if socket {
               "Open Rev P"
             } else if auto {
               "Open Rev O"
@@ -120,7 +129,9 @@ fn n_corridor(
           th("Other nets <3W mm"),
           th("Peak ΔΩ"),
           th(
-            if socket {
+            if share {
+              "Q gap µm"
+            } else if socket {
               "P gap µm"
             } else if auto {
               "O gap µm"
@@ -143,6 +154,7 @@ fn n_corridor(
 fn n_returns(
   records : Array[NRecovery],
   url : String,
+  share~ : Bool = false,
   socket~ : Bool = false,
   auto~ : Bool = false,
 ) -> Array[Html] {
@@ -175,7 +187,9 @@ fn n_returns(
       thead([
         tr([
           th(
-            if socket {
+            if share {
+              "Open Rev Q"
+            } else if socket {
               "Open Rev P"
             } else if auto {
               "Open Rev O"
@@ -187,7 +201,9 @@ fn n_returns(
           th("10 µm · mm"),
           th("20 µm · mm"),
           th(
-            if socket {
+            if share {
+              "Clipped · base → M → Q (mm)"
+            } else if socket {
               "Clipped · base → M → P (mm)"
             } else if auto {
               "Clipped · base → M → O (mm)"

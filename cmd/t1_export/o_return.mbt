@@ -2,7 +2,10 @@
 /// Predict a straight launch inside a 400 µm land and 110 µm clearance.
 /// The archived refill rounds the 24-sided opening to integer microns.
 /// This envelope is only a search estimate. Acceptance re-reads the pours.
-fn o_loss(ts : Array[@t1.Track]) -> (Double, Double, Double) {
+fn o_loss(
+  ts : Array[@t1.Track],
+  fine_scale~ : Double = 100.0,
+) -> (Double, Double, Double) {
   let mut fine = 0.0
   let mut coarse = 0.0
   let mut mm = 0.0
@@ -39,7 +42,7 @@ fn o_loss(ts : Array[@t1.Track]) -> (Double, Double, Double) {
         let step = d / (d * scale).ceil()
         (r / step).round() * step
       }
-      fine += sample(100)
+      fine += sample(fine_scale)
       coarse += sample(50)
       mm += r
       count += 1

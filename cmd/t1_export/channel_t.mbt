@@ -52,18 +52,41 @@ fn t_leg(g : Geometry, net : String, side : String) -> TLeg raise {
 }
 
 ///|
+/// Grid keys are addresses only. A rigid translation of a diagonal can
+/// shorten one axial edge and lengthen the next by a fraction of a cell.
+/// Keep the measured location and reject different points at the same key.
+fn t_step_nm(a : XY, b : XY) -> Int32 {
+  let x = (a.0 - b.0).abs()
+  let y = (a.1 - b.1).abs()
+  if x == 0 || y == 0 {
+    x.max(y) * 1000
+  } else {
+    113137
+  }
+}
+
+///|
 fn t_measure(
   traces : Array[@t1.Track],
   net : String,
   start : RPin,
   dest : RPin,
   witness? : Array[Int32],
+  positions~ : Map[Int32, XY] = Map([]),
 ) -> TLeg raise {
   let edges : Map[Int32, Array[(Int32, Int32)]] = Map([])
   fn join(a : Int32, b : Int32, cost : Int32) -> Unit {
     edges.get_or_init(a, () => []).push((b, cost))
     edges.get_or_init(b, () => []).push((a, cost))
   }
+  fn remember(k : Int32, point : XY) -> Unit raise {
+    guard positions.get(k).unwrap_or(point) == point else {
+      fail("Disconnected points share a routing cell on " + net)
+    }
+    positions[k] = point
+  }
+  remember(start.cell, r_xy(start.cell))
+  remember(dest.cell, r_xy(dest.cell))
   for t in traces {
     if t.net != net {
       continue
@@ -72,6 +95,9 @@ fn t_measure(
       // L1, L6, L3, L4 are the router's internal layer indices.
       let depth = [0, 1600000, 730000, 870000]
       let k = r_cell(t.x, t.y, 0)
+      for z in 0..<4 {
+        remember(k + z * RC, (t.x, t.y))
+      }
       for (a, b) in [(0, 2), (2, 3), (3, 1)] {
         join(k + a * RC, k + b * RC, depth[b] - depth[a])
       }
@@ -79,19 +105,39 @@ fn t_measure(
     }
     let x = (t.u - t.x).abs()
     let y = (t.v - t.y).abs()
-    let n = x.max(y) / RS
+    let z = t_layer(t.layer)
+    let first = r_cell(t.x, t.y, z)
+    let last = r_cell(t.u, t.v, z)
+    let (sx, sy) = r_xy(first)
+    let (ex, ey) = r_xy(last)
+    let n = (ex - sx).abs().max((ey - sy).abs()) / RS
     guard n > 0 &&
-      x % RS == 0 &&
-      y % RS == 0 &&
-      (x == 0 || y == 0 || x == y) &&
-      t_layer(t.layer) >= 0 else {
+      z >= 0 &&
+      (
+        x == 0 ||
+        y == 0 ||
+        (x == y && x == n * RS && t.x - sx == t.u - ex && t.y - sy == t.v - ey)
+      ) else {
       fail("Off-grid channel " + net)
     }
-    let first = r_cell(t.x, t.y, t_layer(t.layer))
-    let stride = (r_cell(t.u, t.v, t_layer(t.layer)) - first) / n
-    let cost = if x == 0 || y == 0 { 80000 } else { 113137 }
-    for j in 0..<n {
-      join(first + j * stride, first + (j + 1) * stride, cost)
+    let stride = (last - first) / n
+    let mut prev = (t.x, t.y)
+    remember(first, prev)
+    for j in 1..<=n {
+      let k = first + j * stride
+      let (u, v) = r_xy(k)
+      let pt = if j == n {
+        (t.u, t.v)
+      } else if x == 0 {
+        (t.x, v)
+      } else if y == 0 {
+        (u, t.y)
+      } else {
+        (u + t.x - sx, v + t.y - sy)
+      }
+      remember(k, pt)
+      join(k - stride, k, t_step_nm(prev, pt))
+      prev = pt
     }
   }
   let q : @pq.PriorityQueue[Step] = @pq.PriorityQueue([])

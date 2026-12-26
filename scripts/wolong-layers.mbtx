@@ -235,7 +235,7 @@ fn main {
   println("# T2 改版附加核对 · HOLD")
   println("")
   println(
-    "[主审查](WOLONG_BOARD_REVIEW.md) · [588 条通道](WOLONG_ROUTES.md) · [复算脚本](../scripts/wolong-layers.mbtx)",
+    "[主审查](WOLONG_BOARD_REVIEW.md) · [630 条通道](WOLONG_ROUTES.md) · [复算脚本](../scripts/wolong-layers.mbtx)",
   )
   println("")
   println(
@@ -250,6 +250,7 @@ fn main {
     prefix in [
       "t1-u/T1-U", "t2-d/T2", "t2-e/T2", "t2-f/T2", "t2-g/T2", "t2-h/T2", "t2-i/T2",
       "t2-j/T2", "t2-k/T2", "t2-l/T2", "t2-m/T2", "t2-n/T2", "t2-o/T2", "t2-p/T2",
+      "t2-q/T2",
     ] {
     audit(prefix)
   }

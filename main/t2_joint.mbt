@@ -121,7 +121,8 @@ fn joint_panel(
   let bundle = j.groups is Some(_)
   let regional = j.moves is Some(_)
   let ordered = j.sequence is Some(_)
-  let socket = j.profile is { "parent": "T2-O", .. }
+  let share = j.profile is { "parent": "T2-P", .. }
+  let socket = share || j.profile is { "parent": "T2-O", .. }
   let auto = socket || j.profile is { "parent": "T2-N", .. }
   let corridor = auto || j.profile is { "parent": "T2-M", .. }
   let usb = corridor || j.profile is { "parent": "T2-L", .. }
@@ -129,7 +130,9 @@ fn joint_panel(
   let respace = islands || j.profile is { "parent": "T2-J", .. }
   let placed = respace || j.profile is { "parent": "T2-I", .. }
   let fan = placed || j.profile is { "parent": "T2-H", .. }
-  let from = if socket {
+  let from = if share {
+    "P"
+  } else if socket {
     "O"
   } else if auto {
     "N"
@@ -154,7 +157,9 @@ fn joint_panel(
   } else {
     "D"
   }
-  let to = if socket {
+  let to = if share {
+    "Q"
+  } else if socket {
     "P"
   } else if auto {
     "O"
@@ -227,7 +232,9 @@ fn joint_panel(
     class="t2-joint",
     [
       h3(
-        if socket {
+        if share {
+          "Rev P → Q · R309 return and J33 current sharing"
+        } else if socket {
           "Rev O → P · J33 power, return vias and SSRX1"
         } else if auto {
           "Rev N → O · Automatic bends, vias and ground widths"
@@ -253,7 +260,10 @@ fn joint_panel(
           "Rev D → E · Clock, switch nodes and differential channels"
         },
       ),
-      ..if j.socket is Some(detail) &&
+      ..if review.sharing is Some(rows) &&
+        review.fanout is Some({ rx_samples: Some(rx), .. }) {
+        q_view(rows, rx, design, url)
+      } else if j.socket is Some(detail) &&
         review.fanout is Some({ rx_clipped_mm: Some([n, o, p]), .. }) {
         j33_view(detail, design, url, n, o, p)
       } else {
@@ -265,7 +275,7 @@ fn joint_panel(
         []
       },
       ..if j.corridor is Some(pair) {
-        n_corridor(pair, url, socket~, auto~)
+        n_corridor(pair, url, share~, socket~, auto~)
       } else {
         []
       },
@@ -522,6 +532,7 @@ fn joint_panel(
           respace~,
           islands~,
           usb~,
+          share~,
           socket~,
           auto~,
           corridor~,
@@ -539,6 +550,7 @@ fn joint_panel(
             respace~,
             islands~,
             usb~,
+            share~,
             socket~,
             auto~,
             corridor~,

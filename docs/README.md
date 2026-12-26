@@ -1,5 +1,7 @@
 # MoonWatt Documentation Index
 
+[T2 Rev Q](T2_REV_Q.md) compares the R309 launch against O and P and models J33 current sharing, drop and copper heating.
+
 [T2 Rev P](T2_REV_P.md) compares J33 power distribution, return vias and SSRX1 against [Rev O](T2_REV_O.md) and [Rev N](T2_REV_N.md). It links the refilled copper, the MoonBit compiler and the review-only project.
 
 [T2 Rev F](T2_REV_F.md) compares high-speed routing against Rev E and links to the via coordinates, refilled copper and engineering review package.

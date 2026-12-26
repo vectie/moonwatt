@@ -26,11 +26,17 @@ async fn main {
   let args = @env.args()
   let global = args.contains("--global")
   let tree = args.contains("--rev-c")
+  let share = args.contains("--rev-q")
   let socket = args.contains("--rev-p")
   let auto = args.contains("--rev-o")
   let corridor = args.contains("--rev-n")
   let usb = args.contains("--rev-m")
-  let islands = socket || auto || corridor || usb || args.contains("--rev-l")
+  let islands = share ||
+    socket ||
+    auto ||
+    corridor ||
+    usb ||
+    args.contains("--rev-l")
   let respace = islands || args.contains("--rev-k")
   let layout = respace || args.contains("--rev-j")
   let fan = layout || args.contains("--rev-i")
@@ -54,13 +60,16 @@ async fn main {
       x != "--rev-k" &&
       x != "--rev-l" &&
       x != "--rev-m" &&
+      x != "--rev-q" &&
       x != "--rev-p" &&
       x != "--rev-o" &&
       x != "--rev-n"
     }) {
     [_, path, ..] => path
     _ =>
-      if socket {
+      if share {
+        "designs/t2-q.json"
+      } else if socket {
         "designs/t2-p.json"
       } else if auto {
         "designs/t2-o.json"
@@ -97,7 +106,9 @@ async fn main {
   let command = [
     "run", "cmd/t1_export", "--target", "native", "--release", "--",
   ]
-  let action = if socket {
+  let action = if share {
+    "--vbus"
+  } else if socket {
     "--j33"
   } else if auto {
     "--optimize"

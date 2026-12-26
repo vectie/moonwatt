@@ -17,7 +17,8 @@ fn g_changes(
   paths : Map[String, Array[ULeg]]?,
 ) -> Array[Html] {
   let ordered = review.sequence is Some(_)
-  let socket = review.profile is { "parent": "T2-O", .. }
+  let share = review.profile is { "parent": "T2-P", .. }
+  let socket = share || review.profile is { "parent": "T2-O", .. }
   let auto = socket || review.profile is { "parent": "T2-N", .. }
   let corridor = auto || review.profile is { "parent": "T2-M", .. }
   let usb = corridor || review.profile is { "parent": "T2-L", .. }
@@ -25,7 +26,9 @@ fn g_changes(
   let k = islands || review.profile is { "parent": "T2-J", .. }
   let placed = k || review.profile is { "parent": "T2-I", .. }
   let fan = placed || review.profile is { "parent": "T2-H", .. }
-  let from = if socket {
+  let from = if share {
+    "P"
+  } else if socket {
     "O"
   } else if auto {
     "N"
@@ -46,7 +49,9 @@ fn g_changes(
   } else {
     "F"
   }
-  let to = if socket {
+  let to = if share {
+    "Q"
+  } else if socket {
     "P"
   } else if auto {
     "O"

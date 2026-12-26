@@ -23,7 +23,8 @@ fn e_leg(g : Geometry, nets : Array[String], side : String) -> EPath raise {
   for net in nets {
     let (a, b) = t_terminals(g, net, side)
     let path = []
-    mm += t_measure(g.traces, net, a, b, witness=path).length
+    let positions = Map([])
+    mm += t_measure(g.traces, net, a, b, witness=path, positions~).length
     for i in 1..<path.length() {
       let u = path[i - 1]
       let v = path[i]
@@ -32,9 +33,7 @@ fn e_leg(g : Geometry, nets : Array[String], side : String) -> EPath raise {
           vias += 1
         }
       } else if u / RC <= 1 {
-        let (x, y) = r_xy(u)
-        let (xx, yy) = r_xy(v)
-        outside += if x == xx || y == yy { 0.08 } else { 0.113137 }
+        outside += t_step_nm(positions[u], positions[v]).to_double() / 1000000.0
       }
     }
   }

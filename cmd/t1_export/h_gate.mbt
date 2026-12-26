@@ -7,14 +7,17 @@ fn h_compile(
   respace~ : Bool = false,
   fan~ : Bool = false,
 ) -> (Geometry, Json, Array[GBore]) raise {
-  let socket = respace && profile is { "parent": "T2-O", .. }
+  let share = respace && profile is { "parent": "T2-P", .. }
+  let socket = share || (respace && profile is { "parent": "T2-O", .. })
   let auto = socket || (respace && profile is { "parent": "T2-N", .. })
   let corridor = auto || (respace && profile is { "parent": "T2-M", .. })
   let usb = respace && profile is { "parent": "T2-L", .. }
   let islands = corridor ||
     usb ||
     (respace && profile is { "parent": "T2-K", .. })
-  let prefix = if socket {
+  let prefix = if share {
+    "public/t2-p/T2."
+  } else if socket {
     "public/t2-o/T2."
   } else if auto {
     "public/t2-n/T2."
@@ -33,7 +36,9 @@ fn h_compile(
   } else {
     "public/t2-g/T2."
   }
-  let parent = if socket {
+  let parent = if share {
+    "T2-P"
+  } else if socket {
     "T2-O"
   } else if auto {
     "T2-N"
@@ -69,9 +74,11 @@ fn h_compile(
   keys.sort()
   let all = f_groups(keys, direct)
   guard !auto || (steps.is_empty() && cfg.max_delay_growth_ps == 0) else {
-    fail("O and P require automatic synthesis and no extra delay")
+    fail("O, P and Q require automatic synthesis and no extra delay")
   }
-  let mut h = if socket {
+  let mut h = if share {
+    q_power(q_rx(base))
+  } else if socket {
     p_optimize(base)
   } else if auto {
     o_optimize(base)
@@ -98,7 +105,9 @@ fn h_compile(
     m_check_forks(h)
     h = fan_ground(h, base, radius=1.467106)
     if auto {
-      h = if socket {
+      h = if share {
+        h
+      } else if socket {
         guard h.traces
           .iter()
           .find_first(t => {
@@ -464,7 +473,9 @@ fn h_compile(
       })
     }
   }
-  obj["board"] = if socket {
+  obj["board"] = if share {
+    "T2-Q"
+  } else if socket {
     "T2-P"
   } else if auto {
     "T2-O"

@@ -1,5 +1,10 @@
 # MoonWatt handoff
 
+## T2 Rev Q
+
+- [R309 和 J33](../T2_REV_Q.md)从 P 重放。运行 `moon run scripts/compile-t2.mbtx -- --rev-q`。端点图使用 80 µm 单元编号，细调拐点需保留实际位置和轴向余量。不同坐标落在同一格时不能直接接通。查看 `review.fanout.rx_samples` 的 O、P、Q 三列，分别比较最近地孔、10 和 20 µm 采样与裁剪，采样下降不代表连续缺口缩短。
+- `review.sharing` 是 40 µm、25 µm、25 µm 加倍 A9 接触电阻的 P/Q 结果。电流顺序为 A4、A9、B4、B9。重叠段只盖一次铜，U215.1 是源端，U216.2 是监测端。不要把整网分段电阻相加作为压降。温升仅含固定边界下的 VBUS 铜损，端口仍需实测。
+
 ## T2 Rev P
 
 - [J33 联合优化](../T2_REV_P.md)从 O 重放。运行 `moon run scripts/compile-t2.mbtx -- --rev-p`。保留 N 的七个 VBUS 坐标和地层缺口基准。按物理位置配对过孔，剖面链接使用当前版走线索引。

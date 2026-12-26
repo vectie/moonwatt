@@ -4,6 +4,18 @@ fn fan_regressions(comparison : Json) -> Set[String] raise {
   let names = Set([])
   if comparison
     is {
+      "build": { "board": "T2-P", .. },
+      "review": {
+        "fanout": { "nets": [{ "net": "TYPEC0_RX1_N", .. }], .. },
+        ..
+      },
+      ..
+    } {
+    names.insert("TYPEC0_RX1_N")
+    return names
+  }
+  if comparison
+    is {
       "build": { "board": "T2-O", .. },
       "review": {
         "fanout": { "polygon_growth": [{ "net": "TYPEC0_RX1_N", .. }], .. },
@@ -88,7 +100,8 @@ fn fan_evidence(
   )
   let names = fan_regressions(comparison)
   let placement = comparison is { "build": { "board": "T2-I", .. }, .. }
-  let socket = comparison is { "build": { "board": "T2-O", .. }, .. }
+  let share = comparison is { "build": { "board": "T2-P", .. }, .. }
+  let socket = share || comparison is { "build": { "board": "T2-O", .. }, .. }
   let auto = socket || comparison is { "build": { "board": "T2-N", .. }, .. }
   let corridor = auto || comparison is { "build": { "board": "T2-M", .. }, .. }
   let usb = corridor || comparison is { "build": { "board": "T2-L", .. }, .. }
@@ -193,7 +206,9 @@ fn fan_evidence(
       // Keep the absolute K baseline visible even when L → M improves.
       out["prior_growth"] = rows
     }
-    let earlier = if socket {
+    let earlier = if share {
+      1
+    } else if socket {
       3
     } else if usb {
       4
@@ -274,7 +289,29 @@ fn fan_evidence(
         // tracks did not move but now cross a different antipad.
         let parent = t_reference(old, previous + "copper.json", clip=true)
         let actual = t_reference(g, prefix + "copper.json", clip=true)
-        if socket {
+        if share {
+          let rx = "TYPEC0_RX1_N"
+          let oo = "public/t2-o/T2."
+          let model = i_baseline(oo)
+          let rows = [
+            [q_launch(model), q_launch(old), q_launch(g)],
+            [sample(model, oo, 10).by_net[rx], x.by_net[rx], y.by_net[rx]],
+            [sample(model, oo, 20).by_net[rx], a.by_net[rx], b.by_net[rx]],
+            [
+              t_reference(model, oo + "copper.json", clip=true, focus=names).by_net[rx],
+              parent.by_net[rx],
+              actual.by_net[rx],
+            ],
+          ]
+          println("R309 O/P/Q " + @json.to_json(rows).stringify())
+          guard rows[0][2] <= rows[0][0] + 1.0e-8 &&
+            rows[0][2] < rows[0][1] &&
+            rows[1:3].to_owned().all(row => row[2] < row[0].min(row[1])) &&
+            rows[3][2] <= rows[3][1] + 1.0e-8 else {
+            fail("R309 launch or RX1_N projection regression")
+          }
+          out["rx_samples"] = @json.to_json(rows)
+        } else if socket {
           let refn = "public/t2-n/T2."
           let goal = t_reference(
             i_baseline(refn),
@@ -316,7 +353,13 @@ fn fan_evidence(
             out["local_growth"].stringify(),
           )
         }
-        guard actual.uncovered_mm < parent.uncovered_mm && growth.is_empty() else {
+        let retained = if share {
+          clipped.is_empty() &&
+          actual.uncovered_mm <= parent.uncovered_mm + 1.0e-8
+        } else {
+          actual.uncovered_mm < parent.uncovered_mm
+        }
+        guard retained && growth.is_empty() else {
           fail("Whole board or local reference loss")
         }
         let rows : Array[Json] = []

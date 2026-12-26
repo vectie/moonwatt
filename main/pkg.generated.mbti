@@ -142,6 +142,9 @@ type ProbeBook
 #derive(Eq)
 type ProbeGuide
 
+#derive(Eq, @json.FromJson)
+type QLoad
+
 #derive(Eq)
 type R2Sim
 

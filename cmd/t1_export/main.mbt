@@ -34,7 +34,8 @@ fn main {
       | "--usb"
       | "--corridor"
       | "--optimize"
-      | "--j33",
+      | "--j33"
+      | "--vbus",
       design,
       dir,
     ] {
@@ -42,9 +43,10 @@ fn main {
       design,
       dir,
       respace=args[1] != "--co-place",
-      islands=["--resynth", "--usb", "--corridor", "--optimize", "--j33"].contains(
-        args[1],
-      ),
+      islands=[
+        "--resynth", "--usb", "--corridor", "--optimize", "--j33", "--vbus",
+      ].contains(args[1]),
+      share=args[1] == "--vbus",
       socket=args[1] == "--j33",
       auto=args[1] == "--optimize",
       corridor=args[1] == "--corridor",
@@ -113,6 +115,10 @@ fn main {
   }
   if args is [_, "--global", design, dir] {
     compile_global(design, dir)
+    return
+  }
+  if args is [_, "--vbus-dc", before, after] {
+    println(q_report(i_baseline(before), i_baseline(after)).stringify())
     return
   }
   if args is [_, "--check-t2", review, dir] {

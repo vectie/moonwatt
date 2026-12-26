@@ -525,3 +525,36 @@ test "Rev P review uses O, keeps drilling fixed and links the current review and
     assert_true(html.contains(link), msg=link)
   }
 }
+
+///|
+test "Rev Q review uses P, keeps drilling fixed and links the current review and BOM" {
+  guard @json.parse(@fs.read_file_to_string("public/assessment.json"))
+    is { "boards": Array(boards), "regression": Array(changes), .. } &&
+    boards.any(b => b is { "board": "T2-Q", "decision": "HOLD", .. }) &&
+    changes.iter().find_first(v => v is { "to": "T2-Q", .. })
+    is Some({ "from": "T2-P", "changes": Array(rows), .. }) else {
+    fail("Missing P to Q comparison")
+  }
+  assert_false(
+    rows.any(r => r is { "key": "制造/盲孔数量" | "制造/过孔数", .. }),
+  )
+  for
+    metric in [
+      "电源/J33 · 1 A 触点电流极差", "电源/J33 · 1 A 正向压降含触点",
+      "电源/J33 · 1 A 铜损单独引起的峰值温升", "回流/R309 · 换层至最近地孔",
+    ] {
+    assert_true(
+      rows.any(r => {
+        r is { "key": String(k), "result": "better", .. } && k == metric
+      }),
+      msg=metric,
+    )
+  }
+  let html = @fs.read_file_to_string("public/review.html")
+  for
+    link in [
+      "t2-q/T2.review.zip", "source=t2-q&amp;view=compare", "source=t2-q&amp;view=bom",
+    ] {
+    assert_true(html.contains(link), msg=link)
+  }
+}

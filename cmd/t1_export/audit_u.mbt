@@ -126,7 +126,8 @@ fn u_witnesses(g : Geometry, direct~ : Set[String] = Set([])) -> Json raise {
         nets.push(name)
         let (a, b) = t_terminals(g, name, side)
         let path = []
-        let part = t_measure(g.traces, name, a, b, witness=path)
+        let positions = Map([])
+        let part = t_measure(g.traces, name, a, b, witness=path, positions~)
         sum += part.length
         let mut start = path[0]
         for j in 1..<path.length() {
@@ -139,8 +140,8 @@ fn u_witnesses(g : Geometry, direct~ : Set[String] = Set([])) -> Json raise {
               lines.push(("via", x, y, x, y))
             }
           } else if j == path.length() - 1 || path[j + 1] - k != k - path[j - 1] {
-            let (x, y) = r_xy(start)
-            let (u, v) = r_xy(k)
+            let (x, y) = positions[start]
+            let (u, v) = positions[k]
             lines.push((r_layer(k / RC), x, y, u, v))
           } else {
             continue

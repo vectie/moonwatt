@@ -23,6 +23,7 @@ struct FanoutConflict {
 ///|
 #derive(Eq, FromJson)
 struct FanoutReview {
+  rx_samples : Array[Array[Double]]?
   rx_clipped_mm : Array[Double]?
   recovery : Array[NRecovery]?
   polygon_mm : Array[Double]?
@@ -68,13 +69,16 @@ fn fan_view(
   url : String,
   placed~ : Bool = false,
   islands~ : Bool = false,
+  share~ : Bool = false,
   socket~ : Bool = false,
   auto~ : Bool = false,
   corridor~ : Bool = false,
   usb~ : Bool = false,
   respace~ : Bool = false,
 ) -> Array[Html] {
-  let from = if socket {
+  let from = if share {
+    "P"
+  } else if socket {
     "O"
   } else if auto {
     "N"
@@ -91,7 +95,9 @@ fn fan_view(
   } else {
     "H"
   }
-  let to = if socket {
+  let to = if share {
+    "Q"
+  } else if socket {
     "P"
   } else if auto {
     "O"
@@ -191,7 +197,7 @@ fn fan_view(
       []
     },
     ..if f.recovery is Some(records) {
-      n_returns(records, url, socket~, auto~)
+      n_returns(records, url, share~, socket~, auto~)
     } else {
       []
     },
@@ -423,7 +429,9 @@ fn fan_view(
             " mm",
           ),
           p(
-            (if socket {
+            (if share {
+              "Rev P’s RX1_N"
+            } else if socket {
               "Rev N’s three remaining"
             } else if auto {
               "The original L → M"

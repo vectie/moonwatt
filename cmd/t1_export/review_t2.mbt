@@ -38,7 +38,8 @@ fn t2_review(review : String, dir : String) -> Unit raise {
   let g = i_baseline(prefix)
   let model = @compiler.index(g.parts, g.traces, g.planes)
   let parent = elaborate_t2(spec)
-  let socket = build is { "board": "T2-P", .. }
+  let share = build is { "board": "T2-Q", .. }
+  let socket = share || build is { "board": "T2-P", .. }
   let auto = socket || build is { "board": "T2-O", .. }
   let corridor = auto || build is { "board": "T2-N", .. }
   let usb = build is { "board": "T2-M", .. }
@@ -46,7 +47,9 @@ fn t2_review(review : String, dir : String) -> Unit raise {
   let respace = islands || build is { "board": "T2-K", .. }
   let layout = respace || build is { "board": "T2-J", .. }
   let fan = layout || build is { "board": "T2-I", .. }
-  let prior_file = if socket {
+  let prior_file = if share {
+    "public/t2-p/T2."
+  } else if socket {
     "public/t2-o/T2."
   } else if auto {
     "public/t2-n/T2."
@@ -353,6 +356,9 @@ fn t2_review(review : String, dir : String) -> Unit raise {
         review_fields["fanout"] = fan_evidence(
           old, g, prior_file, prefix, bores,
         )
+      }
+      if share {
+        review_fields["sharing"] = q_report(old, g)
       }
       let old_drills = g_bores(old)
       let rows : Array[Json] = []

@@ -73,6 +73,7 @@ fn T2Trial::score(
 ///|
 #derive(Eq, FromJson)
 struct T2Review {
+  sharing : Array[Array[QLoad]]?
   fanout : FanoutReview?
   returns : Array[HReturn]?
   barrels : Array[JointBarrel]?
@@ -331,7 +332,9 @@ fn t2_report(emit : @rabbita.Emit[T1Msg], m : T1Desk, d : T1Layout) -> Html {
                 tr([
                   th("Layout"),
                   th(
-                    if m.socket {
+                    if m.share {
+                      "T2-P"
+                    } else if m.socket {
                       "T2-O"
                     } else if m.auto {
                       "T2-N"
@@ -459,7 +462,9 @@ fn t2_report(emit : @rabbita.Emit[T1Msg], m : T1Desk, d : T1Layout) -> Html {
         attrs=attrs([
           (
             "download",
-            if m.socket {
+            if m.share {
+              "t2-q.json"
+            } else if m.socket {
               "t2-p.json"
             } else if m.auto {
               "t2-o.json"

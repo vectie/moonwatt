@@ -350,6 +350,65 @@ fn assess_t(
   }
   let a : SheetReview = { board: name, source: sha, checks: [], }
   let g = i_baseline(prefix)
+  if name == "T2-P" || name == "T2-Q" {
+    let q = q_load(q_mesh(g, 25), [10, 10, 10, 10])
+    a.add(
+      "电源",
+      "J33 · 1 A 触点电流极差",
+      1000 * q.spread,
+      "mA",
+      4,
+      rule="min",
+    )
+    a.add(
+      "电源",
+      "J33 · 1 A 正向压降含触点",
+      q.drop_mv,
+      "mV",
+      4,
+      rule="min",
+    )
+    a.add("电源", "J33 · 1 A 铜损", q.copper_mw, "mW", 4, rule="min")
+    a.add(
+      "电源",
+      "J33 · 1 A 铜损单独引起的峰值温升",
+      q.rise_k,
+      "K",
+      4,
+      rule="min",
+    )
+    a.add(
+      "回流",
+      "R309 · 换层至最近地孔",
+      q_launch(g),
+      "mm",
+      3,
+      rule="min",
+    )
+    let n = "TYPEC0_RX1_N"
+    for
+      (label, pitch) in [
+        ("10 µm 采样", 10),
+        ("20 µm 采样", 20),
+        ("连续裁剪", 0),
+      ] {
+      let screen = t_reference(
+        g,
+        prefix + "copper.json",
+        pitch_um=pitch.max(1),
+        clip=pitch == 0,
+        focus=Set([n]),
+      )
+      a.add(
+        "回流",
+        "RX1_N · 参考地缺口 " + label,
+        screen.by_net[n],
+        "mm",
+        3,
+        rule="min",
+      )
+    }
+  }
   let dir = prefix.split("/").to_array()
   let basename = dir.last().unwrap().to_owned()
   let root = prefix[:prefix.length() - basename.length()].to_owned()
@@ -491,7 +550,8 @@ fn assess_t(
     name == "T2-M" ||
     name == "T2-N" ||
     name == "T2-O" ||
-    name == "T2-P" {
+    name == "T2-P" ||
+    name == "T2-Q" {
     g_verified_bores(prefix, g)
   } else {
     []
