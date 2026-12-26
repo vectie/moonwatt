@@ -558,3 +558,60 @@ test "Rev Q review uses P, keeps drilling fixed and links the current review and
     assert_true(html.contains(link), msg=link)
   }
 }
+
+///|
+test "R keeps all evidence holds visible while resolving BOM placeholders" {
+  guard @json.parse(@fs.read_file_to_string("public/assessment.json"))
+    is { "boards": Array(boards), "regression": Array(changes), .. } &&
+    boards.any(b => {
+      b
+      is {
+        "board": "T2-R",
+        "blocked": 1,
+        "unknown": 20,
+        "decision": "HOLD",
+        ..
+      }
+    }) &&
+    changes.iter().find_first(v => v is { "to": "T2-R", .. })
+    is Some({ "from": "T2-Q", "changes": Array(rows), .. }) else {
+    fail("Missing R disposition")
+  }
+  for
+    m in [
+      "电源/J33 · 1 A 触点电流极差", "电源/J33 · 1 A 局部全回路压降仿真",
+      "热/J33 壳体 · 1 A 局部温升仿真",
+    ] {
+    assert_true(
+      rows.any(r => r is { "key": String(k), "result": "better", .. } && k == m),
+      msg=m,
+    )
+  }
+  for
+    m in [
+      "回流/J33 · 1 A 地针电流极差", "电源/J33 · 1 A B9 接触电阻加倍时的供电极差",
+    ] {
+    assert_true(
+      rows.any(r => r is { "key": String(k), "result": "worse", .. } && k == m),
+      msg=m,
+    )
+  }
+  assert_true(
+    rows.any(r => {
+      r
+      is {
+        "key": "热/U215 · 高温高阻重载结温外推",
+        "state": "review",
+        "level": 4,
+        ..
+      }
+    }),
+  )
+  let html = @fs.read_file_to_string("public/review.html")
+  for
+    link in [
+      "t2-r/T2.review.zip", "source=t2-r&amp;view=compare", "source=t2-r&amp;view=bom",
+    ] {
+    assert_true(html.contains(link), msg=link)
+  }
+}

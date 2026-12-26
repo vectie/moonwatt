@@ -33,7 +33,8 @@ fn h_changes(
   review : JointReview,
   url : String,
 ) -> Array[Html] {
-  let share = review.profile is { "parent": "T2-P", .. }
+  let balance = review.profile is { "parent": "T2-Q", .. }
+  let share = balance || review.profile is { "parent": "T2-P", .. }
   let socket = share || review.profile is { "parent": "T2-O", .. }
   let auto = socket || review.profile is { "parent": "T2-N", .. }
   let corridor = auto || review.profile is { "parent": "T2-M", .. }
@@ -42,7 +43,9 @@ fn h_changes(
   let respace = islands || review.profile is { "parent": "T2-J", .. }
   let placed = respace || review.profile is { "parent": "T2-I", .. }
   let fan = placed || review.profile is { "parent": "T2-H", .. }
-  let from = if share {
+  let from = if balance {
+    "Q"
+  } else if share {
     "P"
   } else if socket {
     "O"
@@ -63,7 +66,9 @@ fn h_changes(
   } else {
     "G"
   }
-  let to = if share {
+  let to = if balance {
+    "R"
+  } else if share {
     "Q"
   } else if socket {
     "P"
@@ -220,6 +225,7 @@ fn h_returns(
   fan~ : Bool = false,
   placed~ : Bool = false,
   islands~ : Bool = false,
+  balance~ : Bool = false,
   share~ : Bool = false,
   socket~ : Bool = false,
   auto~ : Bool = false,
@@ -227,7 +233,9 @@ fn h_returns(
   usb~ : Bool = false,
   respace~ : Bool = false,
 ) -> Html {
-  let from = if share {
+  let from = if balance {
+    "Q"
+  } else if share {
     "P"
   } else if socket {
     "O"
@@ -248,7 +256,9 @@ fn h_returns(
   } else {
     "G"
   }
-  let to = if share {
+  let to = if balance {
+    "R"
+  } else if share {
     "Q"
   } else if socket {
     "P"

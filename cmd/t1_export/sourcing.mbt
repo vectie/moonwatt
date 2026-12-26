@@ -163,6 +163,11 @@ fn sourcing_csv(parts : Array[@t1.Part]) -> (String, String) {
 ///|
 fn write_sourcing(source : String, dir : String) -> Unit raise {
   let g = i_baseline(source + "/T2.")
+  if @fs.path_exists(source + "/T2.compile.json") &&
+    @json.parse(@fs.read_file_to_string(source + "/T2.compile.json"))
+    is { "board": "T2-R", .. } {
+    rr_ledgers(g.parts, dir)
+  }
   let (detail, grouped) = sourcing_csv(g.parts)
   @fs.write_string_to_file(dir + "/T2.sourcing.csv", detail)
   @fs.write_string_to_file(dir + "/T2.candidates.csv", grouped)

@@ -1,5 +1,11 @@
 # MoonWatt handoff
 
+## T2 Rev R
+
+- [J33 电热与装配复核](../T2_REV_R.md)从 Q 重放。运行 `moon run scripts/compile-t2.mbtx -- --rev-r`。仅做电气净距检查会漏掉 J33 的 NP1 定位孔。用 0.203 mm 孔壁余量选宽后仍要独立回填、复查 DRC 和读取铜面。
+- `review.sharing` 保留 Q 的正向固定电阻口径。`review.electrothermal` 按供电 A4/A9/B4/B9、地 A1/A12/B1/B12 排序。用回填地面和局部热模型，U215.2 近旁地孔是计算边界。B9 单独加阻可能使分流退步。叠加热角点越过器件范围时不作额定值结论。
+- 物料 FIT 只表示试制选型，U30/RP02 只有静态复核。更改分压需成对更新设计值和料号。保留 `T2.selection.csv` 的 Q→R 来源，`T2.evidence.csv` 必须和未知指标逐项一致。留意 P4.4 与 J33 供电使能的关系。
+
 ## T2 Rev Q
 
 - [R309 和 J33](../T2_REV_Q.md)从 P 重放。运行 `moon run scripts/compile-t2.mbtx -- --rev-q`。端点图使用 80 µm 单元编号，细调拐点需保留实际位置和轴向余量。不同坐标落在同一格时不能直接接通。查看 `review.fanout.rx_samples` 的 O、P、Q 三列，分别比较最近地孔、10 和 20 µm 采样与裁剪，采样下降不代表连续缺口缩短。

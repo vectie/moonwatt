@@ -69,6 +69,7 @@ fn fan_view(
   url : String,
   placed~ : Bool = false,
   islands~ : Bool = false,
+  balance~ : Bool = false,
   share~ : Bool = false,
   socket~ : Bool = false,
   auto~ : Bool = false,
@@ -76,7 +77,9 @@ fn fan_view(
   usb~ : Bool = false,
   respace~ : Bool = false,
 ) -> Array[Html] {
-  let from = if share {
+  let from = if balance {
+    "Q"
+  } else if share {
     "P"
   } else if socket {
     "O"
@@ -95,7 +98,9 @@ fn fan_view(
   } else {
     "H"
   }
-  let to = if share {
+  let to = if balance {
+    "R"
+  } else if share {
     "Q"
   } else if socket {
     "P"
@@ -197,7 +202,7 @@ fn fan_view(
       []
     },
     ..if f.recovery is Some(records) {
-      n_returns(records, url, share~, socket~, auto~)
+      n_returns(records, url, balance~, share~, socket~, auto~)
     } else {
       []
     },
@@ -429,7 +434,9 @@ fn fan_view(
             " mm",
           ),
           p(
-            (if share {
+            (if balance {
+              "Rev Q’s RX1_N"
+            } else if share {
               "Rev P’s RX1_N"
             } else if socket {
               "Rev N’s three remaining"

@@ -35,7 +35,8 @@ fn main {
       | "--corridor"
       | "--optimize"
       | "--j33"
-      | "--vbus",
+      | "--vbus"
+      | "--j33-loop",
       design,
       dir,
     ] {
@@ -44,8 +45,9 @@ fn main {
       dir,
       respace=args[1] != "--co-place",
       islands=[
-        "--resynth", "--usb", "--corridor", "--optimize", "--j33", "--vbus",
+        "--resynth", "--usb", "--corridor", "--optimize", "--j33", "--vbus", "--j33-loop",
       ].contains(args[1]),
+      balance=args[1] == "--j33-loop",
       share=args[1] == "--vbus",
       socket=args[1] == "--j33",
       auto=args[1] == "--optimize",

@@ -73,6 +73,7 @@ fn T2Trial::score(
 ///|
 #derive(Eq, FromJson)
 struct T2Review {
+  electrothermal : RStudy?
   sharing : Array[Array[QLoad]]?
   fanout : FanoutReview?
   returns : Array[HReturn]?
@@ -332,7 +333,9 @@ fn t2_report(emit : @rabbita.Emit[T1Msg], m : T1Desk, d : T1Layout) -> Html {
                 tr([
                   th("Layout"),
                   th(
-                    if m.share {
+                    if m.balance {
+                      "T2-Q"
+                    } else if m.share {
                       "T2-P"
                     } else if m.socket {
                       "T2-O"
@@ -462,7 +465,9 @@ fn t2_report(emit : @rabbita.Emit[T1Msg], m : T1Desk, d : T1Layout) -> Html {
         attrs=attrs([
           (
             "download",
-            if m.share {
+            if m.balance {
+              "t2-r.json"
+            } else if m.share {
               "t2-q.json"
             } else if m.socket {
               "t2-p.json"
@@ -561,104 +566,129 @@ fn t2_report(emit : @rabbita.Emit[T1Msg], m : T1Desk, d : T1Layout) -> Html {
       ]),
     ]),
     if m.view == "power" {
-      div([
-        h3("Ambient temperature · budget preview"),
-        div(
-          class="t2-files",
-          [
-            ..[25, 40, 55, 70].map(c => {
-              t1_switch(
-                emit,
-                "ambient",
-                c.to_string(),
-                c.to_string() + " °C",
-                c == spec.ambient_c,
-              )
-            }),
-            if rails is Some(_) {
-              save(spec)
-            } else {
-              span("Profile outside budget")
-            },
-          ],
-        ),
-        p(
-          "Estimated loads at \{spec.ambient_c} °C ambient. Values use the input profile, assumed conversion losses and package thermal resistance. Click a rail to inspect its copper.",
-        ),
-        h3("FP10 · 1.4 A load step · simulation"),
-        p(
-          "16 parasitic corners at 50% retained capacitance, 4 load phases and two regulator limits. T2 range " +
-          pi_round3(v.pi.low) +
-          "–" +
-          pi_round3(v.pi.high) +
-          " V. Minimum phase margin " +
-          comparison_number(v.pi.phase) +
-          "°. Voltage margin from T1 U to " +
-          rev +
-          " · " +
-          pi_round3(v.prior.margin_mv) +
-          " → " +
-          pi_round3(v.pi.margin_mv) +
-          " mV.",
-        ),
-        if rails is Some(values) {
-          table([
-            thead([
-              tr([
-                th("Output"),
-                th("Driver"),
-                th("Input"),
-                th("Total mA"),
-                th("Loss W"),
-                th("Est. °C"),
-              ]),
-            ]),
-            tbody(
-              values.map(r => {
-                tr([
-                  td([signal(r.net)]),
-                  td(r.driver),
-                  td(if r.parent == "" { "External" } else { r.parent }),
-                  td(comparison_number(r.ma)),
-                  td(pi_round3(r.loss_w)),
-                  td(comparison_number(r.estimate_c)),
-                ])
-              }),
-            ),
-          ])
-        } else {
-          div(
-            class="t2-error",
+      div(
+        [
+          ..if m.balance {
             [
-              strong(
-                "Thermal limit exceeded · " + spec.limit_c.to_string() + " °C",
+              div(class="t2-files", [
+                a(
+                  escape=true,
+                  href="/?source=t2-r&view=compare&ref=J33&net=VBUS_TYPEC0",
+                  "J33 · 15 electrothermal scenarios",
+                ),
+                a(
+                  escape=true,
+                  href="/?source=t2-r&view=circuit&ref=P4&net=TYPEC0_PWREN&pad=4",
+                  "U215 enable · P4.4",
+                ),
+              ]),
+              p(
+                "The board budget below is separate from the local J33 load sweep. Check P4.4 pin multiplexing and the IO33 pull-up before enabling VBUS.",
               ),
-              ..b.rails
-              .filter(r => {
-                r.estimate_c + (spec.ambient_c - b.spec.ambient_c).to_double() >
-                spec.limit_c.to_double()
-              })
-              .map(r => {
-                p(
-                  r.driver +
-                  " · " +
-                  r.net +
-                  " · " +
-                  comparison_number(
-                    r.estimate_c +
-                    (spec.ambient_c - b.spec.ambient_c).to_double(),
-                  ) +
-                  " °C",
+            ]
+          } else {
+            []
+          },
+          h3("Ambient temperature · budget preview"),
+          div(
+            class="t2-files",
+            [
+              ..[25, 40, 55, 70].map(c => {
+                t1_switch(
+                  emit,
+                  "ambient",
+                  c.to_string(),
+                  c.to_string() + " °C",
+                  c == spec.ambient_c,
                 )
               }),
-              p("Select a lower ambient temperature to restore the budget."),
+              if rails is Some(_) {
+                save(spec)
+              } else {
+                span("Profile outside budget")
+              },
             ],
-          )
-        },
-        p(
-          "No bench measurements. Validate startup, transient response, shared cooling, current limits and connector ratings before powering.",
-        ),
-      ])
+          ),
+          p(
+            "Estimated loads at \{spec.ambient_c} °C ambient. Values use the input profile, assumed conversion losses and package thermal resistance. Click a rail to inspect its copper.",
+          ),
+          h3("FP10 · 1.4 A load step · simulation"),
+          p(
+            "16 parasitic corners at 50% retained capacitance, 4 load phases and two regulator limits. T2 range " +
+            pi_round3(v.pi.low) +
+            "–" +
+            pi_round3(v.pi.high) +
+            " V. Minimum phase margin " +
+            comparison_number(v.pi.phase) +
+            "°. Voltage margin from T1 U to " +
+            rev +
+            " · " +
+            pi_round3(v.prior.margin_mv) +
+            " → " +
+            pi_round3(v.pi.margin_mv) +
+            " mV.",
+          ),
+          if rails is Some(values) {
+            table([
+              thead([
+                tr([
+                  th("Output"),
+                  th("Driver"),
+                  th("Input"),
+                  th("Total mA"),
+                  th("Loss W"),
+                  th("Est. °C"),
+                ]),
+              ]),
+              tbody(
+                values.map(r => {
+                  tr([
+                    td([signal(r.net)]),
+                    td(r.driver),
+                    td(if r.parent == "" { "External" } else { r.parent }),
+                    td(comparison_number(r.ma)),
+                    td(pi_round3(r.loss_w)),
+                    td(comparison_number(r.estimate_c)),
+                  ])
+                }),
+              ),
+            ])
+          } else {
+            div(
+              class="t2-error",
+              [
+                strong(
+                  "Thermal limit exceeded · " +
+                  spec.limit_c.to_string() +
+                  " °C",
+                ),
+                ..b.rails
+                .filter(r => {
+                  r.estimate_c + (spec.ambient_c - b.spec.ambient_c).to_double() >
+                  spec.limit_c.to_double()
+                })
+                .map(r => {
+                  p(
+                    r.driver +
+                    " · " +
+                    r.net +
+                    " · " +
+                    comparison_number(
+                      r.estimate_c +
+                      (spec.ambient_c - b.spec.ambient_c).to_double(),
+                    ) +
+                    " °C",
+                  )
+                }),
+                p("Select a lower ambient temperature to restore the budget."),
+              ],
+            )
+          },
+          p(
+            "No bench measurements. Validate startup, transient response, shared cooling, current limits and connector ratings before powering.",
+          ),
+        ],
+      )
     } else if m.view == "bom" {
       div([
         div(

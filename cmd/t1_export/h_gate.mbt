@@ -7,7 +7,8 @@ fn h_compile(
   respace~ : Bool = false,
   fan~ : Bool = false,
 ) -> (Geometry, Json, Array[GBore]) raise {
-  let share = respace && profile is { "parent": "T2-P", .. }
+  let balance = respace && profile is { "parent": "T2-Q", .. }
+  let share = balance || (respace && profile is { "parent": "T2-P", .. })
   let socket = share || (respace && profile is { "parent": "T2-O", .. })
   let auto = socket || (respace && profile is { "parent": "T2-N", .. })
   let corridor = auto || (respace && profile is { "parent": "T2-M", .. })
@@ -15,7 +16,9 @@ fn h_compile(
   let islands = corridor ||
     usb ||
     (respace && profile is { "parent": "T2-K", .. })
-  let prefix = if share {
+  let prefix = if balance {
+    "public/t2-q/T2."
+  } else if share {
     "public/t2-p/T2."
   } else if socket {
     "public/t2-o/T2."
@@ -36,7 +39,9 @@ fn h_compile(
   } else {
     "public/t2-g/T2."
   }
-  let parent = if share {
+  let parent = if balance {
+    "T2-Q"
+  } else if share {
     "T2-P"
   } else if socket {
     "T2-O"
@@ -74,9 +79,11 @@ fn h_compile(
   keys.sort()
   let all = f_groups(keys, direct)
   guard !auto || (steps.is_empty() && cfg.max_delay_growth_ps == 0) else {
-    fail("O, P and Q require automatic synthesis and no extra delay")
+    fail("O–R require automatic synthesis and no extra delay")
   }
-  let mut h = if share {
+  let mut h = if balance {
+    rr_route(base)
+  } else if share {
     q_power(q_rx(base))
   } else if socket {
     p_optimize(base)
@@ -453,6 +460,10 @@ fn h_compile(
       fail("Signal regression " + metric)
     }
   }
+  if balance {
+    guard h.parts == base.parts else { fail("R must preserve placement") }
+    h = { ..h, parts: rr_parts(h.parts), }
+  }
   let model = @compiler.index(h.parts, h.traces, h.planes)
   let changed = model.nets
     .keys()
@@ -463,7 +474,7 @@ fn h_compile(
   let moved : Array[Json] = []
   for i, p in h.parts {
     let prior = base.parts[i]
-    if p != prior {
+    if p != prior && !balance {
       moved.push({
         "id": p.id,
         "from_x": prior.x,
@@ -473,7 +484,9 @@ fn h_compile(
       })
     }
   }
-  obj["board"] = if share {
+  obj["board"] = if balance {
+    "T2-R"
+  } else if share {
     "T2-Q"
   } else if socket {
     "T2-P"

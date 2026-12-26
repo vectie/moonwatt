@@ -152,10 +152,19 @@ type R2Sim
 type R2Status
 
 #derive(Eq, @json.FromJson)
+type RHeat
+
+#derive(Eq, @json.FromJson)
 type RPanel
 
 #derive(Eq, @json.FromJson)
 type RRow
+
+#derive(Eq, @json.FromJson)
+type RStudy
+
+#derive(Eq, @json.FromJson)
+type RTrial
 
 #derive(Eq)
 type ReferenceDisplay

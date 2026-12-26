@@ -350,7 +350,84 @@ fn assess_t(
   }
   let a : SheetReview = { board: name, source: sha, checks: [], }
   let g = i_baseline(prefix)
-  if name == "T2-P" || name == "T2-Q" {
+  if name == "T2-P" || name == "T2-Q" || name == "T2-R" {
+    if name == "T2-Q" || name == "T2-R" {
+      let m = rr_model(g, prefix, 25)
+      let dc = rr_loop(m, 1, 25, Array::make(8, 10.0))
+      a.add(
+        "电源",
+        "J33 · 1 A 局部全回路压降仿真",
+        dc.mv.fold(init=0.0, (s, x) => s + x),
+        "mV",
+        4,
+        rule="min",
+      )
+      a.add(
+        "电源",
+        "J33 · 1 A 电热迭代后供电极差",
+        dc.spread_ma,
+        "mA",
+        4,
+        rule="min",
+      )
+      let ground = dc.ground
+      a.add(
+        "回流",
+        "J33 · 1 A 地针电流极差",
+        1000 *
+        (
+          ground.fold(init=0.0, (x, y) => x.max(y)) -
+          ground.fold(init=1.0, (x, y) => x.min(y))
+        ),
+        "mA",
+        4,
+        rule="min",
+      )
+      let mut worst = 0.0
+      for i, pin in ["A4", "A9", "B4", "B9"] {
+        let resistance = Array::make(8, 10.0)
+        resistance[i] = 20
+        let stress = rr_loop(m, 1, 25, resistance)
+        worst = worst.max(stress.spread_ma)
+        a.add(
+          "电源",
+          "J33 · 1 A " + pin + " 接触电阻加倍时的供电极差",
+          stress.spread_ma,
+          "mA",
+          4,
+          rule="min",
+        )
+      }
+      a.add(
+        "电源",
+        "J33 · 1 A 单针加阻最差供电极差",
+        worst,
+        "mA",
+        4,
+        rule="min",
+      )
+      let hot = rr_loop(m, 1.5, 50, Array::make(8, 20.0), ron=150)
+      a.add(
+        "热",
+        "U215 · 高温高阻重载结温外推",
+        hot.ambient_c + hot.rise_k[1],
+        "°C",
+        4,
+        rule="screen",
+        limit=125,
+        lesson="loss",
+      )
+      for i, k in ["板区", "U215 结", "J33 壳体"] {
+        a.add(
+          "热",
+          k + " · 1 A 局部温升仿真",
+          dc.rise_k[i],
+          "K",
+          4,
+          rule="min",
+        )
+      }
+    }
     let q = q_load(q_mesh(g, 25), [10, 10, 10, 10])
     a.add(
       "电源",
@@ -551,7 +628,8 @@ fn assess_t(
     name == "T2-N" ||
     name == "T2-O" ||
     name == "T2-P" ||
-    name == "T2-Q" {
+    name == "T2-Q" ||
+    name == "T2-R" {
     g_verified_bores(prefix, g)
   } else {
     []
@@ -931,6 +1009,15 @@ fn assess_t(
     }
   } else {
     a.missing("热", "各电源轨的稳态功耗估计", lesson="loss")
+  }
+  if name == "T2-R" {
+    let unknown = a.checks.filter(c => c.state == "unknown")
+    let plan = rr_requests()
+    guard unknown.length() == plan.length() &&
+      plan.all(t => unknown.filter(c => c.key == t.0).length() == 1) &&
+      unknown.all(c => plan.any(t => c.key == t.0)) else {
+      fail("Reconcile R evidence requests with board metrics")
+    }
   }
   (a, contacts)
 }

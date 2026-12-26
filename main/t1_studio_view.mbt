@@ -21,10 +21,10 @@ fn u_header(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
       ]),
       div(
         [
-          "T2-Q", "T2-P", "T2-O", "T2-N", "T2-M", "T2-L", "T2-K", "T2-J", "T2-I",
-          "T2-H", "T2-G", "T2-F", "T2-E", "T2-D", "T2-C", "T2-B", "T2", "U", "T",
-          "S", "R", "Q", "P", "O", "N", "M", "L", "K", "J", "I", "H", "G", "F", "E",
-          "D", "C", "B",
+          "T2-R", "T2-Q", "T2-P", "T2-O", "T2-N", "T2-M", "T2-L", "T2-K", "T2-J",
+          "T2-I", "T2-H", "T2-G", "T2-F", "T2-E", "T2-D", "T2-C", "T2-B", "T2", "U",
+          "T", "S", "R", "Q", "P", "O", "N", "M", "L", "K", "J", "I", "H", "G", "F",
+          "E", "D", "C", "B",
         ].map(rev => {
           a(
             escape=true,
@@ -33,7 +33,8 @@ fn u_header(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
                 ..m,
                 t2: rev.has_prefix("T2"),
                 synthesis: rev.has_prefix("T2-"),
-                share: rev == "T2-Q",
+                balance: rev == "T2-R",
+                share: rev == "T2-R" || rev == "T2-Q",
                 socket: rev.has_prefix("T2-") && rev >= "T2-P",
                 auto: rev.has_prefix("T2-") && rev >= "T2-O",
                 corridor: rev.has_prefix("T2-") && rev >= "T2-N",
@@ -64,6 +65,7 @@ fn u_header(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
                 ordered: false,
                 co_place: false,
                 islands: false,
+                balance: false,
                 share: false,
                 socket: false,
                 auto: false,
@@ -77,7 +79,9 @@ fn u_header(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
               "&net=" +
               pcb_encode(m.net)
             },
-            if rev == "T2-Q" {
+            if rev == "T2-R" {
+              "T2 Rev R"
+            } else if rev == "T2-Q" {
               "T2 Rev Q"
             } else if rev == "T2-P" {
               "T2 Rev P"

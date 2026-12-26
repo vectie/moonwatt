@@ -4,7 +4,7 @@ fn fan_regressions(comparison : Json) -> Set[String] raise {
   let names = Set([])
   if comparison
     is {
-      "build": { "board": "T2-P", .. },
+      "build": { "board": "T2-P" | "T2-Q", .. },
       "review": {
         "fanout": { "nets": [{ "net": "TYPEC0_RX1_N", .. }], .. },
         ..
@@ -100,7 +100,8 @@ fn fan_evidence(
   )
   let names = fan_regressions(comparison)
   let placement = comparison is { "build": { "board": "T2-I", .. }, .. }
-  let share = comparison is { "build": { "board": "T2-P", .. }, .. }
+  let balance = comparison is { "build": { "board": "T2-Q", .. }, .. }
+  let share = balance || comparison is { "build": { "board": "T2-P", .. }, .. }
   let socket = share || comparison is { "build": { "board": "T2-O", .. }, .. }
   let auto = socket || comparison is { "build": { "board": "T2-N", .. }, .. }
   let corridor = auto || comparison is { "build": { "board": "T2-M", .. }, .. }
@@ -255,7 +256,11 @@ fn fan_evidence(
           "sample10 \{prior.uncovered_mm} → \{board.uncovered_mm}, sample20 \{previous20.uncovered_mm} → \{current.uncovered_mm}",
         )
       }
-      guard current.uncovered_mm < previous20.uncovered_mm else {
+      guard (if balance {
+        (current.uncovered_mm - previous20.uncovered_mm).abs() < 1.0e-8
+      } else {
+        current.uncovered_mm < previous20.uncovered_mm
+      }) else {
         fail("No whole-board improvement at 20 µm")
       }
       out["whole20_mm"] = @json.to_json([
@@ -289,7 +294,19 @@ fn fan_evidence(
         // tracks did not move but now cross a different antipad.
         let parent = t_reference(old, previous + "copper.json", clip=true)
         let actual = t_reference(g, prefix + "copper.json", clip=true)
-        if share {
+        if balance {
+          let rx = "TYPEC0_RX1_N"
+          guard q_launch(old) == q_launch(g) &&
+            a.by_net[rx] == b.by_net[rx] &&
+            x.by_net[rx] == y.by_net[rx] &&
+            signals.all(n => {
+              (actual.by_net[n] - parent.by_net[n]).abs() < 1.0e-8 &&
+              board.by_net[n] == prior.by_net[n] &&
+              current.by_net[n] == previous20.by_net[n]
+            }) else {
+            fail("R changed signal returns")
+          }
+        } else if share {
           let rx = "TYPEC0_RX1_N"
           let oo = "public/t2-o/T2."
           let model = i_baseline(oo)
@@ -457,7 +474,11 @@ fn fan_evidence(
       }
     }
     guard (respace || measured.all(row => row is { "trend": "shorter", .. })) &&
-      board.uncovered_mm < prior.uncovered_mm else {
+      (if balance {
+        (board.uncovered_mm - prior.uncovered_mm).abs() < 1.0e-8
+      } else {
+        board.uncovered_mm < prior.uncovered_mm
+      }) else {
       fail("Target or total ground projection lost at fine pitch")
     }
   }

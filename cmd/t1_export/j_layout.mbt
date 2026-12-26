@@ -169,12 +169,15 @@ fn j_compile(
   respace~ : Bool,
   islands~ : Bool,
   usb~ : Bool = false,
+  balance~ : Bool = false,
   share~ : Bool = false,
   socket~ : Bool = false,
   auto~ : Bool = false,
   corridor~ : Bool = false,
 ) -> Unit raise {
-  let prefix = if share {
+  let prefix = if balance {
+    "public/t2-q/T2."
+  } else if share {
     "public/t2-p/T2."
   } else if socket {
     "public/t2-o/T2."
@@ -267,17 +270,19 @@ fn j_compile(
   guard islands || !(profile is { "parent": "T2-K", .. }) else {
     fail("Use --resynth for T2-L")
   }
-  guard share == (profile is { "parent": "T2-P", .. }) &&
+  guard balance == (profile is { "parent": "T2-Q", .. }) &&
+    share == (profile is { "parent": "T2-P", .. }) &&
     socket == (profile is { "parent": "T2-O", .. }) &&
     auto == (profile is { "parent": "T2-N", .. }) &&
     corridor == (profile is { "parent": "T2-M", .. }) &&
     usb == (profile is { "parent": "T2-L", .. }) else {
     fail(
-      "Use --usb for M from L, --corridor for N from M, --optimize for O from N, --j33 for P from O, --vbus for Q from P",
+      "Use --usb for M from L, --corridor for N from M, --optimize for O from N, --j33 for P from O, --vbus for Q from P, --j33-loop for R from Q",
     )
   }
   guard !islands ||
     usb ||
+    balance ||
     share ||
     socket ||
     auto ||
@@ -379,6 +384,7 @@ fn j_compile(
     respace~,
     islands~,
     usb~,
+    balance~,
     share~,
     socket~,
     auto~,

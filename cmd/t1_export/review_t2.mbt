@@ -38,7 +38,8 @@ fn t2_review(review : String, dir : String) -> Unit raise {
   let g = i_baseline(prefix)
   let model = @compiler.index(g.parts, g.traces, g.planes)
   let parent = elaborate_t2(spec)
-  let share = build is { "board": "T2-Q", .. }
+  let balance = build is { "board": "T2-R", .. }
+  let share = balance || build is { "board": "T2-Q", .. }
   let socket = share || build is { "board": "T2-P", .. }
   let auto = socket || build is { "board": "T2-O", .. }
   let corridor = auto || build is { "board": "T2-N", .. }
@@ -47,7 +48,9 @@ fn t2_review(review : String, dir : String) -> Unit raise {
   let respace = islands || build is { "board": "T2-K", .. }
   let layout = respace || build is { "board": "T2-J", .. }
   let fan = layout || build is { "board": "T2-I", .. }
-  let prior_file = if share {
+  let prior_file = if balance {
+    "public/t2-q/T2."
+  } else if share {
     "public/t2-p/T2."
   } else if socket {
     "public/t2-o/T2."
@@ -103,7 +106,11 @@ fn t2_review(review : String, dir : String) -> Unit raise {
       fail("Joint replay differs")
     }
     @compiler.index(
-      e_parts(robust_parts(parent.parts)),
+      if balance {
+        rr_dividers(e_parts(robust_parts(parent.parts)))
+      } else {
+        e_parts(robust_parts(parent.parts))
+      },
       parent.traces,
       parent.planes,
     )
@@ -359,6 +366,11 @@ fn t2_review(review : String, dir : String) -> Unit raise {
       }
       if share {
         review_fields["sharing"] = q_report(old, g)
+        if balance {
+          review_fields["electrothermal"] = rr_report(
+            old, g, prior_file, prefix,
+          )
+        }
       }
       let old_drills = g_bores(old)
       let rows : Array[Json] = []

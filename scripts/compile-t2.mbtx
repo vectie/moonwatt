@@ -26,12 +26,14 @@ async fn main {
   let args = @env.args()
   let global = args.contains("--global")
   let tree = args.contains("--rev-c")
+  let balance = args.contains("--rev-r")
   let share = args.contains("--rev-q")
   let socket = args.contains("--rev-p")
   let auto = args.contains("--rev-o")
   let corridor = args.contains("--rev-n")
   let usb = args.contains("--rev-m")
-  let islands = share ||
+  let islands = balance ||
+    share ||
     socket ||
     auto ||
     corridor ||
@@ -60,6 +62,7 @@ async fn main {
       x != "--rev-k" &&
       x != "--rev-l" &&
       x != "--rev-m" &&
+      x != "--rev-r" &&
       x != "--rev-q" &&
       x != "--rev-p" &&
       x != "--rev-o" &&
@@ -67,7 +70,9 @@ async fn main {
     }) {
     [_, path, ..] => path
     _ =>
-      if share {
+      if balance {
+        "designs/t2-r.json"
+      } else if share {
         "designs/t2-q.json"
       } else if socket {
         "designs/t2-p.json"
@@ -106,7 +111,9 @@ async fn main {
   let command = [
     "run", "cmd/t1_export", "--target", "native", "--release", "--",
   ]
-  let action = if share {
+  let action = if balance {
+    "--j33-loop"
+  } else if share {
     "--vbus"
   } else if socket {
     "--j33"
