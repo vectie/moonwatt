@@ -270,6 +270,7 @@ fn t2_export(
   layout~ : Bool = false,
   respace~ : Bool = false,
   islands~ : Bool = false,
+  usb~ : Bool = false,
   fan~ : Bool = false,
   joint~ : Bool = false,
 ) -> Unit raise {
@@ -284,7 +285,9 @@ fn t2_export(
       .replace_all(old="T1-U", new="T2")
       .replace_all(
         old="T1 / U",
-        new=if islands {
+        new=if usb {
+          "T2 / M"
+        } else if islands {
           "T2 / L"
         } else if respace {
           "T2 / K"
@@ -313,7 +316,9 @@ fn t2_export(
       .replace_all(old="T1 Compute", new="T2 Compute")
       .replace_all(
         old="(rev \"U\")",
-        new=if islands {
+        new=if usb {
+          "(rev \"M\")"
+        } else if islands {
           "(rev \"L\")"
         } else if respace {
           "(rev \"K\")"
@@ -348,7 +353,9 @@ fn t2_export(
     if global {
       assembly.replace_all(
         old="T1-U",
-        new=if islands {
+        new=if usb {
+          "T2-M"
+        } else if islands {
           "T2-L"
         } else if respace {
           "T2-K"

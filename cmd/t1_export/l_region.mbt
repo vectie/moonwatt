@@ -21,6 +21,9 @@ priv struct LBlock {
   exact_drill : Bool?
   forks : Array[(String, String, Int32, Int32, Int32)]?
   raw : Bool?
+  fast : Bool?
+  keep : (String, String)?
+  tap : XY?
 }
 
 ///|
@@ -304,6 +307,23 @@ fn l_blank(
     bare = l_close(bare, leads)
     leads.clear()
   }
+  let captured = Set([])
+  if b.keep is Some(lock) {
+    let (paths, ends) = m_branch(g, lock, b.tap)
+    guard controls.contains(paths[0].net) &&
+      ends
+      .to_array()
+      .all(k => {
+        !b.sites.any(s => k.has_prefix(s.id + ":")) &&
+        !(b.edge is Some(_) && k.has_prefix("J"))
+      }) else {
+      fail("Moving locked terminal")
+    }
+    for k in ends {
+      captured.insert(k)
+    }
+    bare = { ..bare, traces: bare.traces + paths, }
+  }
   let (placed, drops) = g_place(bare, b.sites, bare.traces)
   let (jobs, orders) = l_connect(placed, b)
   let fixed = placed.traces.copy()
@@ -350,7 +370,35 @@ fn l_blank(
     jobs.push(SNet::{ name: "GND", id: grid.owners["GND"], tree, })
     leads.clear()
   }
-  let aux = s_forest(grid, 0).filter(n => controls.contains(n.name))
+  let forest = s_forest(grid, 0).filter(n => controls.contains(n.name))
+  let aux = forest.map(n => {
+    let tree = n.tree.filter(t => {
+      !(captured.contains(t.pin.address) &&
+      t.to is Some(pin) &&
+      captured.contains(pin.address))
+    })
+    if b.tap is Some((x, y)) {
+      fn attach(pin : RPin) -> RPin {
+        if captured.contains(pin.address) {
+          { ..pin, cell: r_cell(x, y, 2), hole: false, }
+        } else {
+          pin
+        }
+      }
+      {
+        ..n,
+        tree: tree.map(t => { ..t, pin: attach(t.pin), to: t.to.map(attach), }),
+      }
+    } else {
+      { ..n, tree, }
+    }
+  })
+  guard captured.is_empty() ||
+    forest.fold(init=0, (s, n) => s + n.tree.length()) -
+    aux.fold(init=0, (s, n) => s + n.tree.length()) ==
+    captured.length() - 1 else {
+    fail("Disconnected locked subtree")
+  }
   guard aux.length() == controls.length() && aux.all(n => !n.tree.is_empty()) else {
     fail("Control topology")
   }
@@ -368,6 +416,9 @@ fn l_blank(
     }
   }
   let routed = f_canonical(fixed[start:].to_owned())
+  // Explicit reservation holes precede the router's output in fixed.
+  // Keep the physical holes too, not only their no-route shadows.
+  let stitches = fixed[placed.traces.length():start].to_owned()
   let restore = freed.filter(t => {
     !fixed.any(q => {
       q.layer == "via" &&
@@ -377,7 +428,7 @@ fn l_blank(
     !routed.any(q => foreign_touch(q, t, clearance=105)) &&
     !placed.parts.any(p => drops.contains(p.id) && copper_on_body(p, t))
   })
-  let mut h = { ..placed, traces: placed.traces + restore + routed, }
+  let mut h = { ..placed, traces: placed.traces + stitches + restore + routed, }
   for id in drops {
     let p = e_part(placed, id)
     for a in p.pads {
@@ -411,7 +462,11 @@ fn l_blank(
           "surface": true,
           "phase": true,
           "fine": true,
-          "match": group.roots,
+          "match": if b.fast.unwrap_or(false) {
+            []
+          } else {
+            group.roots
+          },
         },
         group,
         direct,

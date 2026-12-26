@@ -33,11 +33,14 @@ fn h_changes(
   review : JointReview,
   url : String,
 ) -> Array[Html] {
-  let islands = review.profile is { "parent": "T2-K", .. }
+  let usb = review.profile is { "parent": "T2-L", .. }
+  let islands = usb || review.profile is { "parent": "T2-K", .. }
   let respace = islands || review.profile is { "parent": "T2-J", .. }
   let placed = respace || review.profile is { "parent": "T2-I", .. }
   let fan = placed || review.profile is { "parent": "T2-H", .. }
-  let from = if islands {
+  let from = if usb {
+    "L"
+  } else if islands {
     "K"
   } else if respace {
     "J"
@@ -48,7 +51,9 @@ fn h_changes(
   } else {
     "G"
   }
-  let to = if islands {
+  let to = if usb {
+    "M"
+  } else if islands {
     "L"
   } else if respace {
     "K"
@@ -195,9 +200,12 @@ fn h_returns(
   fan~ : Bool = false,
   placed~ : Bool = false,
   islands~ : Bool = false,
+  usb~ : Bool = false,
   respace~ : Bool = false,
 ) -> Html {
-  let from = if islands {
+  let from = if usb {
+    "L"
+  } else if islands {
     "K"
   } else if respace {
     "J"
@@ -208,7 +216,9 @@ fn h_returns(
   } else {
     "G"
   }
-  let to = if islands {
+  let to = if usb {
+    "M"
+  } else if islands {
     "L"
   } else if respace {
     "K"
@@ -224,12 +234,12 @@ fn h_returns(
   let loss = rows.filter(x => x.now_mm > x.prior_mm)
   details([
     summary(
-      "Ground projection and blind vias · " +
+      "Ground projection and blind vias · 200 µm pitch · " +
       loss.length().to_string() +
       " nets with more uncovered copper",
     ),
     p(
-      "Sorted by increase in uncovered length after refill. Columns show missing ground beneath the trace centreline, in mm. Select either value to compare the same net. Return current has not been measured.",
+      "This coarse screen counts every increase. Short gaps can fall between samples. Select either length to compare the same net after refill. Return current has not been measured.",
     ),
     table([
       thead([

@@ -17,11 +17,14 @@ fn g_changes(
   paths : Map[String, Array[ULeg]]?,
 ) -> Array[Html] {
   let ordered = review.sequence is Some(_)
-  let islands = review.profile is { "parent": "T2-K", .. }
+  let usb = review.profile is { "parent": "T2-L", .. }
+  let islands = usb || review.profile is { "parent": "T2-K", .. }
   let k = islands || review.profile is { "parent": "T2-J", .. }
   let placed = k || review.profile is { "parent": "T2-I", .. }
   let fan = placed || review.profile is { "parent": "T2-H", .. }
-  let from = if islands {
+  let from = if usb {
+    "L"
+  } else if islands {
     "K"
   } else if k {
     "J"
@@ -34,7 +37,9 @@ fn g_changes(
   } else {
     "F"
   }
-  let to = if islands {
+  let to = if usb {
+    "M"
+  } else if islands {
     "L"
   } else if k {
     "K"
@@ -100,7 +105,11 @@ fn g_changes(
       []
     },
     p(
-      "HOLD · Six layers. Blind drilling needs stackup and supplier review. Delay, 3W spacing and impedance are model estimates. No field or bench sign-off.",
+      if d.bores is Some([]) {
+        "HOLD · Six layers with through vias. Confirm the stackup and pad process with the fabricator. Delay, spacing and impedance are estimates."
+      } else {
+        "HOLD · Six layers. Blind drilling needs stackup and supplier review. Delay, 3W spacing and impedance are model estimates. No field or bench sign-off."
+      },
     ),
     ..if rows.is_empty() {
       []
@@ -283,68 +292,109 @@ fn g_changes(
         ]),
       ]
     },
-    details([
-      summary(
-        changes.length().to_string() +
-        " relocated parts · board coordinates in mm",
-      ),
-      table([
-        thead([
-          tr([th("Part"), th("Rev " + from), th("Rev " + to), th("Shift")]),
+    ..if changes.is_empty() && usb {
+      [
+        p(
+          "Connector and protection footprints stay at their Rev L positions. Inspect the new routes at each end.",
+        ),
+        div(class="t2-files", [
+          a(escape=true, href=url + "board&ref=J33&side=front", "J33 · USB-C"),
+          a(
+            escape=true,
+            href=url + "copper&ref=DT218&net=TYPEC0_RX1_N",
+            "DT218 · RX1",
+          ),
+          a(
+            escape=true,
+            href=url + "copper&ref=DT220&net=TYPEC0_TX2_N",
+            "DT220 · TX2",
+          ),
+          a(
+            escape=true,
+            href=url + "copper&ref=DT221&net=TYPEC0_OTG_N",
+            "DT221 · USB 2.0",
+          ),
+          a(
+            escape=true,
+            href=url + "circuit&ref=P3&net=USB3_OTG0_SSRX1_N",
+            "P3 · SoM",
+          ),
         ]),
-        tbody(
-          changes.map(p => {
-            let dx = (p.x - p.from_x).to_double()
-            let dy = (p.y - p.from_y).to_double()
-            tr([
-              td([a(escape=true, href=url + "board&ref=" + p.id, p.id)]),
-              td([
-                a(
-                  escape=true,
-                  href="/?source=t2-" +
-                    from.to_lower() +
-                    "&view=board&ref=" +
-                    p.id,
-                  u_xy(p.from_x, p.from_y),
-                ),
-              ]),
-              td(u_xy(p.x, p.y)),
-              td(pi_round3((dx * dx + dy * dy).sqrt() / 1000)),
-            ])
-          }),
-        ),
-      ]),
-    ]),
-    details([
-      summary(holes.length().to_string() + " blind vias · inspect a section"),
-      p(
-        "Each row uses the drill span read back from the board file. Select a net to inspect its first copper layer.",
-      ),
-      table([
-        thead([tr([th("Net"), th("X / Y mm"), th("Drill span")])]),
-        tbody(
-          holes.map(t => {
-            tr([
-              td([
-                a(
-                  escape=true,
-                  href=url +
-                    "copper&layer=" +
-                    @studio.foils[t.first - 1] +
-                    "&net=" +
-                    pcb_encode(t.net) +
-                    "&via=" +
-                    t.index.to_string(),
-                  t.net,
-                ),
-              ]),
-              td(u_xy(t.x, t.y)),
-              td("L" + t.first.to_string() + "–L" + t.last.to_string()),
-            ])
-          }),
-        ),
-      ]),
-    ]),
+      ]
+    } else {
+      [
+        details([
+          summary(
+            changes.length().to_string() +
+            " relocated parts · board coordinates in mm",
+          ),
+          table([
+            thead([
+              tr([th("Part"), th("Rev " + from), th("Rev " + to), th("Shift")]),
+            ]),
+            tbody(
+              changes.map(p => {
+                let dx = (p.x - p.from_x).to_double()
+                let dy = (p.y - p.from_y).to_double()
+                tr([
+                  td([a(escape=true, href=url + "board&ref=" + p.id, p.id)]),
+                  td([
+                    a(
+                      escape=true,
+                      href="/?source=t2-" +
+                        from.to_lower() +
+                        "&view=board&ref=" +
+                        p.id,
+                      u_xy(p.from_x, p.from_y),
+                    ),
+                  ]),
+                  td(u_xy(p.x, p.y)),
+                  td(pi_round3((dx * dx + dy * dy).sqrt() / 1000)),
+                ])
+              }),
+            ),
+          ]),
+        ]),
+      ]
+    },
+    ..if holes.is_empty() {
+      []
+    } else {
+      [
+        details([
+          summary(
+            holes.length().to_string() + " blind vias · inspect a section",
+          ),
+          p(
+            "Each row uses the drill span read back from the board file. Select a net to inspect its first copper layer.",
+          ),
+          table([
+            thead([tr([th("Net"), th("X / Y mm"), th("Drill span")])]),
+            tbody(
+              holes.map(t => {
+                tr([
+                  td([
+                    a(
+                      escape=true,
+                      href=url +
+                        "copper&layer=" +
+                        @studio.foils[t.first - 1] +
+                        "&net=" +
+                        pcb_encode(t.net) +
+                        "&via=" +
+                        t.index.to_string(),
+                      t.net,
+                    ),
+                  ]),
+                  td(u_xy(t.x, t.y)),
+                  td("L" + t.first.to_string() + "–L" + t.last.to_string()),
+                ])
+              }),
+            ),
+          ]),
+        ]),
+      ]
+    },
   ]
 }
 

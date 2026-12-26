@@ -111,11 +111,14 @@ fn joint_panel(
   let bundle = j.groups is Some(_)
   let regional = j.moves is Some(_)
   let ordered = j.sequence is Some(_)
-  let islands = j.profile is { "parent": "T2-K", .. }
+  let usb = j.profile is { "parent": "T2-L", .. }
+  let islands = usb || j.profile is { "parent": "T2-K", .. }
   let respace = islands || j.profile is { "parent": "T2-J", .. }
   let placed = respace || j.profile is { "parent": "T2-I", .. }
   let fan = placed || j.profile is { "parent": "T2-H", .. }
-  let from = if islands {
+  let from = if usb {
+    "L"
+  } else if islands {
     "K"
   } else if respace {
     "J"
@@ -132,7 +135,9 @@ fn joint_panel(
   } else {
     "D"
   }
-  let to = if islands {
+  let to = if usb {
+    "M"
+  } else if islands {
     "L"
   } else if respace {
     "K"
@@ -181,11 +186,25 @@ fn joint_panel(
       pi_round3(s.error)
     }
   }
+  fn type_c(z : JointSample) {
+    z.root.has_prefix("TYPEC0_") ||
+    z.root.has_prefix("USB3_OTG0_") ||
+    z.root == "USB2_OTG0_D" ||
+    z.root == "DP_TX_AUX"
+  }
+  fn peak(xs : Array[JointSample]) {
+    xs.fold(init=0.0, (max, z) => max.max(z.error))
+  }
+  fn proximity(xs : Array[JointSample]) {
+    xs.fold(init=0.0, (sum, z) => sum + z.spacing)
+  }
   div(
     class="t2-joint",
     [
       h3(
-        if islands {
+        if usb {
+          "Rev L → M · USB-C routing and ground returns"
+        } else if islands {
           "Rev K → L · Interface synthesis and return paths"
         } else if respace {
           "Rev J → K · Through holes and return paths"
@@ -260,6 +279,24 @@ fn joint_panel(
             row("Worst P/N delay difference · ps", d.worst_ps, e.worst_ps),
             row("Sum of absolute differences · ps", d.sum_ps, e.sum_ps),
             count("Estimated ΔZ over 10%", d.impedance, e.impedance),
+            ..if usb {
+              let before = d.samples.filter(type_c)
+              let after = e.samples.filter(type_c)
+              [
+                row(
+                  "USB-C · peak estimated ΔZ · Ω",
+                  peak(before),
+                  peak(after),
+                ),
+                row(
+                  "USB-C · 3W screen · mm",
+                  proximity(before),
+                  proximity(after),
+                ),
+              ]
+            } else {
+              []
+            },
             row(
               "Sampled parallel copper · mm",
               d.samples.fold(init=0.0, (a, z) => a + z.coupled),
@@ -272,17 +309,78 @@ fn joint_panel(
             ),
             count("Via stubs", d.stubs, e.stubs),
             ..if j.parent_uncovered_mm is Some(ground) {
-              [row("Missing ground projection · mm", ground, review.after_mm)]
+              [
+                row(
+                  "Missing ground projection · 200 µm pitch · mm",
+                  ground,
+                  review.after_mm,
+                ),
+              ]
             } else {
               []
             },
           ],
         ),
       ]),
+      ..if usb {
+        let rows = []
+        for z in e.samples.filter(type_c) {
+          guard d.samples.iter().find_first(t => t.root == z.root) is Some(prev) else {
+            continue
+          }
+          let net = z.root + "_N"
+          rows.push(
+            tr([
+              td([trace(z.root, net)]),
+              td([
+                a(
+                  escape=true,
+                  href="/?source=t2-l&view=copper&net=" + pcb_encode(net),
+                  error(prev),
+                ),
+              ]),
+              td(error(z)),
+              td(pi_round3(prev.spacing)),
+              td(pi_round3(z.spacing)),
+              td(pi_round3(z.coupled)),
+            ]),
+          )
+        }
+        [
+          details([
+            summary("USB-C · compare individual sections"),
+            p(
+              "Select a section for Rev M copper or its previous impedance error for Rev L. Near length uses the 3W spacing screen. Confirm impedance and crosstalk on hardware.",
+            ),
+            table([
+              thead([
+                tr([
+                  th("Section"),
+                  th("L ΔΩ"),
+                  th("M ΔΩ"),
+                  th("L near mm"),
+                  th("M near mm"),
+                  th("M sampled mm"),
+                ]),
+              ]),
+              tbody(rows),
+            ]),
+          ]),
+        ]
+      } else {
+        []
+      },
       div(
         class="t2-files",
         [
-          ..if islands {
+          ..if usb {
+            [
+              trace("USB-C RX1", "USB3_OTG0_SSRX1_N"),
+              trace("USB-C OTG", "TYPEC0_OTG_N"),
+              trace("USB-C TX1", "USB3_OTG0_SSTX1_N"),
+              trace("USB-C TX2", "TYPEC0_TX2_N"),
+            ]
+          } else if islands {
             [
               trace("HDMI TX0", "HDMI_TX0_P"),
               trace("HDMI D1", "HDMI_TX_D1_N"),
@@ -323,12 +421,12 @@ fn joint_panel(
         "X202 · 24 MHz, 1.8 V, pin 1 open. Confirm the SiTime configuration and startup. LM1 · 0 Ω bring-up link. Verify J6 lands and match the antenna. C209 · 1.60 mm reserved for a 1.45 mm maximum part. Check enclosure clearance.",
       ),
       ..if review.fanout is Some(result) {
-        fan_view(result, url, placed~, respace~, islands~)
+        fan_view(result, url, placed~, respace~, islands~, usb~)
       } else {
         []
       },
       ..if review.returns is Some(nets) {
-        [h_returns(nets, url, fan~, placed~, respace~, islands~)]
+        [h_returns(nets, url, fan~, placed~, respace~, islands~, usb~)]
       } else {
         []
       },

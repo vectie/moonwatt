@@ -7,8 +7,11 @@ fn h_compile(
   respace~ : Bool = false,
   fan~ : Bool = false,
 ) -> (Geometry, Json, Array[GBore]) raise {
-  let islands = respace && profile is { "parent": "T2-K", .. }
-  let prefix = if islands {
+  let usb = respace && profile is { "parent": "T2-L", .. }
+  let islands = usb || (respace && profile is { "parent": "T2-K", .. })
+  let prefix = if usb {
+    "public/t2-l/T2."
+  } else if islands {
     "public/t2-k/T2."
   } else if respace {
     "public/t2-j/T2."
@@ -19,7 +22,9 @@ fn h_compile(
   } else {
     "public/t2-g/T2."
   }
-  let parent = if islands {
+  let parent = if usb {
+    "T2-L"
+  } else if islands {
     "T2-K"
   } else if respace {
     "T2-J"
@@ -105,10 +110,98 @@ fn h_compile(
   if islands {
     h = l_land_clearance(h, base, all)
   }
+  if usb {
+    h = m_corridor(h, all, direct)
+    h = m_corridor(h, all, direct)
+    if profile is { "relief": moves, .. } {
+      let moves : Array[(XY, XY)] = @json.from_json(moves)
+      for (origin, goal) in moves {
+        h = m_relief(h, origin, goal)
+      }
+    }
+    for group in all {
+      if group.nets.contains("TYPEC0_TX2_N") {
+        h = m_tree(h, "TYPEC0_TX2_N", group, direct)
+      }
+    }
+    let affected = fan_regressions(
+      @json.parse(@fs.read_file_to_string(prefix + "compare.json")),
+    )
+    h = m_launch(h, all, direct, affected.to_array(), 1.467106)
+    if profile is { "secondary": targets, .. } {
+      h = m_launch(
+        h,
+        all,
+        direct,
+        @json.from_json(targets),
+        1.467106,
+        refit=true,
+      )
+    }
+    h = m_trim(h, all, direct)
+    if profile is { "splices": _, .. } {
+      h = m_unfold(h, all, direct, profile)
+    }
+    h = fan_ground(h, base, radius=1.467106)
+    let trim_widths = profile is { "trim_widths": true, .. }
+    let spacing_cap = m_spacing(base) - 1.0
+    for b in all {
+      for root in b.roots {
+        if !(root.has_prefix("USB") || root.has_prefix("TYPEC")) {
+          continue
+        }
+        let tuned = g_match(h, root, b, direct, tune_width=true)
+        if tuned.traces == h.traces {
+          continue
+        }
+        let check = RAudit::new(h.parts, Set([]))
+        check.pairs(h)
+        let initial = check.screens[root]
+        let before = check.screens
+          .values()
+          .fold(init=0.0, (s, v) => s + v.spacing)
+        check.pairs(tuned)
+        let next = check.screens[root]
+        // One ohm of improvement per extra mm of exposure. Leave
+        // at least a millimetre of board-wide headroom vs the parent.
+        let spacing = check.screens
+          .values()
+          .fold(init=0.0, (s, v) => s + v.spacing)
+        let cap = if trim_widths {
+          (before + initial.worst - next.worst).min(spacing_cap)
+        } else {
+          before + 0.1
+        }
+        if next.worst < initial.worst &&
+          next.coupled >= initial.coupled &&
+          spacing <= cap {
+          h = tuned
+        }
+      }
+    }
+    if trim_widths {
+      h = m_widths(h)
+    }
+    m_check_forks(h)
+  }
   let bores = g_bores(h)
   let before = e_summary(base, keys, mapping, bores=original)
   let after = e_summary(h, keys, mapping, bores~)
   if fan && after is Object(data) {
+    if usb && data["samples"] is Array(zz) {
+      for z in zz {
+        if z
+          is {
+            "target": Number(t, ..),
+            "error": Number(e, ..),
+            "coupled": Number(c, ..),
+            ..
+          } &&
+          (e > t / 10 || c == 0) {
+          println("sample " + z.stringify())
+        }
+      }
+    }
     let summary = data.copy()
     summary.remove("samples")
     summary.remove("channels")
@@ -213,7 +306,9 @@ fn h_compile(
     fail("Reserved copper changed")
   }
   let transfers = h.traces.filter(t => t.layer == "via" && s_monitored(t.net))
-  let return_limit = if islands {
+  let return_limit = if usb {
+    cfg.max_return_mm.min(1.467107)
+  } else if islands {
     cfg.max_return_mm.min(1.467413)
   } else if layout {
     cfg.max_return_mm.min(1.468605)
@@ -231,7 +326,9 @@ fn h_compile(
     println("transitions " + transfers.length().to_string())
   }
   guard transfers.length() <=
-    (if islands {
+    (if usb {
+      335
+    } else if islands {
       346
     } else if respace {
       358
@@ -288,7 +385,9 @@ fn h_compile(
       })
     }
   }
-  obj["board"] = if islands {
+  obj["board"] = if usb {
+    "T2-M"
+  } else if islands {
     "T2-L"
   } else if respace {
     "T2-K"

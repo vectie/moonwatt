@@ -1,5 +1,11 @@
 # MoonWatt handoff
 
+## T2 Rev M
+
+- [USB-C 与回流](../T2_REV_M.md)基于 L 的焊盘、分叉与回填结果。用 `moon run scripts/compile-t2.mbtx -- --rev-m` 复核。用 `moon run scripts/search-t2-m.mbtx -- edge`、`branch` 或 `host` 分别重演连接器与保护、共享支路或主机扇出试验。候选阶段只检查局部可行性。
+- 地孔预留必须同时进入求解障碍和导出孔表。虚拟转折点的两条路径会提前相交，留下悬空线尾。按实际交点裁剪并复算端点，最后独立回填和 DRC。调整线宽时，其他网络的 3W 结果也会改变。
+- L 的四条细采样退步在 `review.fanout.local_growth`，不要误读 200 µm 粗采样的 `returns` 或上一轮 `nets`。M 另列 K 原始基准，量产与物料决策仍为 HOLD。
+
 ## T2 Rev L
 
 - [接口区从空白重布](../T2_REV_L.md)从 K 归档和端子树重建。用 `moon run scripts/compile-t2.mbtx -- --rev-l` 复核。用 `moon run scripts/search-t2-l.mbtx -- usb` 重放试验。局部 OK 只表示找到路径。四孔候选的换层回流和零孔候选的 TX1 时序均未通过整板门槛。

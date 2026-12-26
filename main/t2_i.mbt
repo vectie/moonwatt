@@ -23,6 +23,7 @@ struct FanoutConflict {
 ///|
 #derive(Eq, FromJson)
 struct FanoutReview {
+  prior_growth : Array[FanoutGrowth]?
   whole20_mm : Array[Double]?
   local_growth : Array[FanoutGrowth]?
   previous_nets : Array[PriorGap]?
@@ -63,9 +64,12 @@ fn fan_view(
   url : String,
   placed~ : Bool = false,
   islands~ : Bool = false,
+  usb~ : Bool = false,
   respace~ : Bool = false,
 ) -> Array[Html] {
-  let from = if islands {
+  let from = if usb {
+    "L"
+  } else if islands {
     "K"
   } else if respace {
     "J"
@@ -74,7 +78,9 @@ fn fan_view(
   } else {
     "H"
   }
-  let to = if islands {
+  let to = if usb {
+    "M"
+  } else if islands {
     "L"
   } else if respace {
     "K"
@@ -139,8 +145,8 @@ fn fan_view(
               thead([
                 tr([
                   th("Net"),
-                  th("10 µm · K → L (mm)"),
-                  th("20 µm · K → L (mm)"),
+                  th("10 µm · " + from + " → " + to + " (mm)"),
+                  th("20 µm · " + from + " → " + to + " (mm)"),
                   th("Previous copper"),
                 ]),
               ]),
@@ -162,8 +168,8 @@ fn fan_view(
                     td([
                       a(
                         escape=true,
-                        href="/?source=t2-k&view=" + query,
-                        "Open Rev K",
+                        href="/?source=t2-" + from.to_lower() + "&view=" + query,
+                        "Open Rev " + from,
                       ),
                     ]),
                   ])
@@ -178,39 +184,49 @@ fn fan_view(
     },
     h3("Through-hole conversion"),
     p(
-      "Remaining blind vias · L1–L3 \{f.upper} · L4–L6 \{f.lower}. Extending those barrels in place would introduce \{f.unrerouted_stubs} differential stubs. Both drill spans still need a supplier quote.",
+      if f.upper + f.lower == 0 {
+        "All vias span L1–L6. Fabrication cost and the stackup still need supplier confirmation."
+      } else {
+        "Remaining blind vias · L1–L3 \{f.upper} · L4–L6 \{f.lower}. Extending those barrels in place would introduce \{f.unrerouted_stubs} differential stubs. Confirm the drill spans with the supplier."
+      },
     ),
-    details([
-      summary(
-        f.conflicts.length().to_string() +
-        " sites would conflict with opposite-side copper",
-      ),
-      p(
-        "Hypothetical through drill with the existing diameter and location. Checks foreign traces and surface lands at 100 µm clearance. Select a via to inspect the retained blind span.",
-      ),
-      table([
-        thead([tr([th("Via"), th("X / Y mm"), th("Copper in the way")])]),
-        tbody(
-          f.conflicts.map(n => {
-            tr([
-              td([
-                a(
-                  escape=true,
-                  href=url +
-                    "copper&net=" +
-                    pcb_encode(n.net) +
-                    "&via=" +
-                    n.via.to_string(),
-                  n.net,
-                ),
-              ]),
-              td(u_xy(n.x, n.y)),
-              td(n.other),
-            ])
-          }),
-        ),
-      ]),
-    ]),
+    ..if f.upper + f.lower == 0 {
+      []
+    } else {
+      [
+        details([
+          summary(
+            f.conflicts.length().to_string() +
+            " sites would conflict with opposite-side copper",
+          ),
+          p(
+            "Hypothetical through drill with the existing diameter and location. Checks foreign traces and surface lands at 100 µm clearance. Select a via to inspect the retained blind span.",
+          ),
+          table([
+            thead([tr([th("Via"), th("X / Y mm"), th("Copper in the way")])]),
+            tbody(
+              f.conflicts.map(n => {
+                tr([
+                  td([
+                    a(
+                      escape=true,
+                      href=url +
+                        "copper&net=" +
+                        pcb_encode(n.net) +
+                        "&via=" +
+                        n.via.to_string(),
+                      n.net,
+                    ),
+                  ]),
+                  td(u_xy(n.x, n.y)),
+                  td(n.other),
+                ])
+              }),
+            ),
+          ]),
+        ]),
+      ]
+    },
     h3("Reference ground · \{count} nets flagged in Rev " + from),
     p(
       "Uncovered trace length · " +
@@ -233,30 +249,70 @@ fn fan_view(
       ),
       table([
         thead([
-          tr([
-            th("Net"),
-            th(from + " · mm"),
-            th(to + " · mm"),
-            th("Gap trend"),
-            th("Nearest ground · " + from + " → " + to),
-          ]),
+          tr(
+            [
+              th("Net"),
+              ..if usb {
+                [th("K · mm")]
+              } else {
+                []
+              },
+              th(from + " · mm"),
+              th(to + " · mm"),
+              ..if usb {
+                [th("Reduction at 20 µm · mm")]
+              } else {
+                []
+              },
+              th("Gap trend"),
+              th("Nearest ground · " + from + " → " + to),
+            ],
+          ),
         ]),
         tbody(
           rows.map(n => {
             let query = "copper&net=" + pcb_encode(n.net)
-            tr([
-              td(n.net),
-              td([
-                a(
-                  escape=true,
-                  href="/?source=t2-" + from.to_lower() + "&view=" + query,
-                  pi_round3(n.prior_mm),
-                ),
-              ]),
-              td([a(escape=true, href=url + query, pi_round3(n.now_mm))]),
-              td(n.trend),
-              td(dist(n.prior_gap) + " → " + dist(n.now_gap)),
-            ])
+            tr(
+              [
+                td(n.net),
+                ..if usb {
+                  match
+                    f.prior_growth
+                    .unwrap_or([])
+                    .iter()
+                    .find_first(r => r.net == n.net) {
+                    Some(k) =>
+                      [
+                        td([
+                          a(
+                            escape=true,
+                            href="/?source=t2-k&view=" + query,
+                            pi_round3(k.prior_mm),
+                          ),
+                        ]),
+                      ]
+                    None => [td("—")]
+                  }
+                } else {
+                  []
+                },
+                td([
+                  a(
+                    escape=true,
+                    href="/?source=t2-" + from.to_lower() + "&view=" + query,
+                    pi_round3(n.prior_mm),
+                  ),
+                ]),
+                td([a(escape=true, href=url + query, pi_round3(n.now_mm))]),
+                ..if usb {
+                  [td(pi_round3(n.delta20))]
+                } else {
+                  []
+                },
+                td(n.trend),
+                td(dist(n.prior_gap) + " → " + dist(n.now_gap)),
+              ],
+            )
           }),
         ),
       ]),
@@ -274,7 +330,9 @@ fn fan_view(
             " mm",
           ),
           p(
-            (if islands {
+            (if usb {
+              "The original J → K"
+            } else if islands {
               "The original I → J"
             } else if respace {
               "The original H → I"

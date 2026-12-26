@@ -331,7 +331,9 @@ fn t2_report(emit : @rabbita.Emit[T1Msg], m : T1Desk, d : T1Layout) -> Html {
                 tr([
                   th("Layout"),
                   th(
-                    if m.islands {
+                    if m.usb {
+                      "T2-L"
+                    } else if m.islands {
                       "T2-K"
                     } else if m.respace {
                       "T2-J"
@@ -451,7 +453,9 @@ fn t2_report(emit : @rabbita.Emit[T1Msg], m : T1Desk, d : T1Layout) -> Html {
         attrs=attrs([
           (
             "download",
-            if m.islands {
+            if m.usb {
+              "t2-m.json"
+            } else if m.islands {
               "t2-l.json"
             } else if m.respace {
               "t2-k.json"

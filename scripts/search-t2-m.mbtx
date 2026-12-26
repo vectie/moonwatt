@@ -1,0 +1,107 @@
+----
+import {
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+  "moonbitlang/x/fs",
+  "moonbitlang/async/shell",
+}
+----
+
+///|
+/// Replay the USB-C placement frontier independently from the selected
+/// design. Each option starts from the same committed parent. A feasible
+/// trial still requires the full board and independent refill gates.
+async fn main {
+  guard @env.args() is [_, mode] &&
+    @json.parse(@fs.read_file_to_string("designs/t2-m.json")) is Object(p) &&
+    p["steps"]
+    is [
+      { "blank": Object(a), .. },
+      { "blank": { "routes": Array(upper), .. }, .. },
+      { "blank": Object(d), .. },
+    ] &&
+    a["routes"] is Array(start) &&
+    p["steps"] is Array(steps) else {
+    fail("Expected edge, branch or host and the Rev M synthesis profile")
+  }
+  let choices : Array[Json] = []
+  let lower : Array[Json] = [
+    ["J33:B2", "01", "DT220:1", "1", "DT220:10", "101", "C289:2"],
+    ["J33:B3", "01", "DT220:2", "1", "DT220:9", "101", "C288:2"],
+    ["P3:15", "0", "J33:A10", "01", "DT220:6", "1", "DT220:5"],
+    ["P3:17", "0", "J33:A11", "01", "DT220:7", "1", "DT220:4"],
+    ["P3:21", "01", "C289:1"],
+    ["P3:23", "01", "C288:1"],
+  ]
+  match mode {
+    "edge" => {
+      p["steps"] = []
+      for shift in [0, 80, -80, 160, -160, 240, -240, 320, -320, 480, -480] {
+        let block = a.copy()
+        block["edge"] = [33, shift]
+        block["seed"] = 4
+        block["routes"] = @json.to_json(
+          start +
+          upper[:6].to_owned() +
+          upper[10:12].to_owned() +
+          [
+            ["J33:A2", "01", "DT218:2", "1", "DT218:9", "1", "C287:2"],
+            upper[12],
+          ] +
+          lower,
+        )
+        block["sites"] = [
+          { "id": "DT218", "x": 7680, "y": 66720, "range": 1500, "rotate": 0 },
+          { "id": "DT221", "x": 8480, "y": 64000, "range": 1500, "rotate": 0 },
+          { "id": "DT220", "x": 3520, "y": 71040, "range": 1500, "rotate": 0 },
+        ]
+        block["release"] = [
+          "TYPEC0_CC1", "NetR101_2", "TYPEC0_PWREN", "USB2_OTG0_VBUSDET", "TYPEC0_CC2",
+          "NetR102_1",
+        ]
+        choices.push({ "blank": @json.to_json(block) })
+      }
+    }
+    "host" => {
+      p["steps"] = @json.to_json(steps[:2].to_owned())
+      for (x, y) in [(16720, 73840), (17440, 73280)] {
+        for seed in [0, 1, 2, 4, 6, 9] {
+          let block = d.copy()
+          block["seed"] = @json.to_json(seed)
+          block["forks"] = [
+            ["@p", "USB2_OTG0_D_P", x, y, 0],
+            ["@n", "USB2_OTG0_D_N", x, y - 400, 0],
+          ]
+          choices.push({ "blank": @json.to_json(block) })
+        }
+      }
+    }
+    "branch" =>
+      for weight in [0, 6, 30] {
+        for seed in [0, 1, 2, 4, 6, 9] {
+          choices.push({
+            "blank": {
+              "routes": @json.to_json(lower),
+              "seed": seed,
+              "protect": weight,
+              "release": ["TYPEC0_CC2", "NetR102_1"],
+              "keep": ["U216:1", "DT219:2"],
+              "tap": [10080, 68000],
+              "sites": [],
+              "passes": 46,
+              "fast": true,
+              "exact_drill": true,
+            },
+          })
+        }
+      }
+    _ => fail("Choose edge, host or branch")
+  }
+  p["try"] = @json.to_json(choices)
+  let file = "_build/t2-m-" + mode + ".json"
+  @fs.write_string_to_file(file, @json.to_json(p).stringify(indent=2))
+  @shell.Cmd("moon", [
+    "run", "cmd/t1_export", "--target", "native", "--release", "--", "--usb", file,
+    "_build",
+  ]).run()
+}

@@ -2,6 +2,33 @@
 /// Freeze the previous comparison’s regressions before examining a new board.
 fn fan_regressions(comparison : Json) -> Set[String] raise {
   let names = Set([])
+  // L exposes two fine-pitch measurements. Its 200 µm list is a different
+  // population and cannot serve as the baseline for M's four repairs.
+  if comparison
+    is {
+      "build": { "board": "T2-L", .. },
+      "review": { "fanout": { "local_growth": Array(growth), .. }, .. },
+      ..
+    } {
+    for row in growth {
+      guard row
+        is {
+          "net": String(n),
+          "prior_mm": Number(p, ..),
+          "now_mm": Number(q, ..),
+          "prior20": Number(a, ..),
+          "now20": Number(b, ..),
+          ..
+        } &&
+        q > p + 0.01 &&
+        b > a + 0.01 &&
+        !names.contains(n) else {
+        fail("Invalid fine-pitch baseline")
+      }
+      names.insert(n)
+    }
+    return names
+  }
   guard comparison is { "review": { "returns": Array(rows), .. }, .. } else {
     fail("Missing parent returns")
   }
@@ -36,7 +63,8 @@ fn fan_evidence(
   )
   let names = fan_regressions(comparison)
   let placement = comparison is { "build": { "board": "T2-I", .. }, .. }
-  let islands = comparison is { "build": { "board": "T2-K", .. }, .. }
+  let usb = comparison is { "build": { "board": "T2-L", .. }, .. }
+  let islands = usb || comparison is { "build": { "board": "T2-K", .. }, .. }
   let respace = islands ||
     comparison is { "build": { "board": "T2-J", .. }, .. }
   let count = if islands {
@@ -93,7 +121,9 @@ fn fan_evidence(
   // The four coarse K flags are outside the rerouted paths. An unchanged
   // net can differ by less than a single sample. Check both resolutions
   // and require strict improvement for the full board below.
-  let held = if islands {
+  let held = if usb {
+    measured.all(row => row is { "trend": "shorter", .. })
+  } else if islands {
     y.uncovered_mm <= x.uncovered_mm + 0.01 &&
     b.uncovered_mm <= a.uncovered_mm + 0.02 &&
     measured.all(v => !(v is { "trend": "longer", .. }))
@@ -115,7 +145,21 @@ fn fan_evidence(
     "conflicts": fan_conflicts(g, holes),
   }
   if (placement || respace) && result is Object(out) {
-    let earlier = if islands { 8 } else if respace { 4 } else { 19 }
+    if usb &&
+      comparison
+      is { "review": { "fanout": { "local_growth": rows, .. }, .. }, .. } {
+      // Keep the absolute K baseline visible even when L → M improves.
+      out["prior_growth"] = rows
+    }
+    let earlier = if usb {
+      4
+    } else if islands {
+      8
+    } else if respace {
+      4
+    } else {
+      19
+    }
     guard comparison
       is { "review": { "fanout": { "nets": Array(older), .. }, .. }, .. } &&
       older.length() == earlier else {

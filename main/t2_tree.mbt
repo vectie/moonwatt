@@ -1,6 +1,8 @@
 ///|
 fn T1Desk::t2_letter(m : T1Desk) -> String {
-  if m.islands {
+  if m.usb {
+    "M"
+  } else if m.islands {
     "L"
   } else if m.respace {
     "K"

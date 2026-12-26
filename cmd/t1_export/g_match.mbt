@@ -7,6 +7,7 @@ fn g_match(
   group : FGroup,
   direct : Set[String],
   fine~ : Bool = false,
+  tune_width~ : Bool = false,
 ) -> Geometry raise {
   let names = [root + "_P", root + "_N"]
   let ids = []
@@ -46,7 +47,7 @@ fn g_match(
       }
     }
   }
-  fn score(q : Array[@t1.Track]) -> Double {
+  fn score(q : Array[@t1.Track], changed : Array[Int32]) -> Double {
     let mut peak = 0.0
     let mut total = 0.0
     for (i, j) in links {
@@ -54,11 +55,21 @@ fn g_match(
       peak = peak.max(err)
       total += (err - goal / 10).max(0) * 100 + err * 0.1
     }
-    for i, a in q {
+    // Both directed midpoint samples can change. All untouched pairs
+    // were already checked when the incumbent was accepted.
+    for i in changed {
+      let a = q[i]
       for j, b in q {
-        if sample(a, b) is Some(err) &&
-          err > goal / 10 &&
-          !links.contains((i, j)) {
+        if (
+            sample(a, b) is Some(err) &&
+            err > goal / 10 &&
+            !links.contains((i, j))
+          ) ||
+          (
+            sample(b, a) is Some(reverse) &&
+            reverse > goal / 10 &&
+            !links.contains((j, i))
+          ) {
           return 1.0e9
         }
       }
@@ -70,7 +81,7 @@ fn g_match(
     !region.parts.any(p => copper_on_body(p, a, rounded=true, clearance=101))
   }
   let mut best = ts
-  let mut value = score(ts)
+  let mut value = score(ts, [])
   let mut current = g
   let mut initial = 0.0
   for (i, j) in links {
@@ -79,7 +90,8 @@ fn g_match(
   for _ in 0..<3 {
     let previous = value
     for (i, j) in links {
-      if sample(best[i], best[j]).unwrap() <= goal / 10 {
+      if sample(best[i], best[j]).unwrap() <=
+        (if tune_width { goal * 0.025 } else { goal / 10 }) {
         continue
       }
       let trial = best.copy()
@@ -109,6 +121,9 @@ fn g_match(
             let dx = (line.u - line.x).clamp(min=-1, max=1)
             let dy = (line.v - line.y).clamp(min=-1, max=1)
             for slide in [0, -1, 1, -2, 2, -3, 3, -4, 4] {
+              if tune_width && slide != 0 {
+                continue
+              }
               if moved != id && slide == 0 {
                 continue
               }
@@ -155,7 +170,7 @@ fn g_match(
                     v = v +
                       (if slide == 0 && (v < 135 || fine) { 1 } else { 5 }) {
                   trial[mate] = { ..trial[mate], width: v, }
-                  let cost = score(trial)
+                  let cost = score(trial, changed)
                   if cost >= value - 0.001 {
                     continue
                   }

@@ -109,8 +109,11 @@ fn j_compile(
   dir : String,
   respace~ : Bool,
   islands~ : Bool,
+  usb~ : Bool = false,
 ) -> Unit raise {
-  let prefix = if islands {
+  let prefix = if usb {
+    "public/t2-l/T2."
+  } else if islands {
     "public/t2-k/T2."
   } else if respace {
     "public/t2-j/T2."
@@ -145,7 +148,11 @@ fn j_compile(
       println("pitch \{pitch} \{ref0.uncovered_mm} → \{sampled.uncovered_mm}")
       for n in targets {
         println(
-          n + " " + r_fmt(ref0.by_net[n]) + " → " + r_fmt(sampled.by_net[n]),
+          n +
+          " " +
+          ref0.by_net[n].to_string() +
+          " → " +
+          sampled.by_net[n].to_string(),
         )
       }
     }
@@ -163,7 +170,11 @@ fn j_compile(
   guard islands || !(profile is { "parent": "T2-K", .. }) else {
     fail("Use --resynth for T2-L")
   }
+  guard usb == (profile is { "parent": "T2-L", .. }) else {
+    fail("Rev M requires --usb and Rev L")
+  }
   guard !islands ||
+    usb ||
     profile is { "parent": "T2-K", .. } ||
     profile is { "try": _, .. } else {
     fail("Rev L requires Rev K")
@@ -250,6 +261,7 @@ fn j_compile(
     layout=true,
     respace~,
     islands~,
+    usb~,
   )
   g_drill_check(board, bores, dir + "/T2.kicad_pcb")
 }
