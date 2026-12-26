@@ -320,7 +320,7 @@ fn t2_report(emit : @rabbita.Emit[T1Msg], m : T1Desk, d : T1Layout) -> Html {
         ]),
         t2_rf_notice(emit, @compiler.assembly_review(d.parts).rf),
         ..if b.joint is Some(j) {
-          [joint_panel(j, v, d, panel.channels)]
+          [joint_panel(j, v, d, panel.channels, emit, m.port_contacts)]
         } else {
           []
         },
@@ -333,7 +333,9 @@ fn t2_report(emit : @rabbita.Emit[T1Msg], m : T1Desk, d : T1Layout) -> Html {
                 tr([
                   th("Layout"),
                   th(
-                    if m.switching {
+                    if m.dual {
+                      "T2-S"
+                    } else if m.switching {
                       "T2-R"
                     } else if m.balance {
                       "T2-Q"
@@ -467,7 +469,9 @@ fn t2_report(emit : @rabbita.Emit[T1Msg], m : T1Desk, d : T1Layout) -> Html {
         attrs=attrs([
           (
             "download",
-            if m.switching {
+            if m.dual {
+              "t2-t.json"
+            } else if m.switching {
               "t2-s.json"
             } else if m.balance {
               "t2-r.json"
@@ -591,7 +595,11 @@ fn t2_report(emit : @rabbita.Emit[T1Msg], m : T1Desk, d : T1Layout) -> Html {
                 ),
               ]),
               p(
-                "The board budget below is separate from the local J33 load sweep. Check P4.4 pin multiplexing and the IO33 pull-up before enabling VBUS.",
+                if m.dual {
+                  "J33 is self-powered. Check the R301 pull-down and P4.4 at reset. Verify the thermal path and all eight contacts before advertising 1.5 A."
+                } else {
+                  "The board budget below is separate from the local J33 load sweep. Check P4.4 pin multiplexing and the IO33 pull-up before enabling VBUS."
+                },
               ),
             ]
           } else {

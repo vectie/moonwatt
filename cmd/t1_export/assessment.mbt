@@ -350,12 +350,21 @@ fn assess_t(
   }
   let a : SheetReview = { board: name, source: sha, checks: [], }
   let g = i_baseline(prefix)
-  if name == "T2-P" || name == "T2-Q" || name == "T2-R" || name == "T2-S" {
-    if name == "T2-Q" || name == "T2-R" || name == "T2-S" {
+  if name == "T2-P" ||
+    name == "T2-Q" ||
+    name == "T2-R" ||
+    name == "T2-S" ||
+    name == "T2-T" {
+    if name == "T2-Q" || name == "T2-R" || name == "T2-S" || name == "T2-T" {
       let m = rr_model(g, prefix, 25)
+      let dual = name == "T2-T"
       let switching = name == "T2-S"
       let ron = if switching { 70.0 } else { 100.0 }
-      let dc = rr_loop(m, 1, 25, Array::make(8, 10.0), switching~, ron~)
+      let dc = if dual {
+        tt_heat(m, 1, 25, Array::make(8, 10.0))
+      } else {
+        rr_loop(m, 1, 25, Array::make(8, 10.0), switching~, ron~)
+      }
       a.add(
         "电源",
         "J33 · 1 A 局部全回路压降仿真",
@@ -389,7 +398,11 @@ fn assess_t(
       for i, pin in ["A4", "A9", "B4", "B9"] {
         let resistance = Array::make(8, 10.0)
         resistance[i] = 20
-        let stress = rr_loop(m, 1, 25, resistance, switching~, ron~)
+        let stress = if dual {
+          tt_heat(m, 1, 25, resistance)
+        } else {
+          rr_loop(m, 1, 25, resistance, switching~, ron~)
+        }
         worst = worst.max(stress.spread_ma)
         a.add(
           "电源",
@@ -431,15 +444,119 @@ fn assess_t(
           limit=10,
         )
       }
-      let hot = rr_loop(
-        m,
-        1.5,
-        50,
-        Array::make(8, 20.0),
-        switching~,
-        fixed=switching,
-        ron=if switching { 105 } else { 150 },
-      )
+      let hot = if dual {
+        let port = tt_port(g.parts)
+        a.add(
+          "电源",
+          "J33 · 若作双角色端口的未供电 VBUS 标称电容",
+          port.cap_uf,
+          "µF",
+          3,
+          rule="screen",
+          limit=10,
+        )
+        a.add(
+          "电源",
+          "J33 · 未供电电容上界假设（含温漂）",
+          port.full_uf,
+          "µF",
+          3,
+          rule="screen",
+          limit=10,
+        )
+        a.add(
+          "电源",
+          "J33 · 检测分压器最低阻值，未计有源漏电",
+          port.passive_k,
+          "kΩ",
+          3,
+          rule="floor",
+          limit=72.4,
+        )
+        a.add(
+          "电源",
+          "J33 · 3 µA 注入的断开计时含 30 ms 控制预算",
+          port.decay_ms + 30,
+          "ms",
+          3,
+          rule="screen",
+          limit=650,
+        )
+        a.add(
+          "电源",
+          "U215 · 启动高阻态假设 100 µA 注入",
+          port.low_v,
+          "V",
+          3,
+          rule="screen",
+          limit=0.3,
+        )
+        a.add(
+          "电源",
+          "U215 · 驱动高电平估算",
+          port.high_v,
+          "V",
+          3,
+          rule="floor",
+          limit=1.2,
+        )
+        a.add(
+          "电源",
+          "J33 · 含温漂且 2 µA 注入的断开计时含 30 ms 控制预算",
+          port.full_ms + 30,
+          "ms",
+          3,
+          rule="screen",
+          limit=650,
+        )
+        a.add(
+          "电源",
+          "J33 · 含温漂且 3 µA 注入的断开计时含 30 ms 控制预算",
+          port.injected_ms + 30,
+          "ms",
+          3,
+          rule="screen",
+          limit=650,
+        )
+        let poor = tt_heat(
+          m,
+          1.5,
+          50,
+          Array::make(8, 20.0),
+          hot=true,
+          cooling=1.2,
+        )
+        a.add(
+          "热",
+          "U215 · 热阻上浮 20% 的高阻角点",
+          50.0 + poor.rise_k[1],
+          "°C",
+          4,
+          rule="screen",
+          limit=125,
+        )
+        let y = tt_heat(m, 1.5, 50, Array::make(8, 20.0), hot=true)
+        a.add(
+          "热",
+          "J33 · 高阻角点壳温与 85 °C 保守筛查线",
+          50.0 + y.rise_k[2],
+          "°C",
+          4,
+          rule="screen",
+          limit=85,
+        )
+        y
+      } else {
+        rr_loop(
+          m,
+          1.5,
+          50,
+          Array::make(8, 20.0),
+          switching~,
+          fixed=switching,
+          ron=if switching { 105 } else { 150 },
+        )
+      }
       a.add(
         "热",
         "U215 · 高温高阻重载结温外推",
@@ -663,7 +780,8 @@ fn assess_t(
     name == "T2-P" ||
     name == "T2-Q" ||
     name == "T2-R" ||
-    name == "T2-S" {
+    name == "T2-S" ||
+    name == "T2-T" {
     g_verified_bores(prefix, g)
   } else {
     []
@@ -1044,7 +1162,7 @@ fn assess_t(
   } else {
     a.missing("热", "各电源轨的稳态功耗估计", lesson="loss")
   }
-  if name == "T2-R" || name == "T2-S" {
+  if name == "T2-R" || name == "T2-S" || name == "T2-T" {
     let unknown = a.checks.filter(c => c.state == "unknown")
     let plan = rr_requests()
     guard unknown.length() == plan.length() &&

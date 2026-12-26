@@ -328,6 +328,18 @@ type T2Tree
 type T2Trial
 
 #derive(Eq, @json.FromJson)
+type TTControl
+
+#derive(Eq, @json.FromJson)
+type TTCorner
+
+#derive(Eq, @json.FromJson)
+type TTStress
+
+#derive(Eq, @json.FromJson)
+type TTStudy
+
+#derive(Eq, @json.FromJson)
 type ULeg
 
 #derive(Eq)

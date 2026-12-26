@@ -59,7 +59,8 @@ fn passive_size(p : @t1.Part) -> String? {
       (
         p.mpn.has_suffix(":" + size + "C") ||
         p.mpn.has_suffix(":" + size + "R") ||
-        (size == "0402" && p.mpn.has_suffix(" · review"))
+        (size == "0402" && p.mpn.has_suffix(" · review")) ||
+        (size == "0805" && p.mpn == "1uF 16V X7R 10% low profile · review")
       )
     ) {
     Some(size)
@@ -117,6 +118,10 @@ fn proposal(p : @t1.Part) -> Proposal? {
   let power12 = p.pads.any(a => ["SOM12", "CTRL12", "CTRL_IN"].contains(a.net))
   let suffix = if power12 && value == "22uF" {
     "@12"
+  } else if size == "0805" &&
+    value == "1uF" &&
+    p.mpn == "1uF 16V X7R 10% low profile · review" {
+    "@low"
   } else if size == "0805" && value == "22uF" && p.height < 1450 {
     "@low"
   } else {

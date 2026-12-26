@@ -105,7 +105,7 @@ fn delta(a : SheetReview, b : SheetReview) -> Json raise {
 /// accepting any revision into the metrics comparison.
 fn review_successors(sources : Array[(String, String)]) -> Unit raise {
   let rules = @json.to_json(e_rules())
-  for rev in ["I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S"] {
+  for rev in ["I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T"] {
     let name = "T2-" + rev
     let prefix = "public/" + name.to_lower() + "/T2."
     if !@fs.path_exists(prefix + "compile.json") {

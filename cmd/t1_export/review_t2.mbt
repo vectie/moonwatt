@@ -38,7 +38,8 @@ fn t2_review(review : String, dir : String) -> Unit raise {
   let g = i_baseline(prefix)
   let model = @compiler.index(g.parts, g.traces, g.planes)
   let parent = elaborate_t2(spec)
-  let switching = build is { "board": "T2-S", .. }
+  let dual = build is { "board": "T2-T", .. }
+  let switching = dual || build is { "board": "T2-S", .. }
   let balance = switching || build is { "board": "T2-R", .. }
   let share = balance || build is { "board": "T2-Q", .. }
   let socket = share || build is { "board": "T2-P", .. }
@@ -49,7 +50,9 @@ fn t2_review(review : String, dir : String) -> Unit raise {
   let respace = islands || build is { "board": "T2-K", .. }
   let layout = respace || build is { "board": "T2-J", .. }
   let fan = layout || build is { "board": "T2-I", .. }
-  let prior_file = if switching {
+  let prior_file = if dual {
+    "public/t2-s/T2."
+  } else if switching {
     "public/t2-r/T2."
   } else if balance {
     "public/t2-q/T2."
@@ -109,7 +112,9 @@ fn t2_review(review : String, dir : String) -> Unit raise {
       fail("Joint replay differs")
     }
     @compiler.index(
-      if switching {
+      if dual {
+        tt_logical(ss_logical(rr_dividers(e_parts(robust_parts(parent.parts)))))
+      } else if switching {
         ss_logical(rr_dividers(e_parts(robust_parts(parent.parts))))
       } else if balance {
         rr_dividers(e_parts(robust_parts(parent.parts)))
@@ -371,7 +376,11 @@ fn t2_review(review : String, dir : String) -> Unit raise {
       }
       if share {
         review_fields["sharing"] = q_report(old, g)
-        if balance {
+        if dual {
+          review_fields["electrothermal"] = tt_report(
+            old, g, prior_file, prefix,
+          )
+        } else if balance {
           review_fields["electrothermal"] = rr_report(
             old,
             g,

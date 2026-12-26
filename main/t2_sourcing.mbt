@@ -93,7 +93,9 @@ fn t2_sourcing(emit : @rabbita.Emit[T1Msg], m : T1Desk, d : T1Layout) -> Html {
             a(
               escape=true,
               href="/t2-" + m.t2_letter().to_lower() + "/T2.selection.csv",
-              if m.switching {
+              if m.dual {
+                "S → T decisions and sources"
+              } else if m.switching {
                 "R → S decisions and sources"
               } else {
                 "Q → R decisions and sources"

@@ -23,6 +23,7 @@ struct RTrial {
 ///|
 #derive(Eq, FromJson)
 struct RStudy {
+  dual_study : TTStudy?
   switch_study : SStudy?
   cases : Array[RTrial]
   coarse : Array[RHeat]
@@ -34,10 +35,13 @@ fn rr_view(
   study : RStudy,
   dc : Array[Array[QLoad]],
   url : String,
+  emit : @rabbita.Emit[T1Msg],
+  readings : Array[String],
+  dual~ : Bool = false,
   switching~ : Bool = false,
 ) -> Array[Html] {
-  let left = if switching { "R" } else { "Q" }
-  let right = if switching { "S" } else { "R" }
+  let left = if dual { "S" } else if switching { "R" } else { "Q" }
+  let right = if dual { "T" } else if switching { "S" } else { "R" }
   let legs = left + " → " + right
   let prefix = "/t2-" + right.to_lower() + "/T2."
   fn valid(r : RHeat) {
@@ -54,8 +58,10 @@ fn rr_view(
     study.coarse.length() == 2 &&
     study.coarse.all(valid) &&
     (
-      !switching ||
+      (dual && study.dual_study is Some(d) && tt_complete(d)) ||
+      (!dual && !switching) ||
       (
+        !dual &&
         study.switch_study is Some(s) &&
         s.sweep.length() == 14 &&
         s.sweep.all(t => {
@@ -144,7 +150,13 @@ fn rr_view(
       pi_round3(y.ambient_c) +
       " °C · " +
       changed +
-      (if switching {
+      (if dual {
+        if r.ron == 110 {
+          " · 105 → 110 hot mΩ"
+        } else {
+          " · 70 → 66 mΩ"
+        }
+      } else if switching {
         if r.ron == 105 {
           " · 150 cold → 105 hot mΩ"
         } else {
@@ -202,7 +214,9 @@ fn rr_view(
       ),
     ]),
     p(
-      if switching {
+      if dual {
+        "Steady-state simulation · 1 A at 25 °C · 10 mΩ per contact. J33 uses Amphenol 10163749-00022LF as a candidate. U215 changes from TPS2069EDBVR to SGM2594BXN5G/TR."
+      } else if switching {
         "Steady-state simulation · 1 A at 25 °C · 10 mΩ per contact. U215 changes from SGM2588C to TPS2069EDBVR. Both use a 125 °C junction limit."
       } else {
         "Steady-state simulation · 1 A at 25 °C · 10 mΩ per contact · 100 mΩ switch at 25 °C. The J33 part and thermal boundary still need measurement."
@@ -234,7 +248,9 @@ fn rr_view(
         ]),
       ]),
     ]),
-    ..if switching && study.switch_study is Some(device) {
+    ..if dual && study.dual_study is Some(device) {
+      tt_view(study.cases, device, url, emit, readings)
+    } else if switching && study.switch_study is Some(device) {
       let hot = study.cases[14]
       let b9 = study.cases[9]
       [
@@ -347,7 +363,9 @@ fn rr_view(
       ]),
     ]),
     p(
-      if switching {
+      if dual {
+        "T extrapolates 110 mΩ at 200 mA to 1.5 A. Verify switch loss, leakage, short-circuit response, contact resistance and board cooling on hardware."
+      } else if switching {
         "R uses an assumed 150 mΩ at 25 °C in its high-resistance case. S uses TI’s 105 mΩ maximum at 5 V and 1.5 A across temperature, with no extra temperature factor. J33 and board cooling are unmeasured."
       } else {
         "Ground currents diverge more in R. Doubling B9 resistance also worsens VBUS sharing. The 50 °C, 1.5 A case with a 150 mΩ switch and 20 mΩ contacts exceeds the junction limit."

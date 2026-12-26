@@ -24,71 +24,6 @@ fn rr_ports(mesh : QMesh) -> Array[Array[Double]] raise {
 }
 
 ///|
-priv struct RPath {
-  amps : Array[Double]
-  heat : Array[Double]
-  copper : Double
-  mv : Double
-  spread : Double
-}
-
-///|
-/// (Z + Rc) I = V * 1. Solve for unit common voltage then scale to
-/// commanded current. Check power independently using IᵀZI.
-fn rr_path(
-  z : Array[Array[Double]],
-  res : Array[Double],
-  scale : Double,
-  amps : Double,
-) -> RPath raise {
-  guard amps > 0 && res.length() == 4 && res.all(r => r > 0) && scale > 0 else {
-    fail("Invalid port conditions")
-  }
-  let m = z.map(r => r.map(v => v * scale))
-  let a = Array::make(4, 1.0)
-  for i in 0..<4 {
-    m[i][i] += res[i]
-  }
-  for i in 0..<4 {
-    let d = m[i][i]
-    guard d > 0 else { fail("Nonpositive port pivot") }
-    for j in i..<4 {
-      m[i][j] /= d
-    }
-    a[i] /= d
-    for k in 0..<4 {
-      if i == k {
-        continue
-      }
-      let f = m[k][i]
-      for j in i..<4 {
-        m[k][j] -= f * m[i][j]
-      }
-      a[k] -= f * a[i]
-    }
-  }
-  let mv = amps / a.fold(init=0.0, (s, x) => s + x)
-  let heat = []
-  let mut copper = 0.0
-  for i in 0..<4 {
-    a[i] *= mv
-    heat.push(a[i] * a[i] * res[i])
-  }
-  for i in 0..<4 {
-    for j in 0..<4 {
-      copper += scale * a[i] * z[i][j] * a[j]
-    }
-  }
-  guard a.all(i => i > 0) &&
-    (heat.fold(init=copper, (s, x) => s + x) - mv * amps).abs() < 1.0e-6 else {
-    fail("Port power mismatch")
-  }
-  let spread = a.fold(init=0.0, (s, x) => s.max(x)) -
-    a.fold(init=amps, (s, x) => s.min(x))
-  { amps: a, heat, copper, mv, spread, }
-}
-
-///|
 #derive(ToJson)
 priv struct RLoop {
   amps : Double
@@ -126,6 +61,7 @@ fn rr_loop(
   thermal_scale~ : Double = 1.0,
   package_rth? : (Double, Double),
   board_only~ : Bool = false,
+  shell_path_kw~ : Double = 0.0,
 ) -> RLoop raise {
   guard contacts.length() == 8 && ron > 0 && thermal_scale > 0 else {
     fail("Switch and eight contacts required")
@@ -170,14 +106,20 @@ fn rr_loop(
     1000.0 / ja - 1 / delta[1]
   }
   guard bath[1] >= 0 else { fail("Thermal fixture overconstrained") }
+  // Optional *additional* shell-to-ambient path, applied after the
+  // package calibration. The tolerance scales this path too.
+  guard shell_path_kw >= 0 else { fail("Invalid shell path") }
+  if shell_path_kw > 0 {
+    bath[2] += 1000.0 / shell_path_kw
+  }
   for it in 1..<=100 {
     fn factor(k : Int32, alpha : Double) {
       1.0 + alpha * (ambient + temp[k] - 25)
     }
     let cu = factor(0, 0.00393)
     let rc = Array::makei(8, i => contacts[i] * factor(i + 3, 0.00393))
-    let a = rr_path(m.vbus, rc[:4].to_owned(), cu, amps)
-    let b = rr_path(m.gnd, rc[4:].to_owned(), cu, amps)
+    let a = @power.split_contacts(m.vbus, rc[:4].to_owned(), cu, amps)
+    let b = @power.split_contacts(m.gnd, rc[4:].to_owned(), cu, amps)
     let feed = amps * amps * m.io5 * cu
     let sw = amps *
       amps *

@@ -1,6 +1,8 @@
 ///|
 fn T1Desk::t2_letter(m : T1Desk) -> String {
-  if m.switching {
+  if m.dual {
+    "T"
+  } else if m.switching {
     "S"
   } else if m.balance {
     "R"

@@ -169,6 +169,34 @@ fn ss_cost(a : SArm, b : SArm) -> Array[Double] {
 }
 
 ///|
+fn ss_feeds(
+  base : Geometry,
+  front : Geometry,
+  a : Array[@t1.Track],
+  b : Array[@t1.Track],
+  pitch : Int32,
+) -> (Double, Double, Array[Double]) raise {
+  let mesh = q_mesh(base, pitch)
+  let shunt = Array::make(mesh.cells.length(), 0.0)
+  shunt[0] = 1
+  shunt[5] = 1
+  let source = Array::make(mesh.cells.length(), 0.0)
+  source[4] = 1
+  source[3] = -1
+  let (v, _) = q_solve(mesh.edges, shunt, source)
+  guard mesh.cells[0] > 0 else { fail("No U215 source") }
+  let prior_a = ss_arm(front, a, true, pitch~)
+  let prior_b = ss_arm(front, b, false, pitch~)
+  let da = v[4] - v[0] - prior_a.feed
+  let db = v[0] - v[3] - prior_b.feed
+  let prior = ss_cost({ ..prior_a, feed: prior_a.feed + da, }, {
+    ..prior_b,
+    feed: prior_b.feed + db,
+  })
+  (da, db, prior)
+}
+
+///|
 fn ss_route(base : Geometry) -> Geometry raise {
   let rail = "VBUS_TYPEC0"
   let g = e_box(base, 6500, 69000, 4000, 4500)
@@ -185,28 +213,8 @@ fn ss_route(base : Geometry) -> Geometry raise {
   let a = old.filter(t => t.y < 69000)
   let b = old.filter(t => t.y > 69000)
   guard a.length() == 5 && b.length() == 4 else { fail("Rev R VBUS fanout") }
-  fn datum(pitch : Int32) -> (Double, Double, Array[Double]) raise {
-    let mesh = q_mesh(base, pitch)
-    let shunt = Array::make(mesh.cells.length(), 0.0)
-    shunt[0] = 1
-    shunt[5] = 1
-    let source = Array::make(mesh.cells.length(), 0.0)
-    source[4] = 1
-    source[3] = -1
-    let (v, _) = q_solve(mesh.edges, shunt, source)
-    guard mesh.cells[0] > 0 else { fail("No U215 source") }
-    let prior_a = ss_arm(front, a, true, pitch~)
-    let prior_b = ss_arm(front, b, false, pitch~)
-    let da = v[4] - v[0] - prior_a.feed
-    let db = v[0] - v[3] - prior_b.feed
-    let prior = ss_cost({ ..prior_a, feed: prior_a.feed + da, }, {
-      ..prior_b,
-      feed: prior_b.feed + db,
-    })
-    (da, db, prior)
-  }
-  let (da, db, prior) = datum(25)
-  let (ca, cb, coarse) = datum(40)
+  let (da, db, prior) = ss_feeds(base, front, a, b, 25)
+  let (ca, cb, coarse) = ss_feeds(base, front, a, b, 40)
   let fit = rr_width(g, old, rail)
   fn widest(t : @t1.Track) {
     fit(t, 450)

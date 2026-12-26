@@ -69,6 +69,7 @@ fn fan_view(
   url : String,
   placed~ : Bool = false,
   islands~ : Bool = false,
+  dual~ : Bool = false,
   switching~ : Bool = false,
   balance~ : Bool = false,
   share~ : Bool = false,
@@ -78,7 +79,9 @@ fn fan_view(
   usb~ : Bool = false,
   respace~ : Bool = false,
 ) -> Array[Html] {
-  let from = if switching {
+  let from = if dual {
+    "S"
+  } else if switching {
     "R"
   } else if balance {
     "Q"
@@ -101,7 +104,9 @@ fn fan_view(
   } else {
     "H"
   }
-  let to = if switching {
+  let to = if dual {
+    "T"
+  } else if switching {
     "S"
   } else if balance {
     "R"
@@ -207,7 +212,16 @@ fn fan_view(
       []
     },
     ..if f.recovery is Some(records) {
-      n_returns(records, url, switching~, balance~, share~, socket~, auto~)
+      n_returns(
+        records,
+        url,
+        dual~,
+        switching~,
+        balance~,
+        share~,
+        socket~,
+        auto~,
+      )
     } else {
       []
     },
@@ -439,7 +453,9 @@ fn fan_view(
             " mm",
           ),
           p(
-            (if switching {
+            (if dual {
+              "Rev S’s RX1_N"
+            } else if switching {
               "Rev R’s RX1_N"
             } else if balance {
               "Rev Q’s RX1_N"

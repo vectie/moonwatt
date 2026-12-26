@@ -21,6 +21,8 @@ pub fn replay_current(Map[String, Double], WaveWindow) -> Capture raise
 
 pub fn simulate(String, Map[String, Double], rate? : Int32) -> Capture raise
 
+pub fn split_contacts(Array[Array[Double]], Array[Double], Double, Double) -> ContactSplit raise
+
 pub fn waveform_rmse(Array[Double], Array[Double], Int32) -> Double?
 
 // Errors
@@ -55,6 +57,14 @@ pub(all) struct Capture {
   signals : Map[String, Array[Double]]
 }
 pub fn Capture::excursion(Self, Array[Double], Double) -> Excursion?
+
+pub(all) struct ContactSplit {
+  amps : Array[Double]
+  heat : Array[Double]
+  copper : Double
+  mv : Double
+  spread : Double
+}
 
 #derive(Eq, @json.ToJson)
 pub(all) struct Excursion {

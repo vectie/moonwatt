@@ -111,7 +111,7 @@ fn ss_panel(d : SStudy, url : String) -> Html {
 ///|
 /// Plot the solved samples on a resistance axis. The spread can first
 /// decrease as the initially stronger B9 contact loses its advantage.
-fn ss_graph(samples : Array[SSample]) -> Html {
+fn ss_graph(samples : Array[SSample], dual~ : Bool = false) -> Html {
   let ink = "var(--hint)"
   let current = "var(--action)"
   let spread = "var(--text)"
@@ -127,7 +127,8 @@ fn ss_graph(samples : Array[SSample]) -> Html {
   for i, color in [current, spread] {
     let path = StringBuilder()
     for k, v in points {
-      let x = 56 + ((v.b9_mohm - 10) * 16).to_int()
+      let x = 56 +
+        ((v.b9_mohm - 10) * (if dual { 12.0 } else { 16.0 })).to_int()
       let value = if i == 0 { v.b9_ma[1] } else { v.spread_ma[1] }
       let y = 220 - (value * 0.6).round().to_int()
       if i == 0 {
@@ -170,7 +171,7 @@ fn ss_graph(samples : Array[SSample]) -> Html {
     )
   }
   div([
-    strong("Rev S · 25 µm grid"),
+    strong(if dual { "Rev T · 25 µm grid" } else { "Rev S · 25 µm grid" }),
     @svg.svg(
       view_box="0 0 570 280",
       style=["display:block", "width:100%", "max-width:690px", "margin:8px 0"],

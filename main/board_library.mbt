@@ -150,6 +150,19 @@ fn desk_library(emit : @rabbita.Emit[PcbMsg], m : PcbInspector) -> Html {
       a(
         escape=true,
         class="t1-entry",
+        href="/?source=t2-t&view=compare&ref=J33&net=VBUS_TYPEC0",
+        [
+          desk_icon("layers"),
+          strong("T2 Compute · Rev T"),
+          span(
+            "Compare Rev S and T · USB-C roles, startup and contact balance",
+          ),
+          desk_icon("arrow"),
+        ],
+      ),
+      a(
+        escape=true,
+        class="t1-entry",
         href="/?source=t2-s&view=compare&ref=J33&net=VBUS_TYPEC0",
         [
           desk_icon("layers"),

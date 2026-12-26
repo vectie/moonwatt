@@ -1,5 +1,7 @@
 # MoonWatt Documentation Index
 
+[T2 Rev T](T2_REV_T.md) compares J33 contact sharing, startup, leakage, dual-role capacitance and the thermal path to the enclosure with Rev S. It includes a calculator for eight individual contact resistances and a list of measurements required before assembly.
+
 [T2 Rev S](T2_REV_S.md) compares U215 switch candidates, B9 contact resistance, return sharing and thermal margins with Rev R. It records the remaining USB-C off-state and assembly checks.
 
 [T2 Rev R](T2_REV_R.md) compares J33 contact currents, switch and return losses, thermal sensitivity and engineering BOM decisions with Rev Q.

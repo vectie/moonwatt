@@ -21,10 +21,10 @@ fn u_header(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
       ]),
       div(
         [
-          "T2-S", "T2-R", "T2-Q", "T2-P", "T2-O", "T2-N", "T2-M", "T2-L", "T2-K",
-          "T2-J", "T2-I", "T2-H", "T2-G", "T2-F", "T2-E", "T2-D", "T2-C", "T2-B",
-          "T2", "U", "T", "S", "R", "Q", "P", "O", "N", "M", "L", "K", "J", "I",
-          "H", "G", "F", "E", "D", "C", "B",
+          "T2-T", "T2-S", "T2-R", "T2-Q", "T2-P", "T2-O", "T2-N", "T2-M", "T2-L",
+          "T2-K", "T2-J", "T2-I", "T2-H", "T2-G", "T2-F", "T2-E", "T2-D", "T2-C",
+          "T2-B", "T2", "U", "T", "S", "R", "Q", "P", "O", "N", "M", "L", "K", "J",
+          "I", "H", "G", "F", "E", "D", "C", "B",
         ].map(rev => {
           a(
             escape=true,
@@ -33,9 +33,10 @@ fn u_header(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
                 ..m,
                 t2: rev.has_prefix("T2"),
                 synthesis: rev.has_prefix("T2-"),
-                switching: rev == "T2-S",
-                balance: rev == "T2-S" || rev == "T2-R",
-                share: rev == "T2-S" || rev == "T2-R" || rev == "T2-Q",
+                dual: rev == "T2-T",
+                switching: rev.has_prefix("T2-") && rev >= "T2-S",
+                balance: rev.has_prefix("T2-") && rev >= "T2-R",
+                share: rev.has_prefix("T2-") && rev >= "T2-Q",
                 socket: rev.has_prefix("T2-") && rev >= "T2-P",
                 auto: rev.has_prefix("T2-") && rev >= "T2-O",
                 corridor: rev.has_prefix("T2-") && rev >= "T2-N",
@@ -66,6 +67,7 @@ fn u_header(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
                 ordered: false,
                 co_place: false,
                 islands: false,
+                dual: false,
                 switching: false,
                 balance: false,
                 share: false,
@@ -81,7 +83,9 @@ fn u_header(emit : @rabbita.Emit[T1Msg], m : T1Desk) -> Html {
               "&net=" +
               pcb_encode(m.net)
             },
-            if rev == "T2-S" {
+            if rev == "T2-T" {
+              "T2 Rev T"
+            } else if rev == "T2-S" {
               "T2 Rev S"
             } else if rev == "T2-R" {
               "T2 Rev R"

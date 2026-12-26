@@ -166,8 +166,8 @@ fn write_sourcing(source : String, dir : String) -> Unit raise {
   if @fs.path_exists(source + "/T2.compile.json") &&
     @json.parse(@fs.read_file_to_string(source + "/T2.compile.json"))
     is { "board": String(name), .. } &&
-    ["T2-R", "T2-S"].contains(name) {
-    rr_ledgers(g.parts, dir, switching=name == "T2-S")
+    ["T2-R", "T2-S", "T2-T"].contains(name) {
+    rr_ledgers(g.parts, dir, switching=name == "T2-S", dual=name == "T2-T")
   }
   let (detail, grouped) = sourcing_csv(g.parts)
   @fs.write_string_to_file(dir + "/T2.sourcing.csv", detail)

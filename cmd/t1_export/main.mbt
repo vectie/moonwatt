@@ -37,7 +37,8 @@ fn main {
       | "--j33"
       | "--vbus"
       | "--j33-loop"
-      | "--j33-switch",
+      | "--j33-switch"
+      | "--j33-dual",
       design,
       dir,
     ] {
@@ -47,8 +48,9 @@ fn main {
       respace=args[1] != "--co-place",
       islands=[
         "--resynth", "--usb", "--corridor", "--optimize", "--j33", "--vbus", "--j33-loop",
-        "--j33-switch",
+        "--j33-switch", "--j33-dual",
       ].contains(args[1]),
+      dual=args[1] == "--j33-dual",
       switching=args[1] == "--j33-switch",
       balance=args[1] == "--j33-loop",
       share=args[1] == "--vbus",

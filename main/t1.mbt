@@ -47,6 +47,7 @@ struct T1Desk {
   tree : Bool
   co_place : Bool
   islands : Bool
+  dual : Bool
   switching : Bool
   balance : Bool
   share : Bool
@@ -67,6 +68,7 @@ struct T1Desk {
   io_tab : String
   io_filter : String
   bom_group : String
+  port_contacts : Array[String]
   bom_filter : String
   channel : String
   instrument : T1Instrument?
@@ -99,7 +101,7 @@ struct T1Desk {
 fn t1_requested() -> Bool {
   [
     "t1", "t2", "t2-b", "t2-c", "t2-d", "t2-e", "t2-f", "t2-g", "t2-h", "t2-i", "t2-j",
-    "t2-s", "t2-r", "t2-q", "t2-p", "t2-o", "t2-n", "t2-m", "t2-l", "t2-k",
+    "t2-t", "t2-s", "t2-r", "t2-q", "t2-p", "t2-o", "t2-n", "t2-m", "t2-l", "t2-k",
   ].contains(route_param("source")) &&
   !pcb_inspector_requested() &&
   !lab_requested() &&
@@ -150,6 +152,7 @@ fn t1_initial(
   tree~ : Bool = false,
   co_place~ : Bool = false,
   islands~ : Bool = false,
+  dual~ : Bool = false,
   switching~ : Bool = false,
   balance~ : Bool = false,
   share~ : Bool = false,
@@ -172,6 +175,7 @@ fn t1_initial(
     robust,
     co_place,
     islands,
+    dual,
     switching,
     balance,
     share,
@@ -198,6 +202,7 @@ fn t1_initial(
     },
     io_filter: "",
     bom_group: "All",
+    port_contacts: Array::make(8, "10"),
     bom_filter: "",
     channel: "",
     scope_pending: false,
@@ -304,7 +309,9 @@ fn t1_initial(
 
 ///|
 fn t1_path(rev : String) -> String {
-  if rev == "T2-S" {
+  if rev == "T2-T" {
+    "/t2-t/T2."
+  } else if rev == "T2-S" {
     "/t2-s/T2."
   } else if rev == "T2-R" {
     "/t2-r/T2."
@@ -404,6 +411,7 @@ enum T1Msg {
   OpenT1(T1Layout?)
   T1Fills(Array[T1Fill]?)
   PickT1(String)
+  SetContact(Int32, String)
   SetT1(String, String)
   LoadT1(Int32, String)
   Scenario(Int32, String)
@@ -423,6 +431,19 @@ fn T1Desk::change(m : T1Desk, msg : T1Msg) -> T1Desk {
 fn T1Desk::base_change(m : T1Desk, msg : T1Msg) -> T1Desk {
   match msg {
     IOReport(io) => { ..m, io, comparing: false, compare_failed: io is None, }
+    SetContact(k, reading) => {
+      guard k >= 0 && k < 8 else { return m }
+      let port_contacts = m.port_contacts.copy()
+      port_contacts[k] = reading
+      { ..m, port_contacts, }
+    }
+    SetT1("j33-example", sample) => {
+      let port_contacts = Array::make(8, "10")
+      if sample == "B9" {
+        port_contacts[3] = "20"
+      }
+      { ..m, port_contacts, }
+    }
     SetT1("io-tab", io_tab) => { ..m, io_tab, io_filter: "", }
     SetT1("bom-find", bom_filter) => { ..m, bom_filter, }
     SetT1("bom-group", bom_group) => { ..m, bom_group, }
@@ -653,7 +674,9 @@ fn T1Desk::base_change(m : T1Desk, msg : T1Msg) -> T1Desk {
 
 ///|
 fn t1_plot_url(m : T1Desk) -> String {
-  let url = if m.switching {
+  let url = if m.dual {
+    "/?source=t2-t&view=" + m.view
+  } else if m.switching {
     "/?source=t2-s&view=" + m.view
   } else if m.balance {
     "/?source=t2-r&view=" + m.view
@@ -708,7 +731,8 @@ fn t1_plot_url(m : T1Desk) -> String {
 ///|
 fn mount_t1() -> Unit {
   let tree = route_param("source") == "t2-c"
-  let switching = route_param("source") == "t2-s"
+  let dual = route_param("source") == "t2-t"
+  let switching = dual || route_param("source") == "t2-s"
   let balance = switching || route_param("source") == "t2-r"
   let share = balance || route_param("source") == "t2-q"
   let socket = share || route_param("source") == "t2-p"
@@ -731,7 +755,9 @@ fn mount_t1() -> Unit {
   } else {
     t1_initial("board", rev=route_param("rev")).rev
   }
-  let asset = if switching {
+  let asset = if dual {
+    "T2-T"
+  } else if switching {
     "T2-S"
   } else if balance {
     "T2-R"
@@ -792,6 +818,7 @@ fn mount_t1() -> Unit {
             robust~,
             co_place~,
             islands~,
+            dual~,
             switching~,
             balance~,
             share~,
@@ -881,7 +908,9 @@ fn mount_t1() -> Unit {
               put(
                 g("document"),
                 "title",
-                (if switching {
+                (if dual {
+                  "T2 Rev T"
+                } else if switching {
                   "T2 Rev S"
                 } else if balance {
                   "T2 Rev R"

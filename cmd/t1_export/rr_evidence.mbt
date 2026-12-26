@@ -70,21 +70,31 @@ fn rr_requests() -> Array[(String, String, String)] {
 fn rr_ledgers(
   parts : Array[@t1.Part],
   dir : String,
+  dual~ : Bool = false,
   switching~ : Bool = false,
 ) -> Unit raise {
   let parent = i_baseline(
-      if switching {
+      if dual {
+        "public/t2-s/T2."
+      } else if switching {
         "public/t2-r/T2."
       } else {
         "public/t2-q/T2."
       },
     ).parts
-  guard parts == (if switching { ss_parts(parent) } else { rr_parts(parent) }) else {
+  guard parts ==
+    (if dual {
+      tt_parts(parent)
+    } else if switching {
+      ss_parts(parent)
+    } else {
+      rr_parts(parent)
+    }) else {
     fail("R selection mismatch")
   }
   let r = @compiler.assembly_review(parent)
-  let left = if switching { "R" } else { "Q" }
-  let right = if switching { "S" } else { "R" }
+  let left = if dual { "S" } else if switching { "R" } else { "Q" }
+  let right = if dual { "T" } else if switching { "S" } else { "R" }
   let sites = StringBuilder()
   sites.write_string(
     row([
@@ -109,6 +119,27 @@ fn rr_ledgers(
       "RP02" | "U30" =>
         (
           "PG0 static only / scope required", "", "https://www.ti.com/lit/ds/symlink/tps628503.pdf",
+        )
+      "J33" if dual =>
+        (
+          "Gen 2 dual SMT / HOLD for B12, pegs, shell slots, edge, 8-contact Kelvin and aged mating pair",
+          "", "https://cdn.amphenol-cs.com/media/wysiwyg/files/drawing/10163749.pdf",
+        )
+      "U215" if dual =>
+        (
+          "B without discharge, never BD / HOLD for 1.5 A loss, short, leakage and lands",
+          "", "https://www.sg-micro.com/rect/assets/1cd591fb-7a94-477c-80ab-cdb7ca421660/SGM2594.pdf",
+        )
+      "R301" if dual =>
+        (
+          "EN external pull-down / verify reset and GPIO drive", "", "https://www.sg-micro.com/rect/assets/1cd591fb-7a94-477c-80ab-cdb7ca421660/SGM2594.pdf",
+        )
+      "R315" | "R601" | "C601" if dual =>
+        ("0.6 ratio / test VBUSDET impedance, thresholds and RC", "", "")
+      "C279" | "C280" if dual =>
+        (
+          "DRP port / check height, C at 5 V, overshoot, inrush and detach", "",
+          "",
         )
       "U215" if switching =>
         (
@@ -149,7 +180,10 @@ fn rr_ledgers(
     ]),
   )
   for (key, site, need) in rr_requests() {
-    let evidence = if switching && site == "U215 / J33" {
+    let evidence = if dual && site == "U215 / J33" {
+      need +
+      "。实测高阻复位、双向插接、断开计时、未连接漏电和 VBUSDET，复核 SGM2594B 限流和故障输出"
+    } else if switching && site == "U215 / J33" {
       need +
       "。复核 R301 启动态、未连接时的 VBUS 对地阻抗和端口角色对应的有效电容"
     } else {
@@ -158,7 +192,9 @@ fn rr_ledgers(
     requests.write_string(
       row([
         key,
-        if switching && site == "T2-R" {
+        if dual && site == "T2-R" {
+          "T2-T"
+        } else if switching && site == "T2-R" {
           "T2-S"
         } else {
           site

@@ -130,6 +130,22 @@ let catalog : Map[String, Offer] = {
     rating: "1%",
     url: "https://www.digikey.com/en/products/detail/yageo/RC0603FR-073M65L/5918338",
   },
+  // Viking AR02 ordering codes. Confirm availability before release.
+  "0402/36k 0.1%": {
+    mpn: "AR02BTC3602",
+    rating: "0.1% 25ppm/K · series code",
+    url: "https://www.viking.com.tw/Templates/att/AR_REV_E3-171110.pdf?lng=en#page=1",
+  },
+  "0402/54k 0.1%": {
+    mpn: "AR02BTC5402",
+    rating: "0.1% 25ppm/K · series code",
+    url: "https://www.viking.com.tw/Templates/att/AR_REV_E3-171110.pdf?lng=en#page=1",
+  },
+  "0402/22nF": {
+    mpn: "C0402C223K4RACTU",
+    rating: "16V X7R 10%",
+    url: "https://yageogroup.com/download/specsheet/C0402C223K4RACTU#page=1",
+  },
   "0402/15k 0.1%": {
     mpn: "RT0402BRD0715KL",
     rating: "0.1%",
@@ -240,6 +256,11 @@ let catalog : Map[String, Offer] = {
     rating: "6.3V X5R",
     url: "https://www.digikey.com/en/products/detail/murata-electronics/GRM188R60J226MEA0D/4280542",
   },
+  "0805/1uF@low": {
+    mpn: "MSASE219SB7105KTNA01",
+    rating: "16V X7R 10% 0.95mm max",
+    url: "https://ds.yuden.co.jp/TYCOMPAS/ap/sm/detail?pn=MSASE219SB7105KTNA01&u=M",
+  },
   "0805/10uF": {
     mpn: "GRM21BR61A106KE19L",
     rating: "10V X5R",
@@ -293,9 +314,11 @@ let catalog : Map[String, Offer] = {
 }
 
 ///|
-/// Maximum body thickness (µm) for the high-capacitance 0805 choices.
+/// Maximum body thickness (µm) for screened MLCC choices.
 /// Other package heights have not been screened. See the URLs above.
 let screened_heights : Map[String, Int32] = {
+  "MSASE219SB7105KTNA01": 950,
+  "C0402C223K4RACTU": 550,
   "GRM21BR61E226ME44L": 1450,
   "GRM21BR61A226ME44L": 1450,
   "CL21A226KPCLRNC": 950,

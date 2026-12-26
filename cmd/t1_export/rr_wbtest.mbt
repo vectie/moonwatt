@@ -15,7 +15,7 @@ test "R port reduction retains common copper and absolute terminal loss" {
     let c = Array::make(4, 10.0)
     c[k] = 20
     let full = q_load(m, c)
-    let reduced = rr_path(z, c, 1, 1)
+    let reduced = @power.split_contacts(z, c, 1, 1)
     assert_true((reduced.mv - full.drop_mv).abs() < 1.0e-7)
     assert_true((reduced.copper - full.copper_mw).abs() < 1.0e-7)
     for i in 0..<4 {
@@ -23,7 +23,8 @@ test "R port reduction retains common copper and absolute terminal loss" {
     }
   }
   assert_true(
-    (Some(rr_path(z, [10, 0, 10, 10], 1, 1)) catch { _ => None }) is None,
+    (Some(@power.split_contacts(z, [10, 0, 10, 10], 1, 1)) catch { _ => None })
+    is None,
   )
 }
 

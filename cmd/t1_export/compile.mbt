@@ -271,6 +271,7 @@ fn t2_export(
   respace~ : Bool = false,
   islands~ : Bool = false,
   usb~ : Bool = false,
+  dual~ : Bool = false,
   switching~ : Bool = false,
   balance~ : Bool = false,
   share~ : Bool = false,
@@ -291,7 +292,9 @@ fn t2_export(
       .replace_all(old="T1-U", new="T2")
       .replace_all(
         old="T1 / U",
-        new=if switching {
+        new=if dual {
+          "T2 / T"
+        } else if switching {
           "T2 / S"
         } else if balance {
           "T2 / R"
@@ -334,7 +337,9 @@ fn t2_export(
       .replace_all(old="T1 Compute", new="T2 Compute")
       .replace_all(
         old="(rev \"U\")",
-        new=if switching {
+        new=if dual {
+          "(rev \"T\")"
+        } else if switching {
           "(rev \"S\")"
         } else if balance {
           "(rev \"R\")"
@@ -383,7 +388,9 @@ fn t2_export(
     if global {
       assembly.replace_all(
         old="T1-U",
-        new=if switching {
+        new=if dual {
+          "T2-T"
+        } else if switching {
           "T2-S"
         } else if balance {
           "T2-R"

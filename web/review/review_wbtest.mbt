@@ -662,3 +662,55 @@ test "S improves the switch and B9 while preserving the off-state reviews and un
     assert_true(html.contains(link), msg=link)
   }
 }
+
+///|
+test "T compares port capacitance and both heat margins without promoting simulation to evidence" {
+  guard @json.parse(@fs.read_file_to_string("public/assessment.json"))
+    is { "boards": Array(boards), "regression": Array(changes), .. } &&
+    boards.any(b => {
+      b is { "board": "T2-T", "unknown": 20, "decision": "HOLD", .. }
+    }) &&
+    changes.iter().find_first(v => v is { "to": "T2-T", .. })
+    is Some({ "from": "T2-S", "changes": Array(rows), .. }) else {
+    fail("Missing S to T report")
+  }
+  for
+    key in [
+      "电源/J33 · 1 A 局部全回路压降仿真", "电源/J33 · 1 A B9 接触电阻加倍时的供电极差",
+      "电源/J33 · 若作双角色端口的未供电 VBUS 标称电容",
+    ] {
+    assert_true(
+      rows.any(r => {
+        r is { "key": String(k), "result": "better", .. } && k == key
+      }),
+      msg=key,
+    )
+  }
+  assert_true(
+    rows.any(r => {
+      r
+      is {
+        "key": "热/U215 · 热阻上浮 20% 的高阻角点",
+        "state": "review",
+        ..
+      }
+    }),
+  )
+  assert_true(
+    rows.any(r => {
+      r
+      is {
+        "key": "热/J33 · 高阻角点壳温与 85 °C 保守筛查线",
+        "state": "review",
+        ..
+      }
+    }),
+  )
+  let html = @fs.read_file_to_string("public/review.html")
+  for
+    link in [
+      "t2-t/T2.review.zip", "source=t2-t&amp;view=compare", "source=t2-t&amp;view=bom",
+    ] {
+    assert_true(html.contains(link), msg=link)
+  }
+}

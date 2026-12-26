@@ -7,7 +7,8 @@ fn h_compile(
   respace~ : Bool = false,
   fan~ : Bool = false,
 ) -> (Geometry, Json, Array[GBore]) raise {
-  let switching = respace && profile is { "parent": "T2-R", .. }
+  let dual = respace && profile is { "parent": "T2-S", .. }
+  let switching = dual || (respace && profile is { "parent": "T2-R", .. })
   let balance = switching || (respace && profile is { "parent": "T2-Q", .. })
   let share = balance || (respace && profile is { "parent": "T2-P", .. })
   let socket = share || (respace && profile is { "parent": "T2-O", .. })
@@ -17,7 +18,9 @@ fn h_compile(
   let islands = corridor ||
     usb ||
     (respace && profile is { "parent": "T2-K", .. })
-  let prefix = if switching {
+  let prefix = if dual {
+    "public/t2-s/T2."
+  } else if switching {
     "public/t2-r/T2."
   } else if balance {
     "public/t2-q/T2."
@@ -42,7 +45,9 @@ fn h_compile(
   } else {
     "public/t2-g/T2."
   }
-  let parent = if switching {
+  let parent = if dual {
+    "T2-S"
+  } else if switching {
     "T2-R"
   } else if balance {
     "T2-Q"
@@ -84,9 +89,11 @@ fn h_compile(
   keys.sort()
   let all = f_groups(keys, direct)
   guard !auto || (steps.is_empty() && cfg.max_delay_growth_ps == 0) else {
-    fail("O–S require automatic synthesis and no extra delay")
+    fail("O–T require automatic synthesis and no extra delay")
   }
-  let mut h = if switching {
+  let mut h = if dual {
+    tt_route(base)
+  } else if switching {
     ss_route(base)
   } else if balance {
     rr_route(base)
@@ -371,6 +378,11 @@ fn h_compile(
   e_gate(i_baseline("public/t2-d/T2."), h, { ..cfg, parent: "T2-D", }, spec)
   for i, q in h.parts {
     let p = base.parts[i]
+    if dual {
+      // All changes are replayed by tt_parts below. The only relocated
+      // site is checked against both traces and neighbours in tt_enable.
+      continue
+    }
     if p == q {
       continue
     }
@@ -470,7 +482,9 @@ fn h_compile(
       fail("Signal regression " + metric)
     }
   }
-  if balance {
+  if dual {
+    guard h.parts == tt_parts(base.parts) else { fail("T terminal change") }
+  } else if balance {
     guard h.parts == base.parts else { fail("R must preserve placement") }
     h = {
       ..h,
@@ -501,7 +515,9 @@ fn h_compile(
       })
     }
   }
-  obj["board"] = if switching {
+  obj["board"] = if dual {
+    "T2-T"
+  } else if switching {
     "T2-S"
   } else if balance {
     "T2-R"
